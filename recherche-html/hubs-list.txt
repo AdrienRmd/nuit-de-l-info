@@ -1,0 +1,63 @@
+/hubs/01a1ef1b-aa0d-7145-a5ad-b2dabc633c26	42 Lyon Auvergne Rhône-Alpes
+/hubs/01a1ba7e-4ea6-7734-a4ae-43e522517242	Campus Grenoble
+/hubs/01a1ba7e-4ea9-7f5e-ba21-d648ed3c6a5c	Campus la Futaie (Lycée Saint Joseph de Bressuire)
+/hubs/01a1ba7e-4ea5-76aa-9930-7bcaaae21277	Campus Laval
+/hubs/01a1ba7e-4ea8-7ba5-b9f6-14a4363aafb2	Campus Saint Denis
+/hubs/01a1ba7e-4ea6-7940-a4ae-43e524476488	Castres - Regroupement d&#039;établissements
+/hubs/01a1ba7e-4ea4-7077-b305-e2ad86ff6c2b	CESI - La Rochelle
+/hubs/01a1ba7e-4ea9-72ea-ba21-d648e4c3dc49	CESI - Saint-Nazaire
+/hubs/01a1ba7e-4ea9-74fa-ba21-d648e6f2fc68	CESI Arras
+/hubs/01a1ba7e-4ea5-746e-9930-7bcaa822d212	CESI ECOLE D&#039;INGENIEURS LYON
+/hubs/01a20daf-ceb9-7708-acd9-f61c49b97408	CESI LABEGE
+/hubs/01a1ba7e-4ea6-71a0-a4ae-43e51b56200f	Cnam en Grand-Est
+/hubs/01a1ba7e-4ea8-78c5-b9f6-14a4337a98dc	Ecole du Numérique by FGES
+/hubs/01a1ba7e-4ea7-7b99-b63c-ec5e34aa3330	École polytechnique sousse
+/hubs/01a1ba7e-4ea9-7bca-ba21-d648eacd9461	École supérieure des sciences et de la technologie de Hammam Sousse
+/hubs/01a1ba7e-4ea7-72f5-b63c-ec5e2ba68eb4	Ecole Superieure Polytechnique Privee de Monastir
+/hubs/01a1ba7e-4ea5-71be-9930-7bcaa66859aa	ENSIBS - Université Bretagne Sud
+/hubs/01a1ba7e-4ea7-75f9-b63c-ec5e2f5a05b8	EPI Sup
+/hubs/01a1ba7e-4ea7-7b19-b63c-ec5e33eeddf9	Epitech Nancy
+/hubs/01a1ba7e-4ea5-7246-9930-7bcaa6d0a6d0	Epitech Strasbourg
+/hubs/01a1ba7e-4ea8-73dd-b9f6-14a42f1f0722	EPSI LILLE
+/hubs/01a1ba7e-4ea8-7019-b9f6-14a42c987a33	ESIEA Paris
+/hubs/01a20556-e4de-7a3a-99c9-64ec6243cc68	FST – Université de Nouakchott (Mauritanie)
+/hubs/01a1e8e1-ee9e-7851-a290-dc31001b64db	Groupe 3iL
+/hubs/01a1ba7e-4ea8-7689-b9f6-14a4322d299e	Horizon School of Digital Technologies
+/hubs/01a1ba7e-4ea8-7949-b9f6-14a433b52053	INSA Rouen Normandie
+/hubs/01a1ba7e-4ea7-7379-b63c-ec5e2c6df319	Institut Supérieur d&#039;Informatique et des Technologies de Communication
+/hubs/01a21724-db2e-70aa-86bd-a921c831e9f0	Institut Supérieur des Sciences Appliquées et de Technologie de Sousse
+/hubs/01a1ba7e-4ea9-7266-ba21-d648e49d9f67	Institut Supérieur du Numérique (SupNum)
+/hubs/01a204e4-be48-767c-b216-269f3380601e	ISCAE Institut Supérieur de Comptabilité et d&#039;Administration des Entreprise
+/hubs/01a1da74-bf30-7086-8bbe-7e46876748ef	isty Mantes
+/hubs/01a1ba7e-4ea7-7a99-b63c-ec5e3391646c	IUT d&#039;Orléans
+/hubs/01a1ba7e-4ea7-7f31-b63c-ec5e375fb05e	IUT de Bayonne et du Pays-Basque
+/hubs/01a1ba7e-4ea8-7149-b9f6-14a42d1606af	IUT de Meaux, université Gustave Eiffel
+/hubs/01a1ba7e-4ea9-7672-ba21-d648e7532cc3	IUT de Villetaneuse/Université Sorbonne Paris Nord
+/hubs/01a1ba7e-4ea9-78aa-ba21-d648e946e484	IUT Dijon-Auxerre-Nevers, site de Nevers
+/hubs/01a1ba7e-4ea6-7ee4-a4ae-43e52a4c51bb	IUT du Littoral Côte d&#039;Opale
+/hubs/01a1ba7e-4ea4-7f93-b305-e2ad8fabfb2d	IUT Valence
+/hubs/01a1ba7e-4ea8-79cd-b9f6-14a43481abb4	La MIAGE de Nanterre
+/hubs/01a1ba7e-4ea9-7eda-ba21-d648ed0f2d92	Lycée Aristide Maillol
+/hubs/01a1ba7e-4ea8-7cb1-b9f6-14a436c95943	Lycée et UFA Robert Schuman
+/hubs/01a1ba7e-4ea8-71cd-b9f6-14a42d595706	Lycée Fulbert
+/hubs/01a1ba7e-4ea8-7b0d-b9f6-14a435a98db3	Lycée Jean MERMOZ - Montpellier
+/hubs/01a1ba7e-4ea6-79c0-a4ae-43e524a33137	Lycee Louise Michel - BTS SIO
+/hubs/01a1ba7e-4ea7-7a15-b63c-ec5e33275768	Lycee Paul Sabatier
+/hubs/01a1ba7e-4ea6-7ce0-a4ae-43e5288e40e7	Montpellier
+/hubs/01a1ba7e-4ea4-7acf-b305-e2ad8a9acff8	Mulhouse
+/hubs/01a1ba7e-4ea9-70c6-ba21-d648e269f044	Niort Tech
+/hubs/01a1edca-d646-72b4-963a-a38cef51c4e0	ORT Lyon
+/hubs/01a1ba7e-4ea9-7b4a-ba21-d648ea5a722f	Pristini School of AI
+/hubs/01a1ba7e-4ea9-71e2-ba21-d648e3dce07c	TEK-UP University
+/hubs/01a1ba7e-4ea8-7841-b9f6-14a432fbe829	UBO, département d&#039;informatique
+/hubs/01a1ba7e-4ea4-7e87-b305-e2ad8df89682	UFR de mathématique et d&#039;informatique - Strasbourg
+/hubs/01a1ba7e-4ea6-76b4-a4ae-43e522050742	Université Claude Bernard Lyon 1 - la Doua
+/hubs/01a1ba7e-4ea6-74ac-a4ae-43e51ebc9173	Université Côte d&#039;Azur
+/hubs/01a1ba7e-4ea9-701e-ba21-d648e1d4ac62	Université d&#039;Angers
+/hubs/01a1ba7e-4ea5-7956-9930-7bcaad666106	Université de la Réunion (ESIROI)
+/hubs/01a1ba7e-4ea5-7f8a-9930-7bcab382cffb	Université de Sousse
+/hubs/01a1ba7e-4ea5-77b6-9930-7bcaabcdf607	Universite Evry, Universite Paris-Saclay
+/hubs/01a1ba7e-4ea4-71a3-b305-e2ad8744f877	Université Marie et Louis Pasteur, Besancon
+/hubs/01a1ba7e-4ea4-7cef-b305-e2ad8c1c29dc	Universite Savoie Mont Blanc
+/hubs/01a1ba7e-4ea7-788d-b63c-ec5e31f46308	UPHF - INSA Hauts-De-France
+/hubs/01a1ba7e-4ea8-77b1-b9f6-14a432dfe93b	UPPA - Département Informatique

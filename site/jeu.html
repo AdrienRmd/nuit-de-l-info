@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Escape — Opération Aube Rouge · AUBE</title>
+<meta name="description" content="Escape game de cybersécurité : six verrous, une intrusion, une nuit. Défi Cyber Escape Challenge — Nuit de l'Info 2026.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span> AUBE</a>
+    <div class="nav-links">
+      <a href="index.html">Accueil</a>
+      <a href="quiz.html">Découvrir</a>
+      <a href="jeu.html" aria-current="page">Cyber Escape</a>
+      <a href="a-propos.html">L'équipe</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding:42px 0 46px">
+  <div class="wrap">
+    <span class="kicker">◆ Défi Cyber Escape Challenge — Aman Technologies</span>
+    <h1>Opération <span class="accent">Aube Rouge</span></h1>
+    <p class="lead">23h41. Le serveur de l'association est compromis : une présence malveillante a verrouillé l'accès derrière <strong>six verrous</strong>. Une seule équipe de réponse peut reprendre le contrôle avant l'aube — la vôtre. Cryptographie, sécurité web, forensique, réseau, reverse… tout y passera.</p>
+    <div class="game-state" style="margin-bottom:10px">
+      <span>Verrous : <b id="g-open">0</b>/<b id="g-total">6</b></span>
+      <span>Chrono : <b id="g-chrono">00:00</b></span>
+      <span>Indices : <b id="g-hints">0</b></span>
+    </div>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="g-start">▶ Lancer la mission</button>
+      <button class="btn btn-ghost btn-sm" id="g-reset">↻ Réinitialiser</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="block">
+  <div class="wrap">
+
+    <div class="enigma-list" id="verrous"></div>
+
+    <div class="enigma-panel card" id="panel" hidden>
+      <h3 id="p-title"></h3>
+      <div class="enigma-body">
+        <p class="muted" id="p-story"></p>
+        <div class="terminal" id="p-content"></div>
+        <p id="p-question" style="font-weight:700;margin-top:16px"></p>
+        <div class="answer-row">
+          <input class="answer-input" id="p-answer" type="text" autocomplete="off" spellcheck="false" placeholder="votre réponse…" aria-label="Réponse">
+          <button class="btn btn-primary" id="p-submit">Valider</button>
+          <button class="btn btn-hint btn-sm" id="p-hint">💡 Indice</button>
+        </div>
+        <div class="feedback" id="p-feedback" aria-live="polite"></div>
+        <div class="hints" id="p-hints"></div>
+        <div class="quiz-expl" id="p-expl" hidden></div>
+      </div>
+    </div>
+
+    <div class="win-box" id="g-win" hidden>
+      <h3>🏆 Serveur repris — mission accomplie !</h3>
+      <p class="muted">Les six verrous sont tombés avant l'aube. L'association peut reprendre son activité, et vous savez maintenant repenser comme un attaquant — pour mieux défendre.</p>
+      <p class="muted" id="g-win-stats"></p>
+      <div class="answer-row" style="justify-content:center">
+        <input class="pseudo-input" id="g-pseudo" type="text" maxlength="20" placeholder="votre pseudo…" aria-label="Pseudo">
+        <button class="btn btn-primary" id="g-save">Inscrire au tableau</button>
+      </div>
+      <div class="scoreboard" id="g-board"></div>
+      <p style="margin-top:18px"><a class="btn btn-ghost btn-sm" href="quiz.html">Revoir le quiz de sensibilisation →</a></p>
+    </div>
+
+    <p class="foot-note">Règles : réponses insensibles à la casse et aux accents · chaque indice consommé ajoute 2 minutes de pénalité au chrono · progression sauvegardée dans ce navigateur.</p>
+  </div>
+</section>
+</main>
+
+<!-- Le sixième verrou murmure : LUNE-NOIRE -->
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><strong style="color:var(--text)">AUBE</strong> · Nuit de l'Info 2026<br>Équipe — IUT du Littoral Côte d'Opale</div>
+    <div><a href="https://www.nuitdelinfo.com/" target="_blank" rel="noopener">nuitdelinfo.com</a></div>
+  </div>
+</footer>
+
+<script src="js/game.js"></script>
+</body>
+</html>
