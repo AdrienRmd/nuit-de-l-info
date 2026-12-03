@@ -56,38 +56,45 @@ function profil(cles, t) {           // interpolation douce entre points clés [
 }
 const cloche = (t, c, l) => Math.exp(-((t - c) ** 2) / l)
 function chaussette(P) {
-  // jambe inclinée ≈ 10° vers l'avant, pied qui descend ≈ 12° vers la pointe
+  // jambe inclinée ≈ 10° vers l'avant, pied court qui descend vers la pointe (ratio calé sur la photo produit)
   const courbe = new CatmullRomCurve3([
-    v3(0.115, 0.95), v3(0.07, 0.68), v3(0.02, 0.42), v3(0.005, 0.23), v3(0.12, 0.035), v3(0.38, -0.05), v3(0.62, -0.1), v3(0.84, -0.15)
+    v3(0.115, 0.95), v3(0.07, 0.68), v3(0.02, 0.42), v3(0.005, 0.23), v3(0.12, 0.035), v3(0.33, -0.03), v3(0.47, -0.075), v3(0.59, -0.11)
   ])
   const N = 90, M = 40, Z = v3(0, 0, 1), ARRIERE = v3(-1, -0.45).normalize()
-  const T_TALON = 0.5, T_REVERS = 0.08
-  // mollet → cheville → talon → voûte → avant-pied ; la pointe se ferme en ellipse (10 % finaux)
-  const RAYON = [[0, 0.16], [0.17, 0.16], [0.38, 0.125], [0.51, 0.15], [0.66, 0.13], [0.82, 0.14], [0.9, 0.125]]
+  // repères en longueur d'arc : jambe depuis l'ouverture (tj), pied en fraction talon → pointe (tp)
+  const LONG = courbe.getLengths(700), S = LONG[700], S_COIN = LONG[400], F = S - S_COIN   // coin = 5e des 8 points (u = 4/7)
+  const tj = (s) => s / S, tp = (f) => (S_COIN + f * F) / S
+  const T_TALON = tj(0.854), T_REVERS = tj(0.137), L_TALON = 0.0117 / (S * S)
+  // mollet → cheville → talon → voûte → avant-pied ; la pointe se ferme en ellipse (23 % finaux du pied)
+  const T_POINTE = tp(0.77)
+  const RAYON = [[0, 0.16], [tj(0.29), 0.16], [tj(0.649), 0.125], [tj(0.871), 0.15], [tp(0.22), 0.145], [tp(0.59), 0.15], [T_POINTE, 0.125]]
   const rayon = (t) => {
     let r = profil(RAYON, t)
-    if (t > 0.9) r *= Math.sqrt(Math.max(0, 1 - ((t - 0.9) / 0.1) ** 2))
+    if (t > T_POINTE) r *= Math.sqrt(Math.max(0, 1 - ((t - T_POINTE) / (1 - T_POINTE)) ** 2))
     return r
   }
-  const pied = (t) => lisse(Math.min(1, Math.max(0, (t - 0.53) / 0.16)))   // fondu jambe ronde → pied (talon gardé rond)
+  const rampe = (t, a, b) => lisse(Math.min(1, Math.max(0, (t - a) / (b - a))))
+  const pied = (t) => rampe(t, tj(0.905), tp(0.29))   // fondu jambe ronde → pied (talon gardé rond)
   const pos = [], col = [], idx = []
-  const av = new Vector3(), p = new Vector3(), q = new Vector3()
+  const av = new Vector3(), p = new Vector3(), q = new Vector3(), d = new Vector3()
   const renfort = new Color()
   for (let i = 0; i <= N; i++) {
     const t = i / N
     courbe.getPointAt(t, p)
-    av.crossVectors(Z, courbe.getTangentAt(t)).normalize()
-    p.addScaledVector(ARRIERE, 0.085 * cloche(t, T_TALON - 0.01, 0.004))   // bosse de talon : arrière-bas, hors de l'axe
+    // repère sur une corde ±δ (tangente lissée) : au coude serré, les anneaux pivotent progressivement → pas d'arête au cou-de-pied
+    courbe.getPointAt(Math.min(1, t + 0.035), q).sub(courbe.getPointAt(Math.max(0, t - 0.035), d))
+    av.crossVectors(Z, q).normalize()
+    p.addScaledVector(ARRIERE, 0.085 * cloche(t, T_TALON - tj(0.017), L_TALON))   // bosse de talon : arrière-bas, hors de l'axe
     const r0 = Math.max(rayon(t), 0.003), f = pied(t)
-    // section : semelle plate (0,45) / cou-de-pied bombé (0,85), aplati à 0,6 vers la pointe
-    const dessus = 1 - f * (1 - (0.85 - 0.25 * lisse(Math.min(1, Math.max(0, (t - 0.72) / 0.22)))))
-    const dessous = 1 - f * 0.55
+    // section : semelle plate / cou-de-pied bombé, aplati vers la pointe
+    const dessus = 1 - f * (1 - (0.88 - 0.2 * rampe(t, tp(0.36), tp(0.863))))
+    const dessous = 1 - f * 0.45
     // côtes verticales : marquées au revers, franches sur la jambe, estompées sur le pied
-    const bord = lisse(Math.min(1, Math.max(0, (T_REVERS + 0.012 - t) / 0.024)))   // revers : transition sur 2 anneaux
+    const bord = rampe(T_REVERS + tj(0.0205) - t, 0, tj(0.041))   // revers : transition sur 2 anneaux
     const cote = 0.05 * bord + (1 - bord) * (0.03 * (1 - f) + 0.008 * f)
     const revers = 1 + 0.04 * bord
     // renfort talon / pointe : à peine suggéré (≤ 18 % vers encre douce)
-    renfort.copy(P.ink).lerp(P.inkSoft, 0.18 * Math.max(cloche(t, T_TALON + 0.01, 0.003), lisse(Math.min(1, Math.max(0, (t - 0.86) / 0.06)))))
+    renfort.copy(P.ink).lerp(P.inkSoft, 0.18 * Math.max(cloche(t, T_TALON + tj(0.017), L_TALON * 0.75), rampe(t, tp(0.68), tp(0.817))))
     for (let j = 0; j < M; j++) {
       const ang = (j / M) * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang)
       const r = r0 * revers * (1 + cote * Math.cos(ang * 20))
