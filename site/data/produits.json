@@ -60,7 +60,9 @@
   ],
   "entretien": [
    "Laver avec un programme délicat.",
-   "Laver avant la première utilisation."
+   "Laver avant la première utilisation.",
+   "Lavage à 40 °C maximum, sèche-linge possible à basse température.",
+   "Ne pas repasser, ni javelliser, ni nettoyer à sec."
   ],
   "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
   "garantie": "1",
@@ -68,12 +70,22 @@
   "tests": "Avant d'être vendues, nos chaussettes de sport Artengo subissent des tests en laboratoire et sur le terrain.\nDes tests en laboratoires sont menés pour valider les éléments suivants : toxicologie, résistance aux UV, résistance à l’abrasion, vieillissement accéléré et la résistance aux lavages répétés",
   "poids": "0.112 kg",
   "sports": [
+   "tennis",
    "badminton",
    "frescobol",
    "padel",
    "racquetball",
    "speedball",
-   "squash"
+   "squash",
+   "pickleball",
+   "frontenis",
+   "chistera",
+   "pasaka",
+   "pelote à main nue",
+   "rebot",
+   "xare",
+   "pala gomme pleine",
+   "jokari"
   ],
   "categorie": "Chaussettes montantes",
   "nbVariantes": 4,
@@ -122,18 +134,30 @@
    ],
    "entretien": [
     "Wash on a delicate cycle.",
-    "Wash before first use."
+    "Wash before first use.",
+    "Wash at 40 °C max; tumble drying allowed at low temperature.",
+    "Do not iron, bleach or dry-clean."
    ],
    "composition": "Socks: 79.0% Cotton, 1.0% Elastane, 2.0% Polyamide, 18.0% Polyester",
    "maintenance": "Wash on a delicate cycle.\nWash before first use.",
    "tests": "Before going on sale, our Artengo sports socks are tested in the lab and in the field.\nLab tests are carried out to validate the following: toxicology, UV resistance, abrasion resistance, accelerated ageing and resistance to repeated washing",
    "sports": [
+    "tennis",
     "badminton",
     "frescobol",
     "padel",
     "racquetball",
     "speedball",
-    "squash"
+    "squash",
+    "pickleball",
+    "frontenis",
+    "chistera",
+    "pasaka",
+    "hand pelota",
+    "rebot",
+    "xare",
+    "rubber pala",
+    "jokari"
    ],
    "categorie": "Crew socks",
    "pastilles": [
@@ -156,6 +180,10 @@
      "v": "cotton (79%)"
     },
     {
+     "k": "Thickness",
+     "v": "thin"
+    },
+    {
      "k": "Reinforced areas",
      "v": "heel, toe"
     },
@@ -170,6 +198,10 @@
     {
      "k": "Weight",
      "v": "0.112 kg"
+    },
+    {
+     "k": "Carbon footprint",
+     "v": "1.45 kg CO₂e over the life cycle"
     },
     {
      "k": "Warranty",
@@ -202,6 +234,10 @@
     "v": "coton (79 %)"
    },
    {
+    "k": "Épaisseur",
+    "v": "fine"
+   },
+   {
     "k": "Zones renforcées",
     "v": "talon, pointe"
    },
@@ -218,10 +254,36 @@
     "v": "0,112 kg"
    },
    {
+    "k": "Empreinte carbone",
+    "v": "1,45 kg CO₂e sur le cycle de vie"
+   },
+   {
     "k": "Garantie",
     "v": "1 an"
    }
-  ]
+  ],
+  "impactClimat": {
+   "total": 1.453,
+   "production": 0.0,
+   "transport": 0.038,
+   "usage": 0.442,
+   "finDeVie": 0.014,
+   "unite": "kg CO2e"
+  },
+  "symbolesEntretien": [
+   "Ne pas nettoyer à sec.",
+   "Séchage en sèche-linge à tambour rotatif possible. Basse température, température maximale de l’air évacué du tambour de 60°C.",
+   "Température maximale de lavage de 40°C. Traitement normal.",
+   "Ne pas repasser.",
+   "Blanchiment exclu."
+  ],
+  "source": {
+   "base": "https://github.com/Weamix/nuit_info_2026_decathlon_smart_description",
+   "fichier": "chaussettes.json",
+   "supermodelId": "300219",
+   "maj": "2026-11-16",
+   "copie": "site/data/base/chaussettes.json"
+  }
  },
  {
   "id": "velo",
@@ -287,14 +349,44 @@
    {
     "titre": "POSTE DE PILOTAGE : CINTRE ET POTENCE",
     "valeur": "Le cintre du GRVL AF est en aluminium 6061 T6 de 31.8mm de diamètre.\nLe flare de 16º est idéal pour la pratique du gravel afin de garder une position confortable et une bonne maniabilité du vélo.\nLargeur du cintre selon les tailles de vélo : \nXS - 400 mm\nS - 420 mm\nM/L - 440 mm\nXL - 460 mm\nLe reach est de 70mm et le drop 130mm.\n\nLa potence est en Aluminium 6061 T6 7º/-7º\nLongueur de potence selon la taille du vélo :\nXS - 60 mm\nS - 70 mm\nM - 80 mm\nL - 90 mm\nXL - 100 mm"
+   },
+   {
+    "titre": "TRANSMISSION SRAM APEX 1x12 VITESSES",
+    "valeur": "Ce vélo est équipé d'une transmission SRAM APEX mono plateau et 12 vitesses.\nShifter SRAM Apex 1x12\nPédalier SRAM Apex 1 D1 DUB WIDE 40T\nLongueur de manivelle :\nXS/S - 165 mm\nM/L - 172,5 mm\nXL - 175 mm\nDérailleur arrière SRAM Apex 12 XPLR D1\nCassette SRAM APEX XPLR PG-1231 - 12S - 11/44T\nChaîne SRAM APEX D1 12S - 114 links\nBoîtier de pédalier BSA 68mm\nSRAM DUB ROAD WIDE"
+   },
+   {
+    "titre": "FREINAGE HYDRAULIQUE A DISQUES",
+    "valeur": "Freins hydrauliques SRAM Apex D1 Flatmount\nDisques avant / arrière SRAM paceline 160mm centerlock\nLeviers de freins SRAM Apex D1\nPads Sram Steel-backed organic\n\nL'actionnement simultané de deux patins combinés à des possibilités de réglages très fin permettent un freinage puissant et précis."
+   },
+   {
+    "titre": "ROUES ALUMINIUM ADAPTEES A LA PRATIQUE OFFROAD",
+    "valeur": "Jantes aluminium 6069\nLargeur interne 27mm\nLargeur externe 31,4mm\nHauteur de jante 19mm\n28 rayons\nMoyeu centerlock\nAxe traversant avant 12x100mm M12x1.5\nAxe traversant arrière 12x142mm M12.x1.5\nTubeless ready (kit non fourni)\nRoues compatibles avec des pneus d'une largeur minimum de 35 mm et maximum 50 mm.\nPoids des roues 1877g"
+   },
+   {
+    "titre": "PNEUS HUTCHINSON TOUAREG POLYVALENTS",
+    "valeur": "Pneus Hutchinson Touareg 45x700mm\nPoids 590g par pneu.\n\nPression en chambre à air :\nmini : 2,5 bar / 38 psi\nmaxi : 3.5 bar / 51 psi\n\nLes pneus sont montés en chambre à air, mais avec la possibilité de les passer en tubeless avec les valves ref 8551979 et le liquide préventif ref 8363393."
+   },
+   {
+    "titre": "POSITION",
+    "valeur": "Selle DECATHLON CONFORT 30º\nLargeur :155 mm\nLongueur : 250 mm\nChariot acier\n\nTige de selle B'TWIN Aluminium 6061 T6\nDiamètre : 27,2 mm\nHauteur :\nXS/S : 300 mm\nM/L/XL : 350 mm\n\nLe flex naturel de la tige de selle permis par son diamètre de 27,2 permet de filtrer les vibrations et les chocs pour plus de confort"
+   },
+   {
+    "titre": "LES PETITES CHOSES À SAVOIR CONCERNANT LE GRVL AF",
+    "valeur": "Votre GRVL AF est livré avec une boîte comprenant :\n- Des pédales plates, nous conseillons l'usage de pédales automatiques afin de pouvoir exploiter pleinement les qualités de ce vélo\n- 2 cales de frein\n- 1 sonnette\n- 1 éclairage avant et arrière\n- 1 clé dynamométrique\n- 1 tube de graisse pour tige de selle"
+   },
+   {
+    "titre": "POIDS DU VELO",
+    "valeur": "Cette configuration avec la transmission SRAM Apex pèse approximativement :\nXS : 10,50 Kg\nS : 10,70 Kg\nM : 10,88 Kg\nL : 10,95 Kg\nXL: 10,98 Kg\n\nLa charge maximale (utilisateur + chargement) est de 110kg quelle que soit la taille du vélo."
    }
   ],
   "entretien": [
-   "Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin."
+   "Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin.",
+   "Ne pas utiliser de jet haute pression au lavage. Nettoyer le vélo après chaque sortie, surtout sur terrain boueux ou poussiéreux. Vérifier la pression des pneus et l'efficacité des freins avant chaque sortie.",
+   "Stocker le vélo dans un endroit sec et tempéré. Pour une utilisation ou un stockage en milieu salin, prévoir un lavage systématique après chaque utilisation."
   ],
   "composition": "Cadre: 100.0% Aluminium",
-  "garantie": "2\nGarantie à vie pour le cadre, 5 ans pour la fourche carbone, 2 ans pour la peinture et composants. — Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin.",
-  "maintenance": "Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin.",
+  "garantie": "2\nGarantie à vie pour le cadre, 5 ans pour la fourche carbone, 2 ans pour la peinture et composants.",
+  "maintenance": "Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin.\nStocker le vélo dans un endroit sec et tempéré.\nPour une utilisation ou un stockage en milieu salin, prévoir un lavage systématique après chaque utilisation.",
   "tests": "Pour valider ce vélo Gravel nous avons réalisé de nombreux test en laboratoires et sur les routes et chemins\nTESTS EN LABORATOIRE Norme ISO 4210: RIGIDITE LATERALE, ABSORPTION FRONTALE DE LA FOURCHE, CONFORT (GEOMETRIE)\nTESTS TERRAINS : LONGUES DUREES, RANDO GRAVEL, de nombreuses sorties sur tous le",
   "poids": "11.3 kg",
   "sports": [
@@ -354,14 +446,44 @@
     {
      "titre": "COCKPIT: HANDLEBAR AND STEM",
      "valeur": "The GRVL AF handlebar is 6061 T6 aluminium, 31.8mm in diameter.\nThe 16º flare is ideal for gravel riding, keeping a comfortable position and good handling.\nHandlebar width by bike size: \nXS - 400 mm\nS - 420 mm\nM/L - 440 mm\nXL - 460 mm\nReach is 70mm and drop 130mm.\n\nThe stem is 6061 T6 aluminium 7º/-7º\nStem length by bike size:\nXS - 60 mm\nS - 70 mm\nM - 80 mm\nL - 90 mm\nXL - 100 mm"
+    },
+    {
+     "titre": "SRAM APEX 1x12-SPEED DRIVETRAIN",
+     "valeur": "This bike comes with a SRAM APEX single-chainring, 12-speed drivetrain.\nShifter SRAM Apex 1x12\nCrankset SRAM Apex 1 D1 DUB WIDE 40T\nCrank length:\nXS/S - 165 mm\nM/L - 172.5 mm\nXL - 175 mm\nRear derailleur SRAM Apex 12 XPLR D1\nCassette SRAM APEX XPLR PG-1231 - 12S - 11/44T\nChain SRAM APEX D1 12S - 114 links\nBottom bracket BSA 68 mm\nSRAM DUB ROAD WIDE"
+    },
+    {
+     "titre": "HYDRAULIC DISC BRAKES",
+     "valeur": "SRAM Apex D1 Flatmount hydraulic brakes\nFront / rear discs SRAM Paceline 160 mm centerlock\nSRAM Apex D1 brake levers\nSRAM steel-backed organic pads\n\nTwo pads acting at once and very fine adjustment give powerful, precise braking."
+    },
+    {
+     "titre": "ALUMINIUM WHEELS BUILT FOR OFF-ROAD RIDING",
+     "valeur": "6069 aluminium rims\nInternal width 27 mm\nExternal width 31.4 mm\nRim height 19 mm\n28 spokes\nCenterlock hub\nFront thru-axle 12x100 mm M12x1.5\nRear thru-axle 12x142 mm M12x1.5\nTubeless ready (kit not supplied)\nWheels compatible with tyres from 35 mm to 50 mm wide.\nWheel weight 1877 g"
+    },
+    {
+     "titre": "VERSATILE HUTCHINSON TOUAREG TYRES",
+     "valeur": "Hutchinson Touareg tyres 45x700 mm\nWeight 590 g per tyre.\n\nPressure with inner tube:\nmin: 2.5 bar / 38 psi\nmax: 3.5 bar / 51 psi\n\nThe tyres are fitted with inner tubes, but can be switched to tubeless using valves ref 8551979 and sealant ref 8363393."
+    },
+    {
+     "titre": "RIDING POSITION",
+     "valeur": "DECATHLON CONFORT 30º saddle\nWidth: 155 mm\nLength: 250 mm\nSteel rails\n\nB'TWIN 6061 T6 aluminium seatpost\nDiameter: 27.2 mm\nHeight:\nXS/S: 300 mm\nM/L/XL: 350 mm\n\nThanks to its 27.2 mm diameter, the seatpost flexes naturally to filter vibrations and shocks for extra comfort."
+    },
+    {
+     "titre": "GOOD TO KNOW ABOUT THE GRVL AF",
+     "valeur": "Your GRVL AF ships with a box containing:\n- Flat pedals (we recommend clipless pedals to get the most out of this bike)\n- 2 brake spacers\n- 1 bell\n- 1 front and rear light set\n- 1 torque wrench\n- 1 tube of seatpost grease"
+    },
+    {
+     "titre": "BIKE WEIGHT",
+     "valeur": "With the SRAM Apex drivetrain, this build weighs approximately:\nXS: 10.50 kg\nS: 10.70 kg\nM: 10.88 kg\nL: 10.95 kg\nXL: 10.98 kg\n\nMaximum load (rider + luggage) is 110 kg whatever the frame size."
     }
    ],
    "entretien": [
-    "After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air."
+    "After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air.",
+    "Do not use a pressure washer. Clean the bike after every ride, especially on muddy or dusty ground. Check tyre pressure and brakes before every ride.",
+    "Store the bike in a dry, temperate place. If ridden or stored near salt water, wash it after every use."
    ],
    "composition": "Frame: 100.0% Aluminium",
-   "garantie": "2\nLifetime warranty on the frame, 5 years on the carbon fork, 2 years on paint and components. — After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air.",
-   "maintenance": "After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air.",
+   "garantie": "2\nLifetime warranty on the frame, 5 years on the carbon fork, 2 years on paint and components.",
+   "maintenance": "After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air.\nStore the bike in a dry, temperate place. If ridden or stored near salt water, wash it after every use.",
    "tests": "To validate this gravel bike we ran many tests in labs and on roads and trails\nLAB TESTS ISO 4210 standard: LATERAL STIFFNESS, FORK FRONTAL ABSORPTION, COMFORT (GEOMETRY)\nFIELD TESTS: LONG-DURATION, GRAVEL TOURING, many rides on all",
    "sports": [
     "cycle touring",
@@ -401,7 +523,7 @@
     },
     {
      "k": "Sizes",
-     "v": "XS · S · M · L · XL"
+     "v": "XS · S · M · L · XL · XXL"
     },
     {
      "k": "Weight",
@@ -451,7 +573,7 @@
    },
    {
     "k": "Tailles",
-    "v": "XS · S · M · L · XL"
+    "v": "XS · S · M · L · XL · XXL"
    },
    {
     "k": "Poids",
@@ -461,7 +583,23 @@
     "k": "Charge maximale",
     "v": "110 kg (cycliste + chargement)"
    }
-  ]
+  ],
+  "notice": "https://cdn.decathlon-share.com/product-user-guide/620278fb514df/world-usg-multilingual-bike-manual.pdf",
+  "restrictionUsage": "Ne pas dépasser le poids maximal cycliste + équipement de 110 Kg",
+  "symbolesEntretien": [
+   "Ne pas laver.",
+   "Ne pas nettoyer à sec.",
+   "Ne pas repasser.",
+   "Ne pas sécher en sèche-linge à tambour rotatif.",
+   "Blanchiment exclu."
+  ],
+  "source": {
+   "base": "https://github.com/Weamix/nuit_info_2026_decathlon_smart_description",
+   "fichier": "velo.json",
+   "supermodelId": "342976",
+   "maj": "2026-11-16",
+   "copie": "site/data/base/velo.json"
+  }
  },
  {
   "id": "rs500",
