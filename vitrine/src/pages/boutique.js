@@ -8,6 +8,7 @@
 import { demarrerPage, reduit, rafraichirTon } from '../commun.js'
 import { typo, esc, suspendu } from '../lib/typo.js'
 import { PRODUITS as EMBARQUE } from '../data/produits-embarques.js'
+import { imageLocale } from '../data/produits-images.js'
 
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
@@ -65,9 +66,22 @@ const fleche = '<svg class="btn-fleche" width="14" height="14" viewBox="0 0 14 1
 const pastilles = (p) => (p.couleurs || []).map((c) =>
   // la teinte vient des données produit (Decathlon), pas de la palette du site
   `<span class="pastille" style="background:${esc(/^#[0-9a-f]{3,8}$/i.test(c.hex || '') ? c.hex : 'var(--muted)')}" title="${esc(c.label)}"><span class="sr">${esc(c.label)}</span></span>`).join('')
-const image = (url, alt, eager) => (typeof url === 'string' && url
-  ? `<img src="${esc(url)}" alt="${esc(propre(alt || ''))}" width="640" height="640" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-  : '')
+/* visuel local (public/produits/) si connu ; data-distant = repli si le fichier manque */
+const distant = (url, loc) => (loc !== url ? ` data-distant="${esc(url)}"` : '')
+const image = (url, alt, eager) => {
+  if (typeof url !== 'string' || !url) return ''
+  const loc = imageLocale(url)
+  return `<img src="${esc(loc)}"${distant(url, loc)} alt="${esc(propre(alt || ''))}" width="640" height="640" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+}
+/* repli local → distant, une seule fois (pas de boucle si le distant échoue aussi) ;
+   écouteur en capture : 'error' ne remonte pas, et la CSP interdit onerror inline */
+function repliDistant(e) {
+  const img = e.target
+  if (!(img instanceof HTMLImageElement) || !img.dataset.distant) return
+  const url = img.dataset.distant
+  delete img.dataset.distant
+  img.src = url
+}
 
 /* ---------- robustesse données admin (data/produits.json) ----------
    avis / images / note peuvent manquer ou être mal typés : défauts sûrs.
@@ -180,6 +194,7 @@ demarrerPage((CONFIG) => {
   const signaux = document.getElementById('signals')
   const sw = { chaussettes: document.getElementById('sw-chaussettes'), velo: document.getElementById('sw-velo') }
   const seg = sw.chaussettes.parentElement
+  document.addEventListener('error', repliDistant, true)   // visuels : local, sinon distant
   const pouce = seg.querySelector('.seg-pouce')
 
   /* le pouce du segment glisse vers l'option active ; une transition CSS
@@ -220,7 +235,11 @@ demarrerPage((CONFIG) => {
   PRODUITS.forEach((prod) => {
     const v = document.getElementById('img-' + prod.id)
     const src = premiereImage(prod)
-    if (v && src) { v.src = src; v.hidden = false }
+    if (v && src) {
+      const loc = imageLocale(src)
+      if (loc !== src) v.dataset.distant = src
+      v.src = loc; v.hidden = false
+    }
   })
   affiche('chaussettes')
   requestAnimationFrame(() => seg.classList.add('pret'))   // pas d'animation du pouce au chargement
