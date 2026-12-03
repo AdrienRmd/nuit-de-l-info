@@ -7,7 +7,7 @@
 
 ## À faire
 - [x] **Audit code complet** — lecture de tout `vitrine/src/**` + `site/{api,lib}/*.php` + `js` porté : bugs, doublons, trous (validation, XSS, fuites), dette. Écrire `~/rapports/<ts>_claude_audit-code.md` puis ajouter les correctifs trouvés comme nouvelles cases SOUPESSEMENT.
-- [ ] **Méta og: + og-image** — balises og:title/description/image sur les 6 pages (config.js → plugin rendu), og-image générée en code (SVG/canvas → PNG data-URI ou /assets, 1200×630, palette charte, zéro ressource externe).
+- [x] **Méta og: + og-image** — balises og:title/description/image sur les 6 pages (config.js → plugin rendu), og-image générée en code (SVG/canvas → PNG data-URI ou /assets, 1200×630, palette charte, zéro ressource externe).
 - [ ] **Robots de partage → HTML, pas cli.php** — `site/.htaccess` sert cli.php à tout client sans `text/html` dans Accept : facebookexternalhit, Twitterbot, Discordbot (Accept `*/*`) reçoivent le texte ASCII → og: invisibles. Exclure ces UA (`facebookexternalhit|Twitterbot|Discordbot|Slackbot|LinkedInBot|WhatsApp|TelegramBot`) des 2 RewriteCond ; vérif `curl -A Discordbot -H 'Accept: */*'` contient `og:image`.
 - [ ] **Smoke test og dans deploy-pivot.sh** — après rsync : `og-image.png` en 200 `image/png` et `og:image` présent dans les 6 pages (`?html=1`), sinon rollback.
 - [ ] **Régénérer l'og-image après 16h39** — mettre à jour `meta.og.visuel` (nom d'équipe / mot du sujet) dans `config.js` puis `cd vitrine && npm run og && npm run build`.
