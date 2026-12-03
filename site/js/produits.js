@@ -9,24 +9,31 @@
   var signalsBox = document.getElementById("signals");
   var sw = { chaussettes: document.getElementById("sw-chaussettes"), velo: document.getElementById("sw-velo") };
   var courant = null;
+  var minuteur = null;
+  var SCORE_MAX = 20, SEUIL_TECH = 12;   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
+  var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- analyse des signaux ---------- */
   function analyse(p) {
+    // description et designedFor sont souvent identiques : ne compter le texte qu'une fois
+    var texte = p.description === p.designedFor ? (p.description || "") : (p.description || "") + " " + (p.designedFor || "");
     var s = {
-      benefices: p.benefices.length,
-      fonctionnalites: p.fonctionnalites.length,
+      benefices: (p.benefices || []).length,
+      fonctionnalites: (p.fonctionnalites || []).length,
       niveau: (p.niveau || []).join(" / "),
       poids: p.poids,
       variantes: p.nbVariantes,
-      sports: p.sports.length,
-      mots: (p.description + " " + p.designedFor).split(/\s+/).length
+      sports: (p.sports || []).length,
+      mots: texte.split(/\s+/).filter(Boolean).length
     };
-    var score = s.benefices * 2 + s.fonctionnalites * 2 + s.sports * 0.5 + s.mots / 40;
+    // les sports listés restent affichés mais ne pèsent plus : beaucoup de sports = produit polyvalent, pas expert
+    var score = s.benefices * 2 + s.fonctionnalites * 2 + s.mots / 40;
     if (/confirmé|expert|avancé/i.test(s.niveau)) score += 3;
     if (/débutant|occasionnel/i.test(s.niveau)) score -= 2;
     if (parseFloat(String(s.poids).replace(",", ".")) > 5) score += 2;
+    score = Math.max(0, Math.min(SCORE_MAX, score));
     s.score = Math.round(score * 10) / 10;
-    s.peau = score >= 8 ? "technique" : "chaleureuse";
+    s.peau = score >= SEUIL_TECH ? "technique" : "chaleureuse";
     return s;
   }
 
@@ -132,14 +139,22 @@
     if (!p) return;
     courant = id;
     var s = analyse(p);
-    // la surface se matérialise (blur + scale), pas un simple fondu (skill §12)
+    var html = s.peau === "technique" ? rendTechnique(p, s) : rendChaleureuse(p, s);
+    var classe = "wrap prod-root skin-" + (s.peau === "technique" ? "tech" : "simple");
+    function pose() {
+      root.className = classe;
+      root.innerHTML = html;
+    }
+    // premier rendu : synchrone, sans défilement ni page vide (pas de CLS) ;
+    // mouvement réduit : bascule instantanée ; sinon la surface se matérialise (blur + scale, skill §12)
     var dejaRendu = root.classList.contains("prod-root");
-    root.classList.add("morphing");
-    setTimeout(function () {
-      root.className = "wrap prod-root skin-" + (s.peau === "technique" ? "tech" : "simple");
-      root.innerHTML = s.peau === "technique" ? rendTechnique(p, s) : rendChaleureuse(p, s);
-      if (!dejaRendu) root.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 300);
+    if (minuteur) { clearTimeout(minuteur); minuteur = null; }   // interruptible : le dernier clic gagne
+    if (!dejaRendu || reduit) {
+      pose();
+    } else {
+      root.classList.add("morphing");
+      minuteur = setTimeout(function () { minuteur = null; pose(); }, 300);
+    }
     // boutons
     Object.keys(sw).forEach(function (k) {
       var actif = k === id;

@@ -7,6 +7,8 @@
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- révélations ---------- */
+  // signale au CSS que le moteur tourne : désarme le filet de sécurité .reveal (style.css)
+  document.documentElement.classList.add("js", "reveal-ok");
   var els = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
   function clearDelay(e) { setTimeout(function () { e.style.transitionDelay = ""; }, 700); }
   function show(e) { e.classList.add("in"); clearDelay(e); }
