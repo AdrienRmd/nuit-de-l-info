@@ -15,7 +15,7 @@ const BANC = ICI + '.banc', APA = BANC + '/apache'
 const PORT = 8096, BASE = `http://127.0.0.1:${PORT}/ndi2026/`
 const ADMIN = { username: 'csp', password: 'banc-csp-local' }
 const PAGES = ['index.html', 'a-propos.html', 'boutique.html', 'connexion.html', 'espace.html',
-  'jeu.html', 'jury.html', 'mentions-legales.html', 'quiz.html', 'traversee.html', 'cyber.html', 'stats.html', 'admin/']
+  'jeu.html', 'jury.html', 'mentions-legales.html', 'quiz.html', 'traversee.html', 'cyber.html', 'stats.html', 'interdite.html', 'admin/']
 
 // 1. banc : dist + backend copiés ; admin/.htaccess pointe sur un htpasswd de test
 execFileSync(ICI + 'banc.sh', ['--preparer'], { stdio: 'inherit' })
