@@ -6,9 +6,13 @@
    roller) : prix public, Avantages · Caractéristiques · Utilisation et
    entretien · Avis clients, guide propre à chaque fiche, produits similaires
    (2 liens internes, clic = changement de fiche), lien profond ?p=<id>, EN.
+   + 5 produits UNIQUES : 5 visionneuses 3D distinctes (gabarit, empreinte
+   géométrique, capture), bascule ×4 → 5 prix corrects FR/EN (initial barré,
+   remise, prix à l'unité, relevé daté) même avec un JSON servi sans prix.
    Usage : npm run build && node test-cameleon.mjs (vite preview :8092, ou PORT=…). */
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 const PORT = Number(process.env.PORT) || 8092, BASE = `http://127.0.0.1:${PORT}/`
 const SHOTS = new URL('../shots-pivot/', import.meta.url).pathname
 const srv = spawn(new URL('./node_modules/.bin/vite', import.meta.url).pathname, ['preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { stdio: 'ignore' })
@@ -106,16 +110,85 @@ try {
     verif(erreurs.length === 0, `${nom} : 0 erreur JS (${erreurs.join(' | ')})`)
     await p.close()
   }
-  // lien profond ?p=roller : la fiche roller s'ouvre directement, photo seule (pas de 3D)
+  // lien profond ?p=roller : la fiche roller s'ouvre directement (photo en poster, 3D par-dessus si WebGL)
   {
     const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
     await p.goto(BASE + 'boutique.html?p=roller', { waitUntil: 'networkidle' }); await p.waitForTimeout(500)
     verif(await p.locator('#sw-roller').getAttribute('aria-pressed') === 'true' && /Swerve/.test(await p.locator('.prod-titre').innerText()), 'lien profond ?p=roller → fiche roller')
-    verif(await p.locator('#produit-root .vue3d').count() === 0 && await p.locator('#produit-root .prod-media img').count() === 1, 'roller : photo seule (pas de modèle 3D)')
+    verif(await p.locator('#produit-root .prod-media img').count() === 1, 'roller : photo présente (poster / repli de la 3D)')
     await p.screenshot({ path: `${SHOTS}cameleon-canevas-roller.png` })
     await p.close()
   }
   await browser.close()
+
+  /* ---------- 5 produits UNIQUES : 5 visionneuses 3D distinctes + prix qui suit la bascule ----------
+     WebGL logiciel (swiftshader) ; JSON servi simulé « ancien » (chaussettes + vélo SANS prix ni
+     caractéristiques, comme la prod du 03/12) : les 5 fiches doivent quand même afficher LEUR prix. */
+  const gl = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
+  const PRIX = {
+    fr: { chaussettes: ['3,99 €', null, null, '1,33 €'], rs500: ['7,99 €', null, null, '2,67 €'], velo: ['1 149,99 €', '1 349,99 €', '−15 %', null], grlvl: ['749,99 €', null, null, null], roller: ['69,99 €', '99,99 €', '−30 %', null] },
+    en: { chaussettes: ['€3.99', null, null, '€1.33'], rs500: ['€7.99', null, null, '€2.67'], velo: ['€1,149.99', '€1,349.99', '−15%', null], grlvl: ['€749.99', null, null, null], roller: ['€69.99', '€99.99', '−30%', null] }
+  }
+  const MODELES = { chaussettes: 'chaussette-rs100', rs500: 'chaussette-rs500', velo: 'velo-apex', grlvl: 'velo-discover', roller: 'roller-swerve' }
+  const norm = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').trim()
+  for (const reduit of [true, false]) {
+    const ctx = await gl.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: reduit ? 'reduce' : 'no-preference', serviceWorkers: 'block' })
+    const p = await ctx.newPage()
+    const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message))
+    const ancien = JSON.parse(readFileSync(new URL('../site/data/produits.json', import.meta.url), 'utf8'))
+      .filter((x) => ['chaussettes', 'velo'].includes(x.id)).map(({ prix, caracteristiques, pastilles, ...x }) => x)
+    await p.route('**/data/produits.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(ancien) }))
+    await p.goto(BASE + 'boutique.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(400)
+    const mode = reduit ? 'reduced-motion' : 'animé'
+    const vues = {}, textes = {}
+    for (const id of Object.keys(MODELES)) {   // chaussettes → rs500 → velo → grlvl → roller : 4 bascules
+      if (id !== 'chaussettes') await p.locator('#sw-' + id).click()
+      await p.waitForTimeout(reduit ? 150 : 450)
+      await p.locator('#produit-root .prod-media').scrollIntoViewIfNeeded()
+      const pret = await p.waitForSelector('#produit-root .vue3d-pret', { timeout: 10000 }).then(() => true, () => false)
+      const v = await p.evaluate(() => { const c = document.querySelector('#produit-root .vue3d'); return c && { modele: c.dataset.modele, empreinte: c.dataset.empreinte, teinte: c.dataset.teinte } })
+      verif(pret && v && v.modele === MODELES[id], `${mode} ${id} : visionneuse 3D ${v && v.modele} (${v && v.empreinte}, teinte #${v && v.teinte})`)
+      if (v) vues[id] = { ...v, image: (await p.locator('#produit-root .vue3d').screenshot()).toString('base64') }
+      textes[id] = await p.evaluate(() => ['.prod-titre', '#c-avantages', '#c-caracteristiques', '#c-usage', '.prod-media img'].map((s) => {
+        const e = document.querySelector('#produit-root ' + s); return e ? (e.alt ?? e.textContent).trim() : '' }))
+      if (reduit) await p.locator('#produit-root .vue3d').screenshot({ path: `${SHOTS}unique-3d-${id}.png` })
+      for (const langue of ['fr', 'en']) {
+        if (langue === 'en') { await p.evaluate(() => document.querySelector('[data-langue-choix="en"]')?.click()); await p.waitForTimeout(250) }
+        const [val, init, rem, unit] = PRIX[langue][id]
+        const lu = await p.evaluate(() => {
+          const q = (s) => document.querySelector('#produit-root ' + s)?.textContent || null
+          return { val: q('.prix-actuel'), init: document.querySelector('#produit-root .prix-initial')?.lastChild?.textContent || null, rem: q('.prix-remise'), unit: q('.prix-unite'), releve: q('.prix-releve') }
+        })
+        const ok = norm(lu.val) === val && norm(lu.init) === (init || '') && norm(lu.rem) === (rem || '') && (unit ? norm(lu.unit).includes(unit) : !lu.unit) &&
+          (langue === 'fr' ? /relevé le 3 décembre 2026/ : /checked on 3 December 2026/).test(norm(lu.releve))
+        verif(ok, `${mode} ${langue.toUpperCase()} ${id} : prix ${norm(lu.val)}${lu.init ? ' (au lieu de ' + norm(lu.init) + ' ' + norm(lu.rem) + ')' : ''}${lu.unit ? ' · ' + norm(lu.unit) : ''} · ${norm(lu.releve)}`)
+        if (langue === 'en') { await p.evaluate(() => document.querySelector('[data-langue-choix="fr"]')?.click()); await p.waitForTimeout(250) }
+      }
+      // le modèle EN est bien re-monté sur la même fiche après l'aller-retour de langue
+    }
+    const ids = Object.keys(vues)
+    const distincts = (k) => new Set(ids.map((i) => vues[i][k])).size
+    verif(ids.length === 5 && distincts('modele') === 5, `${mode} : 5 gabarits 3D distincts (${ids.map((i) => vues[i].modele).join(', ')})`)
+    verif(ids.length === 5 && distincts('empreinte') === 5, `${mode} : 5 empreintes géométriques distinctes (${ids.map((i) => vues[i].empreinte).join(' · ')})`)
+    verif(ids.length === 5 && distincts('image') === 5, `${mode} : 5 rendus visuellement différents (captures deux à deux ≠)`)
+    for (const [k, lib] of [[0, 'titres'], [1, 'avantages'], [2, 'caractéristiques'], [3, 'utilisation/entretien'], [4, 'textes alternatifs photo']]) {
+      verif(new Set(Object.values(textes).map((x) => x[k])).size === 5 && Object.values(textes).every((x) => x[k]), `${mode} : 5 fiches aux ${lib} propres`)
+    }
+    // la recoloration reste PAR produit : RS 100 (4 coloris) recolorée, puis retour → coloris par défaut de la fiche
+    await p.locator('#sw-chaussettes').click(); await p.waitForTimeout(reduit ? 150 : 450)
+    await p.waitForSelector('#produit-root .vue3d-pret', { timeout: 10000 }).catch(() => {})
+    const t0 = await p.evaluate(() => document.querySelector('#produit-root .vue3d')?.dataset.teinte)
+    await p.locator('#produit-root .pastille').nth(1).click(); await p.waitForTimeout(300)
+    const t1 = await p.evaluate(() => document.querySelector('#produit-root .vue3d')?.dataset.teinte)
+    await p.locator('#sw-rs500').click(); await p.waitForTimeout(reduit ? 150 : 450)
+    await p.waitForSelector('#produit-root .vue3d-pret', { timeout: 10000 }).catch(() => {})
+    const t2 = await p.evaluate(() => document.querySelector('#produit-root .vue3d')?.dataset.teinte)
+    verif(t0 && t1 && t0 !== t1 && t2 === vues.rs500.teinte, `${mode} : caméléon par produit (RS 100 #${t0} → #${t1}, RS 500 garde #${t2})`)
+    verif(await p.locator('canvas.vue3d-canvas').count() === 1, `${mode} : un seul canvas WebGL dans la page`)
+    verif(erreurs.length === 0, `${mode} : 0 erreur JS (${erreurs.join(' | ')})`)
+    await ctx.close()
+  }
+  await gl.close()
 } catch (e) { ko++; console.log('KO exception', e.message) } finally { srv.kill() }
 console.log(ko ? `${ko} KO / ${ok} OK` : `${ok} tests OK`)
 process.exit(ko ? 1 : 0)
