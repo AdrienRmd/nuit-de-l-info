@@ -255,7 +255,7 @@ function velo(P) {
   return { objet: g, lacet: -0.55, tangage: 0.16, cadrage: 0.78 }
 }
 
-const MODELES = { chaussettes: chaussette, velo }
+const MODELES = { chaussettes: chaussette, velo, rs500: chaussette, grlvl: velo }   // même gabarit par famille ; roller : photo seule
 
 /* ---------- vue ---------- */
 export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = () => {}, surEchec = () => {} } = {}) {
