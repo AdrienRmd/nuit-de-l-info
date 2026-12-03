@@ -15,6 +15,7 @@ rm -rf .banc
 mkdir -p "$B" .banc/tmp
 cp -r dist/. "$B/"
 cp -r ../site/api ../site/lib ../site/admin ../site/cli.php ../site/.htaccess "$B/"
+mkdir -p "$B/css" && cp ../site/css/style.css "$B/css/"   # comme deploy-pivot.sh : l'admin en dépend
 cp -r ../site/data "$B/data"
 rm -rf "$B/data/.bak" "$B/data/.joueurs.json"
 echo '{}' > "$B/data/.ratelimit.json"
