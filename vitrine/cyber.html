@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.cyber.titreOnglet}}</title>
+  <meta name="description" content="Cyber Escape : trois énigmes de cybersécurité (mot de passe, hameçonnage, code d'alarme), vérifiées dans votre navigateur. Défi Aman Technologies, Nuit de l'Info 2026.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/cyber.css">
+</head>
+<body data-page="cyber">
+<!--aube:entete:cyber-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.cyber.kicker">{{pages.cyber.kicker}}</span></p>
+      <h1 class="tete-titre" data-t="pages.cyber.titre">{{pages.cyber.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.cyber.chapo">{{pages.cyber.chapo}}</p>
+      <div class="tete-actions">
+        <dl class="cy-etat" data-t-aria="pages.cyber.etat.libelle" aria-label="{{pages.cyber.etat.libelle}}">
+          <div><dt data-t="pages.cyber.etat.enigmes">{{pages.cyber.etat.enigmes}}</dt><dd><b id="cy-resolues">0</b>/3</dd></div>
+          <div><dt data-t="pages.cyber.etat.indices">{{pages.cyber.etat.indices}}</dt><dd><b id="cy-indices">0</b></dd></div>
+        </dl>
+        <button class="btn btn--trait btn--petit" id="cy-reset" type="button" data-t="pages.cyber.reinitialiser">{{pages.cyber.reinitialiser}}</button>
+      </div>
+      <div class="cy-piste" aria-hidden="true"><span class="cy-piste-barre" id="cy-piste"></span></div>
+    </div>
+  </header>
+
+  <section class="cy-salle sombre" data-ton="sombre" data-fond="sombre" aria-labelledby="cy-salle-titre">
+    <div class="cadre">
+      <h2 class="kicker cy-salle-titre" id="cy-salle-titre" data-t="pages.cyber.listeTitre">{{pages.cyber.listeTitre}}</h2>
+
+      <ol class="cy-enigmes">
+        <!-- ===== 01 · mot de passe ===== -->
+        <li class="cy-enigme" id="cy-e1" data-enigme="e1" data-etat="ouverte" aria-labelledby="cy-e1-titre">
+          <div class="cy-tete">
+            <p class="cy-num" aria-hidden="true">{{pages.cyber.e1.num}}</p>
+            <div class="cy-tete-txt">
+              <p class="cy-cat" data-t="pages.cyber.e1.cat">{{pages.cyber.e1.cat}}</p>
+              <h3 class="cy-titre" id="cy-e1-titre" data-t="pages.cyber.e1.titre">{{pages.cyber.e1.titre}}</h3>
+            </div>
+            <p class="cy-statut" id="cy-e1-statut"></p>
+          </div>
+          <div class="cy-corps">
+            <p class="cy-verrou" data-t="pages.cyber.verrouTexte">{{pages.cyber.verrouTexte}}</p>
+            <div class="cy-contenu">
+              <p class="cy-recit" data-t="pages.cyber.e1.recit">{{pages.cyber.e1.recit}}</p>
+              <p class="cy-question" id="cy-e1-question" data-t="pages.cyber.e1.question">{{pages.cyber.e1.question}}</p>
+              <div class="cy-mdp" id="cy-e1-options" role="group" aria-labelledby="cy-e1-question">
+                <!--aube:mdp-->
+              </div>
+              <div class="cy-actions">
+                <button class="btn btn--trait-clair btn--petit" id="cy-e1-indice" type="button">{{pages.cyber.indice}}</button>
+              </div>
+              <p class="cy-retour" id="cy-e1-retour" role="status" aria-live="polite"></p>
+              <ol class="cy-indices" id="cy-e1-indices"></ol>
+              <div class="cy-expl" id="cy-e1-expl" hidden></div>
+            </div>
+          </div>
+        </li>
+
+        <!-- ===== 02 · hameçonnage ===== -->
+        <li class="cy-enigme" id="cy-e2" data-enigme="e2" data-etat="verrouillee" aria-labelledby="cy-e2-titre">
+          <div class="cy-tete">
+            <p class="cy-num" aria-hidden="true">{{pages.cyber.e2.num}}</p>
+            <div class="cy-tete-txt">
+              <p class="cy-cat" data-t="pages.cyber.e2.cat">{{pages.cyber.e2.cat}}</p>
+              <h3 class="cy-titre" id="cy-e2-titre" data-t="pages.cyber.e2.titre">{{pages.cyber.e2.titre}}</h3>
+            </div>
+            <p class="cy-statut" id="cy-e2-statut"></p>
+          </div>
+          <div class="cy-corps">
+            <p class="cy-verrou" data-t="pages.cyber.verrouTexte">{{pages.cyber.verrouTexte}}</p>
+            <div class="cy-contenu">
+              <p class="cy-recit" data-t="pages.cyber.e2.recit">{{pages.cyber.e2.recit}}</p>
+              <figure class="cy-mail" data-t-aria="pages.cyber.e2.mail.libelle" aria-label="{{pages.cyber.e2.mail.libelle}}">
+                <dl class="cy-mail-tete">
+                  <div><dt data-t="pages.cyber.e2.mail.de">{{pages.cyber.e2.mail.de}}</dt><dd data-t="pages.cyber.e2.mail.deValeur">{{pages.cyber.e2.mail.deValeur}}</dd></div>
+                  <div><dt data-t="pages.cyber.e2.mail.a">{{pages.cyber.e2.mail.a}}</dt><dd data-t="pages.cyber.e2.mail.aValeur">{{pages.cyber.e2.mail.aValeur}}</dd></div>
+                  <div><dt data-t="pages.cyber.e2.mail.objet">{{pages.cyber.e2.mail.objet}}</dt><dd class="cy-mail-objet" data-t="pages.cyber.e2.mail.objetValeur">{{pages.cyber.e2.mail.objetValeur}}</dd></div>
+                </dl>
+                <div class="cy-mail-corps">
+                  <p data-t="pages.cyber.e2.mail.corps">{{pages.cyber.e2.mail.corps}}</p>
+                  <p><button class="cy-mail-btn" id="cy-mail-btn" type="button" aria-describedby="cy-mail-barre" data-t="pages.cyber.e2.mail.bouton">{{pages.cyber.e2.mail.bouton}}</button></p>
+                  <p class="cy-mail-sign" data-t="pages.cyber.e2.mail.signature">{{pages.cyber.e2.mail.signature}}</p>
+                </div>
+                <p class="cy-mail-barre" id="cy-mail-barre" aria-live="polite"><span class="cy-mail-barre-lib" id="cy-mail-barre-lib" data-t="pages.cyber.e2.mail.barreVide">{{pages.cyber.e2.mail.barreVide}}</span> <span class="cy-mail-url" id="cy-mail-url"></span></p>
+              </figure>
+              <p class="cy-question" data-t="pages.cyber.e2.question">{{pages.cyber.e2.question}}</p>
+              <form class="cy-reponse" id="cy-e2-form" novalidate>
+                <label class="sr" for="cy-e2-champ" data-t="pages.cyber.repondre">{{pages.cyber.repondre}}</label>
+                <input class="cy-champ" id="cy-e2-champ" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{{pages.cyber.e2.placeholder}}">
+                <button class="btn btn--clair" id="cy-e2-valider" type="submit">{{pages.cyber.valider}}</button>
+                <button class="btn btn--trait-clair btn--petit" id="cy-e2-indice" type="button">{{pages.cyber.indice}}</button>
+              </form>
+              <p class="cy-retour" id="cy-e2-retour" role="status" aria-live="polite"></p>
+              <ol class="cy-indices" id="cy-e2-indices"></ol>
+              <div class="cy-expl" id="cy-e2-expl" hidden></div>
+            </div>
+          </div>
+        </li>
+
+        <!-- ===== 03 · code d'alarme ===== -->
+        <li class="cy-enigme" id="cy-e3" data-enigme="e3" data-etat="verrouillee" aria-labelledby="cy-e3-titre">
+          <div class="cy-tete">
+            <p class="cy-num" aria-hidden="true">{{pages.cyber.e3.num}}</p>
+            <div class="cy-tete-txt">
+              <p class="cy-cat" data-t="pages.cyber.e3.cat">{{pages.cyber.e3.cat}}</p>
+              <h3 class="cy-titre" id="cy-e3-titre" data-t="pages.cyber.e3.titre">{{pages.cyber.e3.titre}}</h3>
+            </div>
+            <p class="cy-statut" id="cy-e3-statut"></p>
+          </div>
+          <div class="cy-corps">
+            <p class="cy-verrou" data-t="pages.cyber.verrouTexte">{{pages.cyber.verrouTexte}}</p>
+            <div class="cy-contenu">
+              <p class="cy-recit" data-t="pages.cyber.e3.recit">{{pages.cyber.e3.recit}}</p>
+              <div class="cy-alarme">
+                <div class="cy-boitier" id="cy-boitier">
+                  <output class="cy-ecran" id="cy-ecran" for="cy-e3-champ" aria-hidden="true">····</output>
+                  <div class="cy-clavier" id="cy-clavier" role="group" data-t-aria="pages.cyber.e3.clavier" aria-label="{{pages.cyber.e3.clavier}}"></div>
+                </div>
+                <p class="cy-postit" data-t="pages.cyber.e3.postit">{{pages.cyber.e3.postit}}</p>
+              </div>
+              <p class="cy-question" data-t="pages.cyber.e3.question">{{pages.cyber.e3.question}}</p>
+              <form class="cy-reponse" id="cy-e3-form" novalidate>
+                <label class="sr" for="cy-e3-champ" data-t="pages.cyber.repondre">{{pages.cyber.repondre}}</label>
+                <input class="cy-champ cy-champ--code" id="cy-e3-champ" type="text" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="····">
+                <button class="btn btn--clair" id="cy-e3-valider" type="submit">{{pages.cyber.valider}}</button>
+                <button class="btn btn--trait-clair btn--petit" id="cy-e3-indice" type="button">{{pages.cyber.indice}}</button>
+              </form>
+              <p class="cy-retour" id="cy-e3-retour" role="status" aria-live="polite"></p>
+              <ol class="cy-indices" id="cy-e3-indices"></ol>
+              <div class="cy-expl" id="cy-e3-expl" hidden></div>
+            </div>
+          </div>
+        </li>
+      </ol>
+
+      <div class="cy-fin" id="cy-fin" hidden tabindex="-1" aria-labelledby="cy-fin-titre">
+        <p class="kicker" data-t="pages.cyber.fin.kicker">{{pages.cyber.fin.kicker}}</p>
+        <h2 class="cy-fin-titre" id="cy-fin-titre" data-t="pages.cyber.fin.titre">{{pages.cyber.fin.titre}}</h2>
+        <p class="cy-fin-texte" data-t="pages.cyber.fin.texte">{{pages.cyber.fin.texte}}</p>
+        <p class="cy-fin-bilan" id="cy-bilan"></p>
+        <p class="cy-fin-actions">
+          <a class="btn btn--clair" href="./jeu.html" data-t="pages.cyber.fin.versJeu">{{pages.cyber.fin.versJeu}}</a>
+          <a class="btn btn--trait-clair" href="./quiz.html" data-t="pages.cyber.fin.versQuiz">{{pages.cyber.fin.versQuiz}}</a>
+        </p>
+      </div>
+
+      <p class="note cy-regles" data-t="pages.cyber.regles">{{pages.cyber.regles}}</p>
+    </div>
+  </section>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/cyber.js"></script>
+</body>
+</html>
