@@ -23,6 +23,9 @@
 - [ ] **Banc de test local versionné** — script `vitrine/banc.sh` (dist + backend `site/` en liens dans `vitrine/.banc/ndi2026`, `php -S 127.0.0.1:8099`, `.banc` ignoré par git) pour que `shot-pivot.mjs`/`shot-brume.mjs` tournent sans reconstitution manuelle à chaque boucle.
 - [ ] **Brancher le bouton jury sur Getlink** — une fois le mode traversée livré : activer `#jury-traversee` (`jury.html`, retirer `disabled` + la note `pages.jury.getlink.bientot`) pour lancer la simulation, même comportement que le bouton de la page dédiée.
 - [ ] **Smoke jury dans deploy-pivot.sh** — ajouter `jury.html` aux deux boucles de pages (200 + `og:image`) et vérifier que les commandes affichées tiennent leur promesse (`.reponses.json` → 403, POST `api/score.php` → 410).
+- [ ] **Smoke Getlink dans deploy-pivot.sh** — après rsync : `sw.js` en 200 `javascript` contenant `const VERSION = '<12 hex>'` (version ≠ celle du backup = cache bien renouvelé) et `traversee.html` en 200 + `og:image` ; sinon rollback. Test complet local : `node vitrine/test-traversee.mjs` (banc 8099).
+- [ ] **Traversée lisible au curl (ticket backend site/)** — ajouter `traversee` (et `jury`) à la RewriteRule de `site/.htaccess` + un rendu texte dans `cli.php` (5 événements, ce qui marche hors ligne) ; aujourd'hui curl reçoit le HTML brut de ces deux pages.
+- [ ] **Anglais étendu aux libellés JS** — pendant « Contrôle britannique », les textes posés par JS (quiz : Suivant/verdicts ; jeu : messages `pages.jeu.msg`) restent en français : ajouter leurs clés à `CONFIG.i18n.en` et les lire via `texte()` de `lib/traversee.js` (écoute `aube:langue`).
 
 ## Réservé humain (bloquant, ne PAS faire)
 - Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)

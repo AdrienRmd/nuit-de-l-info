@@ -145,7 +145,8 @@ export const CONFIG = {
       edition: 'Nuit de l\'Info 2026 · 16h39 → 08h01',
       depot: { libelle: 'Code source', href: 'https://github.com/AdrienRmd/nuit-de-l-info' },
       mentions: { libelle: 'Mentions légales', href: './mentions-legales.html' },
-      jury: { libelle: 'Espace jury', href: './jury.html' }
+      jury: { libelle: 'Espace jury', href: './jury.html' },
+      traversee: { libelle: 'Mode traversée', href: './traversee.html' }
     }
   },
 
@@ -293,6 +294,32 @@ export const CONFIG = {
         lien: 'Tester sur l\'escape game'
       }
     },
+    traversee: {
+      titreOnglet: 'Mode traversée · AUBE',
+      kicker: 'Défi Getlink · Traversée sous la Manche',
+      titre: 'Le réseau tombe. Le site continue.',
+      chapo: 'Lancez la traversée : le réseau est coupé pour de faux pendant 90 secondes, et cinq événements du tunnel arrivent l\'un après l\'autre. Naviguez pendant ce temps, tout reste lisible.',
+      lancer: 'Mode traversée',
+      arreter: 'Arrêter la traversée',
+      etatKicker: 'Cet appareil',
+      etat: {
+        sw: 'Copie hors ligne', swOk: 'Prête', swAttente: 'En préparation', swNon: 'Indisponible ici',
+        reseau: 'Réseau', enLigne: 'En ligne', horsLigne: 'Hors ligne', simule: 'Coupé, simulation',
+        mode: 'Traversée', inactive: 'Pas commencée', enCours: 'En cours', version: 'Version du cache'
+      },
+      etapesKicker: 'Le trajet',
+      etapesTitre: 'Cinq événements, dans l\'ordre du trajet.',
+      etapesTexte: 'Touchez un événement pour y aller directement.',
+      horsLigneKicker: 'Sans réseau',
+      horsLigneTitre: 'Ce qui marche toujours.',
+      horsLigne: [
+        'Toutes les pages et leurs polices, depuis la copie gardée dans le navigateur.',
+        'Le quiz en entier, explications comprises.',
+        'L\'escape game : vos réponses sont gardées et partent au retour du réseau.',
+        'La page caméléon et ses données produits.'
+      ],
+      note: 'La simulation coupe le réseau dans ce navigateur seulement. L\'administration et l\'API ne sont jamais mises en cache.'
+    },
     mentions: {
       titreOnglet: 'Mentions légales · AUBE',
       kicker: 'Mentions légales',
@@ -305,6 +332,107 @@ export const CONFIG = {
         { titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
         { titre: 'Transparence', texte: 'Le socle technique a été préparé avant la nuit avec l\'aide d\'assistants IA. Le sujet, les contenus et les choix de la nuit sont ceux de l\'équipe.' }
       ]
+    }
+  },
+
+  /* ============================================================
+     TRAVERSÉE — moteur du mode « Traversée sous la Manche » (Getlink),
+     src/lib/traversee.js. Le temps fait foi : l'état se déduit des
+     secondes écoulées depuis le départ, donc il suit la navigation.
+     a = seconde d'arrivée de l'événement ; duree = fin de la coupure.
+     ============================================================ */
+  traversee: {
+    duree: 90,
+    evenements: [
+      { cle: 'remous', a: 5, titre: 'Remous sous la Manche', texte: 'L\'écran tremble un instant. Rien n\'est perdu.' },
+      { cle: 'tunnel', a: 18, titre: 'Passage dans le tunnel', texte: 'L\'interface passe en sombre jusqu\'à l\'arrivée.' },
+      { cle: 'anglais', a: 34, titre: 'Contrôle britannique', texte: 'L\'interface passe en anglais.' },
+      { cle: 'francais', a: 50, titre: 'Retour côté français', texte: 'Retour au français.' },
+      { cle: 'famille', a: 62, titre: 'Pause en famille', texte: 'Un quiz de deux minutes, jouable sans réseau.', lien: 'Lancer le quiz', href: './quiz.html' }
+    ],
+    bandeau: {
+      etiquette: 'État de la traversée',
+      titre: 'Traversée',
+      coupe: 'Réseau coupé, simulation',
+      depart: 'Départ. Le réseau est coupé, le site continue depuis la copie locale.',
+      arrivee: 'Arrivée. Le réseau est rétabli.',
+      quitter: 'Quitter',
+      horsLigne: 'Hors ligne',
+      horsLigneTexte: 'Le site continue depuis la copie locale.',
+      retour: 'Réseau rétabli.'
+    }
+  },
+
+  /* Anglais (événement « Contrôle britannique ») : mêmes chemins que
+     ci-dessus ; une clé absente reste en français. */
+  i18n: {
+    en: {
+      site: {
+        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }],
+        statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
+        pied: {
+          signature: 'Made in Calais, IUT du Littoral Côte d\'Opale.',
+          edition: 'Nuit de l\'Info 2026 · 4:39 pm → 8:01 am',
+          depot: { libelle: 'Source code' },
+          mentions: { libelle: 'Legal notice' },
+          jury: { libelle: 'For the judges' },
+          traversee: { libelle: 'Crossing mode' }
+        }
+      },
+      pages: {
+        traversee: {
+          titreOnglet: 'Crossing mode · AUBE',
+          kicker: 'Getlink challenge · Under the Channel',
+          titre: 'The network drops. The site carries on.',
+          chapo: 'Start the crossing: the network is cut, on purpose, for 90 seconds, and five tunnel events arrive one after another. Keep browsing meanwhile, everything stays readable.',
+          lancer: 'Crossing mode',
+          arreter: 'Stop the crossing',
+          etatKicker: 'This device',
+          etat: {
+            sw: 'Offline copy', swOk: 'Ready', swAttente: 'Getting ready', swNon: 'Not available here',
+            reseau: 'Network', enLigne: 'Online', horsLigne: 'Offline', simule: 'Cut, simulated',
+            mode: 'Crossing', inactive: 'Not started', enCours: 'Under way', version: 'Cache version'
+          },
+          etapesKicker: 'The journey',
+          etapesTitre: 'Five events, in journey order.',
+          etapesTexte: 'Tap an event to jump straight to it.',
+          horsLigneKicker: 'No network',
+          horsLigneTitre: 'What still works.',
+          horsLigne: [
+            'Every page and its fonts, from the copy kept in the browser.',
+            'The whole quiz, explanations included.',
+            'The escape game: your answers are kept and sent once the network is back.',
+            'The chameleon page and its product data.'
+          ],
+          note: 'The simulation cuts the network in this browser only. The admin area and the API are never cached.'
+        },
+        jeu: { kicker: 'Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: '11:41 pm. The charity\'s server is down. Six locks. You have the night.' },
+        quiz: { kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.' },
+        boutique: { kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.' },
+        equipe: { kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
+        jury: { kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.' },
+        mentions: { kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.' }
+      },
+      traversee: {
+        evenements: [
+          { titre: 'Choppy waters under the Channel', texte: 'The screen shakes for a moment. Nothing is lost.' },
+          { titre: 'Into the tunnel', texte: 'The interface goes dark until arrival.' },
+          { titre: 'British border control', texte: 'The interface switches to English.' },
+          { titre: 'Back on the French side', texte: 'Back to French.' },
+          { titre: 'Family break', texte: 'A two-minute quiz that works without a network.', lien: 'Start the quiz' }
+        ],
+        bandeau: {
+          etiquette: 'Crossing status',
+          titre: 'Crossing',
+          coupe: 'Network cut, simulated',
+          depart: 'Departure. The network is cut, the site carries on from the local copy.',
+          arrivee: 'Arrival. The network is back.',
+          quitter: 'Leave',
+          horsLigne: 'Offline',
+          horsLigneTexte: 'The site carries on from the local copy.',
+          retour: 'Network is back.'
+        }
+      }
     }
   },
 

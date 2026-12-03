@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.traversee.titreOnglet}}</title>
+  <meta name="description" content="Mode traversée AUBE : le site reste utilisable sans réseau, défi Getlink de la Nuit de l'Info 2026.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/traversee-page.css">
+</head>
+<body data-page="traversee">
+<!--aube:entete:traversee-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.traversee.kicker">{{pages.traversee.kicker}}</span></p>
+      <h1 class="tete-titre" data-t="pages.traversee.titre">{{pages.traversee.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.traversee.chapo">{{pages.traversee.chapo}}</p>
+      <div class="tete-actions">
+        <button type="button" class="btn" id="traversee-bouton" data-traversee aria-pressed="false">{{pages.traversee.lancer}}</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="bloc cadre" aria-labelledby="trv-etat-k">
+    <div class="trv-grille">
+      <p class="kicker" id="trv-etat-k" data-t="pages.traversee.etatKicker">{{pages.traversee.etatKicker}}</p>
+      <dl class="trv-etat">
+        <div class="trv-etat-l">
+          <dt data-t="pages.traversee.etat.sw">{{pages.traversee.etat.sw}}</dt>
+          <dd><span class="trv-pastille" data-etat-sw-p></span><span data-etat-sw>{{pages.traversee.etat.swAttente}}</span></dd>
+        </div>
+        <div class="trv-etat-l">
+          <dt data-t="pages.traversee.etat.reseau">{{pages.traversee.etat.reseau}}</dt>
+          <dd><span class="trv-pastille" data-etat-reseau-p></span><span data-etat-reseau>{{pages.traversee.etat.enLigne}}</span></dd>
+        </div>
+        <div class="trv-etat-l">
+          <dt data-t="pages.traversee.etat.mode">{{pages.traversee.etat.mode}}</dt>
+          <dd><span class="trv-pastille" data-etat-mode-p></span><span data-etat-mode>{{pages.traversee.etat.inactive}}</span></dd>
+        </div>
+        <div class="trv-etat-l" data-etat-version-l hidden>
+          <dt data-t="pages.traversee.etat.version">{{pages.traversee.etat.version}}</dt>
+          <dd><code class="trv-version" data-etat-version></code></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bloc cadre" aria-labelledby="trv-etapes-t">
+    <div class="bloc-tete">
+      <p class="kicker" data-t="pages.traversee.etapesKicker">{{pages.traversee.etapesKicker}}</p>
+      <h2 class="bloc-titre" id="trv-etapes-t" data-t="pages.traversee.etapesTitre">{{pages.traversee.etapesTitre}}</h2>
+      <p class="bloc-texte" data-t="pages.traversee.etapesTexte">{{pages.traversee.etapesTexte}}</p>
+    </div>
+    <ol class="trv-etapes">
+    <!--aube:etapes-->
+    </ol>
+  </section>
+
+  <section class="bloc cadre" aria-labelledby="trv-hl-t">
+    <div class="bloc-tete">
+      <p class="kicker" data-t="pages.traversee.horsLigneKicker">{{pages.traversee.horsLigneKicker}}</p>
+      <h2 class="bloc-titre" id="trv-hl-t" data-t="pages.traversee.horsLigneTitre">{{pages.traversee.horsLigneTitre}}</h2>
+    </div>
+    <ul class="trv-hl">
+    <!--aube:horsligne-->
+    </ul>
+    <p class="note trv-note" data-t="pages.traversee.note">{{pages.traversee.note}}</p>
+  </section>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/traversee.js"></script>
+</body>
+</html>

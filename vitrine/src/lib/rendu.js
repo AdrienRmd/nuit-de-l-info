@@ -9,8 +9,9 @@ const t = (s) => esc(typo(s))
 
 export function entete(cfg, cle) {
   const s = cfg.site
-  const liens = s.nav.map((l) =>
-    `<li><a href="${esc(l.href)}"${l.cle === cle ? ' aria-current="page"' : ''}>${t(l.libelle)}</a></li>`).join('')
+  // data-t : textes ré-appliqués au runtime (contenu à chaud, bascule EN de la traversée)
+  const liens = s.nav.map((l, i) =>
+    `<li><a href="${esc(l.href)}"${l.cle === cle ? ' aria-current="page"' : ''} data-t="site.nav.${i}.libelle">${t(l.libelle)}</a></li>`).join('')
   return `<header class="barre" id="barre">
   <div class="barre-in">
     <a class="barre-marque" href="${esc(s.accueil)}"${cle === 'accueil' ? ' aria-current="page"' : ''}>${t(s.marque)}</a>
@@ -30,13 +31,14 @@ export function pied(cfg) {
   <div class="pied-in">
     <p class="pied-marque">${t(cfg.site.marque)}</p>
     <div class="pied-texte">
-      <p>${t(p.signature)}</p>
-      <p class="pied-edition">${t(p.edition)}</p>
+      <p data-t="site.pied.signature">${t(p.signature)}</p>
+      <p class="pied-edition" data-t="site.pied.edition">${t(p.edition)}</p>
     </div>
     <ul class="pied-liens">
-      <li><a href="${esc(p.depot.href)}" rel="noopener">${t(p.depot.libelle)}</a></li>
-      <li><a href="${esc(p.mentions.href)}">${t(p.mentions.libelle)}</a></li>
-      ${p.jury ? `<li><a href="${esc(p.jury.href)}">${t(p.jury.libelle)}</a></li>` : ''}
+      <li><a href="${esc(p.depot.href)}" rel="noopener" data-t="site.pied.depot.libelle">${t(p.depot.libelle)}</a></li>
+      <li><a href="${esc(p.mentions.href)}" data-t="site.pied.mentions.libelle">${t(p.mentions.libelle)}</a></li>
+      ${p.jury ? `<li><a href="${esc(p.jury.href)}" data-t="site.pied.jury.libelle">${t(p.jury.libelle)}</a></li>` : ''}
+      ${p.traversee ? `<li><a href="${esc(p.traversee.href)}" data-t="site.pied.traversee.libelle">${t(p.traversee.libelle)}</a></li>` : ''}
     </ul>
   </div>
 </footer>`
@@ -54,6 +56,23 @@ export function mentions(cfg) {
       <h2>${t(m.titre)}</h2>
       <p>${t(m.texte)}${m.contact ? ` <span class="ml-contact" hidden>${t(m.contact)}<span data-equipe-contact></span></span>` : ''}</p>
     </section>`).join('\n')
+}
+
+/* Mode traversée : les 5 événements (boutons « aller à ») et ce qui marche
+   hors ligne. data-t → bascule EN au runtime (lib/traversee.js). */
+export function etapes(cfg) {
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  return (cfg.traversee.evenements || []).map((e, i) => `<li class="trv-etape">
+      <button type="button" class="trv-etape-btn" data-aller="${Number(e.a) || 0}" data-cle="${esc(e.cle)}">
+        <span class="trv-etape-temps" aria-hidden="true">${mmss(Number(e.a) || 0)}</span>
+        <span class="trv-etape-titre" data-t="traversee.evenements.${i}.titre">${t(e.titre)}</span>
+        <span class="trv-etape-texte" data-t="traversee.evenements.${i}.texte">${t(e.texte)}</span>
+      </button>
+    </li>`).join('\n')
+}
+export function horsLigne(cfg) {
+  return (cfg.pages.traversee.horsLigne || []).map((h, i) =>
+    `<li data-t="pages.traversee.horsLigne.${i}">${t(h)}</li>`).join('\n')
 }
 
 /* Remplace dans une page HTML :
@@ -101,6 +120,8 @@ function rendreFragments(html, cfg) {
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
     .replace(/<!--aube:faits-->/g, () => faits(cfg))
     .replace(/<!--aube:mentions-->/g, () => mentions(cfg))
+    .replace(/<!--aube:etapes-->/g, () => etapes(cfg))
+    .replace(/<!--aube:horsligne-->/g, () => horsLigne(cfg))
     .replace(/\{\{([a-zA-Z0-9_.]+)\}\}/g, (m, chemin) => {
       const v = lire(cfg, chemin)
       if (v == null) throw new Error(`[aube] clé de config absente : ${chemin}`)

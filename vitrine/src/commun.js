@@ -7,11 +7,13 @@
      ton clair/sombre selon la section passée dessous (matériau).
    • Révélations .revele (opacité + translation, ressort CSS),
      appui instantané au pointer-down (.est-presse).
+ • Service worker + « Mode traversée » (lib/traversee.js).
    Zéro dépendance.
    ============================================================ */
 import { CONFIG } from './config.js'
 import { typo, lire } from './lib/typo.js'
 import { monterFonds } from './lib/fond-anime.js'
+import { initTraversee } from './lib/traversee.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -53,6 +55,8 @@ export async function chargerContenu() {
   else if (page === 'accueil' && CONFIG.meta?.titre) document.title = CONFIG.meta.titre
   const desc = document.querySelector('meta[name="description"]')
   if (page === 'accueil' && desc && CONFIG.meta?.description) desc.setAttribute('content', CONFIG.meta.description)
+  // la traversée (bascule EN) ré-applique sa langue par-dessus
+  document.dispatchEvent(new Event('aube:contenu'))
 }
 
 /* ---------- compte à rebours ----------
@@ -189,6 +193,7 @@ export function initCommun() {
   initAppui()
   initNav()
   observerRevelations()
+  initTraversee()   // service worker + mode traversée (défi Getlink), toutes pages
   // filet : si un script échoue, rien ne doit rester invisible
   setTimeout(() => document.querySelectorAll('.revele:not(.dedans)').forEach((e) => e.classList.add('dedans')), 2500)
 }
