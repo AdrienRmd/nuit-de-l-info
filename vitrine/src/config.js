@@ -1,8 +1,15 @@
 /* ============================================================
    CONFIG — source unique de TOUT le contenu du vitrine.
    Souplesse : pour adapter le site au sujet national (révélation
-   03/12 16h39), on ne touche QUE ce fichier. Aucun texte en dur
-   dans les sections : tout vient d'ici.
+   03/12 16h39), on ne touche QUE ce fichier (+ data/*.json pour les
+   données métier, éditables depuis l'admin). Aucun texte en dur dans
+   les sections ni dans les pages : tout vient d'ici.
+   • Vitrine (index.html) : sections galerie → nuit ci-dessous.
+   • Pages (jeu, quiz, boutique, a-propos, mentions) : site + pages.
+   Typographie : espaces insécables avant ? ! ; : et dans « » posées
+   automatiquement (src/lib/typo.js) — écrire avec des espaces normales.
+   Correctif à chaud sans rebuild : public/content/vitrine.json ({} par
+   défaut) est fusionné par-dessus au chargement.
    ============================================================ */
 
 export const CONFIG = {
@@ -19,10 +26,10 @@ export const CONFIG = {
     kicker: 'NUIT DE L\'INFO 2026 · CALAIS',
     titre: 'On ne connaît pas encore le sujet',
     accroche: 'Mais on sait déjà qu\'on le rendra à 08h01.',
-    // action = URL (relative à /ndi2026/v2/) ou ancre '#hero-n'
+    // action = URL relative à la racine du site (/ndi2026/) ou ancre '#hero-n'
     boutons: [
-      { libelle: 'Tester le quiz', action: '../quiz.html' },
-      { libelle: 'Jouer à l\'Escape game', action: '../jeu.html' }
+      { libelle: 'Tester le quiz', action: './quiz.html' },
+      { libelle: 'Jouer à l\'escape game', action: './jeu.html' }
     ],
     nbCartes: 14,        // cartes de la courbe
     vitesseBase: 0.12,   // degrés/frame à 60 fps (0,12 → 1 tour en 50 s)
@@ -37,7 +44,7 @@ export const CONFIG = {
     lignes: 1,                 // lignes de bandeau
     coins: {
       hautGauche: '50.95° N · 1.86° E · Calais',
-      hautDroite: 'Coucher du soleil à Mulhouse : 16h39',
+      hautDroite: 'Départ national (coucher du soleil) : 16h39',
       basGauche: '2 / 5',
       basDroite: 'Lever : 08h01'
     },
@@ -48,11 +55,11 @@ export const CONFIG = {
   /* ---------- Section 3 : éditorial ----------
      Rôle après 16h39 : le problème + LE chiffre clé (compteur). */
   editorial: {
-    surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · ÉQUIPE AUBE',
+    surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · L\'ÉQUIPE',   // 16h39 : remplacer « L'ÉQUIPE » par le vrai nom
     titreLignes: ['UNE NUIT,', 'UNE ASSO,', 'UNE APPLI'],
     texte: 'À 16h39, une association nous confie un vrai problème. On a 15 h 22 pour lui rendre un outil qui marche.',
     bouton: 'Faire le quiz',
-    lienBouton: '../quiz.html',         // URL ou ancre ; vide → <button> sans action
+    lienBouton: './quiz.html',         // URL ou ancre ; vide → <button> sans action
     chiffre: { valeur: 922, suffixe: ' min', libelle: 'entre le sujet (16h39) et le figeage (08h01)' },
     nbFormes: 1,         // 1 forme pleine (V6) ; 2-3 = compositions
     photo: ''            // ex. 'content/equipe.jpg' → remplit la forme (masque organique conservé)
@@ -62,8 +69,8 @@ export const CONFIG = {
      Rôle après 16h39 : le terrain (où ça se passe, données). */
   paysage: {
     texte: 'En 2025, 6 177 étudiants ont fait pareil, dans 79 hubs.',
-    etiquette: 'HUB · IUT DU LITTORAL',
-    repere: { coordonnees: '47.75° N · 7.34° E · Mulhouse', alt: 'COUCHER 16H39 · LEVER 08H01' },
+    etiquette: 'HUB · CALAIS',
+    repere: { coordonnees: '50.95° N · 1.86° E', alt: 'NATIONAL · 16H39 → 08H01' },
     particulesDesktop: 9000,
     particulesMobile: 1800,
     brume: 0.028,  // densité exponentielle du FogExp2
@@ -79,13 +86,160 @@ export const CONFIG = {
     navLabel: 'Modules de l\'application AUBE',   // aria-label du <nav>
     // chaîne → ancre #hero-(i+1) ; objet { libelle, action } → lien direct
     navigation: [
-      // mêmes libellés et même ordre que la nav de la v1 (V8)
-      { libelle: 'L\'appli', action: '../index.html' },
-      { libelle: 'Quiz', action: '../quiz.html' },
-      { libelle: 'Caméléon', action: '../boutique.html' },
-      { libelle: 'Escape game', action: '../jeu.html' },
-      { libelle: 'L\'équipe', action: '../a-propos.html' }
+      // mêmes libellés et même ordre que la nav du haut (site.nav)
+      { libelle: 'Escape game', action: './jeu.html' },
+      { libelle: 'Quiz', action: './quiz.html' },
+      { libelle: 'Caméléon', action: './boutique.html' },
+      { libelle: 'L\'équipe', action: './a-propos.html' }
     ]
+  },
+
+  /* ============================================================
+     SITE — chrome commun à toutes les pages (barre du haut, pied).
+     Rendu AU BUILD par le plugin de vite.config.js (premier écran
+     sans JS), surchargeable au runtime par content/vitrine.json.
+     ============================================================ */
+  site: {
+    marque: 'AUBE',
+    accueil: './index.html',
+    navLabel: 'Pages du site',
+    // cle = identifiant de page (aria-current) ; mêmes libellés que nuit.navigation
+    nav: [
+      { cle: 'jeu', libelle: 'Escape game', href: './jeu.html' },
+      { cle: 'quiz', libelle: 'Quiz', href: './quiz.html' },
+      { cle: 'boutique', libelle: 'Caméléon', href: './boutique.html' },
+      { cle: 'equipe', libelle: 'L\'équipe', href: './a-propos.html' }
+    ],
+    // compte à rebours (#countdown / #cd-* / #topbar-status)
+    debut: '2026-12-03T16:39:00+01:00',
+    fin: '2026-12-04T08:01:00+01:00',
+    statut: {
+      avant: 'avant le sujet',
+      pendant: 'avant le figeage',
+      apres: 'Rendu figé. Place aux jurys.'
+    },
+    pied: {
+      signature: 'Fait à Calais, IUT du Littoral Côte d\'Opale.',
+      edition: 'Nuit de l\'Info 2026 · 16h39 → 08h01',
+      depot: { libelle: 'Code source', href: 'https://github.com/AdrienRmd/nuit-de-l-info' },
+      mentions: { libelle: 'Mentions légales', href: './mentions-legales.html' }
+    }
+  },
+
+  /* ============================================================
+     PAGES — tous les textes des pages modules. Les données métier
+     (énigmes, questions, produits, équipe) restent dans data/*.json
+     (éditables depuis l'admin) ; ici, seulement le texte de page.
+     ============================================================ */
+  pages: {
+    jeu: {
+      titreOnglet: 'Escape game · AUBE',
+      kicker: 'Défi Cyber Escape · Aman Technologies',
+      titre: 'Opération Aube Rouge',
+      chapo: '23h41. Le serveur de l\'asso ne répond plus. Six verrous. Vous avez la nuit.',
+      etat: { verrous: 'Verrous', chrono: 'Chrono', indices: 'Indices' },
+      lancer: 'Lancer la mission',
+      enCours: 'Mission en cours',
+      reinitialiser: 'Réinitialiser',
+      listeTitre: 'Les six verrous',
+      vide: 'Choisissez un verrou. Ils s\'ouvrent dans l\'ordre que vous voulez.',
+      repondre: 'Votre réponse',
+      valider: 'Valider',
+      indice: 'Indice',
+      victoireTitre: 'Serveur repris.',
+      pseudo: 'Votre pseudo',
+      inscrire: 'Inscrire au tableau',
+      versQuiz: 'Faire le quiz',
+      // messages du moteur (src/pages/jeu.js) ; {n} = nombre
+      msg: {
+        etatFerme: 'Fermé',
+        etatOuvert: 'Ouvert',
+        etatAttente: 'En attente de réseau',
+        dejaOuvert: 'Verrou déjà ouvert.',
+        verification: 'Vérification…',
+        vide: 'Saisissez une réponse.',
+        exact: 'Exact. Le verrou tombe.',
+        exactDiffere: 'Réponse validée au retour du réseau. Le verrou tombe.',
+        faux: 'Ce n\'est pas ça. Relisez l\'énoncé, ou prenez un indice.',
+        rejetDiffere: 'La réponse envoyée au retour du réseau n\'était pas la bonne.',
+        limite: 'Trop de tentatives d\'affilée. Réessayez dans {n} s.',
+        refuse: 'Réponse refusée par le serveur.',
+        horsLigne: 'Connexion requise pour valider. Votre réponse est gardée et partira au retour du réseau.',
+        horsLigneIndice: 'Connexion requise pour obtenir un indice.',
+        indiceIndispo: 'Indice indisponible.',
+        indiceLibelle: 'Indice',
+        enregistre: 'Enregistré',
+        garde: 'Gardé hors ligne',
+        horsLigneScore: 'Connexion requise pour inscrire le score : il partira au retour du réseau.',
+        tableauVide: 'Aucun score enregistré. La première place est libre.',
+        tableauLocal: 'Tableau local, hors ligne, non classé.',
+        reinitConfirm: 'Réinitialiser toute la progression du jeu ?',
+        motIntrus: 'L\'intrus a laissé un mot : « la prochaine fois, changez le mot de passe de l\'admin. »'
+      },
+      regles: 'Réponses insensibles à la casse et aux accents. Chaque indice ajoute 2 minutes au chrono. La progression reste dans ce navigateur ; les réponses, elles, ne quittent jamais le serveur.'
+    },
+    quiz: {
+      titreOnglet: 'Quiz · AUBE',
+      kicker: 'Le quiz',
+      titre: 'Deux minutes, et chaque réponse expliquée.',
+      chapo: 'Même les bonnes. Surtout les bonnes, en fait : c\'est là qu\'on apprend pourquoi.',
+      suivant: 'Suivant',
+      resultat: 'Voir le résultat',
+      rejouer: 'Rejouer',
+      versJeu: 'Poursuivre avec l\'escape game',
+      // verdicts selon le ratio de bonnes réponses (premier seuil atteint)
+      verdicts: [
+        { min: 1, titre: 'Sans faute.', texte: 'Vous pourriez l\'écrire, ce quiz. L\'escape game vous attend.' },
+        { min: 0.8, titre: 'Presque.', texte: 'Lisez l\'explication de celle qui a coincé, puis passez à l\'escape game.' },
+        { min: 0.6, titre: 'Solide.', texte: 'Les explications des réponses ratées valent le détour. L\'escape game fait pratiquer pour de vrai.' },
+        { min: 0.4, titre: 'Moyen, mais honnête.', texte: 'Relisez les explications, puis refaites-le : ça monte vite.' },
+        { min: 0, titre: 'C\'est un début.', texte: 'Normal, c\'est fait pour ça. Refaites-le après avoir lu les explications.' }
+      ]
+    },
+    boutique: {
+      titreOnglet: 'Caméléon · AUBE',
+      kicker: 'Défi Decathlon Digital',
+      titre: 'La page produit caméléon',
+      chapo: 'Des chaussettes et un vélo gravel ne se vendent pas avec la même page. Changez de produit : la page change avec.',
+      choixLabel: 'Choix du produit',
+      produits: { chaussettes: 'Chaussettes RS 100', velo: 'Vélo gravel Van Rysel' },
+      peaux: { chaleureuse: 'chaleureuse', technique: 'technique' },
+      simple: { avis: 'avis de sportifs contents', pour: 'Pensées pour', couleur: 'Ta couleur', cta: 'Voir chez Decathlon', aime: 'Ce qu\'on aime tout de suite', matiere: 'La matière, simplement', durent: 'Pour qu\'elles durent' },
+      tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur' },
+      signaux: { peau: 'Peau choisie', score: 'Score de complexité', seuil: 'seuil', benefices: 'Bénéfices structurés', fonctionnalites: 'Sections fonctionnalités', niveau: 'Niveau de pratique', poids: 'Poids', variantes: 'Variantes', sports: 'Sports listés' },
+      signauxKicker: 'Sous le capot',
+      signauxTitre: 'Comment la page choisit sa peau',
+      signauxTexte: 'Le moteur lit les données Decathlon du produit (bénéfices, fonctionnalités, niveau de pratique, poids, longueur du texte) et en tire un score de complexité. Au-dessus de 12 sur 20, la page passe en fiche technique.',
+      source: 'Données : le JSON fourni par Decathlon pour le défi.',
+      sourceHref: 'https://github.com/Weamix/nuit_info_2026_decathlon_smart_description'
+    },
+    equipe: {
+      titreOnglet: 'L\'équipe · AUBE',
+      kicker: 'L\'équipe',
+      titre: 'L\'équipe',                // remplacé par data/equipe.json → nom
+      chapo: 'Des étudiants de l\'IUT du Littoral Côte d\'Opale, à Calais. Le nom, on le choisit en début de nuit.',
+      journalKicker: 'Journal de nuit',
+      journalTitre: 'Ce qu\'on a vraiment fait, heure par heure.',
+      ndiKicker: 'La Nuit de l\'Info',
+      faits: [
+        { chiffre: '16h39', unite: '→ 08h01', texte: 'Du coucher au lever du soleil à Mulhouse, les 3 et 4 décembre. Vingtième édition depuis 2007.' },
+        { chiffre: '6 177', unite: 'étudiants', texte: '903 équipes et 79 sites en 2025, tous sur le même sujet, révélé au coucher du soleil.' },
+        { chiffre: '2e', unite: 'en 2025', texte: 'L\'équipe « Les guignols de l\'info » de l\'IUT a fini deuxième sur le défi « Nettoyez le web ». On vise plus haut.' }
+      ]
+    },
+    mentions: {
+      titreOnglet: 'Mentions légales · AUBE',
+      kicker: 'Mentions légales',
+      titre: 'Qui fait ce site, et ce qu\'il garde de vous.',
+      // {contact} est remplacé par le contact de data/equipe.json
+      sections: [
+        { titre: 'Éditeur', texte: 'Application réalisée pendant la Nuit de l\'Info 2026 par une équipe d\'étudiants de l\'IUT du Littoral Côte d\'Opale (Calais), encadrés par l\'établissement.', contact: 'Contact de l\'équipe : ' },
+        { titre: 'Hébergement', texte: 'Serveur privé de l\'équipe. Le code source est public sur GitHub.' },
+        { titre: 'Données personnelles', texte: 'Aucun cookie de mesure d\'audience, aucun traceur tiers, aucune ressource externe au chargement (polices et images servies par nos soins, sauf les visuels produits fournis par Decathlon pour son défi). L\'escape game garde dans votre navigateur (localStorage) votre progression, vos indices et le pseudo que vous saisissez. Le tableau des scores partagé ne conserve que ce pseudo et le temps de jeu ; suppression sur simple demande au contact de l\'équipe.' },
+        { titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
+        { titre: 'Transparence', texte: 'Le socle technique a été préparé avant la nuit avec l\'aide d\'assistants IA. Le sujet, les contenus et les choix de la nuit sont ceux de l\'équipe.' }
+      ]
+    }
   },
 
   /* ---------- Global ----------

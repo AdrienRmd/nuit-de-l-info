@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.equipe.titreOnglet}}</title>
+  <meta name="description" content="L'équipe AUBE, IUT du Littoral Côte d'Opale (Calais), à la Nuit de l'Info 2026.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/equipe.css">
+</head>
+<body data-page="equipe">
+<!--aube:entete:equipe-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.equipe.kicker">{{pages.equipe.kicker}}</span></p>
+      <h1 class="tete-titre" data-equipe-nom data-t="pages.equipe.titre">{{pages.equipe.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.equipe.chapo">{{pages.equipe.chapo}}</p>
+    </div>
+    <ul class="membres" data-equipe-membres hidden></ul>
+  </header>
+
+  <section class="bloc cadre" aria-labelledby="journal-titre">
+    <div class="bloc-tete">
+      <p class="kicker" data-t="pages.equipe.journalKicker">{{pages.equipe.journalKicker}}</p>
+      <h2 class="bloc-titre" id="journal-titre" data-t="pages.equipe.journalTitre">{{pages.equipe.journalTitre}}</h2>
+    </div>
+    <ol class="journal" data-equipe-journal></ol>
+  </section>
+
+  <section class="bloc ndi sombre" data-ton="sombre" aria-labelledby="ndi-titre">
+    <div class="cadre">
+      <h2 class="kicker ndi-kicker" id="ndi-titre" data-t="pages.equipe.ndiKicker">{{pages.equipe.ndiKicker}}</h2>
+      <ul class="faits">
+<!--aube:faits-->
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/equipe.js"></script>
+</body>
+</html>

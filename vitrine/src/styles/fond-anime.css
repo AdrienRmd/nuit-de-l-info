@@ -1,0 +1,43 @@
+/* ============================================================
+   FOND ANIMÉ — brume (canvas 1:1, 30 Hz) + grain statique.
+   L'hôte devient un contexte d'empilement (isolation) : le canvas
+   en z-index -1 se peint AU-DESSUS du fond de l'hôte mais SOUS
+   tout son contenu, sans toucher aux z-index existants.
+   Un seul élément ajouté : le grain est l'arrière-plan du canvas,
+   les fondus sont peints dans le canvas (pas de mask-image, pas de
+   mix-blend-mode : chacun ajoute un calque à composer à chaque frame).
+   ============================================================ */
+.a-fond {
+  position: relative;
+  isolation: isolate;
+}
+.fond-anime {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  /* grain (var posée en JS) recouvert, en bas, par un dégradé vers la
+     couleur de l'hôte : il s'estompe avec la brume, sans arête visible */
+  --fond-hote: var(--paper);
+  background-image: linear-gradient(to bottom, transparent 62%, var(--fond-hote)), var(--fond-grain, none);
+  background-size: 100% 100%, 96px 96px;
+  background-repeat: no-repeat, repeat;
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-out);
+}
+.fond-anime--pret { opacity: 1; }
+.a-fond--sombre > .fond-anime { --fond-hote: var(--bg); }
+
+/* en-têtes de pages : l'hôte est un .cadre (max 1440 px) — la brume,
+   elle, va d'un bord à l'autre de la fenêtre (body coupe le débord x) */
+.cadre.a-fond > .fond-anime {
+  left: calc(50% - 50vw);
+  width: 100vw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fond-anime { transition: none; }
+}

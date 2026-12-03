@@ -1,0 +1,123 @@
+/* ============================================================
+   PAGES — langage commun des pages modules (jeu, quiz, boutique,
+   équipe, mentions) : même papier, même encre, mêmes titres
+   Fraunces que la vitrine. Une page = un en-tête éditorial +
+   des sections séparées par des filets fins.
+   ============================================================ */
+html, body { background: var(--paper); color: var(--ink); }
+body { min-width: 0; overflow-x: hidden; }
+main { display: block; min-width: 0; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+:focus-visible { outline-color: var(--ink); }
+[data-ton="sombre"] :focus-visible { outline-color: var(--accent); }
+
+.cadre {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+  min-width: 0;
+}
+
+/* ---------- en-tête éditorial ---------- */
+.tete {
+  padding-top: calc(var(--barre-h) + clamp(2.5rem, 9vh, 6.5rem));
+  padding-bottom: clamp(2.5rem, 7vh, 5rem);
+}
+.tete-grille {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: end;
+}
+.tete .kicker {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: clamp(1.75rem, 5vh, 3.25rem);
+  border-bottom: 1px solid var(--paper-line);
+}
+.tete-titre {
+  grid-column: 1 / span 8;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-size: clamp(2.6rem, 7.6vw, 7.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.tete-chapo {
+  grid-column: 9 / -1;
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  padding-bottom: 0.4em;
+}
+.tete-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: clamp(2rem, 5vh, 3rem);
+}
+@media (max-width: 900px) {
+  .tete-titre, .tete-chapo { grid-column: 1 / -1; }
+  .tete-chapo { margin-top: 1.5rem; max-width: 36rem; }
+}
+
+/* ---------- sections ---------- */
+.bloc { padding-block: clamp(3.5rem, 10vh, 7rem); }
+.bloc + .bloc { border-top: 1px solid var(--paper-line); }
+.bloc-tete {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+  row-gap: 1rem;
+  margin-bottom: clamp(2rem, 6vh, 3.5rem);
+}
+.bloc-tete .kicker { grid-column: 1 / span 3; padding-top: 0.6em; }
+.bloc-titre {
+  grid-column: 4 / -1;
+  font: 400 clamp(1.9rem, 4.2vw, 3.5rem)/1.04 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  max-width: 20ch;
+}
+.bloc-texte {
+  grid-column: 4 / span 7;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: 40rem;
+}
+@media (max-width: 760px) {
+  .bloc-tete .kicker, .bloc-titre, .bloc-texte { grid-column: 1 / -1; }
+}
+
+/* section sombre (Tokyo Night) : même grille, autre matière */
+.sombre {
+  background: var(--bg);
+  color: var(--text);
+}
+.sombre .kicker { color: var(--muted); }
+.sombre ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+.note {
+  font: 400 0.875rem/1.6 var(--font-sans);
+  color: var(--ink-soft);
+  max-width: 46rem;
+}
+.sombre .note { color: var(--muted); }
+.note a { color: inherit; text-underline-offset: 3px; }
+
+p, li, h1, h2, h3, td, th { overflow-wrap: break-word; }
+input, select, textarea { font-size: 16px; } /* L11 : pas de zoom iOS */

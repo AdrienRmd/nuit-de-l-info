@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.jeu.titreOnglet}}</title>
+  <meta name="description" content="Escape game de cybersécurité : six verrous, une intrusion, une nuit. Défi Cyber Escape Challenge, Nuit de l'Info 2026.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/jeu.css">
+</head>
+<body data-page="jeu">
+<!--aube:entete:jeu-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.jeu.kicker">{{pages.jeu.kicker}}</span></p>
+      <h1 class="tete-titre" data-t="pages.jeu.titre">{{pages.jeu.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.jeu.chapo">{{pages.jeu.chapo}}</p>
+      <div class="tete-actions">
+        <button class="btn" id="g-start" type="button">{{pages.jeu.lancer}}</button>
+        <button class="btn btn--trait btn--petit" id="g-reset" type="button">{{pages.jeu.reinitialiser}}</button>
+        <dl class="etat" aria-label="État de la partie">
+          <div><dt>{{pages.jeu.etat.verrous}}</dt><dd><b id="g-open">0</b>/<b id="g-total">6</b></dd></div>
+          <div><dt>{{pages.jeu.etat.chrono}}</dt><dd><b id="g-chrono">00:00</b></dd></div>
+          <div><dt>{{pages.jeu.etat.indices}}</dt><dd><b id="g-hints">0</b></dd></div>
+        </dl>
+      </div>
+    </div>
+  </header>
+
+  <section class="salle sombre" data-ton="sombre" data-fond="sombre" aria-labelledby="salle-titre">
+    <div class="cadre salle-grille">
+      <div class="salle-liste">
+        <h2 class="kicker" id="salle-titre">{{pages.jeu.listeTitre}}</h2>
+        <div class="verrous" id="verrous"></div>
+      </div>
+
+      <div class="salle-scene">
+        <article class="panneau card" id="panel" hidden aria-labelledby="p-title">
+          <h2 class="panneau-titre" id="p-title"></h2>
+          <p class="panneau-recit" id="p-story"></p>
+          <div class="terminal" id="p-content"></div>
+          <p class="panneau-question" id="p-question"></p>
+          <div class="reponse">
+            <label class="sr" for="p-answer">{{pages.jeu.repondre}}</label>
+            <input class="champ" id="p-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{{pages.jeu.repondre}}">
+            <button class="btn btn--clair" id="p-submit" type="button">{{pages.jeu.valider}}</button>
+            <button class="btn btn--trait-clair btn--petit" id="p-hint" type="button">{{pages.jeu.indice}}</button>
+          </div>
+          <p class="retour" id="p-feedback" aria-live="polite"></p>
+          <div class="indices" id="p-hints"></div>
+          <div class="explication" id="p-expl" hidden></div>
+        </article>
+
+        <div class="victoire" id="g-win" hidden>
+          <p class="kicker">6 / 6</p>
+          <h2 class="victoire-titre">{{pages.jeu.victoireTitre}}</h2>
+          <p class="victoire-msg" id="g-win-msg"></p>
+          <p class="victoire-stats" id="g-win-stats"></p>
+          <div class="reponse">
+            <label class="sr" for="g-pseudo">{{pages.jeu.pseudo}}</label>
+            <input class="champ" id="g-pseudo" type="text" maxlength="20" autocomplete="nickname" placeholder="{{pages.jeu.pseudo}}">
+            <button class="btn btn--clair" id="g-save" type="button">{{pages.jeu.inscrire}}</button>
+          </div>
+          <div class="tableau" id="g-board"></div>
+          <p><a class="btn btn--trait-clair btn--petit" href="./quiz.html">{{pages.jeu.versQuiz}}</a></p>
+        </div>
+
+        <p class="salle-vide" data-t="pages.jeu.vide">{{pages.jeu.vide}}</p>
+      </div>
+    </div>
+    <div class="cadre"><p class="note salle-regles" data-t="pages.jeu.regles">{{pages.jeu.regles}}</p></div>
+  </section>
+</main>
+
+<!-- Le sixième verrou murmure : LUNE-NOIRE -->
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/jeu.js"></script>
+</body>
+</html>

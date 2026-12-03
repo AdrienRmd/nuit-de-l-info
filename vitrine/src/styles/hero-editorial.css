@@ -219,6 +219,10 @@
   .ed-scene[data-formes="1"] .ed-porteur--1 { width: 92%; top: 0; }
   .ed-chiffre { border-radius: 18px; }
 }
+/* desktop : le texte remonte en face de la forme (plus de vide au-dessus) */
+@media (min-width: 821px) {
+  .ed-corps { align-self: start; padding-top: clamp(1rem, 6vh, 4rem); }
+}
 @media (max-width: 420px) {
   .ed-chiffre { max-width: 13rem; }
   .ed-chiffre-libelle { font-size: 0.75rem; }

@@ -1,0 +1,233 @@
+/* ============================================================
+   SITE — chrome commun à toutes les pages (vitrine comprise) :
+   barre du haut (matériau translucide + compte à rebours),
+   pied, boutons, kickers, révélations.
+   Couleurs : UNIQUEMENT variables.css (+ dérivés color-mix).
+   ============================================================ */
+
+/* ---------- barre du haut ----------
+   Matériau (skill §12) : couche translucide, le contenu défile
+   dessous. Claire sur papier ; sombre au-dessus d'une section
+   [data-ton="sombre"] (commun.js). Pas de filet dur : un voile
+   très léger en bas, là où la barre recouvre le contenu. */
+.barre {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 850;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+  transition: background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+}
+.barre--sombre {
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-deep) 72%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+}
+.barre-in {
+  max-width: 1440px;
+  height: var(--barre-h);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  min-width: 0;
+}
+.barre-marque {
+  font: 600 1.3rem/1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: inherit;
+}
+.barre-nav { min-width: 0; justify-self: center; }
+.barre-nav ul {
+  list-style: none;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.barre-nav ul::-webkit-scrollbar { display: none; }
+.barre-nav a {
+  display: block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  font: 500 0.875rem/1 var(--font-sans);
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  transition: color var(--t-rapide) var(--ease-out), background-color var(--t-rapide) var(--ease-out);
+}
+.barre-nav a:hover { color: currentColor; color: inherit; }
+.barre-nav a[aria-current="page"] {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.barre-temps {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font: 500 0.8125rem/1 var(--font-sans);
+  white-space: nowrap;
+}
+.cd {
+  font: 500 0.875rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;   /* chiffres de même largeur : rien ne tremble */
+  letter-spacing: 0.02em;
+}
+.cd-statut { color: color-mix(in srgb, currentColor 66%, transparent); }
+[data-phase="pendant"] .cd { color: var(--warn); }
+.barre:not(.barre--sombre) .cd { color: var(--ink); }
+[data-phase="apres"] .cd-statut { color: inherit; }
+
+/* mobile : marque + temps sur la 1re ligne, nav défilante dessous
+   (indice de défilement : fondu au bord droit, masque alpha) */
+@media (max-width: 760px) {
+  :root { --barre-h: 88px; }
+  .barre-in {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 46px 42px;
+    row-gap: 0;
+    padding: 0 1rem;
+  }
+  .barre-marque { grid-row: 1; grid-column: 1; }
+  .barre-temps { grid-row: 1; grid-column: 2; justify-self: end; }
+  .barre-nav { grid-row: 2; grid-column: 1 / -1; justify-self: stretch; margin: 0 -1rem; }
+  .barre-nav ul {
+    padding: 0 1rem 6px;
+    -webkit-mask-image: linear-gradient(to right, black 82%, transparent);
+    mask-image: linear-gradient(to right, black 82%, transparent);
+  }
+  .barre-nav a { padding: 0.55rem 0.75rem; }
+}
+@media (max-width: 380px) { .cd-statut { display: none; } }
+
+/* ---------- pied ---------- */
+.pied {
+  position: relative;
+  background: var(--bg-deep);
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.pied-in {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7vh, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+}
+.pied-marque {
+  font: 300 clamp(3rem, 8vw, 6rem)/0.85 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.pied-texte { font-size: 0.9375rem; line-height: 1.55; min-width: 0; overflow-wrap: break-word; }
+.pied-edition { font: 500 0.75rem/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.35rem; }
+.pied-liens { list-style: none; display: grid; gap: 0.4rem; text-align: right; }
+.pied-liens a { color: var(--text); text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent); text-underline-offset: 3px; }
+.pied-liens a:hover { text-decoration-color: var(--accent); }
+@media (max-width: 760px) {
+  .pied-in { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .pied-liens { text-align: left; }
+}
+
+/* ---------- kickers (mono, petits, tracking positif) ---------- */
+.kicker {
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* ---------- boutons ----------
+   Appui instantané (100 ms) au pointer-down, relâché par ressort. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.8rem 1.45rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 1rem/1.1 var(--font-sans);
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--t-ui) var(--ease-spring), background-color var(--t-ui) var(--ease-out),
+              color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out), opacity var(--t-ui) var(--ease-out);
+}
+.btn:active, .btn.est-presse { transform: scale(0.97); transition: transform 100ms ease-out; }
+.btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.btn--trait { background: transparent; color: var(--ink); border-color: color-mix(in srgb, var(--ink) 28%, transparent); }
+.btn--clair { background: var(--paper); color: var(--ink); }
+.btn--trait-clair { background: transparent; color: var(--text); border-color: color-mix(in srgb, var(--text) 26%, transparent); }
+.btn--petit { min-height: 40px; padding: 0.55rem 1.05rem; font-size: 0.9375rem; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 86%, var(--accent2)); }
+  .btn--trait:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 6%, transparent); border-color: var(--ink); }
+  .btn--clair:not(:disabled):hover { background: var(--paper-2); }
+  .btn--trait-clair:not(:disabled):hover { background: color-mix(in srgb, var(--text) 8%, transparent); border-color: var(--text); }
+}
+.btn-fleche { transition: transform var(--t-ui) var(--ease-spring); }
+@media (hover: hover) { .btn:hover .btn-fleche { transform: translateX(3px); } }
+
+/* ---------- révélations (filet : sans JS tout reste visible) ---------- */
+html.js .revele { opacity: 0; transform: translateY(16px); }
+html.js .revele.dedans {
+  opacity: 1; transform: none;
+  transition: opacity 420ms var(--ease-out), transform 560ms var(--ease-spring);
+}
+
+[hidden] { display: none !important; }
+
+.sr {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js .revele { opacity: 1; transform: none; }
+  .btn, .btn-fleche, .barre, .barre-nav a { transition: background-color var(--t-ui) ease, color var(--t-ui) ease, opacity var(--t-ui) ease; }
+  .btn:active, .btn.est-presse { transform: none; opacity: 0.85; }
+  .btn:hover .btn-fleche { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .barre { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .barre--sombre { background: var(--bg-deep); }
+}
+@media (prefers-contrast: more) {
+  .barre { background: var(--paper); box-shadow: 0 1px 0 var(--ink); }
+  .barre--sombre { background: var(--bg-deep); box-shadow: 0 1px 0 var(--text); }
+  .kicker, .cd-statut { color: inherit; }
+}
+
+/* ---------- vitrine : rien d'important sous la barre ----------
+   Les sections hero restent plein écran SOUS le matériau (le contenu
+   défile dessous), mais tout ce qui est ancré en haut descend de la
+   hauteur de la barre. Spécificité (0,2,1) > feuilles de section. */
+body[data-page="accueil"] .hero--galerie { padding-top: calc(var(--barre-h) + clamp(1.25rem, 5vh, 3rem)); }
+body[data-page="accueil"] .hero--editorial .ed { padding-top: calc(var(--barre-h) + clamp(1.5rem, 6vh, 4rem)); }
+body[data-page="accueil"] .hero--nuit .nuit-contenu { padding-top: calc(var(--barre-h) + clamp(1.5rem, 6vh, 4rem)); }
+body[data-page="accueil"] .mq-coin--hg,
+body[data-page="accueil"] .mq-coin--hd { top: calc(var(--barre-h) + clamp(0.75rem, 2vw, 1.5rem)); }
+body[data-page="accueil"] .paysage-equerre--hg,
+body[data-page="accueil"] .paysage-equerre--hd { top: calc(var(--barre-h) + var(--marge)); }
+body[data-page="accueil"] .paysage-label--hg,
+body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--marge) + var(--branche) + 0.5rem); }
+@media (max-width: 640px) {
+  body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--marge) + var(--branche) + 2.6rem); }
+}
