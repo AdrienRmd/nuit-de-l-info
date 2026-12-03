@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L'équipe — AUBE · Nuit de l'Info 2026</title>
+<script>document.documentElement.classList.add('js');</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,6 +16,7 @@
     <div class="nav-links">
       <a href="index.html">Accueil</a>
       <a href="quiz.html">Découvrir</a>
+      <a href="boutique.html">Caméléon</a>
       <a href="jeu.html">Cyber Escape</a>
       <a href="a-propos.html" aria-current="page">L'équipe</a>
     </div>
@@ -24,29 +26,29 @@
 <main>
 <section class="block" style="padding-top:48px">
   <div class="wrap">
-    <div class="block-head">
+    <div class="block-head reveal">
       <h2>L'équipe</h2>
       <p>Une équipe étudiante de l'IUT du Littoral Côte d'Opale, pluridisciplinaire comme la Nuit de l'Info les aime : code, design, contenu, communication. <span class="adapt">Cartes à personnaliser : prénoms, rôles, photos.</span></p>
     </div>
     <div class="grid grid-3">
-      <div class="card member"><div class="avatar">👩‍💻</div><h3>Membre · dev</h3><div class="role">Back-end / données</div><p class="muted">Architecture, base de données, API.</p></div>
-      <div class="card member"><div class="avatar">👨‍🎨</div><h3>Membre · front</h3><div class="role">Front-end / UI</div><p class="muted">Interfaces, design system, mobile.</p></div>
-      <div class="card member"><div class="avatar">✍️</div><h3>Membre · contenu</h3><div class="role">Rédaction / communication</div><p class="muted">Contenus, storytelling, réseaux sociaux.</p></div>
-      <div class="card member"><div class="avatar">🎮</div><h3>Membre · jeu</h3><div class="role">Gamification</div><p class="muted">Escape game, quiz, mécaniques.</p></div>
-      <div class="card member"><div class="avatar">🧭</div><h3>Membre · pilotage</h3><div class="role">Chef de feu</div><p class="muted">Planning, dépôt, coordination des défis.</p></div>
-      <div class="card member"><div class="avatar">＋</div><h3>Vous ?</h3><div class="role">Rôle à définir</div><p class="muted">Tous les profils comptent : la Nuit récompense les équipes complètes.</p></div>
+      <div class="card member reveal"><div class="avatar">👩‍💻</div><h3>Membre · dev</h3><div class="role">Back-end / données</div><p class="muted">Architecture, base de données, API.</p></div>
+      <div class="card member reveal"><div class="avatar">👨‍🎨</div><h3>Membre · front</h3><div class="role">Front-end / UI</div><p class="muted">Interfaces, design system, mobile.</p></div>
+      <div class="card member reveal"><div class="avatar">✍️</div><h3>Membre · contenu</h3><div class="role">Rédaction / communication</div><p class="muted">Contenus, storytelling, réseaux sociaux.</p></div>
+      <div class="card member reveal"><div class="avatar">🎮</div><h3>Membre · jeu</h3><div class="role">Gamification</div><p class="muted">Escape game, quiz, mécaniques.</p></div>
+      <div class="card member reveal"><div class="avatar">🧭</div><h3>Membre · pilotage</h3><div class="role">Chef de feu</div><p class="muted">Planning, dépôt, coordination des défis.</p></div>
+      <div class="card member reveal"><div class="avatar">＋</div><h3>Vous ?</h3><div class="role">Rôle à définir</div><p class="muted">Tous les profils comptent : la Nuit récompense les équipes complètes.</p></div>
     </div>
   </div>
 </section>
 
 <section class="block">
   <div class="wrap">
-    <div class="block-head">
+    <div class="block-head reveal">
       <h2>Notre approche</h2>
       <p>Le sujet national est secret jusqu'au 3 décembre, 16h39. Plutôt que d'attendre, nous préparons tout ce qui ne dépend pas du thème.</p>
     </div>
     <div class="grid grid-2">
-      <div class="card">
+      <div class="card reveal">
         <h3><span class="cat">Prêt avant la nuit</span>Le socle</h3>
         <ul style="padding-left:20px;color:var(--muted);margin:0">
           <li>Design system complet (palette, typo, composants)</li>
@@ -56,7 +58,7 @@
           <li>Hébergement, responsive, accessibilité</li>
         </ul>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <h3><span class="cat">Pendant la nuit</span>L'adaptation</h3>
         <ul style="padding-left:20px;color:var(--muted);margin:0">
           <li>16h39 : lecture du sujet, extraction du cahier des charges</li>
@@ -72,7 +74,7 @@
 
 <section class="block">
   <div class="wrap">
-    <div class="block-head">
+    <div class="block-head reveal">
       <h2>La Nuit de l'Info</h2>
       <p>Une compétition nationale : des milliers d'étudiant·e·s développent une application web en une nuit, sur un sujet porté par une association, relevée en équipe sur les campus. L'IUT du Littoral Côte d'Opale y participe chaque année — avec un podium en 2025.</p>
     </div>
@@ -93,5 +95,6 @@
 </footer>
 
 <script src="js/countdown.js"></script>
-</body>
+<script src="js/app.js"></script>
+
 </html>

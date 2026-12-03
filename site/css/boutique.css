@@ -1,0 +1,89 @@
+/* ============================================================
+   AUBE · Page produit caméléon — défi Decathlon Digital
+   Même design system Apple (skill apple-design) · palette §12
+   Deux peaux : chaleureuse (--warn) / technique (--accent)
+   ============================================================ */
+
+/* le changement de peau : la surface se matérialise, pas un simple fondu */
+.prod-root { transition: opacity 300ms var(--ease-out), transform 380ms var(--ease-spring), filter 300ms var(--ease-out); }
+.prod-root.morphing { opacity: 0; transform: scale(0.985); filter: blur(10px); }
+
+/* variables de peau — uniquement des couleurs de la palette §12 */
+.skin-simple { --skin: var(--warn);  --skin-soft: rgba(224, 175, 104, 0.12); --skin-line: rgba(224, 175, 104, 0.42); }
+.skin-tech   { --skin: var(--accent); --skin-soft: rgba(42, 195, 222, 0.1);  --skin-line: rgba(42, 195, 222, 0.42); }
+
+.prod { min-width: 0; }
+.prod-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 26px; align-items: start; padding: 8px 0 12px;
+}
+@media (max-width: 780px) { .prod-hero { grid-template-columns: 1fr; } }
+.prod-media { min-width: 0; }
+.prod-media img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.prod-media .c-chips, .prod-media .t-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.prod-info h1 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 10px 0 8px; }
+.prod-cta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 22px; }
+.prod-suite { margin-top: 26px; min-width: 0; }
+.prod-suite h2 { margin-top: 30px; }
+.prod-suite ul { color: var(--muted); line-height: 1.8; }
+
+/* ---------- peau chaleureuse : produit simple ---------- */
+.skin-simple .prod-media img { border-radius: 22px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.32), 0 0 0 1px var(--border), 0 0 60px var(--skin-soft); }
+.c-brand { font-family: var(--mono); font-size: .78rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--skin); }
+.c-avis { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--text); font-size: .95rem; margin: 4px 0 14px; letter-spacing: -0.01em; }
+.c-avis b { color: var(--skin); }
+.c-catch { font-size: 1.12rem; line-height: 1.58; color: var(--text); margin: 0 0 18px; letter-spacing: -0.004em; }
+.c-qui {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--skin-soft); border: 1px solid var(--skin-line);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.55;
+}
+.c-couleurs { font-size: .95rem; margin: 6px 0 0; }
+.c-dot {
+  display: inline-block; width: 24px; height: 24px; border-radius: 50%;
+  margin: 0 3px; border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+  vertical-align: middle; transition: transform 140ms var(--ease-out);
+}
+.c-dot:hover { transform: scale(1.15); }
+.c-benefices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; min-width: 0; }
+.c-benefice {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px; line-height: 1.5; box-shadow: var(--shadow-1), inset 0 1px 0 var(--hairline);
+}
+.c-benef-ic {
+  flex: none; width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--skin-soft); color: var(--skin); font-weight: 700;
+}
+.skin-simple .prod-cta .btn-primary { background: var(--skin); border-color: var(--skin); color: #241703; box-shadow: 0 8px 26px rgba(224, 175, 104, 0.3); }
+
+/* ---------- peau technique : produit expert ---------- */
+.skin-tech .prod-media img { border-radius: 16px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border); }
+.t-brand { font-family: var(--mono); font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.t-avis { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; margin: 4px 0 12px; letter-spacing: .01em; }
+.t-catch { font-size: 1rem; line-height: 1.6; color: var(--muted); margin: 0 0 18px; border-left: 3px solid var(--skin); padding-left: 14px; }
+.t-badges .t-badge {
+  font-family: var(--mono); font-size: .76rem; font-weight: 600; letter-spacing: .05em;
+  color: var(--skin); border: 1px solid var(--skin-line); background: var(--skin-soft);
+  border-radius: 8px; padding: 6px 11px;
+}
+.t-specs { width: 100%; border-collapse: collapse; margin: 10px 0 18px; }
+.t-specs caption {
+  caption-side: top; text-align: left; font-family: var(--mono); font-size: .7rem; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding-bottom: 8px;
+}
+.t-specs th, .t-specs td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(35, 47, 74, 0.8); vertical-align: top; }
+.t-specs th { color: var(--muted); font-weight: 600; font-size: .86rem; white-space: nowrap; }
+.t-specs td { font-size: .93rem; line-height: 1.5; }
+.t-fonction { border-left: 3px solid var(--skin); padding: 4px 0 4px 16px; margin: 18px 0; }
+.t-fonction h3 { color: var(--text); }
+.t-fonction p { color: var(--muted); margin: 0; line-height: 1.6; }
+.skin-tech .prod-cta .btn-primary { box-shadow: 0 8px 26px rgba(42, 195, 222, 0.3); }
+
+/* accèsibilité : mouvement réduit = pas de matérialisation */
+@media (prefers-reduced-motion: reduce) {
+  .prod-root { transition: opacity 1ms; }
+  .prod-root.morphing { transform: none; filter: none; }
+}
