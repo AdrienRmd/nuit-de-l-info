@@ -216,7 +216,7 @@ try {
     await p.goto(BASE + 'index.html?nosw=1', { waitUntil: 'load' })
     await p.click('[data-langue-choix="en"]')
     await attendre(300)
-    ok(/^We don/.test(await p.textContent('.galerie-titre')), 'accueil : titre de la galerie en anglais')
+    ok(/^We are back from 2046/.test(await p.textContent('.galerie-titre')), 'accueil : titre de la galerie en anglais')
     ok(erreurs.length === 0, `aucune erreur JS (${erreurs.join(' | ')})`)
     await ctx.close()
   }

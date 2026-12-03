@@ -121,3 +121,104 @@ main { display: block; min-width: 0; }
 
 p, li, h1, h2, h3, td, th { overflow-wrap: break-word; }
 input, select, textarea { font-size: 16px; } /* L11 : pas de zoom iOS */
+
+/* ---------- visite guidée (lib/rendu.js → visite) ----------
+   Fil sobre du musée : « Salle n / N » + salle suivante. En-tête : une
+   ligne mono discrète au-dessus du kicker ; fin de salle : le nom de la
+   salle suivante en Fraunces. Simple lien, pas de JS ; la flèche glisse
+   d'un ressort critique (aucun rebond), immobile en reduced-motion. */
+.visite {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  min-width: 0;
+  margin-bottom: 1.25rem;
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.visite-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.visite-etat::before {
+  content: "";
+  width: 0.5em; height: 0.5em;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent);
+}
+.visite-lien {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15em 0.6em;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+.visite-k { color: var(--ink-soft); }
+.visite-nom {
+  text-decoration: underline;
+  text-decoration-color: var(--paper-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--t-ui) var(--ease-out);
+}
+.visite-fleche {
+  display: inline-block;
+  transition: transform var(--t-ui) var(--ease-spring);
+}
+.visite-lien:hover .visite-nom { text-decoration-color: currentColor; }
+.visite-lien:hover .visite-fleche { transform: translateX(4px); }
+.visite-lien:active .visite-fleche { transform: translateX(2px); transition-duration: var(--t-rapide); }
+.visite-lien:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+
+/* fin de salle : la suite de la visite, plus présente */
+.visite--fin {
+  margin: 0 auto;
+  padding-block: clamp(2.5rem, 7vh, 4.5rem);
+  border-top: 1px solid var(--paper-line);
+}
+.visite--fin .visite-lien {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 0.6em;
+  row-gap: 0.5rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.visite--fin .visite-k {
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.visite--fin .visite-nom {
+  font: 400 clamp(1.75rem, 4vw, 3rem)/1.05 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  color: var(--ink);
+}
+.visite--fin .visite-fleche { font: 400 clamp(1.5rem, 3vw, 2.25rem)/1 var(--font-display); }
+.visite--fin .visite-k { grid-column: 1 / -1; }
+.visite--fin .visite-lien:hover .visite-nom { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+
+@media (max-width: 760px) {
+  .visite:not(.visite--fin) { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visite-fleche, .visite-nom { transition: none; }
+  .visite-lien:hover .visite-fleche, .visite-lien:active .visite-fleche { transform: none; }
+}
