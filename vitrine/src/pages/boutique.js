@@ -562,6 +562,7 @@ demarrerPage(() => {
     for (let k = 1; k <= 5; k++) { const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = '★'; if (k > a.note) s.className = 'avis-etoile-vide'; et.append(s) }
     const qui = document.createElement('span'); qui.className = 'avis-qui'
     const nom = document.createElement('strong'); nom.textContent = a.auteur || ''
+    nom.lang = 'fr'; nom.translate = false   // prénom (nom propre) : ni traduit ni compté comme texte à traduire
     const meta = document.createElement('span'); meta.className = 'avis-meta'
     meta.textContent = [TX(`${A}.niveaux.${a.niveau}`), dateAvis(a.date)].filter(Boolean).join(' · ')
     qui.append(nom, meta)

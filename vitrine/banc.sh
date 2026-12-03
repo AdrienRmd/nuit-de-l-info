@@ -20,6 +20,7 @@ cp -r ../site/data "$B/data"
 rm -rf "$B/data/.bak" "$B/data/.joueurs.json"
 echo '{}' > "$B/data/.ratelimit.json"
 echo '[]' > "$B/data/scores.json"
+[ -f "$B/data/terminal.json" ] || echo '{"maj":"","total":0,"bonnes":0,"questions":[],"dernieres":[]}' > "$B/data/terminal.json"   # créé au 1er POST curl en prod : amorcé ici (sinon 404 sur quiz.html)
 [ "${1:-}" = "--preparer" ] && exit 0
 PORT=${PORT:-8099}
 echo "banc : http://127.0.0.1:$PORT/ndi2026/"
