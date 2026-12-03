@@ -1,0 +1,301 @@
+Getlink - Eurotunnel
+Présentation de Getlink - Eurotunnel
+Et si on traversait la Manche en 35 minutes ? Depuis 1994, Eurotunnel relie la France et le Royaume-Uni grâce au Tunnel sous la Manche.
+
+Marque historique du groupe Getlink (avec Europorte et Eleclink), Eurotunnel fait circuler les navettes LeShuttle pour les voyageurs et leur véhicule, LeShuttle Freight pour les camions, ainsi que les trains à grande vitesse et les trains de marchandises. Chaque année, près de 8 millions de passagers et plus d’un million de camions passent par le Tunnel, avec une ambition forte : une mobilité rapide et bas carbone.
+
+Eurotunnel en quelques chiffres :
+
+Une grande équipe : 2 682 salariés, 1,163 million de camions et 2,234 millions de véhicules de tourisme transportés.
+Une activité en croissance : au 3e trimestre 2026, le Groupe réalise 521 M€ de chiffre d’affaires (+10 %), dont 383 M€ pour Eurotunnel (+4 %). LeShuttle détient 52,4 % du marché des voitures et LeShuttle Freight 37,4 % de celui des camions.
+Un avenir tourné vers l’innovation : modernisation des terminaux, intelligence artificielle et frontière intelligente pour fluidifier le passage. Objectifs : un EBITDA compris entre 835 et 870 M€ en 2026, et 1 Md€ à l’horizon 2030.
+Le défi: Défi Getlink Eurotunnel : Mission sous la Manche
+Theme:
+Résilience et expérience utilisateur
+
+Lot:
+1er : goodies getlink/eurotunnel + accès prioritaire à un entretien pour un possible stage.
+2ème : goodies getlink/eurotunnel
+3ème : goodies getlink/eurotunnel
+Apporté par le hub : IUT du Littoral Côte d'Opale
+
+Votre application embarque à bord du Shuttle… La traversée sous la Manche dure environ 35 minutes et la connexion peut être instable.
+
+Ajoutez à votre projet un mode « Traversée sous la Manche » : pendant quelques minutes, l’utilisateur doit pouvoir continuer à utiliser votre solution malgré une connexion coupée ou fortement dégradée.
+
+Pour rendre l’expérience plus ludique, l’application devra réagir à différents événements liés à la traversée.
+
+🌊 Remous sous la Manche : l’écran tremble légèrement
+🌑 Passage dans le tunnel : passage en mode sombre
+🇬🇧 Contrôle britannique : l’interface passe en anglais
+🇫🇷 Retour côté français : retour au français
+🎲 Pause en famille : l’application propose une activité hors connexion pour passer le temps — quiz, mini-jeu, chasse au trésor ou défi bilingue.
+Objectif
+
+Démontrer que votre application reste utile, compréhensible et agréable, même dans des conditions imprévues, tout en proposant une expérience ludique aux familles pendant la traversée.
+
+Critères d’évaluation
+
+Originalité et aspect ludique ;
+Qualité du mode hors connexion ou dégradé ;
+Intérêt de l’activité proposée pour les familles ;
+Clarté des messages affichés ;
+Rapidité de compréhension par l’utilisateur ;
+Intégration au projet principal.
+Elements attendus
+Fonctionnement en mode hors connexion ou avec une connexion fortement dégradée
+Maintien des fonctionnalités essentielles du projet principal
+Réaction de l’interface à plusieurs événements liés à la traversée
+Messages clairs et compréhension immédiate des changements d’état
+Intégration cohérente avec le sujet principal
+Expérience adaptée à un usage familial et, si possible, bilingue français/anglais
+Mode de restitution
+URL du site réalisé pendant la Nuit de l’Info, lien vers le dépôt GitHub et courte présentation, dans le README, des choix d’ergonomie, d’accessibilité et de gestion du mode dégradé.
+
+Othila Academy
+Othila Academy est un organisme de formation au développement web et mobile et à l'IA appliquée, certifié Qualiopi, installé à Niort et La Rochelle.
+
+Son fondateur, Quentin Nicolle, est CTO en activité et formateur depuis plus de six ans, en entreprise comme en école.
+
+Les formations reposent avant tout sur la pratique : un projet qui dure toute la formation, des revues de code en groupe, avec l'apport théorique quand cela est nécessaire.
+
+Le défi: curl-moi ça
+Theme:
+Terminal, HTTP, backend
+
+Lot:
+1er : 100 € en cartes cadeaux Amazon
+
+2e : 50 € en cartes cadeaux Amazon
+
+3e : 25 € en cartes cadeaux Amazon
+
+À partager entre les membres de l'équipe.
+
+Apporté par le hub : Niort Tech
+
+Votre application a un site. Donnez-lui un terminal.
+
+Pour ce défi, le jury n'ouvrira pas de navigateur. Il tapera une commande et lira ce qui s'affiche :
+
+curl -sL --max-time 10 https://votre-site
+
+À cette adresse, un navigateur doit toujours voir votre site normal. curl, lui, doit recevoir votre application en version terminal : du texte mis en page sur 80 colonnes, pas du HTML.
+
+Ce n'est pas un second projet. C'est la même application, avec le même contenu et les mêmes données, servie à un autre client. Le défi se greffe sur votre réponse au sujet national, quel qu'il soit.
+
+Une application qui sépare ses données de leur affichage reçoit une version terminal en quelques heures. Si la vôtre ne les sépare pas, vous le saurez avant le lever du soleil.
+
+Quatre conseils techniques :
+
+Reconnaissez le client avec les en-têtes User-Agent et Accept : curl n'annonce pas text/html.
+Répondez en text/plain; charset=utf-8.
+Un hébergement purement statique ne répond pas différemment selon le client. Prévoyez une fonction côté serveur.
+Testez avec le vrai curl, depuis un autre réseau que le vôtre. Certains hébergeurs bloquent les clients en ligne de commande. Sous Windows, tapez curl.exe.
+Elements attendus
+Quatre paliers. Le premier est éliminatoire, les trois autres rapportent les points.
+
+L'accueil. La commande officielle sur la racine renvoie du texte : le nom de l'application, son propos en trois lignes et la liste des commandes disponibles. Aucune balise HTML.
+Le parcours. Au moins trois écrans accessibles par leur chemin, par exemple curl https://votre-site/quiz, avec le vrai contenu de votre application.
+L'interaction. Au moins une action qui modifie l'état, par exemple curl -d "reponse=b" https://votre-site/quiz/2. Son effet se voit ensuite côté terminal et côté web.
+Le panache. Couleurs, tableaux, ASCII, animation. Surprenez le jury.
+Les règles :
+
+Chaque commande répond en moins de 10 secondes. Une animation sans fin sera coupée à 10 secondes.
+Affichage sur 80 colonnes, en UTF-8. Les couleurs ANSI sont autorisées.
+Aucune authentification pour les écrans présentés.
+Le site reste en ligne jusqu'au vendredi 11 décembre, date limite de publication des résultats.
+Pas de contenu choquant.
+Barème sur 20 :
+
+L'accueil : éliminatoire. Du texte sur la racine, lisible, avec la liste des commandes.
+Le parcours : 6 points. Trois écrans ou plus, contenu réel, navigation claire.
+L'interaction : 6 points. Une action qui change l'état, visible des deux côtés.
+Le panache : 6 points. Mise en page, couleurs, inventivité.
+Le lien avec le sujet national : 2 points. La version terminal sert le propos de l'application.
+En cas d'égalité, la lisibilité à 80 colonnes départage.
+
+Le jury travaille en deux temps. Il lit d'abord une copie enregistrée de vos réponses, où seules les couleurs sont rendues. Les animations sont regardées en direct pour les dix meilleures équipes. Soignez donc l'écran fixe avant l'animation.
+
+Le défi: Cyber Escape Challenge
+Theme:
+Cybersécurité, créativité et développement web.
+
+Lot:
+Première équipe : une carte cadeau d’une valeur de 100 € pour l’équipe gagnante.
+
+Apporté par le hub : Institut Supérieur du Numérique (SupNum)
+
+Le Cyber Escape Challenge consiste à intégrer un mini-jeu d’évasion numérique directement
+
+dans l’application principale développée par l’équipe pour la Nuit de l’Info.
+
+Les participants devront imaginer une mission dans laquelle le joueur devra résoudre des
+
+énigmes pour atteindre un objectif précis. Les énigmes pourront s’inspirer de différentes
+
+catégories de cybersécurité, notamment :
+
+– Web Security : identification de vulnérabilités dans des applications web.
+
+– Cryptography : déchiffrement de messages et résolution de problèmes cryptographiques.
+
+– Pwn : exploitation de vulnérabilités dans des programmes.
+
+– Reverse Engineering : analyse de programmes et recherche d’informations cachées.
+
+– Digital Forensics : analyse de fichiers et recherche de traces numériques.
+
+– Network Security : analyse du trafic réseau et détection d’activités suspectes.
+
+Les équipes sont libres de choisir leur scénario et les technologies utilisées.
+
+Elements attendus
+– Ajouter une section « Cyber Escape Challenge » dans l’application principale.
+
+– Concevoir une petite mission comportant deux ou trois énigmes.
+
+– Permettre au joueur de proposer ses réponses et de vérifier s’il a réussi.
+
+– Le mini-jeu doit avoir un lien avec le contexte de l’application principale. Il ne doit pas être
+
+développé comme une application indépendante.
+
+Bonus
+
+L’utilisation d’éléments graphiques en 2D ou en 3D (environnement, animations, interactions
+
+visuelles) sera considérée comme un atout. Elle reste toutefois facultative : un jeu qui n’en fait
+
+pas usage est également recevable, dès lors qu’il respecte les éléments attendus ci-dessus
+
+IUT de Bayonne et du Pays Basque - Département informatique
+Le Département Informatique de l'IUT de Bayonne et du Pays Basque forme au BUT Informatique, entre océan et montagnes. Nos étudiants apprennent à développer, mais aussi à respecter le cadre juridique dans lequel leurs applications vivent : droit du numérique, protection des données, gestion des organisations. Un bon développeur livre un site qui fonctionne ; un excellent développeur livre un site qu'on peut mettre en ligne sans risquer une sanction de la CNIL.
+
+Le défi: Conforme by design
+Theme:
+Droit du numérique : RGPD, traceurs, mentions légales
+
+Lot:
+1er équipe : Carte cadeau multi-enseigne de 150€
+
+2ème équipe : Carte cadeau multi-enseigne de 100€
+
+3ème équipe : Carte cadeau multi-enseigne de 50€.
+
+Cette nuit, vous construisez un site. Demain, il pourrait être en ligne… et collecter des données personnelles. Votre mission : rendre le site de votre défi national conforme au droit français et européen, dès sa conception.
+
+Pas de copier-coller d'un générateur de mentions légales : le jury vérifiera que vos documents décrivent ce que votre site fait réellement. Un site qui annonce « aucun cookie » mais charge une police Google ou une vidéo YouTube sera pénalisé.
+
+Deux fonctionnalités sont obligatoires, comme sur un vrai site : des boutons de partage vers au moins deux réseaux sociaux, et une mesure d'audience qui fonctionne réellement. À vous de choisir comment les mettre en œuvre pour qu'elles restent conformes, et de justifier si elles relèvent ou non du consentement.
+
+Vous serez jugés sur trois questions :
+
+Vos documents sont-ils juridiquement exacts ? Les bonnes mentions, les bonnes bases légales, les bonnes durées.
+Vos documents disent-ils la vérité sur votre site ? Chaque donnée collectée, chaque traceur, chaque service tiers doit apparaître.
+Avez-vous pensé « privacy by design » ? Partager et mesurer sans pister : le meilleur traceur est celui qu'on n'a pas besoin de faire accepter.
+Textes de référence : RGPD (articles 5, 6, 13, 25 et 30), loi Informatique et Libertés (article 82, traceurs), LCEN (article 6, mentions légales), lignes directrices et recommandation de la CNIL sur les cookies, conditions CNIL de la mesure d'audience exemptée.
+
+Défi proposé par Monsieur MOULIN Antoine, enseignant au département informatique de l'IUT de Bayonne et du Pays Basque.
+
+Elements attendus
+Un site qu'on pourrait mettre en ligne demain sans craindre la CNIL, et un PDF de 4 pages maximum pour le prouver
+
+Sur le site
+
+• des mentions légales et une politique de confidentialité qui décrivent votre site, pas celui d'un autre ;
+
+• des boutons de partage vers au moins deux réseaux sociaux et une mesure d'audience qui fonctionne vraiment (outil libre : service hébergé gratuit, compteur maison, journaux du serveur…) ;
+
+• aucun traceur soumis à consentement avant que l'utilisateur ait choisi, et un refus aussi simple que l'acceptation.
+
+Dans le PDF
+
+• l'URL du site et un accès en lecture à vos statistiques ;
+
+• votre registre des traitements ;
+
+• vos choix pour le partage et l'audience, exemptés ou soumis au consentement, avec de quoi les prouver.
+
+Le jour J, le jury visitera une page de votre site et vérifiera qu'elle apparaît dans vos statistiques. Et si vous confiez vos statistiques à un service externe, souvenez-vous qu'il devient votre sous-traitant.
+
+Mesure d'audience : aucun outil n'est imposé. Un service hébergé gratuit (Umami Cloud, essai Matomo Cloud ou Plausible), un compteur maison côté serveur ou l'analyse des journaux conviennent tous. Un service externe est un sous-traitant au sens du RGPD : il doit figurer parmi les destinataires, avec son lieu d'hébergement.
+
+Preuve de fonctionnement : la visite témoin. Pendant l'évaluation, le jury visite une page indiquée par l'équipe, puis vérifie qu'elle apparaît dans les statistiques. Sans visite visible, la mesure d'audience est considérée comme absente ; des captures d'écran seules ne suffisent pas.
+
+Pénalités : document manifestement générique, non adapté au site (−4) ; déclaration contredite par le site (−2 par contradiction).
+
+Decathlon Digital
+Decathlon c’est 100 000 hommes et femmes passionnés de sport.
+
+Nous sommes présents dans plus de 70 pays pour créer des produits de sport et les mettre à disposition des sportifs au travers de nos solutions omnicommerce. Cette communauté internationale, de gens vitaux et responsables, ose tous les jours des projets ambitieux pour satisfaire les utilisateurs sportifs.
+
+Dans la filière IT, nous sommes plus de 3000 internationalement dont 2000 en France à Lille (à travers plusieurs sites) & Paris.
+
+Avec nos compétences et nos technologies nous sommes acteurs dans tous les domaines d’activité de Decathlon: customer experience, création des produits, supply chain, logistique, finances et autres. Notre ambition est de créer une plateforme ouverte autour du sport. Nous travaillons chaque jour en mode Agile pour permettre à chaque talent de s'exprimer avec passion. Nos choix technologiques s'orientent vers l'architecture en services construite sur des solutions Cloud, API et open source.
+
+Quelques langages et technologies que nous utilisons: Java, Spring Boot, React JS, Angular, Nodes JS, Nest JS, Rest, Microservices, Git, Kubernetes, Kafka, Postgresql, SAP, ABAP, etc..
+
+Et on recrute des sportifs technophiles qui aiment bien l’autonomie et la responsabilité et qui ont envie de s’éclater chaque jour dans notre équipe https://recrutement.decathlon.fr/metier/digital-tech/
+
+Le défi: Description Produit Caméléon (Smart description)
+Theme:
+Développement et sport
+
+Lot:
+🏆 Les Lots
+
+1ère équipe - carte cadeau Decathlon de 300 euros
+2ème équipe - carte cadeau Decathlon de 200 euros
+3ème équipe - carte cadeau Decathlon de 100 euros
+N.B : il sera possible de diviser le montant en plusieurs cartes cadeaux.
+
+Apporté par le hub : IUT du Littoral Côte d'Opale
+
+Ce défi vous propose de connecter l'informatique au sport via votre créativité.
+
+🏋️ Le Défi : La Description Produit Caméléon (Smart description)
+
+En respectant le thème national de la Nuit de l'Info, intégrez de la manière la plus naturelle possible une sous-page « description de produit » qui métamorphose son interface, son discours et ses fonctionnalités selon l'article présenté : une simple paire de chaussettes et un vélo Gravel Van Rysel ultra-technique ne doivent plus partager le même moule figé !
+
+Base fournie : Un fichier JSON contenant les données de ces deux produits opposés est mis à votre disposition (vous êtes libres de l'enrichir ou d'y ajouter d'autres équipements Decathlon).
+
+Lien : https://github.com/Weamix/nuit_info_2026_decathlon_smart_description/
+
+Faites dans l'originalité, faites-nous rêver !
+
+Lien externe
+
+Elements attendus
+🎯 Niveaux de Réalisation
+
+Pour monter en compétence et faciliter le classement par le jury Decathlon, valider progressivement les niveaux suivants :
+
+Niveau 1 : Interface à Géométrie Variable
+Adapter dynamiquement la mise en page entre un produit du quotidien simple (chaussettes : choix de lots, résistance) et un équipement technique engageant (vélo Gravel : géométrie, composants, disponibilité atelier, etc.).
+
+Niveau 2 : Créativité UX & Écosystème Sportif
+Marquez des points grâce à une forte créativité visuelle et fonctionnelle : guide des tailles intelligent, recommandation contextuelle d'accessoires, mise en avant de la Seconde Vie / réparabilité, ou mise en situation terrain, etc.
+
+Niveau 3 : Accessibilité Augmentée & Inclusivité (Bonus)
+Respectez les fondamentaux d'accessibilité (navigation clavier, contrastes, balises sémantiques) et innovez avec des modes adaptatifs (mode « lecture épurée / anti-surcharge cognitive », synthèse audio du produit, ajustement typographique …).
+
+Niveau 4 : Personnalisation & IA Contextuelle (Bonus)
+Exploitez l'IA (API LLM ou moteur intelligent) pour transformer le contenu en temps réel selon le niveau de l'utilisateur : vulgarisation des bénéfices pour un débutant, fiches techniques détaillées pour un expert, et tri intelligent des avis clients. (Allez au-delà du simple chatbot !)
+
+Mode de restitution
+🛠️ Le Rendu de Votre Projet
+
+Votre travail doit être prêt à être évalué et testé rapidement au petit matin :
+
+Hébergement : votre production doit être hébergée en ligne accessible via un URL.
+Code Source : Enregistrez votre code complet sur un repository Git (GitHub, GitLab, etc.).
+Démo vidéo optionnelle
+Documentation (README) : Fournissez un fichier README clair et détaillé contenant :
+Les instructions pour lancer votre projet.
+Vos commentaires sur la réalisation (choix techniques, usage de l'IA, difficultés rencontrées).
+Le lien direct vers la page déployée et fonctionnelle.
+Lien vers le code source.
+💬 Contact et Support
+
+Les équipes Decathlon seront disponibles pour répondre à vos questions et vous aider au début de la nuit sur le Discord officiel de la Nuit de l'Info.
