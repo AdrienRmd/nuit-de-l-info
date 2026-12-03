@@ -34,7 +34,10 @@ export const CONFIG = {
         marque: 'AUBE',
         sousTitre: 'Nuit de l\'Info 2026',
         lieu: 'IUT du Littoral Côte d\'Opale · Calais',
-        horaire: '16h39 → 08h01'
+        horaire: '16h39 → 08h01',
+        // 16h39 : remplir puis `npm run og && npm run build` (vide = non dessiné)
+        equipe: '',   // nom d'équipe → ajouté au surtitre (≤ 24 car.)
+        sujet: ''     // mot-clé du sujet → après l'horaire, en accent (≤ 26 car.)
       }
     }
   },
