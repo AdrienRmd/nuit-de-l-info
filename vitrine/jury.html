@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.jury.titreOnglet}}</title>
+  <meta name="description" content="Espace jury AUBE : comment vérifier chaque défi en 30 secondes, Nuit de l'Info 2026.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/jury.css">
+</head>
+<body data-page="jury">
+<!--aube:entete:jury-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.jury.kicker">{{pages.jury.kicker}}</span></p>
+      <h1 class="tete-titre" data-t="pages.jury.titre">{{pages.jury.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.jury.chapo">{{pages.jury.chapo}}</p>
+    </div>
+  </header>
+
+  <div class="bloc cadre">
+    <ol class="jury">
+    <li class="jury-defi revele" aria-labelledby="jury-escape">
+      <div class="jury-tete">
+        <p class="kicker"><span class="jury-num">01</span> <span data-t="pages.jury.escape.kicker">{{pages.jury.escape.kicker}}</span></p>
+        <h2 class="jury-titre" id="jury-escape" data-t="pages.jury.escape.titre">{{pages.jury.escape.titre}}</h2>
+        <p class="jury-texte" data-t="pages.jury.escape.texte">{{pages.jury.escape.texte}}</p>
+      </div>
+      <div class="jury-preuves">
+        <div class="jury-cmd">
+          <pre class="jury-code"><code>{{pages.jury.escape.cmd1}}</code></pre>
+          <button type="button" class="btn btn--trait btn--petit jury-copier" data-copier>{{pages.jury.copier}}</button>
+          <p class="jury-attendu"><span class="jury-attendu-l">{{pages.jury.attendu}}</span> <span data-t="pages.jury.escape.res1">{{pages.jury.escape.res1}}</span></p>
+        </div>
+        <div class="jury-cmd">
+          <pre class="jury-code"><code>{{pages.jury.escape.cmd2}}</code></pre>
+          <button type="button" class="btn btn--trait btn--petit jury-copier" data-copier>{{pages.jury.copier}}</button>
+          <p class="jury-attendu"><span class="jury-attendu-l">{{pages.jury.attendu}}</span> <span data-t="pages.jury.escape.res2">{{pages.jury.escape.res2}}</span></p>
+        </div>
+        <p class="jury-actions"><a class="jury-lien" href="./jeu.html"><span data-t="pages.jury.escape.lien">{{pages.jury.escape.lien}}</span> <span class="btn-fleche" aria-hidden="true">→</span></a></p>
+      </div>
+    </li>
+    <li class="jury-defi revele" aria-labelledby="jury-curl">
+      <div class="jury-tete">
+        <p class="kicker"><span class="jury-num">02</span> <span data-t="pages.jury.curl.kicker">{{pages.jury.curl.kicker}}</span></p>
+        <h2 class="jury-titre" id="jury-curl" data-t="pages.jury.curl.titre">{{pages.jury.curl.titre}}</h2>
+        <p class="jury-texte" data-t="pages.jury.curl.texte">{{pages.jury.curl.texte}}</p>
+      </div>
+      <div class="jury-preuves">
+        <div class="jury-cmd">
+          <pre class="jury-code"><code>{{pages.jury.curl.cmd1}}</code></pre>
+          <button type="button" class="btn btn--trait btn--petit jury-copier" data-copier>{{pages.jury.copier}}</button>
+          <p class="jury-attendu"><span class="jury-attendu-l">{{pages.jury.attendu}}</span> <span data-t="pages.jury.curl.res1">{{pages.jury.curl.res1}}</span></p>
+        </div>
+        <div class="jury-cmd">
+          <pre class="jury-code"><code>{{pages.jury.curl.cmd2}}</code></pre>
+          <button type="button" class="btn btn--trait btn--petit jury-copier" data-copier>{{pages.jury.copier}}</button>
+          <p class="jury-attendu"><span class="jury-attendu-l">{{pages.jury.attendu}}</span> <span data-t="pages.jury.curl.res2">{{pages.jury.curl.res2}}</span></p>
+        </div>
+      </div>
+    </li>
+    <li class="jury-defi revele" aria-labelledby="jury-cameleon">
+      <div class="jury-tete">
+        <p class="kicker"><span class="jury-num">03</span> <span data-t="pages.jury.cameleon.kicker">{{pages.jury.cameleon.kicker}}</span></p>
+        <h2 class="jury-titre" id="jury-cameleon" data-t="pages.jury.cameleon.titre">{{pages.jury.cameleon.titre}}</h2>
+        <p class="jury-texte" data-t="pages.jury.cameleon.texte">{{pages.jury.cameleon.texte}}</p>
+      </div>
+      <div class="jury-preuves">
+        <p class="jury-actions"><a class="btn" href="./boutique.html"><span data-t="pages.jury.cameleon.lien">{{pages.jury.cameleon.lien}}</span> <span class="btn-fleche" aria-hidden="true">→</span></a></p>
+      </div>
+    </li>
+    <li class="jury-defi revele" aria-labelledby="jury-getlink">
+      <div class="jury-tete">
+        <p class="kicker"><span class="jury-num">04</span> <span data-t="pages.jury.getlink.kicker">{{pages.jury.getlink.kicker}}</span></p>
+        <h2 class="jury-titre" id="jury-getlink" data-t="pages.jury.getlink.titre">{{pages.jury.getlink.titre}}</h2>
+        <p class="jury-texte" data-t="pages.jury.getlink.texte">{{pages.jury.getlink.texte}}</p>
+      </div>
+      <div class="jury-preuves">
+        <p class="jury-actions">
+          <button type="button" class="btn" id="jury-traversee" data-traversee disabled aria-describedby="jury-bientot"><span data-t="pages.jury.getlink.bouton">{{pages.jury.getlink.bouton}}</span></button>
+          <a class="jury-lien" href="./jeu.html"><span data-t="pages.jury.getlink.lien">{{pages.jury.getlink.lien}}</span> <span class="btn-fleche" aria-hidden="true">→</span></a>
+        </p>
+        <p class="note" id="jury-bientot" data-t="pages.jury.getlink.bientot">{{pages.jury.getlink.bientot}}</p>
+      </div>
+    </li>
+    </ol>
+  </div>
+  <p class="jury-statut" role="status" aria-live="polite" data-copie-statut></p>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/jury.js"></script>
+</body>
+</html>

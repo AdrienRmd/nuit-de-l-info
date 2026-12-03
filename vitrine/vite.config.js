@@ -7,7 +7,7 @@ import { rendrePage } from './src/lib/rendu.js'
 // AUBE — Nuit de l'Info 2026 · site multi-pages
 // base './' → build déployable n'importe où ; cible finale : https://aremond.ovh/ndi2026/
 // (racine). Chemins relatifs partout : api/…, data/… servis par le backend PHP voisin.
-const PAGES = ['index', 'jeu', 'quiz', 'boutique', 'a-propos', 'mentions-legales']
+const PAGES = ['index', 'jeu', 'quiz', 'boutique', 'a-propos', 'mentions-legales', 'jury']
 
 // Plugin maison : rend les textes de CONFIG dans le HTML au build
 // (barre, pied, {{pages.x.y}}) → premier écran lisible sans JS.

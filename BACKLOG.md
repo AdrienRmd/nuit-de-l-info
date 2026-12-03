@@ -21,6 +21,8 @@
 - [ ] **En-têtes sécurité pages publiques (ticket ops, site/.htaccess)** — ajouter X-Frame-Options SAMEORIGIN, Referrer-Policy same-origin, CSP prudente (default-src 'self' ; img-src 'self' data: contents.mediadecathlon.com ; style-src 'self' 'unsafe-inline' ; script-src 'self') ; vérifier les 6 pages + admin + console sans violation avant déploiement.
 - [ ] **Images produits locales** — copier les 2×N images Decathlon utilisées (boutique) dans `vitrine/public/produits/` (WebP ≤ 80 Ko) et pointer l'embarqué dessus ; charte « zéro externe » + prérequis Getlink hors ligne (repli : URL distante si le local manque).
 - [ ] **Banc de test local versionné** — script `vitrine/banc.sh` (dist + backend `site/` en liens dans `vitrine/.banc/ndi2026`, `php -S 127.0.0.1:8099`, `.banc` ignoré par git) pour que `shot-pivot.mjs`/`shot-brume.mjs` tournent sans reconstitution manuelle à chaque boucle.
+- [ ] **Brancher le bouton jury sur Getlink** — une fois le mode traversée livré : activer `#jury-traversee` (`jury.html`, retirer `disabled` + la note `pages.jury.getlink.bientot`) pour lancer la simulation, même comportement que le bouton de la page dédiée.
+- [ ] **Smoke jury dans deploy-pivot.sh** — ajouter `jury.html` aux deux boucles de pages (200 + `og:image`) et vérifier que les commandes affichées tiennent leur promesse (`.reponses.json` → 403, POST `api/score.php` → 410).
 
 ## Réservé humain (bloquant, ne PAS faire)
 - Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)

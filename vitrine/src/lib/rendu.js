@@ -36,6 +36,7 @@ export function pied(cfg) {
     <ul class="pied-liens">
       <li><a href="${esc(p.depot.href)}" rel="noopener">${t(p.depot.libelle)}</a></li>
       <li><a href="${esc(p.mentions.href)}">${t(p.mentions.libelle)}</a></li>
+      ${p.jury ? `<li><a href="${esc(p.jury.href)}">${t(p.jury.libelle)}</a></li>` : ''}
     </ul>
   </div>
 </footer>`
