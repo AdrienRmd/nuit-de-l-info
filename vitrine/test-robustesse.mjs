@@ -64,7 +64,8 @@ try {
     console.log(`   (WebGL ${avec3d ? 'actif : 3D montée' : 'absent : photo seule'})`)
     // clavier : Tab jusqu'à la bascule puis Espace
     await q.evaluate(() => { window.scrollTo(0, 0); document.getElementById('sw-velo').focus() })
-    await q.keyboard.press('Tab')
+    // N4 : la bascule de niveau (#niv-debutant, #niv-expert) s'intercale : produit → niveau → lecture
+    for (let k = 0; k < 3; k++) await q.keyboard.press('Tab')
     verif(await q.evaluate(() => document.activeElement?.id === 'lecture-epuree' && document.activeElement.matches(':focus-visible')), 'lecture épurée : atteinte au clavier (Tab), focus visible')
     await q.keyboard.press('Space'); await q.waitForTimeout(150)
     const e1 = await etat()

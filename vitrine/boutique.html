@@ -28,6 +28,11 @@
           <button class="seg-option" id="sw-chaussettes" type="button" aria-pressed="true"><img id="img-chaussettes" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.chaussettes}}</span></button>
           <button class="seg-option" id="sw-velo" type="button" aria-pressed="false"><img id="img-velo" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.velo}}</span></button>
         </div>
+        <div class="seg seg--niveau" id="niv-choix" role="group" aria-label="{{pages.boutique.niveau.libelle}}" data-t-aria="pages.boutique.niveau.libelle">
+          <span class="seg-pouce" aria-hidden="true"></span>
+          <button class="seg-option" id="niv-debutant" type="button" aria-pressed="true" data-niveau="debutant"><span data-t="pages.boutique.niveau.debutant">{{pages.boutique.niveau.debutant}}</span></button>
+          <button class="seg-option" id="niv-expert" type="button" aria-pressed="false" data-niveau="expert"><span data-t="pages.boutique.niveau.expert">{{pages.boutique.niveau.expert}}</span></button>
+        </div>
         <button class="lecture-bascule" id="lecture-epuree" type="button" aria-pressed="false" aria-describedby="lecture-aide"><span class="lecture-piste" aria-hidden="true"><span class="lecture-pouce"></span></span><span class="lecture-libelle" data-t="pages.boutique.lecture.libelle">{{pages.boutique.lecture.libelle}}</span></button>
         <span class="lecture-aide" id="lecture-aide" data-t="pages.boutique.lecture.aide">{{pages.boutique.lecture.aide}}</span>
       </div>
@@ -35,6 +40,39 @@
   </header>
 
   <section class="produit" id="produit-root" data-ton="clair" aria-live="polite"></section>
+
+  <section class="bloc cadre tri-bloc" id="tri-bloc" aria-labelledby="tri-titre">
+    <div class="bloc-tete">
+      <p class="kicker" data-t="pages.boutique.avis.kicker">{{pages.boutique.avis.kicker}}</p>
+      <h2 class="bloc-titre" id="tri-titre" data-t="pages.boutique.avis.titre">{{pages.boutique.avis.titre}}</h2>
+      <p class="bloc-texte" data-t="pages.boutique.avis.texte">{{pages.boutique.avis.texte}}</p>
+    </div>
+    <div class="tri" role="group" aria-label="{{pages.boutique.avis.filtres}}" data-t-aria="pages.boutique.avis.filtres">
+      <div class="tri-groupe">
+        <span class="tri-libelle" id="tri-note-lib" data-t="pages.boutique.avis.note">{{pages.boutique.avis.note}}</span>
+        <div class="tri-puces" id="tri-note" role="group" aria-labelledby="tri-note-lib"><button class="tri-puce" type="button" data-note="tout" aria-pressed="true" data-t="pages.boutique.avis.notes.0">{{pages.boutique.avis.notes.0}}</button><button class="tri-puce" type="button" data-note="5" aria-pressed="false" data-t="pages.boutique.avis.notes.1">{{pages.boutique.avis.notes.1}}</button><button class="tri-puce" type="button" data-note="4" aria-pressed="false" data-t="pages.boutique.avis.notes.2">{{pages.boutique.avis.notes.2}}</button><button class="tri-puce" type="button" data-note="3" aria-pressed="false" data-t="pages.boutique.avis.notes.3">{{pages.boutique.avis.notes.3}}</button></div>
+      </div>
+      <div class="tri-groupe">
+        <span class="tri-libelle" id="tri-affiner-lib" data-t="pages.boutique.avis.affiner">{{pages.boutique.avis.affiner}}</span>
+        <div class="tri-puces" role="group" aria-labelledby="tri-affiner-lib">
+          <button class="tri-puce" id="tri-terrain" type="button" aria-pressed="false" data-t="pages.boutique.avis.terrain">{{pages.boutique.avis.terrain}}</button>
+          <button class="tri-puce" id="tri-niveau" type="button" aria-pressed="false">{{pages.boutique.avis.monNiveau.debutant}}</button>
+        </div>
+      </div>
+      <div class="tri-groupe" id="tri-themes-groupe">
+        <span class="tri-libelle" id="tri-themes-lib" data-t="pages.boutique.avis.themes">{{pages.boutique.avis.themes}}</span>
+        <div class="tri-puces" id="tri-themes" role="group" aria-labelledby="tri-themes-lib"></div>
+      </div>
+      <label class="tri-groupe tri-ordre">
+        <span class="tri-libelle" data-t="pages.boutique.avis.ordre">{{pages.boutique.avis.ordre}}</span>
+        <select class="tri-select" id="tri-ordre"><option value="utilite" data-t="pages.boutique.avis.ordres.utilite">{{pages.boutique.avis.ordres.utilite}}</option><option value="recents" data-t="pages.boutique.avis.ordres.recents">{{pages.boutique.avis.ordres.recents}}</option><option value="haute" data-t="pages.boutique.avis.ordres.haute">{{pages.boutique.avis.ordres.haute}}</option><option value="basse" data-t="pages.boutique.avis.ordres.basse">{{pages.boutique.avis.ordres.basse}}</option></select>
+      </label>
+    </div>
+    <p class="tri-compte" id="tri-compte" aria-live="polite"></p>
+    <ol class="tri-liste" id="tri-liste"></ol>
+    <p class="tri-vide" id="tri-vide" hidden><span data-t="pages.boutique.avis.aucun">{{pages.boutique.avis.aucun}}</span> <button class="tri-puce" id="tri-reinit" type="button" data-t="pages.boutique.avis.reinit">{{pages.boutique.avis.reinit}}</button></p>
+    <p class="note tri-demo" data-t="pages.boutique.avis.demo">{{pages.boutique.avis.demo}}</p>
+  </section>
 
   <section class="bloc cadre signaux-bloc" aria-labelledby="signaux-titre">
     <div class="bloc-tete">
