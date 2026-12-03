@@ -320,6 +320,122 @@ export const CONFIG = {
           { titre: 'Occasion', texte: 'Decathlon Seconde Vie : vélos d\'occasion contrôlés et reconditionnés en atelier, et reprise de votre ancien vélo.' }
         ]
       },
+      /* Caméléon N4 : lecture adaptée au niveau (moteur déterministe, front, sans LLM).
+         Deux registres RÉDIGÉS par produit : débutant = bénéfices en phrases courtes ;
+         expert = données techniques détaillées (tirées du JSON Decathlon du défi). */
+      niveau: {
+        libelle: 'Mon niveau', debutant: 'Débutant', expert: 'Expert',
+        auto: 'Lecture {r} proposée d\'après le produit (niveau Decathlon : {n}). Changez-la en haut de page.',
+        choisi: 'Lecture {r} : votre choix, gardé dans ce navigateur.',
+        registres: { debutant: 'débutant', expert: 'expert' }
+      },
+      fiche: {
+        chaussettes: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Douces et confortables : surtout du coton.',
+              'Elles tiennent au pied et ne glissent pas dans la chaussure.',
+              'Moins d\'ampoules : la matière est plus épaisse là où le pied frotte.',
+              'Talon et bout plus solides : elles durent plus longtemps.',
+              'Vendues par lot de 3 paires.'
+            ],
+            conseil: 'Le bon réflexe : un premier lavage avant de les porter, en programme délicat.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Composition', v: '79 % coton, 18 % polyester, 2 % polyamide, 1 % élasthanne' },
+              { k: 'Construction', v: 'Tricot formé anatomique, tige haute ; bouclette éponge sous le talon, la plante et les orteils' },
+              { k: 'Renforts', v: 'Talon et pointe renforcés : densité de bouclette accrue contre l\'abrasion' },
+              { k: 'Maintien', v: 'Retour élastique par l\'élasthanne (1 %), sans compression' },
+              { k: 'Validation labo', v: 'Toxicologie, tenue aux UV, abrasion, vieillissement accéléré, lavages répétés' },
+              { k: 'Masse déclarée', v: '0,112 kg' },
+              { k: 'Tailles', v: '27 à 46 en 5 tailles ; lot de 3 paires, 4 coloris' },
+              { k: 'Entretien, garantie', v: 'Programme délicat, lavage avant 1re utilisation ; garantie 1 an' }
+            ],
+            note: 'Majorité coton : confort et absorption, mais séchage plus lent qu\'une maille synthétique. Pour l\'endurance longue, une maille technique évacue mieux.'
+          }
+        },
+        velo: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Il roule partout : route, chemins de terre, gravier.',
+              'Un seul plateau : une seule manette pour les vitesses, impossible de se tromper.',
+              '12 vitesses, dont une très courte : les côtes raides passent assis.',
+              'Des freins puissants, même sous la pluie.',
+              'Des pneus larges : ils absorbent les cailloux et accrochent bien.',
+              'Prêt pour les sacoches, le garde-boue et le porte-bagage.'
+            ],
+            conseil: 'Sur chemin, dégonflez un peu les pneus : plus de confort et d\'adhérence. Votre taille de cadre : avec le guide juste en dessous.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Transmission', v: 'SRAM Apex mécanique 1×12 : plateau 40 dents, cassette 11–44' },
+              { k: 'Développements', v: 'Braquet 0,91 à 3,64 (étendue 400 %) : environ 2,0 à 8,1 m par tour de pédale en 700×45' },
+              { k: 'Freinage', v: 'Disques hydrauliques SRAM Apex D1, rotors 160 mm avant et arrière' },
+              { k: 'Roues, pneus', v: 'Jantes aluminium, Hutchinson Touareg 700×45C tubeless ready ; passage jusqu\'à 50 mm' },
+              { k: 'Cadre', v: 'Aluminium 6061 double épaisseur, 1 870 g en M ; compatible garde-boue et porte-bagage' },
+              { k: 'Fourche', v: 'Carbone, pivot aluminium, trois inserts latéraux (sacoches, porte-bidons)' },
+              { k: 'Poste de pilotage', v: 'Cintre alu 6061 T6 Ø 31,8 mm, flare 16°, reach 70 mm, drop 130 mm ; potence ±7°, 60 à 100 mm selon la taille' },
+              { k: 'Masse, charge', v: '10,88 kg en M ; 110 kg maximum, cycliste et chargement compris' },
+              { k: 'Garantie', v: 'À vie sur le cadre, 5 ans sur la fourche, 2 ans sur peinture et composants' }
+            ],
+            note: 'Mono-plateau : ni dérailleur avant ni saut de chaîne sur les chocs, au prix d\'écarts plus larges entre pignons qu\'une double.'
+          }
+        }
+      },
+      /* Caméléon N4 : tri intelligent des avis (moteur lib/moteur-avis.js).
+         Échantillon RÉDIGÉ pour la démonstration (affiché comme tel) : Decathlon
+         ne fournit que la note moyenne et le nombre d'avis dans le JSON du défi. */
+      avis: {
+        kicker: 'Avis clients',
+        titre: 'Les avis utiles d\'abord',
+        texte: 'Le moteur lit chaque avis : vécu sur le terrain (durée, distance, lavages), détails concrets, avis nuancé, votes « utile » et proximité avec votre niveau. Il en tire un score d\'utilité, dit pourquoi un avis passe devant, et vous laisse filtrer.',
+        demo: 'Échantillon d\'avis rédigé pour démontrer le tri : ce ne sont pas des avis Decathlon réels.',
+        filtres: 'Filtres des avis',
+        note: 'Note', notes: ['Toutes', '5 ★', '4 ★', '3 ★ et moins'],
+        affiner: 'Affiner', terrain: 'Vécu terrain',
+        monNiveau: { debutant: 'Avis de débutants', expert: 'Avis de confirmés' },
+        themes: 'Thèmes cités',
+        ordre: 'Classer par',
+        ordres: { utilite: 'Utilité', recents: 'Plus récents', haute: 'Meilleures notes', basse: 'Notes les plus basses' },
+        compte: '{n} avis sur {total}, classés par {o}',
+        aucun: 'Aucun avis ne correspond : retirez un filtre.',
+        reinit: 'Tout afficher',
+        etoiles: '{n} sur 5',
+        utilite: 'Utilité {n}',
+        raisons: { terrain: 'Vécu terrain', detail: 'Détaillé', nuance: 'Nuancé', votes: '{n} votes utiles', niveau: 'Votre niveau' },
+        niveaux: { debutant: 'Débutant', expert: 'Confirmé' },
+        sujets: {
+          confort: 'Confort', durabilite: 'Durabilité', taille: 'Taille', lavage: 'Lavage',
+          freinage: 'Freinage', transmission: 'Vitesses', poids: 'Poids', pneus: 'Pneus'
+        },
+        liste: {
+          chaussettes: [
+            { note: 5, auteur: 'Camille', niveau: 'debutant', date: '2026-10', utile: 41, texte: 'Je débute le tennis : après trois mois à deux séances par semaine, aucune ampoule et le talon n\'a pas bougé. Elles restent bien en place dans la chaussure.' },
+            { note: 5, auteur: 'Hugo', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Top, rien à dire !' },
+            { note: 4, auteur: 'Inès', niveau: 'expert', date: '2026-08', utile: 27, texte: 'Padel quatre fois par semaine depuis six mois. Le talon renforcé tient, mais le coton garde l\'humidité sur les matchs de plus d\'une heure et demie : je les réserve aux entraînements.' },
+            { note: 3, auteur: 'Marc', niveau: 'expert', date: '2026-06', utile: 18, texte: 'Confortables, par contre après une quarantaine de lavages la bouclette sous l\'avant-pied s\'est tassée et le haut se détend.' },
+            { note: 5, auteur: 'Léa', niveau: 'debutant', date: '2026-09', utile: 9, texte: 'Très douces, mon fils les met pour le badminton au collège. Le lot de 3 est pratique.' },
+            { note: 2, auteur: 'Thomas', niveau: 'debutant', date: '2026-03', utile: 6, texte: 'Elles taillent petit : en pointure 43 j\'ai pris le 43–46 et elles serrent au mollet. Échange en magasin sans souci.' },
+            { note: 4, auteur: 'Sofia', niveau: 'expert', date: '2025-12', utile: 14, texte: 'Squash en compétition : bon maintien et aucune irritation sur deux heures, mais elles sèchent lentement après le lavage, comptez une nuit.' },
+            { note: 5, auteur: 'Nadia', niveau: 'debutant', date: '2026-11', utile: 0, texte: 'Parfait pour commencer, pas cher et confortable.' }
+          ],
+          velo: [
+            { note: 5, auteur: 'Julien', niveau: 'debutant', date: '2026-09', utile: 33, texte: 'Mon premier gravel : 1 200 km en quatre mois, des chemins forestiers aux petites routes. Une seule manette, je ne me pose aucune question, et les côtes raides passent assis.' },
+            { note: 4, auteur: 'Claire', niveau: 'expert', date: '2026-07', utile: 29, texte: 'Cinq jours de bikepacking dans le Vercors avec 18 kg de sacoches. Freins hydrauliques impeccables en descente, mais les écarts entre pignons se sentent sur le plat en groupe.' },
+            { note: 5, auteur: 'Romain', niveau: 'expert', date: '2026-10', utile: 21, texte: 'Passé en tubeless la première semaine : 3 000 km sans crevaison. Le cadre alu est raide, mais les pneus de 45 mm filtrent bien les vibrations.' },
+            { note: 3, auteur: 'Bastien', niveau: 'expert', date: '2026-04', utile: 15, texte: 'Bon rapport qualité-prix, par contre les 10,9 kg se sentent dans les longues montées et les roues mériteraient une mise à niveau.' },
+            { note: 5, auteur: 'Emma', niveau: 'debutant', date: '2026-11', utile: 4, texte: 'Superbe vélo, très joli coloris.' },
+            { note: 4, auteur: 'Karim', niveau: 'debutant', date: '2026-05', utile: 11, texte: 'Vingt km de vélotaf par jour depuis l\'hiver, avec garde-boue et porte-bagage : rien à signaler, juste un réglage de câble à 500 km.' },
+            { note: 2, auteur: 'Pauline', niveau: 'debutant', date: '2026-02', utile: 8, texte: 'Entre deux tailles, j\'ai pris le M sans essayer : trop long pour moi, j\'ai dû changer la potence. Essayez avant d\'acheter.' },
+            { note: 5, auteur: 'Yanis', niveau: 'expert', date: '2025-11', utile: 3, texte: 'Excellent.' }
+          ]
+        }
+      },
       signauxKicker: 'Sous le capot',
       signauxTitre: 'Comment la page choisit sa peau',
       signauxTexte: 'Le moteur lit les données Decathlon du produit (bénéfices, fonctionnalités, niveau de pratique, poids, longueur du texte) et en tire un score de complexité. Au-dessus de 12 sur 20, la page passe en fiche technique.',
@@ -678,7 +794,118 @@ export const CONFIG = {
               { titre: 'Warranty', texte: 'Lifetime on the frame, 5 years on the carbon fork, 2 years on paint and components.' },
               { titre: 'Second hand', texte: 'Decathlon Second Life: used bikes checked and refurbished in the workshop, and trade-in of your old bike.' }
             ]
-          } },
+          },
+          niveau: {
+            libelle: 'My level', debutant: 'Beginner', expert: 'Expert',
+            auto: '{r} reading suggested from the product (Decathlon level: {n}). Change it at the top of the page.',
+            choisi: '{r} reading: your choice, kept in this browser.',
+            registres: { debutant: 'Beginner', expert: 'Expert' }
+          },
+          fiche: {
+            chaussettes: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'Soft and comfortable: mostly cotton.',
+                  'They stay on your foot and do not slip in the shoe.',
+                  'Fewer blisters: the fabric is thicker where your foot rubs.',
+                  'Stronger heel and toe: they last longer.',
+                  'Sold in packs of 3 pairs.'
+                ],
+                conseil: 'Good habit: wash them once before the first wear, on a delicate cycle.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Composition', v: '79% cotton, 18% polyester, 2% polyamide, 1% elastane' },
+                  { k: 'Construction', v: 'Anatomically shaped knit, high cuff; terry loops under the heel, sole and toes' },
+                  { k: 'Reinforcements', v: 'Reinforced heel and toe: denser terry against abrasion' },
+                  { k: 'Hold', v: 'Elastic recovery from elastane (1%), no compression' },
+                  { k: 'Lab validation', v: 'Toxicology, UV resistance, abrasion, accelerated ageing, repeated washing' },
+                  { k: 'Declared weight', v: '0.112 kg' },
+                  { k: 'Sizes', v: 'EU 27 to 46 in 5 sizes; pack of 3 pairs, 4 colours' },
+                  { k: 'Care, warranty', v: 'Delicate cycle, wash before first use; 1-year warranty' }
+                ],
+                note: 'Mostly cotton: comfort and absorption, but slower drying than a synthetic knit. For long endurance sessions, a technical knit wicks better.'
+              }
+            },
+            velo: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'It rides everywhere: roads, dirt tracks, gravel.',
+                  'One chainring: a single shifter for the gears, nothing to get wrong.',
+                  '12 gears, including a very easy one: steep climbs stay seated.',
+                  'Powerful brakes, even in the rain.',
+                  'Wide tyres: they soak up stones and grip well.',
+                  'Ready for bags, mudguards and a rear rack.'
+                ],
+                conseil: 'Off-road, let a little air out of the tyres: more comfort and grip. Your frame size: with the guide just below.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Drivetrain', v: 'Mechanical SRAM Apex 1×12: 40-tooth chainring, 11–44 cassette' },
+                  { k: 'Gearing', v: 'Ratio 0.91 to 3.64 (400% range): about 2.0 to 8.1 m per crank turn on 700×45' },
+                  { k: 'Brakes', v: 'SRAM Apex D1 hydraulic discs, 160 mm rotors front and rear' },
+                  { k: 'Wheels, tyres', v: 'Aluminium rims, Hutchinson Touareg 700×45C tubeless ready; clearance up to 50 mm' },
+                  { k: 'Frame', v: 'Double-butted 6061 aluminium, 1,870 g in M; mudguard and rack compatible' },
+                  { k: 'Fork', v: 'Carbon, aluminium steerer, three side mounts (bags, bottle cages)' },
+                  { k: 'Cockpit', v: '6061 T6 alloy bar Ø 31.8 mm, 16° flare, 70 mm reach, 130 mm drop; ±7° stem, 60 to 100 mm by size' },
+                  { k: 'Weight, load', v: '10.88 kg in M; 110 kg maximum, rider and luggage included' },
+                  { k: 'Warranty', v: 'Lifetime on the frame, 5 years on the fork, 2 years on paint and components' }
+                ],
+                note: '1× drivetrain: no front derailleur and no dropped chain over bumps, at the cost of wider jumps between sprockets than a 2×.'
+              }
+            }
+          },
+          avis: {
+            kicker: 'Customer reviews',
+            titre: 'Useful reviews first',
+            texte: 'The engine reads every review: real-world use (duration, distance, washes), concrete details, balanced opinion, “helpful” votes and closeness to your level. It turns that into a usefulness score, tells you why a review ranks first, and lets you filter.',
+            demo: 'Review sample written to demonstrate the sorting: these are not real Decathlon reviews.',
+            filtres: 'Review filters',
+            note: 'Rating', notes: ['All', '5 ★', '4 ★', '3 ★ or less'],
+            affiner: 'Refine', terrain: 'Real-world use',
+            monNiveau: { debutant: 'Beginner reviews', expert: 'Experienced reviews' },
+            themes: 'Topics mentioned',
+            ordre: 'Sort by',
+            ordres: { utilite: 'Usefulness', recents: 'Most recent', haute: 'Highest rated', basse: 'Lowest rated' },
+            compte: '{n} of {total} reviews, sorted by {o}',
+            aucun: 'No review matches: remove a filter.',
+            reinit: 'Show all',
+            etoiles: '{n} out of 5',
+            utilite: 'Usefulness {n}',
+            raisons: { terrain: 'Real-world use', detail: 'Detailed', nuance: 'Balanced', votes: '{n} helpful votes', niveau: 'Your level' },
+            niveaux: { debutant: 'Beginner', expert: 'Experienced' },
+            sujets: {
+              confort: 'Comfort', durabilite: 'Durability', taille: 'Size', lavage: 'Washing',
+              freinage: 'Braking', transmission: 'Gears', poids: 'Weight', pneus: 'Tyres'
+            },
+            liste: {
+              chaussettes: [
+                { texte: 'I am new to tennis: after three months at two sessions a week, not a single blister and the heel has not moved. They stay put in the shoe.' },
+                { texte: 'Great, nothing to add!' },
+                { texte: 'Padel four times a week for six months. The reinforced heel holds up, but the cotton stays damp in matches over an hour and a half: I keep them for training.' },
+                { texte: 'Comfortable, however after about forty washes the terry under the forefoot has flattened and the cuff is loosening.' },
+                { texte: 'Very soft, my son wears them for badminton at school. The pack of 3 is handy.' },
+                { texte: 'They run small: I am a 43 and took the 43–46, they squeeze the calf. Easy exchange in store.' },
+                { texte: 'Competitive squash: good hold and no irritation over two hours, but they dry slowly after washing, allow a night.' },
+                { texte: 'Perfect to get started, cheap and comfortable.' }
+              ],
+              velo: [
+                { texte: 'My first gravel bike: 1,200 km in four months, from forest tracks to back roads. One shifter, I never have to think, and steep climbs stay seated.' },
+                { texte: 'Five days of bikepacking in the Vercors with 18 kg of bags. Hydraulic brakes flawless downhill, but the gaps between sprockets show on the flat in a group.' },
+                { texte: 'Went tubeless in the first week: 3,000 km without a puncture. The alloy frame is stiff, but the 45 mm tyres filter vibrations well.' },
+                { texte: 'Good value for money, however the 10.9 kg shows on long climbs and the wheels deserve an upgrade.' },
+                { texte: 'Gorgeous bike, lovely colour.' },
+                { texte: 'Twenty km of commuting a day since winter, with mudguards and rack: nothing to report, just a cable adjustment at 500 km.' },
+                { texte: 'Between two sizes, I took the M without trying: too long for me, I had to change the stem. Try before you buy.' },
+                { texte: 'Excellent.' }
+              ]
+            }
+          }
+        },
         equipe: { titreOnglet: 'The team · AUBE', titre: 'The team', journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
           kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
         connexion: {
