@@ -7,7 +7,7 @@
    ============================================================ */
 import { demarrerPage, reduit, rafraichirTon } from '../commun.js'
 import { typo, esc, suspendu, lire } from '../lib/typo.js'
-import { texte } from '../lib/langue.js'
+import { texte, texteObjet, localiser, langueCourante } from '../lib/langue.js'
 import { CONFIG } from '../config.js'
 import { PRODUITS as EMBARQUE } from '../data/produits-embarques.js'
 import { imageLocale } from '../data/produits-images.js'
@@ -69,18 +69,24 @@ function analyse(p) {
 function propre(s, { initiale = false } = {}) {
   if (typeof s !== 'string') return s
   s = s.replace(/\s+,/g, ',').replace(/,\s*$/, '').replace(/[ \t]{2,}/g, ' ')
-  s = s.replace(/\bDEBUTANT\b/gi, 'débutant').replace(/\bCONFIRME\b/gi, 'confirmé')
+  const en = langueCourante() === 'en'
+  if (!en) s = s.replace(/\bDEBUTANT\b/gi, 'débutant').replace(/\bCONFIRME\b/gi, 'confirmé')
   s = s.replace(/\brs (\d+)\b/gi, (m, d) => 'RS ' + d)
   if (s === s.toUpperCase() && s.length > 3) s = s.toLowerCase()
-  s = s.replace(/(\d+)\.0%/g, '$1\u00A0%').replace(/(\d+)\.(\d+)%/g, '$1,$2\u00A0%')
-  s = s.replace(/(\d)\.(\d+)\s?kg\b/g, '$1,$2\u00A0kg')
+  // décimales : virgule + espace insécable en français, point en anglais
+  if (en) s = s.replace(/(\d+)\.0%/g, '$1%')
+  else {
+    s = s.replace(/(\d+)\.0%/g, '$1\u00A0%').replace(/(\d+)\.(\d+)%/g, '$1,$2\u00A0%')
+    s = s.replace(/(\d)\.(\d+)\s?kg\b/g, '$1,$2\u00A0kg')
+  }
   s = s.trim()
   if (initiale && s) s = s.charAt(0).toUpperCase() + s.slice(1)
-  return typo(s)
+  return en ? s : typo(s)
 }
 const t = (s, o) => esc(propre(s, o))
 const marque = (s) => (s && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s || '')
-const note = (n) => String(Math.round(n * 10) / 10).replace('.', ',')
+const virgule = (v) => (langueCourante() === 'en' ? String(v) : String(v).replace('.', ','))
+const note = (n) => virgule(Math.round(n * 10) / 10)
 const fleche = '<svg class="btn-fleche" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 /* coloris : boutons-bascules (aria-pressed), 1er actif par défaut ; un clic
    recolore le modèle 3D (vue.teindre). La teinte vient des données produit
@@ -122,7 +128,7 @@ const lienSur = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) 
 function avisHtml(p, T) {
   const n = Number(p.note), a = Number(p.avis)
   if (!Number.isFinite(n)) return ''
-  const compte = Number.isFinite(a) && a > 0 ? ` · ${Math.round(a).toLocaleString('fr-FR')} ${esc(typo(T.avis))}` : ''
+  const compte = Number.isFinite(a) && a > 0 ? ` · ${Math.round(a).toLocaleString(langueCourante() === 'en' ? 'en-GB' : 'fr-FR')} ${esc(typo(T.avis))}` : ''
   return `<p class="prod-avis"><strong>${note(Math.min(5, Math.max(0, n)))}</strong>/5${compte}</p>`
 }
 const ctaHtml = (p, T, cls) => {
@@ -260,7 +266,7 @@ function rendTechnique(p, T) {
   return `<article class="prod prod--tech">
   <div class="cadre prod-une">
     <figure class="prod-media">${image(premiereImage(p), p.label, true)}
-      <figcaption class="prod-badges"><span>Niveau ${t((p.niveau || [])[0] || '')}</span>${p.poids ? `<span>${t(p.poids)}</span>` : ''}</figcaption></figure>
+      <figcaption class="prod-badges"><span>${esc(typo(T.niveau))} ${t((p.niveau || [])[0] || '')}</span>${p.poids ? `<span>${t(p.poids)}</span>` : ''}</figcaption></figure>
     <div class="prod-info">
       <p class="kicker">${t(p.marque)} · ${t(p.categorie || '')}</p>
       <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
@@ -280,37 +286,38 @@ function rendTechnique(p, T) {
         <div class="terminal"><div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;validation.lab</div><pre>${esc(suspendu(p.tests || ''))}</pre></div></div>
       <div>${p.maintenance ? `<h3 class="prod-h3">${esc(typo(T.entretien))}</h3><p class="prod-maintenance">${t(p.maintenance)}</p>` : ''}
         <table class="specs"><caption>${esc(typo(T.donnees))}</caption>
-          <tr><th scope="row">Poids</th><td>${t(p.poids)}</td></tr>
-          <tr><th scope="row">Variantes</th><td>${p.nbVariantes} modèle${p.nbVariantes > 1 ? 's' : ''}</td></tr>
-          <tr><th scope="row">Univers</th><td>${esc((p.sports || []).join(' · '))}</td></tr>
-          <tr><th scope="row">Composition</th><td>${t(p.composition)}</td></tr></table></div>
+          <tr><th scope="row">${esc(typo(T.poids))}</th><td>${t(p.poids)}</td></tr>
+          <tr><th scope="row">${esc(typo(T.variantes))}</th><td>${p.nbVariantes} ${esc(typo(p.nbVariantes > 1 ? T.modeles : T.modele))}</td></tr>
+          <tr><th scope="row">${esc(typo(T.univers))}</th><td>${esc((p.sports || []).join(' · '))}</td></tr>
+          <tr><th scope="row">${esc(typo(T.composition))}</th><td>${t(p.composition)}</td></tr></table></div>
     </div>
     ${secondeVieHtml(p.id)}
   </div>
 </article>`
 }
 
-function rendSignaux(s, P) {
+function rendSignaux(s, P, p) {
   const S = P.signaux
   const lignes = [
-    [S.benefices, s.benefices], [S.fonctionnalites, s.fonctionnalites], [S.niveau, propre(s.niveau || '—')],
+    [S.benefices, s.benefices], [S.fonctionnalites, s.fonctionnalites], [S.niveau, propre((p && Array.isArray(p.niveau) ? p.niveau.join(' / ') : s.niveau) || '—')],
     [S.poids, propre(String(s.poids || '—'))], [S.variantes, s.variantes], [S.sports, s.sports]
   ].map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')
   const tech = s.peau === 'technique'
   return `<div class="signaux-verdict">
     <p class="kicker">${esc(S.peau)}</p>
     <p class="signaux-peau signaux-peau--${tech ? 'tech' : 'simple'}">${esc(P.peaux[s.peau] || s.peau)}</p>
-    <div class="jauge" role="img" aria-label="${esc(S.score)} : ${String(s.score).replace('.', ',')} sur ${SCORE_MAX}, ${esc(S.seuil)} ${SEUIL_TECH}">
+    <div class="jauge" role="img" aria-label="${esc(typo(`${S.score}${langueCourante() === 'en' ? '' : ' '}: ${virgule(s.score)} ${S.sur} ${SCORE_MAX}, ${S.seuil} ${SEUIL_TECH}`))}">
       <span class="jauge-plein" style="--v:${(s.score / SCORE_MAX).toFixed(3)}"></span>
       <span class="jauge-seuil" style="--s:${(SEUIL_TECH / SCORE_MAX).toFixed(3)}"></span>
     </div>
-    <p class="jauge-legende"><span>${esc(S.score)} <strong>${String(s.score).replace('.', ',')}</strong>/${SCORE_MAX}</span><span>${esc(S.seuil)} ${SEUIL_TECH}</span></p>
+    <p class="jauge-legende"><span>${esc(S.score)} <strong>${virgule(s.score)}</strong>/${SCORE_MAX}</span><span>${esc(S.seuil)} ${SEUIL_TECH}</span></p>
   </div>
   <table class="specs specs--papier">${lignes}</table>`
 }
 
-demarrerPage((CONFIG) => {
-  const P = CONFIG.pages.boutique
+demarrerPage(() => {
+  // textes de page dans la langue courante (FR + i18n.en), relus à chaque bascule
+  let P = texteObjet('pages.boutique')
   let PRODUITS = EMBARQUE
   let courant = null
   let minuteur = null
@@ -321,7 +328,7 @@ demarrerPage((CONFIG) => {
   document.addEventListener('error', repliDistant, true)   // visuels : local, sinon distant
   const pouce = seg.querySelector('.seg-pouce')
   let vue3d = null, guet3d = null, teinte = null   // teinte = hex du coloris choisi (fiche courante)
-  const V = P.vue3d || {}
+  const V = () => P.vue3d || {}
 
   /* entoure la photo d'un cadre ; au 1er passage dans le viewport, monte le
      modèle par-dessus (fondu croisé). Bouton Photo ⇄ 3D. Sans WebGL / module
@@ -342,20 +349,20 @@ demarrerPage((CONFIG) => {
     cadre.className = 'vue3d'
     cadre.tabIndex = 0
     cadre.setAttribute('role', 'img')
-    cadre.setAttribute('aria-label', `${V.label || 'Modèle 3D'} : ${img.alt}. ${V.aide || ''}`)
+    cadre.setAttribute('aria-label', `${V().label || 'Modèle 3D'} : ${img.alt}. ${V().aide || ''}`)
     img.replaceWith(cadre)
     cadre.appendChild(img)
     const aide = document.createElement('span')
     aide.className = 'vue3d-aide'; aide.setAttribute('aria-hidden', 'true')
-    aide.textContent = V.aide || ''
+    aide.textContent = V().aide || ''
     const bascule = document.createElement('button')
     bascule.type = 'button'; bascule.className = 'vue3d-bascule'; bascule.hidden = true
     bascule.setAttribute('aria-pressed', 'false')
-    bascule.textContent = V.photo || 'Photo'
+    bascule.textContent = V().photo || 'Photo'
     bascule.addEventListener('click', () => {
       const photo = cadre.classList.toggle('vue3d-photo')
       bascule.setAttribute('aria-pressed', String(photo))
-      bascule.textContent = photo ? (V.modele || '3D') : (V.photo || 'Photo')
+      bascule.textContent = photo ? (V().modele || '3D') : (V().photo || 'Photo')
     })
     cadre.after(bascule)
     cadre.append(aide)
@@ -384,11 +391,12 @@ demarrerPage((CONFIG) => {
     pouce.style.transform = `translateX(${b.offsetLeft}px)`
   }
 
-  function affiche(id) {
-    const p = PRODUITS.find((x) => x.id === id)
-    if (!p) return
+  function affiche(id, immediat = false) {
+    const brut = PRODUITS.find((x) => x.id === id)
+    if (!brut) return
     courant = id
-    const s = analyse(p)
+    const s = analyse(brut)          // le score se calcule sur les données FRANÇAISES (même peau en EN)
+    const p = localiser(brut)        // le rendu, lui, suit la langue (surcouche « en » des données)
     const tech = s.peau === 'technique'
     const html = tech ? rendTechnique(p, P.tech) : rendChaleureuse(p, P.simple)
     const pose = () => {
@@ -404,11 +412,11 @@ demarrerPage((CONFIG) => {
       rafraichirTon()
     }
     if (minuteur) { clearTimeout(minuteur); minuteur = null }   // le dernier clic gagne
-    if (!root.dataset.peau || reduit || epuree) pose()                     // 1er rendu : synchrone, sans CLS
+    if (!root.dataset.peau || reduit || epuree || immediat) pose()                     // 1er rendu : synchrone, sans CLS
     else { root.classList.add('mue'); minuteur = setTimeout(() => { minuteur = null; pose() }, 240) }
     Object.keys(sw).forEach((k) => sw[k].setAttribute('aria-pressed', String(k === id)))
     placerPouce()
-    signaux.innerHTML = rendSignaux(s, P)
+    signaux.innerHTML = rendSignaux(s, P, p)
   }
 
   /* coloris : délégation (la fiche est re-rendue à chaque bascule produit) */
@@ -426,7 +434,23 @@ demarrerPage((CONFIG) => {
   const surSaisie = (e) => { const g = e.target.closest?.('.guide'); if (g && root.contains(g)) majGuide(g) }
   root.addEventListener('input', surSaisie)
   root.addEventListener('change', surSaisie)
-  document.addEventListener('aube:langue', () => root.querySelectorAll('.guide').forEach((g) => { delete g.querySelector('.guide-reponse').dataset.cle; majGuide(g) }))
+  /* bascule FR | EN : fiche + signaux re-rendus dans la nouvelle langue, sur place
+     (sans fondu) ; la saisie du guide des tailles et le coloris choisi sont gardés */
+  document.addEventListener('aube:langue', () => {
+    P = texteObjet('pages.boutique')
+    if (!courant) return
+    const saisie = root.querySelector('.guide-saisie')?.value || ''
+    const seance = root.querySelector('[name="guide-seances"]:checked')?.value
+    const pastille = [...root.querySelectorAll('.pastille')].findIndex((b) => b.getAttribute('aria-pressed') === 'true')
+    affiche(courant, true)
+    const g = root.querySelector('.guide')
+    if (g) {
+      const champ = g.querySelector('.guide-saisie'); if (champ) champ.value = saisie
+      if (seance != null) { const r = g.querySelector(`[name="guide-seances"][value="${seance}"]`); if (r) r.checked = true }
+      majGuide(g)
+    }
+    if (pastille > 0) root.querySelectorAll('.pastille')[pastille]?.click()
+  })
   /* lecture épurée : la bascule garde le focus (rien n'est re-rendu autour) */
   const lecture = document.getElementById('lecture-epuree')
   function appliquerLecture(on, garder) {

@@ -4,23 +4,38 @@
  "journal": [
   {
    "heure": "23h35",
-   "texte": "Recherche : les 33 défis 2026 passés en revue, un par un."
+   "texte": "Recherche : les 33 défis 2026 passés en revue, un par un.",
+   "en": {
+    "texte": "Research: all 33 challenges of 2026 reviewed, one by one."
+   }
   },
   {
    "heure": "00h05",
-   "texte": "Le socle est en ligne. Reste à lui donner une voix."
+   "texte": "Le socle est en ligne. Reste à lui donner une voix.",
+   "en": {
+    "texte": "The foundation is live. Now to give it a voice."
+   }
   },
   {
    "heure": "01h05",
-   "texte": "Première relecture franche : le site parlait comme un dossier. On a coupé."
+   "texte": "Première relecture franche : le site parlait comme un dossier. On a coupé.",
+   "en": {
+    "texte": "First honest review: the site read like a report. We cut."
+   }
   },
   {
    "heure": "01h30",
-   "texte": "Un back-office et une version terminal pour curl. Le contenu ne dépend plus du code."
+   "texte": "Un back-office et une version terminal pour curl. Le contenu ne dépend plus du code.",
+   "en": {
+    "texte": "An admin back office and a terminal version for curl. Content no longer depends on the code."
+   }
   },
   {
    "heure": "01h55",
-   "texte": "Les réponses de l'escape déménagent côté serveur. Rien ne se valide dans le navigateur."
+   "texte": "Les réponses de l'escape déménagent côté serveur. Rien ne se valide dans le navigateur.",
+   "en": {
+    "texte": "The escape game answers move server-side. Nothing is checked in the browser."
+   }
   }
  ],
  "contact": ""

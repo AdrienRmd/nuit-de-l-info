@@ -49,6 +49,7 @@ function appliquerLangue(l) {
     const v = texte(n.dataset.tAria)
     if (typeof v === 'string') n.setAttribute('aria-label', v)
   })
+  traduireAttributs(document)
   const st = document.getElementById('topbar-status')
   const ph = racine.dataset.phase
   if (st && ph) st.textContent = texte(`site.statut.${ph}`)
@@ -57,6 +58,54 @@ function appliquerLangue(l) {
   if (typeof titre === 'string') document.title = titre
   document.dispatchEvent(new CustomEvent('aube:langue', { detail: { langue: l } }))
 }
+
+/* attributs annotés au build (lib/rendu.js → annoter) : data-ta-<attr>="chemin" */
+const ATTRS_T = ['aria-label', 'title', 'placeholder', 'alt', 'content', 'data-aide']
+function traduireAttributs(racineDom) {
+  for (const a of ATTRS_T) {
+    const sel = `[data-ta-${a}]`
+    const ns = [...racineDom.querySelectorAll(sel)]
+    if (racineDom.matches && racineDom.matches(sel)) ns.push(racineDom)
+    for (const n of ns) {
+      const v = texte(n.getAttribute(`data-ta-${a}`))
+      if (typeof v === 'string' && n.getAttribute(a) !== v) n.setAttribute(a, v)
+    }
+  }
+}
+
+/* ---------- contenus de données (data/*.json, embarqués) ----------
+   Surcouche anglaise PAR ÉLÉMENT : un objet peut porter une clé « en »
+   (même forme, partielle) ; en anglais elle est fusionnée par-dessus le
+   français (tableaux d'objets : élément par élément, tableaux de textes :
+   remplacés). La clé « en » n'est jamais exposée au rendu. Le français
+   reste la source (admin, cli.php) ; un champ sans traduction reste FR. */
+function fusionEn(fr, en) {
+  if (Array.isArray(fr) && Array.isArray(en)) {
+    return fr.map((x, i) => (i < en.length && en[i] != null ? fusionEn(x, en[i]) : x))
+  }
+  if (fr && en && typeof fr === 'object' && typeof en === 'object' && !Array.isArray(fr) && !Array.isArray(en)) {
+    const o = { ...fr }
+    for (const k of Object.keys(en)) if (k !== '__proto__' && k !== 'constructor') o[k] = k in fr ? fusionEn(fr[k], en[k]) : en[k]
+    return o
+  }
+  return typeof en === typeof fr || fr == null ? en : fr
+}
+export function localiser(x, l = langue) {
+  if (Array.isArray(x)) return x.map((v) => localiser(v, l))
+  if (!x || typeof x !== 'object') return x
+  const { en, ...fr } = x
+  const base = {}
+  for (const k of Object.keys(fr)) base[k] = localiser(fr[k], l)
+  return l === 'en' && en && typeof en === 'object' ? fusionEn(base, en) : base
+}
+/* bloc de CONFIG (objet) dans la langue courante : FR + clés i18n.en par-dessus */
+export function texteObjet(chemin) {
+  const fr = lire(CONFIG, chemin)
+  const en = langue === 'en' ? lire(CONFIG.i18n && CONFIG.i18n.en, chemin) : undefined
+  return en === undefined ? fr : fusionEn(fr, en)
+}
+/* paramètre de langue des appels API (api/*.php : messages, indices, explications) */
+export const paramLangue = (sep = '?') => (langue === 'en' ? `${sep}lang=en` : '')
 
 /* contenu construit APRÈS coup (sections de l'accueil, listes des pages) :
    en anglais, tout nouveau [data-t] est traduit dès son insertion */
@@ -73,6 +122,7 @@ function suivreAjouts(actif) {
         const v = texte(c.dataset.t)
         if (typeof v === 'string' && c.textContent !== v) c.textContent = v
       }
+      traduireAttributs(n)
     }
   })
   observateur.observe(document.body, { childList: true, subtree: true })

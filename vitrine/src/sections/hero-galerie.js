@@ -111,6 +111,7 @@ export function initGalerie(el, ctx) {
     const nom = document.createElement('span')
     nom.className = 'galerie-nom'
     nom.textContent = textes[i % textes.length]
+    if (textes === cfg.texteCartes) nom.dataset.t = `galerie.texteCartes.${i % textes.length}`   // bascule FR | EN
     legende.append(num, nom)
 
     carte.append(visuel, legende)

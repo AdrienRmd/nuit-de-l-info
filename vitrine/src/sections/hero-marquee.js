@@ -15,6 +15,7 @@
    vitesse au relâcher (pas de couture), interruptible à tout instant,
    reduced-motion = scène statique.
    ============================================================ */
+import { texte } from '../lib/langue.js'
 import '../styles/hero-marquee.css' // Vite injecte la feuille (index.html ne la lie pas)
 
 /* Libellés du bouton pause : config.js n'en fournit pas encore.
@@ -40,6 +41,12 @@ export function initMarquee(el, ctx) {
   const nbLignes = Math.max(1, Math.min(3, Math.round(Number(cfg.lignes) || 1)))
   const coins = cfg.coins || {}
   const libelles = { ...LIBELLES_REPLI, ...(cfg.libelles || {}) }
+  // aria-label selon l'état, dans la langue courante ; data-ta-aria-label → relu à la bascule FR | EN
+  const etiqueter = (b, cle) => {
+    const v = cfg.libelles && cfg.libelles[cle] ? texte(`marquee.libelles.${cle}`) : libelles[cle]
+    if (cfg.libelles && cfg.libelles[cle]) b.setAttribute('data-ta-aria-label', `marquee.libelles.${cle}`)
+    b.setAttribute('aria-label', v)
+  }
 
   el.classList.add('mq')
   if (reduit) el.classList.add('mq--reduit')
@@ -144,6 +151,7 @@ export function initMarquee(el, ctx) {
     if (!coins[cle]) continue
     const p = creer('p', `mq-coin mq-coin--${abr} apparait`)
     p.textContent = coins[cle]
+    p.dataset.t = `marquee.coins.${cle}`   // bascule FR | EN
     el.appendChild(p)
     blocCoins.push(p)
   }
@@ -156,7 +164,7 @@ export function initMarquee(el, ctx) {
     bouton = creer('button', 'mq-pause')
     bouton.type = 'button'
     bouton.setAttribute('aria-pressed', 'false')
-    bouton.setAttribute('aria-label', libelles.pause)
+    etiqueter(bouton, 'pause')
     bouton.appendChild(creer('span', 'mq-pause-icone'))
     el.appendChild(bouton)
   }
@@ -342,7 +350,7 @@ export function initMarquee(el, ctx) {
     ecouter(bouton, 'click', () => {
       enPause = !enPause
       bouton.setAttribute('aria-pressed', String(enPause))
-      bouton.setAttribute('aria-label', enPause ? libelles.lecture : libelles.pause)
+      etiqueter(bouton, enPause ? 'lecture' : 'pause')
       el.classList.toggle('mq--pause', enPause)
     })
   }

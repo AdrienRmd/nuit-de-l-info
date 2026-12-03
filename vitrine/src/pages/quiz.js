@@ -8,60 +8,12 @@ import { typo } from '../lib/typo.js'
 import './quiz-terminal.js'   // compteur des réponses envoyées par curl (data/terminal.json)
 import { api, indice, suivreEtat } from '../lib/joueur.js'
 import { texte } from '../lib/traversee.js'
+import { localiser } from '../lib/langue.js'
 
-/* Données embarquées = REPLI (réseau coupé, data/quiz.json invalide). */
-const EMBARQUE = [
-    {
-      q: "Chaque année, le sujet national de la Nuit de l'Info est porté par…",
-      opts: [
-        "Une grande entreprise technologique",
-        "Une structure associative ou une fondation à but non lucratif",
-        "Le ministère de l'Enseignement supérieur"
-      ],
-      a: 1,
-      expl: "Depuis 2007, le sujet est une vraie problématique d'association ou de fondation : océans (Race For Water 2024), climat (2023), sauvetages en mer (2021), précarité étudiante (2019)…"
-    },
-    {
-      q: "Le plus grand danger pour la sécurité de vos comptes, c'est…",
-      opts: [
-        "Le piratage de votre box internet",
-        "La réutilisation du même mot de passe partout",
-        "Les réseaux sociaux"
-      ],
-      a: 1,
-      expl: "Quand une base est divulguée, les attaquants testent vos identifiants partout : c'est le « credential stuffing ». Un mot de passe unique par service (gestionnaire de mots de passe) protège efficacement."
-    },
-    {
-      q: "Que signifie le cadenas dans la barre d'adresse d'un navigateur ?",
-      opts: [
-        "Le site est sûr et ne peut pas être malveillant",
-        "La connexion avec le site est chiffrée",
-        "Le site a été validé par l'État"
-      ],
-      a: 1,
-      expl: "HTTPS garantit le chiffrement entre vous et le serveur — pas l'honnêteté du serveur ! Un site de phishing peut parfaitement avoir un cadenas."
-    },
-    {
-      q: "Une « arnaque au faux support technique » commence généralement par…",
-      opts: [
-        "Un appel ou un pop-up annonçant un virus à corriger d'urgence",
-        "Un e-mail de votre banque avec votre vrai solde",
-        "Un SMS du 118 712"
-      ],
-      a: 0,
-      expl: "La pression d'urgence (« votre PC est infecté, appelez vite ») est la signature des arnaques : aucun support sérieux ne vous contacte ainsi. Raccrochez, fermez, vérifiez par vous-même."
-    },
-    {
-      q: "Le principe « privacy by design » (RGPD) veut dire…",
-      opts: [
-        "Ajouter une politique de confidentialité à la fin du projet",
-        "Penser la protection des données dès la conception de l'application",
-        "Crypter tous les disques durs"
-      ],
-      a: 1,
-      expl: "La protection des données se conçoit dès la première maquette : minimisation, sécurité par défaut…"
-    }
-  ]
+/* Données embarquées = REPLI (réseau coupé, data/quiz.json invalide) :
+   le fichier servi lui-même, importé au build (une seule source, FR + surcouche « en »). */
+import QUIZ_JSON from '../../../site/data/quiz.json'
+const EMBARQUE = QUIZ_JSON.questions
 
 const valide = (d) => d && Array.isArray(d.questions) && d.questions.length > 0 &&
   d.questions.every((x) => x && typeof x.q === 'string' && Array.isArray(x.opts) &&
@@ -102,8 +54,10 @@ demarrerPage((CONFIG) => {
     barre.setAttribute('aria-valuenow', String(pct))
   }
 
+  // question dans la langue courante (surcouche « en » des données, lib/langue.js)
+  const question = (k) => localiser(QUESTIONS[k])
   function show() {
-    const item = QUESTIONS[i]
+    const item = question(i)
     locked = false
     els.q.textContent = typo(item.q)
     els.expl.hidden = true
@@ -134,7 +88,7 @@ demarrerPage((CONFIG) => {
   function answer(idx, btn) {
     if (locked) return
     locked = true
-    const item = QUESTIONS[i]
+    const item = question(i)
     const bon = idx === item.a
     reponses[i] = idx
     if (bon) { score++; btn.classList.add('ok') }
@@ -222,7 +176,15 @@ demarrerPage((CONFIG) => {
       els.doneMsg.textContent = t(`verdicts.${verdictIdx}.texte`) || ''
     } else if (!els.done.hidden) { els.doneTitle.textContent = ''; els.doneMsg.textContent = '' }
   }
-  document.addEventListener('aube:langue', () => { libelles(); rendreXp() })
+  /* bascule FR | EN : la question courante est relue sans toucher à la partie */
+  function retraduire() {
+    if (i >= QUESTIONS.length || els.root.hidden) return
+    const item = question(i)
+    els.q.textContent = typo(item.q)
+    els.opts.querySelectorAll('.quiz-texte').forEach((n, k) => { n.textContent = typo(item.opts[k] || '') })
+    if (locked) els.expl.textContent = typo(item.expl || '')
+  }
+  document.addEventListener('aube:langue', () => { retraduire(); libelles(); rendreXp() })
 
   els.next.addEventListener('click', () => { i++; if (i < QUESTIONS.length) show(); else finish(); els.q.focus?.() })
   els.restart.addEventListener('click', () => {

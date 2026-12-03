@@ -10,12 +10,14 @@
 import { demarrerPage } from '../commun.js'
 import { typo } from '../lib/typo.js'
 import { api, etat, suivreEtat } from '../lib/joueur.js'
+import { texte } from '../lib/langue.js'
 
 // retours autorisés après connexion (jamais d'URL libre : pas de redirection ouverte)
 const RETOURS = { espace: './espace.html', quiz: './quiz.html', jeu: './jeu.html' }
 
-demarrerPage((CONFIG) => {
-  const P = CONFIG.pages.connexion
+demarrerPage(() => {
+  // textes dans la langue courante (FR | EN) : relus à chaque « aube:langue »
+  const T = (k) => texte(`pages.connexion.${k}`)
   const $ = (id) => document.getElementById(id)
   const form = $('cx-form')
   const bascule = document.querySelector('[data-cx-bascule]')
@@ -47,7 +49,7 @@ demarrerPage((CONFIG) => {
     modes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)))
     champs.mdp.setAttribute('autocomplete', m === 'inscription' ? 'new-password' : 'current-password')
     champs.email.disabled = m !== 'inscription'   // hors inscription : ni tabulation ni envoi
-    envoyer.textContent = typo(P.envoyer[m])
+    envoyer.textContent = T(`envoyer.${m}`)
     retour.textContent = ''
     retour.className = 'cx-retour'
     // les règles changent : on revalide seulement ce qui a déjà été touché
@@ -74,18 +76,18 @@ demarrerPage((CONFIG) => {
   function erreur(k) {
     const v = champs[k].value
     const vt = v.trim().replace(/\s+/g, ' ')
-    if (k === 'email') return mode === 'inscription' && vt && !RE_EMAIL.test(vt) ? P.erreurs.email : ''
-    if (!vt) return P.erreurs.requis
+    if (k === 'email') return mode === 'inscription' && vt && !RE_EMAIL.test(vt) ? T('erreurs.email') : ''
+    if (!vt) return T('erreurs.requis')
     if (mode === 'connexion') return ''
-    if (k === 'pseudo') return RE_PSEUDO.test(vt) ? '' : P.erreurs.pseudo
-    if (k === 'mdp') return [...v].length >= 10 ? '' : P.erreurs.mdp
+    if (k === 'pseudo') return RE_PSEUDO.test(vt) ? '' : T('erreurs.pseudo')
+    if (k === 'mdp') return [...v].length >= 10 ? '' : T('erreurs.mdp')
     return ''
   }
   function afficher(k, msg) {
     const c = champs[k]
     const aide = $(`${c.id}-aide`)
     c.setAttribute('aria-invalid', msg ? 'true' : 'false')
-    aide.textContent = typo(msg || aide.dataset.aide)
+    aide.textContent = msg ? typo(msg) : T(`aides.${k}`)
     aide.classList.toggle('est-erreur', !!msg)
     c.closest('.cx-champ').classList.toggle('est-erreur', !!msg)
   }
@@ -104,7 +106,7 @@ demarrerPage((CONFIG) => {
     const montre = champs.mdp.type === 'password'
     champs.mdp.type = montre ? 'text' : 'password'
     voir.setAttribute('aria-pressed', String(montre))
-    voir.textContent = typo(montre ? P.champs.cacher : P.champs.voir)
+    voir.textContent = T(montre ? 'champs.cacher' : 'champs.voir')
   })
 
   /* ---------- envoi ---------- */
@@ -123,29 +125,37 @@ demarrerPage((CONFIG) => {
     if (mode === 'inscription' && champs.email.value.trim()) corps.email = champs.email.value.trim()
     occupe = true
     envoyer.disabled = true
-    envoyer.textContent = typo(P.attente)
+    envoyer.textContent = T('attente')
     form.setAttribute('aria-busy', 'true')
     dire('', '')
     api(corps).then(({ status, data }) => {
       if (data.ok && data.connecte) {
         suivreEtat(data)
-        dire(mode === 'inscription' ? `Compte créé. Bienvenue, ${data.joueur.pseudo}.` : `Bienvenue, ${data.joueur.pseudo}.`, 'ok')
+        dire(T(mode === 'inscription' ? 'bienvenueNouveau' : 'bienvenue').replace('{pseudo}', data.joueur.pseudo), 'ok')
         setTimeout(() => location.assign(cible), 450)
         return
       }
-      const msg = data.error || P.erreurs.reseau
+      const msg = data.error || T('erreurs.reseau')   // data.error : déjà dans la langue demandée (?lang=en)
       if (data.champ && champs[data.champ]) { afficher(data.champ, msg); champs[data.champ].focus() }
       else dire(msg, 'ko')
       if (status === 401) { champs.mdp.value = ''; champs.mdp.focus() }
       liberer()
-    }).catch(() => { dire(P.erreurs.reseau, 'ko'); liberer() })
+    }).catch(() => { dire(T('erreurs.reseau'), 'ko'); liberer() })
   })
   function liberer() {
     occupe = false
     envoyer.disabled = false
-    envoyer.textContent = typo(P.envoyer[mode])
+    envoyer.textContent = T(`envoyer.${mode}`)
     form.removeAttribute('aria-busy')
   }
+
+  /* ---------- bascule FR | EN : libellés pilotés par ce module ---------- */
+  document.addEventListener('aube:langue', () => {
+    if (!occupe) envoyer.textContent = T(`envoyer.${mode}`)
+    voir.textContent = T(champs.mdp.type === 'text' ? 'champs.cacher' : 'champs.voir')
+    Object.keys(champs).forEach((k) => { if (champs[k].getAttribute('aria-invalid') === 'true') verifier(k); else effacer(k) })
+    placerPouce()
+  })
 
   /* ---------- départ ---------- */
   changerMode(mode)

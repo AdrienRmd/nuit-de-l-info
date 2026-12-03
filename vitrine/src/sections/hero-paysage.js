@@ -17,6 +17,7 @@
    pause hors écran, version statique si ctx.reduit.
    ============================================================ */
 import * as THREE from 'three'
+import { texte } from '../lib/langue.js'
 import '../styles/hero-paysage.css' // Vite injecte la feuille (index.html n'a pas de <link> par section)
 
 /* ------------------------------------------------------------
@@ -532,7 +533,8 @@ export function initPaysage(el, ctx) {
     bouton.type = 'button'
     bouton.className = 'paysage-pause'
     bouton.setAttribute('aria-pressed', 'false')
-    bouton.setAttribute('aria-label', libelles.pause)
+    const etiqueter = (cle) => { bouton.setAttribute('data-ta-aria-label', `paysage.libelles.${cle}`); bouton.setAttribute('aria-label', texte(`paysage.libelles.${cle}`) || libelles[cle]) }
+    etiqueter('pause')
     const icone = document.createElement('span')
     icone.className = 'paysage-pause-icone'
     icone.setAttribute('aria-hidden', 'true')
@@ -544,7 +546,7 @@ export function initPaysage(el, ctx) {
     const basculer = () => {
       enPause = !enPause
       bouton.setAttribute('aria-pressed', String(enPause))
-      bouton.setAttribute('aria-label', enPause ? (libelles.lecture || libelles.pause) : libelles.pause)
+      etiqueter(enPause && libelles.lecture ? 'lecture' : 'pause')
       bouton.classList.toggle('en-pause', enPause)
     }
     bouton.addEventListener('pointerdown', presse)

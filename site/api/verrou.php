@@ -33,6 +33,7 @@ header('Vary: Cookie');
 function out(int $code, array $body): void
 {
     http_response_code($code);
+    $body = aube_sortie($body);   // ?lang=en : messages traduits (lib/langue.php) ; FR par défaut
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -77,7 +78,7 @@ if (!is_array($rep) || !$rep) {
 $REP = [];
 foreach ($rep as $r) {
     if (is_array($r) && is_string($r['id'] ?? null)) {
-        $REP[$r['id']] = $r;
+        $REP[$r['id']] = aube_localiser($r);   // ?lang=en : indices + explication anglais (surcouche « en »)
     }
 }
 $IDS = array_keys($REP);

@@ -26,3 +26,15 @@
 ## À ton retour
 - `tail ~/monitoring/ndi-boucle.log` (état boucle) · `git log --oneline` (itérations déployées)
 - Décisions attendues : rien de bloquant avant midi sauf les 3 points humains ci-dessus
+
+## Sélection officielle des 5 défis (03/12 17h40 — décision suite lecture intégrale des 33)
+1. Decathlon Caméléon (imposé) — 300/200/100 € — N2+N3 en vol flotte
+2. Getlink Mission sous la Manche — 6/6 couvert — lot stage prioritaire
+3. curl-moi ça (Othila) — palier 1 déjà en prod — brief flotte 07
+4. Cyber Escape Challenge (Aman) — réuse escape verrous — brief flotte 08
+5. Conforme by design (IUT Bayonne) — brief flotte 09 (partage + audience maison + PDF)
+Substitutes si besoin : GreenSkill, IA qu'à demander, Le pingouin.
+⚠️ INSCRIPTION HUB = chef d'équipe (humain) + data/equipe.json à remplir.
+
+## Remarque utilisateur 17h50 — i18n EN incomplet
+« La version anglaise ne couvre pas tout le site » → brief flotte 06b-i18n-complet (audit exhaustif + fix front commun/main/cursor/transitions + contenus serveur data/*.json bilingues + verrou test). File : après 06, avant 07. Toutes missions suivantes : FR+EN obligatoire, test de balayage EN = garde permanent.

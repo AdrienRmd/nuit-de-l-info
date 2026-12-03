@@ -6,7 +6,14 @@
   "titre": "Le message de l'aube",
   "story": "L'équipe de veille a intercepté un message laissé par l'intrus sur le bureau du serveur. Il est court — et visiblement chiffré « à l'ancienne ».",
   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;message_intercepte.txt</div><pre>INSCRIPTION GRAVÉE :\n\n  <span class=\"ln-warn\">LQWUXV GHWHFWH — PRW FOp : DXEH</span></pre>",
-  "question": "Quel est le mot-clé (4 lettres) ?"
+  "question": "Quel est le mot-clé (4 lettres) ?",
+  "en": {
+   "cat": "Crypto",
+   "titre": "The dawn message",
+   "story": "The monitoring team intercepted a message the intruder left on the server's desktop. It is short — and clearly encrypted “the old-fashioned way”.",
+   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;message_intercepte.txt</div><pre>ENGRAVED INSCRIPTION:\n\n  <span class=\"ln-warn\">LQWUXV GHWHFWH — PRW FOp : DXEH</span></pre>",
+   "question": "What is the keyword (4 letters)?"
+  }
  },
  {
   "id": "websec",
@@ -15,7 +22,13 @@
   "titre": "La porte dérobée du formulaire",
   "story": "Le journal du pare-feu a capté la requête qui a ouvert la porte. Le WAF l'a enregistrée « encodée » — telle qu'elle voyage dans une URL.",
   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;waf.log</div><pre><span class=\"ln-mut\">10-12-2026 23:47:12</span> <span class=\"ln-ko\">SUSPECT</span>\nGET /login?user=<span class=\"ln-warn\">admin%27%20OR%201%3D1%23</span>&amp;go=1</pre>",
-  "question": "Décodez le payload : quel fragment SQL l'attaquant injecte-t-il ?"
+  "question": "Décodez le payload : quel fragment SQL l'attaquant injecte-t-il ?",
+  "en": {
+   "cat": "Web",
+   "titre": "The form's back door",
+   "story": "The firewall log caught the request that opened the door. The WAF recorded it “encoded” — just as it travels in a URL.",
+   "question": "Decode the payload: which SQL fragment is the attacker injecting?"
+  }
  },
  {
   "id": "forensic",
@@ -24,7 +37,14 @@
   "titre": "La rafale silencieuse",
   "story": "Les journaux d'accès du serveur de l'association couvrent la fenêtre de l'intrusion. Une adresse s'est comportée différemment des autres.",
   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;access.log (extrait)</div><pre><span class=\"ln-mut\">23:44:02</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:46:39</span> <span class=\"ln-ip\">10.0.0.22</span>  GET  /adherer      <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:03</span> <span class=\"ln-ip\">10.0.0.31</span>  GET  /actualites   <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:41</span> <span class=\"ln-ip\">203.0.113.87</span> GET /wp-admin     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:44</span> <span class=\"ln-ip\">203.0.113.87</span> GET /.env         <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:47</span> <span class=\"ln-ip\">203.0.113.87</span> GET /backups/     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:52</span> <span class=\"ln-ip\">203.0.113.87</span> GET /admin        <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:50:04</span> <span class=\"ln-ip\">203.0.113.87</span> POST /login      <span class=\"ln-warn\">200</span> <span class=\"ln-ko\">&lt;!-- étrange --&gt;</span>\n<span class=\"ln-mut\">23:51:18</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span></pre>",
-  "question": "Quelle est l'adresse IP de l'attaquant ?"
+  "question": "Quelle est l'adresse IP de l'attaquant ?",
+  "en": {
+   "cat": "Forensics",
+   "titre": "The silent burst",
+   "story": "The charity server's access logs cover the intrusion window. One address behaved differently from the others.",
+   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;access.log (excerpt)</div><pre><span class=\"ln-mut\">23:44:02</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:46:39</span> <span class=\"ln-ip\">10.0.0.22</span>  GET  /adherer      <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:03</span> <span class=\"ln-ip\">10.0.0.31</span>  GET  /actualites   <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:41</span> <span class=\"ln-ip\">203.0.113.87</span> GET /wp-admin     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:44</span> <span class=\"ln-ip\">203.0.113.87</span> GET /.env         <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:47</span> <span class=\"ln-ip\">203.0.113.87</span> GET /backups/     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:52</span> <span class=\"ln-ip\">203.0.113.87</span> GET /admin        <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:50:04</span> <span class=\"ln-ip\">203.0.113.87</span> POST /login      <span class=\"ln-warn\">200</span> <span class=\"ln-ko\">&lt;!-- strange --&gt;</span>\n<span class=\"ln-mut\">23:51:18</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span></pre>",
+   "question": "What is the attacker's IP address?"
+  }
  },
  {
   "id": "network",
@@ -33,7 +53,14 @@
   "titre": "Le signal régulier",
   "story": "La capture réseau montre un dialogue louche : le serveur compromis « téléphone » régulièrement à l'extérieur. On appelle ça un beacon.",
   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;capture.pcap (extrait)</div><pre><span class=\"ln-mut\">00:12:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:13:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:14:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:15:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:16:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span></pre>",
-  "question": "Sur quel port écoute le serveur de commande (C2) ?"
+  "question": "Sur quel port écoute le serveur de commande (C2) ?",
+  "en": {
+   "cat": "Network",
+   "titre": "The steady signal",
+   "story": "The network capture shows a shady exchange: the compromised server regularly “phones home” to the outside. That is called a beacon.",
+   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;capture.pcap (excerpt)</div><pre><span class=\"ln-mut\">00:12:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:13:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:14:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:15:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:16:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span></pre>",
+   "question": "Which port is the command server (C2) listening on?"
+  }
  },
  {
   "id": "reverse",
@@ -42,7 +69,14 @@
   "titre": "Le script de l'ombre",
   "story": "Dans le dossier temporaire du serveur, un script minuscule tourne en boucle. Il n'affiche rien à l'écran — mais il connaît le prochain code.",
   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;shadow.js</div><pre>(function(){\n  var _0x = \"0K_EBUA\";\n  var out = _0x.split(\"\").reverse().join(\"\");\n  while(true){ /* boucle infinie : occupe le CPU */ }\n  console.log(out);\n})();</pre>",
-  "question": "Que contient la variable « out » ?"
+  "question": "Que contient la variable « out » ?",
+  "en": {
+   "cat": "Reverse",
+   "titre": "The shadow script",
+   "story": "In the server's temp folder, a tiny script runs in a loop. It prints nothing on screen — but it knows the next code.",
+   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;shadow.js</div><pre>(function(){\n  var _0x = \"0K_EBUA\";\n  var out = _0x.split(\"\").reverse().join(\"\");\n  while(true){ /* infinite loop: keeps the CPU busy */ }\n  console.log(out);\n})();</pre>",
+   "question": "What does the variable “out” contain?"
+  }
  },
  {
   "id": "stegano",
@@ -51,6 +85,13 @@
   "titre": "Sous vos yeux",
   "story": "Dernier verrou. L'intrus a caché le code final « quelque part de évident » — tellement évident que personne ne regarde.",
   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;note_finale.txt</div><pre><span class=\"ln-mut\">« Le web a une mémoire : tout ce qui est servi</span>\n<span class=\"ln-mut\">  au navigateur lui a été donné par le serveur.</span>\n<span class=\"ln-mut\">  Le secret n'est jamais caché : il est ignoré. »</span></pre>",
-  "question": "Quel est le code final (deux mots, un tiret) ?"
+  "question": "Quel est le code final (deux mots, un tiret) ?",
+  "en": {
+   "cat": "Investigation",
+   "titre": "Right before your eyes",
+   "story": "Last lock. The intruder hid the final code “somewhere obvious” — so obvious that nobody looks.",
+   "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;note_finale.txt</div><pre><span class=\"ln-mut\">“The web has a memory: everything served</span>\n<span class=\"ln-mut\">  to the browser was handed over by the server.</span>\n<span class=\"ln-mut\">  The secret is never hidden: it is ignored.”</span></pre>",
+   "question": "What is the final code (two words, one hyphen)?"
+  }
  }
 ]

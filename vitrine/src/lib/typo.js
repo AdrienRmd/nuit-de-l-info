@@ -12,11 +12,17 @@
 const FINE = '\u202F'
 const INSEC = '\u00A0'
 
+/* page affichée en anglais (lib/langue.js pose <html lang>) : pas d'espaces
+   françaises avant ? ! ; : ni dans les guillemets — emoji et apostrophe seulement */
+const enAnglais = () => typeof document !== 'undefined' && document.documentElement.lang === 'en'
+
 export function typo(s) {
   if (typeof s !== 'string') return s
-  return s
+  s = s
     .replace(/\p{Extended_Pictographic}\uFE0F? ?/gu, '')
     .replace(/(\p{L})'(?=\p{L})/gu, '$1’')            // apostrophe typographique
+  if (enAnglais()) return s
+  return s
     .replace(/[ \u00A0]+([?!;])/g, FINE + '$1')
     .replace(/([\p{L}\p{N}»)])([?!])(?=\s|$|[»)])/gu, '$1' + FINE + '$2')
     .replace(/ +:(?=\s|$)/g, INSEC + ':')

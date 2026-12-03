@@ -12,6 +12,7 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/langue.php';   // ?lang=en : messages API en anglais (api/*.php)
 
 /* ---------- règles (exposées par api/joueur.php → etat) ---------- */
 const XP_JEU = 300;             // escape game terminé (6 verrous, temps mesuré serveur)

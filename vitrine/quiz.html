@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{pages.quiz.titreOnglet}}</title>
-  <meta name="description" content="Le quiz AUBE : deux minutes, chaque réponse expliquée. Nuit de l'Info 2026.">
+  <meta name="description" content="{{pages.quiz.description}}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="/src/styles/variables.css">
@@ -26,12 +26,12 @@
   </header>
 
   <section class="bloc cadre quiz" aria-label="Questions">
-    <div class="quiz-progress" role="progressbar" aria-label="Progression du quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="quiz-barre" id="q-bar"></div></div>
+    <div class="quiz-progress" role="progressbar" aria-label="{{pages.quiz.progression}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="quiz-barre" id="q-bar"></div></div>
     <div class="quiz-scene" id="quiz-root">
       <p class="quiz-q" id="q-question" aria-live="polite">…</p>
       <div class="quiz-opts" id="q-options"></div>
       <div class="quiz-expl" id="q-expl" hidden></div>
-      <p class="quiz-suite"><button class="btn" id="q-next" type="button" hidden>{{pages.quiz.suivant}}</button></p>
+      <p class="quiz-suite"><button class="btn" id="q-next" type="button" hidden data-t-js>{{pages.quiz.suivant}}</button></p>
     </div>
     <div class="quiz-fin" id="quiz-done" hidden>
       <p class="quiz-score" id="quiz-score"></p>

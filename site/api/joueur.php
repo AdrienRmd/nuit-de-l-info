@@ -27,6 +27,7 @@ header('Vary: Cookie');
 function out(int $code, array $body): void
 {
     http_response_code($code);
+    $body = aube_sortie($body);   // ?lang=en : messages traduits (lib/langue.php) ; FR par défaut
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
