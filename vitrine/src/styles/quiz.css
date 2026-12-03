@@ -130,3 +130,9 @@ body[data-page="quiz"] .tete-titre { font-size: clamp(2.4rem, 4.6vw, 4.25rem); l
   .quiz-expl, .quiz-fin-msg, .quiz-lettre { color: var(--ink); }
   .quiz-opt.eteint { opacity: 0.7; }
 }
+
+/* Compteur « depuis un terminal » (curl -d reponse=b …/quiz/N → data/terminal.json) */
+.quiz-terminal { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--paper-line); font: 400 0.9375rem/1.55 var(--font-sans); color: var(--ink-soft); min-width: 0; overflow-wrap: break-word; }
+.quiz-terminal-titre { font: 600 0.8125rem/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin: 0 0 0.4rem; }
+.quiz-terminal p { margin: 0.25rem 0; }
+.quiz-terminal-cmd { font: 0.875rem/1.5 var(--font-mono); background: var(--paper-2); color: var(--ink); padding: 0.1rem 0.4rem; border-radius: 6px; overflow-wrap: anywhere; }

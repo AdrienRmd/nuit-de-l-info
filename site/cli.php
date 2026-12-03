@@ -3,7 +3,9 @@
  * Servi à la place des pages HTML quand le client est curl / Wget / HTTPie
  * (ou n'accepte pas text/html) : voir .htaccess. Mêmes données que le site : data/*.json.
  *   curl -s https://aremond.ovh/ndi2026/
- *   curl -s https://aremond.ovh/ndi2026/?page=quiz
+ *   curl -s https://aremond.ovh/ndi2026/quiz         (chemins propres : .htaccess)
+ *   curl -s -d reponse=b https://aremond.ovh/ndi2026/quiz/2   (POST : réponse comptée)
+ * Couleurs ANSI (palette Tokyo Night de la charte) ; ?couleur=0 pour du texte brut.
  * 80 colonnes, UTF-8, cadres en caractères de dessin de boîtes. */
 
 declare(strict_types=1);
@@ -28,6 +30,7 @@ function clean($s): string
         $s = Normalizer::normalize($s, Normalizer::FORM_C) ?: $s;
     }
     $s = str_replace(["\r\n", "\r", "\t"], ["\n", "\n", '    '], $s);
+    $s = preg_replace('/\x1B\[[0-9;]*m/', '', $s) ?? $s;   // nos propres couleurs ne passent pas le retour à la ligne
     // Pas de séquences d'échappement terminal venues des données (ESC, C0, C1).
     return preg_replace('/[\x00-\x09\x0B-\x1F\x7F\x{80}-\x{9F}]/u', '', $s) ?? '';
 }
@@ -44,6 +47,7 @@ function html2txt(string $html): string
 /* Largeur affichée : émojis = 2 colonnes, diacritiques combinants / ZWJ / sélecteurs = 0. */
 function tw(string $s): int
 {
+    $s = preg_replace('/\x1B\[[0-9;]*m/', '', $s) ?? $s;   // séquences ANSI : 0 colonne
     $s = preg_replace('/\x{200D}[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', $s) ?? $s; // séquences ZWJ
     $s = preg_replace('/[\p{Mn}\p{Me}\x{200B}-\x{200F}\x{FE00}-\x{FE0F}\x{E0020}-\x{E007F}]/u', '', $s) ?? $s;
     return mb_strwidth($s, 'UTF-8');
@@ -103,6 +107,62 @@ function wrap(string $text, int $w, string $prefix = ''): array
     return $lines;
 }
 
+/* ---------- couleurs ANSI (palette charte : vitrine/src/styles/variables.css) ---------- */
+
+$GLOBALS['COULEUR'] = !in_array((string)($_GET['couleur'] ?? ''), ['0', 'non', 'off'], true);
+const PAL = [
+    'accent' => '42;195;222',   // --accent  #2ac3de
+    'violet' => '187;154;247',  // --accent2 #bb9af7
+    'ok'     => '158;206;106',  // --ok      #9ece6a
+    'or'     => '224;175;104',  // --warn    #e0af68
+    'ko'     => '247;118;142',  // --ko      #f7768e
+    'muted'  => '138;148;171',  // --muted   #8a94ab
+];
+
+function c(string $nom, string $s, bool $gras = false): string
+{
+    if (!$GLOBALS['COULEUR'] || $s === '') {
+        return $s;
+    }
+    return "\033[" . ($gras ? '1;' : '') . '38;2;' . PAL[$nom] . 'm' . $s . "\033[0m";
+}
+
+/* Tableau ASCII à cadres fins. $cols = [[titre, largeur, 'g'|'d'], …] ; $rows = lignes de cellules
+ * (texte brut, éventuellement colorées après coup via $teinte(cellule, iLigne, iCol)). */
+function table(array $cols, array $rows, ?callable $teinte = null): array
+{
+    $ligne = function (string $g, string $m, string $d) use ($cols): string {
+        return $g . implode($m, array_map(fn($c) => str_repeat('─', $c[1] + 2), $cols)) . $d;
+    };
+    $cell = function (string $t, array $c): string {
+        $t = clean($t);
+        if (tw($t) > $c[1]) {
+            $t = hardcut($t, $c[1] - 1)[0] . '…';
+        }
+        $padN = max(0, $c[1] - tw($t));
+        return ($c[2] ?? 'g') === 'd' ? str_repeat(' ', $padN) . $t : $t . str_repeat(' ', $padN);
+    };
+    $out = [c('muted', $ligne('┌', '┬', '┐'))];
+    $out[] = c('muted', '│') . implode(c('muted', '│'), array_map(fn($c) => ' ' . c('accent', $cell($c[0], $c), true) . ' ', $cols)) . c('muted', '│');
+    $out[] = c('muted', $ligne('├', '┼', '┤'));
+    foreach ($rows as $i => $r) {
+        $cells = [];
+        foreach ($cols as $j => $col) {
+            $t = $cell((string)($r[$j] ?? ''), $col);
+            $cells[] = ' ' . ($teinte ? $teinte($t, $i, $j) : $t) . ' ';
+        }
+        $out[] = c('muted', '│') . implode(c('muted', '│'), $cells) . c('muted', '│');
+    }
+    $out[] = c('muted', $ligne('└', '┴', '┘'));
+    return $out;
+}
+
+function barre(int $n, int $total, int $w): string
+{
+    $plein = $total > 0 ? (int)round($w * $n / $total) : 0;
+    return str_repeat('█', $plein) . str_repeat('░', $w - $plein);
+}
+
 /* ---------- mise en page ---------- */
 
 function box(string $title, array $lines, string $style = 'round'): string
@@ -114,19 +174,19 @@ function box(string $title, array $lines, string $style = 'round'): string
     if (tw($title) > W - 6) {
         $title = ' ' . hardcut(trim($title), W - 9)[0] . '… ';
     }
-    $out = $tl . $h . $title . str_repeat($h, W - 3 - tw($title)) . $tr . "\n";
+    $out = c('muted', $tl . $h) . c('accent', $title, true) . c('muted', str_repeat($h, W - 3 - tw($title)) . $tr) . "\n";
     foreach ($lines as $l) {
         foreach (tw($l) > IN ? wrap($l, IN) : [$l] as $part) {
-            $out .= $v . ' ' . pad($part, IN) . ' ' . $v . "\n";
+            $out .= c('muted', $v) . ' ' . pad($part, IN) . ' ' . c('muted', $v) . "\n";
         }
     }
-    return $out . $bl . str_repeat($h, W - 2) . $br . "\n";
+    return $out . c('muted', $bl . str_repeat($h, W - 2) . $br) . "\n";
 }
 
 function heading(string $t): string
 {
     $t = clean($t);
-    return "\n" . $t . "\n" . str_repeat('━', min(W, tw($t))) . "\n";
+    return "\n" . c('violet', $t, true) . "\n" . c('violet', str_repeat('━', min(W, tw($t)))) . "\n";
 }
 
 function para(string $t, string $prefix = ''): string
@@ -172,6 +232,10 @@ if (!isset($pages[$page])) {
     http_response_code(404);
 }
 
+/* Chemins propres (.htaccess : /ndi2026/quiz, /ndi2026/quiz/2, /ndi2026/boutique…). */
+const CHEMINS = ['quiz' => 'quiz', 'jeu' => 'jeu', 'equipe' => 'equipe', 'defis' => 'defis', 'produits' => 'boutique',
+    'joueurs' => 'joueurs', 'traversee' => 'traversee', 'jury' => 'jury'];
+
 function load(string $name)
 {
     [$d] = store_read($name);
@@ -184,12 +248,104 @@ function cmd(string $url, string $q = ''): string
     return '$ curl -s ' . ($q === '' ? $url : "'" . $url . '?' . $q . "'");
 }
 
+/* ---------- quiz au terminal : compteur public data/terminal.json ----------
+ * Public (lu aussi par la page web quiz.html) : aucun identifiant, que des totaux.
+ * Anti-rejeu dans data/.terminal-rl.json (fichier caché, refusé par .htaccess) :
+ * empreinte d'IP salée → 1re réponse par question retenue, 1 POST / 2 s. flock dédié. */
+const TERM_FICHIER = __DIR__ . '/data/terminal.json';
+const TERM_RL = __DIR__ . '/data/.terminal-rl.json';
+const TERM_LOCK = __DIR__ . '/data/.terminal.lock';
+
+function term_json(string $path): array
+{
+    $d = json_decode((string)@file_get_contents($path), true);
+    return is_array($d) ? $d : [];
+}
+
+function term_normaliser(array $d, int $n): array
+{
+    $qs = [];
+    for ($i = 0; $i < $n; $i++) {
+        $x = is_array($d['questions'][$i] ?? null) ? $d['questions'][$i] : [];
+        $qs[] = ['reponses' => max(0, (int)($x['reponses'] ?? 0)), 'bonnes' => max(0, (int)($x['bonnes'] ?? 0))];
+    }
+    $dern = array_values(array_filter(is_array($d['dernieres'] ?? null) ? $d['dernieres'] : [], 'is_array'));
+    return [
+        'maj' => (string)($d['maj'] ?? ''),
+        'total' => array_sum(array_column($qs, 'reponses')),
+        'bonnes' => array_sum(array_column($qs, 'bonnes')),
+        'questions' => $qs,
+        'dernieres' => array_slice($dern, 0, 8),
+    ];
+}
+
+function term_lire(int $n): array
+{
+    return term_normaliser(term_json(TERM_FICHIER), $n);
+}
+
+function term_ecrire(string $path, array $data): void
+{
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    $tmp = dirname($path) . '/.tmp-term-' . bin2hex(random_bytes(4));
+    if (file_put_contents($tmp, $json) !== strlen($json) || !@chmod($tmp, 0644) || !rename($tmp, $path)) {
+        @unlink($tmp);
+        throw new RuntimeException('écriture ' . basename($path));
+    }
+}
+
+/* Renvoie ['statut' => compte|deja|trop_vite, 'etat' => …, 'premiere' => [choix, juste]]. */
+function term_repondre(int $qi, int $choix, bool $juste, int $n): array
+{
+    $lock = fopen(TERM_LOCK, 'c');
+    if ($lock === false || !flock($lock, LOCK_EX)) {
+        throw new RuntimeException('verrou');
+    }
+    try {
+        $now = time();
+        $cle = substr(hash('sha256', 'aube-curl|' . ($_SERVER['REMOTE_ADDR'] ?? '?')), 0, 16);
+        $rl = array_filter(term_json(TERM_RL), fn($v) => is_array($v) && ($v['t'] ?? 0) > $now - 86400);
+        if (count($rl) > 5000) {
+            uasort($rl, fn($a, $b) => $b['t'] <=> $a['t']);
+            $rl = array_slice($rl, 0, 5000, true);
+        }
+        $moi = $rl[$cle] ?? ['t' => 0, 'q' => []];
+        $etat = term_lire($n);
+        if (isset($moi['q'][(string)$qi])) {
+            return ['statut' => 'deja', 'etat' => $etat, 'premiere' => $moi['q'][(string)$qi]];
+        }
+        if ($now - (int)$moi['t'] < 2) {
+            return ['statut' => 'trop_vite', 'etat' => $etat];
+        }
+        $etat['questions'][$qi]['reponses']++;
+        $etat['questions'][$qi]['bonnes'] += $juste ? 1 : 0;
+        array_unshift($etat['dernieres'], ['q' => $qi + 1, 'rep' => chr(65 + $choix), 'ok' => $juste, 'h' => date('c', $now)]);
+        $etat['maj'] = date('c', $now);
+        $etat = term_normaliser($etat, $n);
+        term_ecrire(TERM_FICHIER, $etat);
+        $moi['t'] = $now;
+        $moi['q'][(string)$qi] = [$choix, $juste];
+        $rl[$cle] = $moi;
+        term_ecrire(TERM_RL, $rl);
+        return ['statut' => 'compte', 'etat' => $etat];
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function term_depuis(string $iso): string
+{
+    $d = time() - (int)strtotime($iso);
+    return $d < 60 ? "il y a quelques secondes" : ($d < 3600 ? 'il y a ' . intdiv($d, 60) . ' min' : 'il y a ' . intdiv($d, 3600) . ' h');
+}
+
 /* ---------- en-tête commun ---------- */
 
 $out = box('', [
     '',
-    '   ▄▀█ █ █ █▄▄ █▀▀',
-    '   █▀█ █▄█ █▄█ ██▄   Nuit de l\'Info 2026 · IUT du Littoral Côte d\'Opale',
+    '   ' . c('accent', '▄▀█ █ █ █▄▄ █▀▀', true),
+    '   ' . c('accent', '█▀█ █▄█ █▄█ ██▄', true) . '   Nuit de l\'Info 2026 · IUT du Littoral Côte d\'Opale',
     '',
     '   Version terminal : même contenu, mêmes données que le site.',
     '',
@@ -214,28 +370,136 @@ switch ($page) {
     case 'quiz':
         $quiz = load('quiz');
         $rep = isset($_GET['reponses']);
+        $qs = array_values($quiz['questions'] ?? []);
+        $nq = count($qs);
         $out .= heading('🔒 ' . $pages['quiz']);
-        $qs = $quiz['questions'] ?? [];
         if (!$qs) {
             $out .= "Quiz indisponible pour le moment.\n";
             break;
         }
-        foreach ($qs as $i => $q) {
+        // /quiz/N (GET) : une question ; POST /quiz/N reponse=b : réponse comptée (data/terminal.json).
+        $num = (int)($_POST['question'] ?? $_GET['q'] ?? 0);
+        $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+        if ($post && $num === 0) {
+            http_response_code(400);
+            $out .= para('Précisez la question dans le chemin : ' . c('accent', 'curl -s -d reponse=b ' . $url . 'quiz/1'), '  ');
+            break;
+        }
+        if ($num !== 0 && ($num < 1 || $num > $nq)) {
+            http_response_code(404);
+            $out .= para(sprintf('Pas de question %d : le quiz en compte %d.', $num, $nq), '  ');
+            $out .= '  ' . cmd($url . 'quiz') . "\n";
+            break;
+        }
+        $boite = function (int $i, bool $avecRep) use ($qs, $nq): string {
+            $q = $qs[$i];
             $lines = array_merge([''], wrap((string)($q['q'] ?? ''), IN), ['']);
             foreach ($q['opts'] ?? [] as $j => $opt) {
-                $mark = $rep ? (($q['a'] ?? -1) === $j ? '✔' : ' ') : ' ';
-                $lines = array_merge($lines, wrap(sprintf('%s %s) %s', $mark, chr(65 + $j), clean($opt)), IN - 2, ''));
+                $bon = ($q['a'] ?? -1) === $j;
+                $mark = $avecRep && $bon ? c('ok', '✔', true) : ' ';
+                $w = wrap(sprintf('%s) %s', chr(65 + $j), clean($opt)), IN - 2, '');
+                $w[0] = $mark . ' ' . ($avecRep && $bon ? c('ok', $w[0]) : $w[0]);
+                foreach (array_slice($w, 1) as $k => $l) {
+                    $w[$k + 1] = '  ' . $l;
+                }
+                $lines = array_merge($lines, $w);
             }
-            if ($rep && !vide($q['expl'] ?? '')) {
+            if ($avecRep && !vide($q['expl'] ?? '')) {
                 $lines[] = '';
                 $lines = array_merge($lines, wrap('→ ' . $q['expl'], IN, '  '));
             }
             $lines[] = '';
-            $out .= box(sprintf('Question %d/%d', $i + 1, count($qs)), $lines);
+            return box(sprintf('Question %d/%d', $i + 1, $nq), $lines);
+        };
+        $recap = function (array $etat) use ($qs, $url): string {
+            $rows = [];
+            foreach ($qs as $i => $q) {
+                $st = $etat['questions'][$i];
+                $pct = $st['reponses'] ? (int)round(100 * $st['bonnes'] / $st['reponses']) : 0;
+                $rows[] = [(string)($i + 1), clean($q['q'] ?? ''), (string)$st['reponses'], (string)$st['bonnes'],
+                    $st['reponses'] ? barre($st['bonnes'], $st['reponses'], 7) . str_pad($pct . '%', 5, ' ', STR_PAD_LEFT) : '—'];
+            }
+            $t = table([['Q', 2, 'd'], ['Question', 34], ['Réponses', 8, 'd'], ['Justes', 6, 'd'], ['Taux', 12]], $rows,
+                function (string $cell, int $i, int $j) use ($etat): string {
+                    $st = $etat['questions'][$i];
+                    if ($j === 4 && $st['reponses']) {
+                        return c(2 * $st['bonnes'] >= $st['reponses'] ? 'ok' : 'or', $cell);
+                    }
+                    return $j === 0 ? c('accent', $cell, true) : $cell;
+                });
+            $pctG = $etat['total'] ? (int)round(100 * $etat['bonnes'] / $etat['total']) : 0;
+            $s = "\n" . c('violet', '  ⌨  Réponses envoyées depuis un terminal (curl -d)', true) . "\n";
+            $s .= ' ' . implode("\n ", $t) . "\n";
+            $s .= sprintf("  Total : %s réponse%s · %s juste%s · %s\n", c('accent', (string)$etat['total'], true), $etat['total'] > 1 ? 's' : '',
+                c('ok', (string)$etat['bonnes'], true), $etat['bonnes'] > 1 ? 's' : '', $etat['total'] ? $pctG . ' % de réussite' : 'personne encore');
+            if ($etat['dernieres']) {
+                $d = $etat['dernieres'][0];
+                $s .= '  Dernière : question ' . (int)$d['q'] . ', réponse ' . clean($d['rep']) . ' '
+                    . (!empty($d['ok']) ? c('ok', '(juste)') : c('ko', '(fausse)')) . ', ' . term_depuis((string)$d['h']) . ".\n";
+            }
+            return $s . '  ' . c('muted', 'Même compteur sur la page web : ' . $url . 'quiz.html') . "\n";
+        };
+
+        if ($post) {
+            $i = $num - 1;
+            $q = $qs[$i];
+            $r = strtolower(trim((string)($_POST['reponse'] ?? '')));
+            $nopt = count($q['opts'] ?? []);
+            $choix = preg_match('/^[a-z]$/', $r) ? ord($r) - 97 : (preg_match('/^[1-9]$/', $r) ? (int)$r - 1 : -1);
+            if ($choix < 0 || $choix >= $nopt) {
+                http_response_code(400);
+                $out .= $boite($i, false);
+                $out .= "\n" . para(c('ko', '✘ Réponse illisible.', true) . ' Envoyez une lettre de A à ' . chr(64 + $nopt) . ' :', '  ');
+                $out .= '  $ curl -s -d reponse=b ' . $url . 'quiz/' . $num . "\n";
+                break;
+            }
+            $juste = $choix === ($q['a'] ?? -1);
+            try {
+                $res = term_repondre($i, $choix, $juste, $nq);
+            } catch (Throwable $e) {
+                http_response_code(503);
+                $out .= para('Compteur momentanément indisponible : réessayez dans un instant.', '  ');
+                break;
+            }
+            $out .= $boite($i, true);
+            $lettre = chr(65 + $choix);
+            if ($res['statut'] === 'trop_vite') {
+                http_response_code(429);
+                $out .= "\n  " . c('or', '⏱  Doucement : une réponse toutes les 2 secondes.', true) . " Réessayez juste après.\n";
+            } elseif ($res['statut'] === 'deja') {
+                [$c0, $j0] = $res['premiere'];
+                $out .= "\n  " . c('or', '↺  Déjà compté :', true) . sprintf(' votre première réponse à cette question (%s, %s) reste au compteur.', chr(65 + $c0), $j0 ? 'juste' : 'fausse') . "\n";
+                $out .= '  ' . ($juste ? c('ok', "✔ $lettre est la bonne réponse.", true) : c('ko', "✘ $lettre n'est pas la bonne réponse.", true)) . "\n";
+            } else {
+                $out .= "\n  " . ($juste
+                    ? c('ok', "✔ Bonne réponse ($lettre) !", true) . ' Comptée au tableau.'
+                    : c('ko', "✘ Raté ($lettre).", true) . ' La bonne réponse était ' . c('ok', chr(65 + (int)$q['a']), true) . '. Comptée au tableau.') . "\n";
+            }
+            $out .= $recap($res['etat']);
+            $out .= "\n" . ($num < $nq
+                ? '  Question suivante :  ' . cmd($url . 'quiz/' . ($num + 1)) . "\n"
+                : '  Dernière question ! Tableau complet :  ' . cmd($url . 'quiz') . "\n");
+            break;
+        }
+
+        if ($num > 0) {
+            $out .= $boite($num - 1, $rep);
+            $out .= "\n  Répondre (POST, sans compte) — remplacez b par votre lettre :\n";
+            $out .= '  ' . c('accent', '$ curl -s -d reponse=b ' . $url . 'quiz/' . $num, true) . "\n";
+            $out .= $recap(term_lire($nq));
+            $out .= "\n  " . ($num > 1 ? '← ' . cmd($url . 'quiz/' . ($num - 1)) . '   ' : '') . ($num < $nq ? '→ ' . cmd($url . 'quiz/' . ($num + 1)) : '') . "\n";
+            break;
+        }
+
+        foreach ($qs as $i => $q) {
+            $out .= $boite($i, $rep);
         }
         $out .= "\n" . ($rep
-            ? "  Retour aux questions seules :\n  " . cmd($url, 'page=quiz') . "\n"
-            : "  Réfléchissez, puis affichez les réponses et les explications :\n  " . cmd($url, 'page=quiz&reponses=1') . "\n");
+            ? "  Retour aux questions seules :\n  " . cmd($url . 'quiz') . "\n"
+            : "  Réfléchissez, puis affichez les réponses et les explications :\n  " . cmd($url . 'quiz', 'reponses=1') . "\n");
+        $out .= "\n  Ou répondez question par question, votre réponse est comptée :\n";
+        $out .= '  ' . c('accent', '$ curl -s -d reponse=b ' . $url . 'quiz/1', true) . "\n";
+        $out .= $recap(term_lire($nq));
         break;
 
     case 'jeu':
@@ -350,6 +614,18 @@ switch ($page) {
     case 'produits':
         $produits = load('produits') ?: [];
         $out .= heading('🛒 ' . $pages['produits']);
+        $rows = [];
+        foreach ($produits as $p) {
+            $n = is_numeric($p['note'] ?? null) ? (float)$p['note'] : null;
+            $rows[] = [clean($p['label'] ?? $p['id'] ?? ''), clean($p['marque'] ?? ''),
+                $n === null ? '—' : str_repeat('★', (int)round($n)) . str_repeat('☆', 5 - (int)round($n)) . ' ' . number_format($n, 1, ',', ''),
+                isset($p['avis']) ? number_format((int)$p['avis'], 0, ',', ' ') : '—'];
+        }
+        if ($rows) {
+            $t = table([['Produit', 34], ['Marque', 10], ['Note /5', 9], ['Avis', 6, 'd']], $rows,
+                fn(string $cell, int $i, int $j) => $j === 2 ? c('or', $cell) : ($j === 0 ? c('accent', $cell, true) : $cell));
+            $out .= "\n " . implode("\n ", $t) . "\n\n";
+        }
         foreach ($produits as $p) {
             $lines = [''];
             $meta = [];
@@ -412,7 +688,7 @@ switch ($page) {
         }
         $lines[] = '';
         $out .= "\n" . box('🏆 Classement XP', $lines);
-        $out .= "  Créer un compte : " . $url . "connexion.html (dans un navigateur)\n";
+        $out .= "  Créer un compte (dans un navigateur) :\n  " . $url . "connexion.html\n";
         break;
 
     /* Textes repris de vitrine/src/config.js (pages.traversee, traversee.evenements,
@@ -451,8 +727,8 @@ switch ($page) {
         $lines[] = '';
         $out .= "\n" . box('Sans réseau : ce qui marche toujours', $lines);
         $out .= "\n" . para("La simulation coupe le réseau dans ce navigateur seulement. L'administration et l'API ne sont jamais mises en cache.", '  ');
-        $out .= "\n  Lancer la traversée : " . $url . "traversee.html (dans un navigateur)\n";
-        $out .= "  Le quiz de la pause, en texte :\n  " . cmd($url, 'page=quiz') . "\n";
+        $out .= "\n  Lancer la traversée (dans un navigateur) :\n  " . $url . "traversee.html\n";
+        $out .= "  Le quiz de la pause, en texte :\n  " . cmd($url . 'quiz') . "\n";
         break;
 
     case 'jury':
@@ -467,8 +743,8 @@ switch ($page) {
         };
         $defi('🔐 Cyber Escape · Aman Technologies', 'Les réponses ne sont jamais dans le navigateur.',
             'Le fichier des réponses est refusé par le serveur, et le chrono est mesuré côté serveur : un score envoyé à la main est rejeté.', [
-            ["\$ curl -s -o /dev/null -w '%{http_code}\\n' " . $url . 'data/.reponses.json', '403 : fichier refusé.'],
-            ["\$ curl -s -X POST " . $url . "api/score.php -H 'Content-Type: application/json' -d '{\"pseudo\":\"jury\",\"time\":1}'", '410 : les scores passent par le serveur, temps mesuré par lui.'],
+            ["\$ curl -s -o /dev/null -w '%{http_code}\\n' \\\n      " . $url . 'data/.reponses.json', '403 : fichier refusé.'],
+            ["\$ curl -s -X POST " . $url . "api/score.php \\\n      -H 'Content-Type: application/json' -d '{\"pseudo\":\"jury\",\"time\":1}'", '410 : les scores passent par le serveur, temps mesuré par lui.'],
         ]);
         $defi('⌨  Curl-moi ça', 'Le site entier se lit dans un terminal.', 'Même contenu, mêmes données que la version navigateur, en 80 colonnes.', [
             [cmd($url), 'Le sommaire en texte, cadres compris.'],
@@ -494,9 +770,11 @@ switch ($page) {
             if ($k === 'accueil') {
                 continue;
             }
-            $out .= '  ' . pad($label, 44) . "\n";
-            $out .= '    ' . cmd($url, 'page=' . $k) . "\n\n";
+            $out .= '  ' . c('or', '▸ ', true) . pad($label, 44) . "\n";
+            $out .= '    ' . c('muted', cmd($url . CHEMINS[$k])) . "\n\n";
         }
+        $out .= '  ' . c('or', '▸ ', true) . "Répondre au quiz depuis le terminal (POST, sans compte) :\n";
+        $out .= '    ' . c('muted', '$ curl -s -d reponse=b ' . $url . 'quiz/1') . "\n\n";
         $out .= para('Astuce : ajoutez « | less -R » pour faire défiler, et ouvrez ' . $url . ' dans un navigateur pour la version graphique.');
         break;
 
@@ -506,7 +784,10 @@ switch ($page) {
         $out .= '  ' . cmd($url) . "\n";
 }
 
-$out .= "\n" . str_repeat('─', W) . "\n";
+$out .= "\n" . c('muted', str_repeat('─', W)) . "\n";
+if ($GLOBALS['COULEUR']) {
+    $out .= '  ' . c('muted', 'Texte brut sans couleurs : ajoutez ?couleur=0 à l\'adresse.') . "\n";
+}
 $out .= $page === 'accueil'
     ? '  Version navigateur : ' . $url . "\n"
     : '  ← Sommaire : ' . substr(cmd($url), 2) . "\n";
