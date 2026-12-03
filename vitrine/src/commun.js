@@ -155,6 +155,29 @@ function initNav() {
     const ul = actif.closest('ul')
     if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = actif.offsetLeft - 16
   }
+  // masque de défilement : fondu seulement du côté où il reste du contenu
+  // (sinon le dernier item, « L'équipe », reste coupé même en fin de course)
+  const ul = document.querySelector('.barre-nav ul')
+  if (!ul) return
+  let rafId = 0
+  const bords = () => {
+    rafId = 0
+    const max = ul.scrollWidth - ul.clientWidth
+    ul.classList.toggle('a-gauche', max > 1 && ul.scrollLeft > 1)
+    ul.classList.toggle('a-droite', max > 1 && ul.scrollLeft < max - 1)
+    ul.classList.add('bords-calcules')
+  }
+  const planifier = () => { if (!rafId) rafId = requestAnimationFrame(bords) }
+  ul.addEventListener('scroll', planifier, { passive: true })
+  window.addEventListener('resize', planifier, { passive: true })
+  // la largeur du contenu change au chargement des polices : recalcul
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(planifier)
+    ro.observe(ul)
+    for (const li of ul.children) ro.observe(li)
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(planifier)
+  bords()
 }
 
 let fait = false
