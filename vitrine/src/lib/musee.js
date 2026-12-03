@@ -307,9 +307,27 @@ function initHall() {
   io.observe(hall)
 }
 
+/* animations du hall (anneau du temps, cartels inclinables) : module
+   chargé À LA DEMANDE quand le hall approche de l'écran, après le
+   premier rendu → zéro coût sur le premier écran et sur les autres pages */
+function chargerAnimations() {
+  const hall = document.getElementById('mu-hall')
+  if (!hall) return
+  const charger = () => import('./musee-anim.js').then((m) => m.initAnimationsMusee()).catch((e) => console.error('[aube] animations du musée :', e))
+  if (!('IntersectionObserver' in window)) { charger(); return }
+  const io = new IntersectionObserver((en) => {
+    if (!en.some((e) => e.isIntersecting)) return
+    io.disconnect()
+    ;(window.requestIdleCallback || ((f) => setTimeout(f, 1)))(charger, { timeout: 600 })
+  }, { rootMargin: '400px 0px' })
+  // après la première image : le hall peut être visible dès le chargement
+  requestAnimationFrame(() => setTimeout(() => io.observe(hall), 0))
+}
+
 let fait = false
 export function initMusee() {
   if (fait) return
   fait = true
   try { initEphemere(); initHall(); initHorloge() } catch (e) { console.error('[aube] musée :', e) }
+  chargerAnimations()
 }
