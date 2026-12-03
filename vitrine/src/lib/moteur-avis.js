@@ -19,7 +19,7 @@ const L = '\\p{L}'
 const mot = (s) => new RegExp(`(?<![${L}])(?:${s})(?![${L}])`, 'iu')
 
 const NOMBRE = '\\d[\\d\\s\\u00A0,.]*|une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|trente|quarante|cinquante|cent|quarantaine|vingtaine|dizaine|centaine'
-const UNITE = 'km|kilomètres?|mois|semaines?|ans?|années?|jours?|heures?|h|lavages?|séances?|matchs?|sorties?|fois'
+const UNITE = 'km|kilomètres?|mois|semaines?|ans?|années?|jours?|heures?|h|lavages?|séances?|matchs?|sorties?|fois|pointures?'
 const TERRAIN = [
   new RegExp(`(?<![${L}])(?:${NOMBRE})\\s+(?:de\\s+)?(?:${UNITE})(?![${L}])`, 'iu'),
   mot('depuis|en compétition|bikepacking|vélotaf')
@@ -40,8 +40,18 @@ export const THEMES = {
     poids: mot('\\d+(?:,\\d+)?\\s?kg|poids|lourd|léger|montées'),
     pneus: mot('pneus?|tubeless|crevaisons?|roues'),
     taille: mot('tailles?|potence|trop long|essayer')
+  },
+  roller: {
+    maintien: mot('maintien|sangle|serrage|cheville|tenue?'),
+    taille: mot('coque|pointures?|tailles?|réglage|allongé'),
+    roues: mot('roues?|roulements?|platine'),
+    freinage: mot('freins?|freinage'),
+    poids: mot('lourds?|légers?|poids')
   }
 }
+/* même famille, même dictionnaire : RS 500 ⇄ chaussettes, AF Discover ⇄ vélo */
+THEMES.rs500 = THEMES.chaussettes
+THEMES.grlvl = THEMES.velo
 
 const mois = (d) => { const m = /^(\d{4})-(\d{2})/.exec(String(d || '')); return m ? +m[1] * 12 + (+m[2] - 1) : 0 }
 
