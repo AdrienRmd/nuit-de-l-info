@@ -1,15 +1,26 @@
 {
  "nom": "",
- "membres": [
-  {
-   "prenom": "",
-   "ligne": ""
-  }
- ],
+ "membres": [],
  "journal": [
   {
-   "heure": "",
-   "texte": ""
+   "heure": "23h35",
+   "texte": "Recherche : les 33 défis 2026 passés en revue, un par un."
+  },
+  {
+   "heure": "00h05",
+   "texte": "Le socle est en ligne. Reste à lui donner une voix."
+  },
+  {
+   "heure": "01h05",
+   "texte": "Première relecture franche : le site parlait comme un dossier. On a coupé."
+  },
+  {
+   "heure": "01h30",
+   "texte": "Un back-office et une version terminal pour curl. Le contenu ne dépend plus du code."
+  },
+  {
+   "heure": "01h55",
+   "texte": "Les réponses de l'escape déménagent côté serveur. Rien ne se valide dans le navigateur."
   }
  ],
  "contact": ""

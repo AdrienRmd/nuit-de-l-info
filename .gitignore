@@ -1,0 +1,10 @@
+site/admin/.htpasswd
+site/data/.bak/
+site/data/.write.lock
+site/data/.reponses.json
+site/data/.ratelimit.json
+vitrine/shot.mjs
+vitrine/dbg.mjs
+node_modules/
+*.log
+RAPPORT-admin.md

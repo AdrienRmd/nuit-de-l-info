@@ -1,7 +1,7 @@
 {
   "meta": {
-    "titre": "AUBE — Nuit de l'Info 2026",
-    "description": "AUBE — l'équipe de l'IUT du Littoral Côte d'Opale à la Nuit de l'Info 2026 (16h39 → 08h01).",
+    "titre": "AUBE · Nuit de l'Info 2026",
+    "description": "AUBE : l'équipe de l'IUT du Littoral Côte d'Opale à la Nuit de l'Info 2026 (16h39 → 08h01).",
     "policeDisplay": "\"Fraunces\", Georgia, serif",
     "policeSans": "\"Space Grotesk\", system-ui, sans-serif"
   },
@@ -15,7 +15,7 @@
         "action": "../quiz.html"
       },
       {
-        "libelle": "Jouer au Cyber Escape",
+        "libelle": "Jouer à l'Escape game",
         "action": "../jeu.html"
       }
     ],
@@ -43,7 +43,7 @@
     "separateur": "✦",
     "lignes": 1,
     "coins": {
-      "hautGauche": "50.95° N · 1.86° E — Calais",
+      "hautGauche": "50.95° N · 1.86° E · Calais",
       "hautDroite": "Coucher du soleil à Mulhouse : 16h39",
       "basGauche": "2 / 5",
       "basDroite": "Lever : 08h01"
@@ -61,20 +61,21 @@
       "UNE APPLI"
     ],
     "texte": "À 16h39, une association nous confie un vrai problème. On a 15 h 22 pour lui rendre un outil qui marche.",
-    "bouton": "Voir le Caméléon",
-    "lienBouton": "../boutique.html",
+    "bouton": "Faire le quiz",
+    "lienBouton": "../quiz.html",
     "chiffre": {
       "valeur": 922,
       "suffixe": " min",
       "libelle": "entre le sujet (16h39) et le figeage (08h01)"
     },
-    "nbFormes": 3
+    "nbFormes": 1,
+    "photo": ""
   },
   "paysage": {
     "texte": "En 2025, 6 177 étudiants ont fait pareil, dans 79 hubs.",
     "etiquette": "HUB · IUT DU LITTORAL",
     "repere": {
-      "coordonnees": "47.75° N · 7.34° E — Mulhouse",
+      "coordonnees": "47.75° N · 7.34° E · Mulhouse",
       "alt": "COUCHER 16H39 · LEVER 08H01"
     },
     "particulesDesktop": 9000,
@@ -91,7 +92,7 @@
     "navLabel": "Modules de l'application AUBE",
     "navigation": [
       {
-        "libelle": "Accueil",
+        "libelle": "L'appli",
         "action": "../index.html"
       },
       {
@@ -99,15 +100,15 @@
         "action": "../quiz.html"
       },
       {
-        "libelle": "Cyber Escape",
-        "action": "../jeu.html"
-      },
-      {
         "libelle": "Caméléon",
         "action": "../boutique.html"
       },
       {
-        "libelle": "Équipe",
+        "libelle": "Escape game",
+        "action": "../jeu.html"
+      },
+      {
+        "libelle": "L'équipe",
         "action": "../a-propos.html"
       }
     ]

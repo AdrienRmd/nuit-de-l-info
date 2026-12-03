@@ -26,6 +26,8 @@
 .mq-couche {
   position: absolute; top: 0; left: 0;
   width: 200%;           /* 2 périodes : translateX(-50 %) = 1 période */
+  max-width: none;       /* ⚠ base.css plafonne svg/canvas à 100 % : sans ça la couche
+                            ne fait qu'UNE période et son bord droit apparaît en couture */
   height: 100%;
   will-change: transform; /* couches composées par le GPU : seul transform bouge */
 }
@@ -37,6 +39,14 @@
 .mq-colline--4 path { fill: color-mix(in srgb, var(--gris-pale) 3%, var(--nuit-pur)); }
 
 .mq-brume { image-rendering: auto; opacity: 0.9; }
+/* cadre FIXE de chaque nappe : le canvas glisse dedans, le masque reste.
+   Bords gauche/droit fondus → aucune arête verticale aux limites de l'écran. */
+.mq-brume-cadre {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
 .mq-brume--devant { opacity: 0.75; }
 
 /* voile bas : le premier plan se fond dans le noir (bord de scène doux, pas de filet) */

@@ -48,9 +48,9 @@ gsap.ticker.lagSmoothing(0)
 
 /* ---------- sections ---------- */
 const DEFINITIONS = [
-  { cle: 'galerie', el: document.getElementById('hero-1'), init: initGalerie },
+  { cle: 'galerie', el: document.getElementById('hero-1'), init: initGalerie, claire: true },
   { cle: 'marquee', el: document.getElementById('hero-2'), init: initMarquee },
-  { cle: 'editorial', el: document.getElementById('hero-3'), init: initEditorial },
+  { cle: 'editorial', el: document.getElementById('hero-3'), init: initEditorial, claire: true },
   { cle: 'paysage', el: document.getElementById('hero-4'), init: initPaysage },
   { cle: 'nuit', el: document.getElementById('hero-5'), init: initNuit }
 ]
@@ -62,7 +62,7 @@ const DEFINITIONS = [
    clés qu'il fournit ; un tableau ou une valeur simple remplace.
    On fusionne DANS l'objet CONFIG (mutation) : cursor.js et
    transitions.js, qui l'importent aussi, voient le contenu fusionné.
-   Si le fichier manque, est invalide ou met > 1,5 s : repli silencieux
+   Si le fichier manque, est invalide ou met > 0,8 s : repli silencieux
    sur la CONFIG embarquée. */
 function estObjet(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) }
 function fusionProfonde(cible, source) {
@@ -76,7 +76,7 @@ function fusionProfonde(cible, source) {
 }
 async function chargerContenu() {
   const abandon = new AbortController()
-  const minuteur = setTimeout(() => abandon.abort(), 1500)
+  const minuteur = setTimeout(() => abandon.abort(), 800)  // V4 : le 1er écran ne doit pas attendre
   try {
     const rep = await fetch('content/vitrine.json', { cache: 'no-cache', signal: abandon.signal })
     if (!rep.ok) throw new Error(`HTTP ${rep.status}`)
@@ -131,6 +131,8 @@ function lancer() {
         if (en.isIntersecting) {
           const i = DEFINITIONS.findIndex((d) => d.el === en.target)
           boutons.forEach((b, j) => b.classList.toggle('actif', i === j))
+          // V9 : section claire active → contour sombre des points (base.css)
+          document.body.classList.toggle('section-claire', !!DEFINITIONS[i]?.claire)
         }
       })
     }, { threshold: 0.55 })

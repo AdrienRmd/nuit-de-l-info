@@ -14,3 +14,19 @@
 - `index.html` contient encore les nœuds `#curseur` et `#glitch-voile` (inertes) ; on peut les supprimer.
 - Le JSON prime sur config.js : il faut le régénérer avant chaque build (commande dans le README).
 - Pas encore de test visuel dans un vrai navigateur (P0) ; pas de déploiement (rôle ops).
+
+---
+
+# R2 : correctifs V4 → V9 (+ §2 textes)
+
+- **V4, H1 lent** : le H1 de la galerie n'a plus de révélation (plus de `.apparait`), il est lisible dès la première frame où la section existe. Le délai de `content/vitrine.json` passe de 1,5 s à 0,8 s (le premier écran attend ce fetch avant de se construire ; sur le même serveur il prend quelques dizaines de ms).
+- **V5, coutures de brume (cause trouvée)** : `base.css` pose `svg, canvas { max-width: 100% }`. Les couches de 200 % de large (2 périodes) étaient réduites à 1 période, donc après un décalage de 50 % on voyait leur bord droit. Les collines étaient touchées aussi. Correction : `.mq-couche { max-width: none }`. Génération : chaque octave a maintenant son propre décalage (entier en x pour rester tuilable), sinon leurs lignes de grille s'alignent et se renforcent en bandes verticales. Bords : chaque nappe est dans un cadre fixe `.mq-brume-cadre` qui porte le `mask-image` (fondu de 10 % à gauche et à droite), et le canvas défile dedans.
+- **V6, blobs** : `nbFormes: 1`, couleurs pleines dérivées de la palette (color-mix accent/paper-2), plus aucun dégradé. Quand la forme est seule, elle occupe la colonne et le texte est centré verticalement (le vide au-dessus du texte disparaît). Nouvelle clé `editorial.photo` (ex. `content/equipe.jpg`) : elle remplit la forme avec le masque organique, prête pour la photo de 16h30 (déposer le fichier dans `/var/www/html/ndi2026/v2/content/` et éditer le JSON, sans rebuild).
+- **V7** : bouton éditorial « Faire le quiz » → `../quiz.html`.
+- **V8** : nav S5 alignée sur la v1 (libellés et ordre) : L'appli, Quiz, Caméléon, Escape game, L'équipe. Le 2ᵉ bouton de la galerie dit aussi « Jouer à l'Escape game ».
+- **V9, points** : `main.js` pose `body.section-claire` quand la galerie ou l'éditorial est la section active, et `base.css` donne alors aux points un contour `color-mix(var(--bg) 50 %)` (survol : `--bg`, actif : accent inchangé).
+- **§2, cadratins** : il n'en reste aucun dans le contenu de la vitrine (titre, description, coins S2, repère S4 → « · » ou « : »).
+
+**Validé** : `node --check` OK sur `main.js`, `config.js`, `transitions.js` et les 5 sections ; `npx vite build` OK ; JSON régénéré depuis `config.js`. Smoke test jsdom sur `dist/` : H1 sans classe d'animation, 2 cadres de brume, 1 forme (`data-formes=1`), liens et libellés conformes.
+
+**Points ouverts** : les coutures V5 n'ont été vérifiées qu'à la lecture du code (jsdom n'a pas de canvas) → **re-capture visuelle** à 390 et 1440 px après le déploiement, comme le recommande R2. Le `<title>` statique de `index.html` reste « AUBE — Vitrine » jusqu'à l'exécution du JS (hors `src/`, pas touché). Pas de déploiement (rôle ops) ni de git.

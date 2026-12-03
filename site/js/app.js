@@ -61,12 +61,12 @@
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
         });
       }
-      if (eq.nom && nom) {
-        document.querySelectorAll("[data-equipe-nom]").forEach(function (e) { e.textContent = eq.nom; });
-        var ligne = document.querySelector("[data-equipe-ligne]");
-        if (ligne) ligne.textContent = "";
-      }
-      if (contact && eq.contact) contact.textContent = eq.contact;
+      document.querySelectorAll("[data-equipe-nom]").forEach(function (e) {
+        if (eq.nom) e.textContent = eq.nom; else e.hidden = true;
+      });
+      if (contact) { if (eq.contact) contact.textContent = eq.contact; else contact.closest("p, div").hidden = true; }
+      var zoneM = document.querySelector("[data-equipe-membres]");
+      if (zoneM && !(eq.membres && eq.membres.some(function (m) { return m.prenom; }))) zoneM.hidden = true;
       if (eq.membres && eq.membres.length && zoneMembres) {
         zoneMembres.innerHTML = eq.membres.filter(function (m) { return m.prenom; }).map(function (m) {
           var initiales = m.prenom.split(/\s+/).map(function (x) { return x.charAt(0).toUpperCase(); }).slice(0, 2).join("");

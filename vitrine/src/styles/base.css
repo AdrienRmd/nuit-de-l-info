@@ -82,6 +82,10 @@ html.curseur-actif .curseur { display: block; }
 .points button.actif { background: var(--accent); border-color: var(--accent); }
 .points button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* accessible au lecteur d'écran */
 @media (max-width: 640px) { .points { right: 10px; gap: 10px; } }
+/* V9 : sur fond crème, contour clair invisible → contour sombre (--bg à 50 %) */
+body.section-claire .points button { border-color: color-mix(in srgb, var(--bg) 50%, transparent); }
+body.section-claire .points button:hover { border-color: var(--bg); }
+body.section-claire .points button.actif { border-color: var(--accent); }
 
 /* ---------- voile glitch RVB (transition entre sections) ---------- */
 .glitch-voile {

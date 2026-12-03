@@ -1,0 +1,44 @@
+# AUBE — /ndi2026/
+# Vhost : AllowOverride All, mod_rewrite + mod_headers actifs ; les fichiers « .* »
+# (dont .htaccess / .htpasswd) sont déjà refusés par le vhost et par apache2.conf.
+
+Options -Indexes
+DirectoryIndex index.html
+
+# Fichiers privés (data/.reponses.json = réponses des énigmes, data/.ratelimit.json, verrous…) :
+# refus explicite, indépendant de mod_rewrite et du vhost (qui les refuse déjà).
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<Files ".reponses.json">
+  Require all denied
+</Files>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# 1. Jamais de chemin contenant un segment caché (data/.bak/, data/.write.lock, .tmp-*).
+RewriteRule (^|/)\. - [F,L]
+
+# 2. « curl-moi ça » : les pages HTML sont rendues en texte pour les clients terminal.
+#    Seules les pages (racine + *.html) sont concernées : data/*.json, css, js, api, admin
+#    restent servis tels quels (le fetch() du navigateur envoie Accept: */*).
+#    Condition : UA curl/Wget/HTTPie/xh OU un Accept qui ne contient pas text/html.
+#    ?html=1 force la version navigateur (utile pour tester avec curl).
+RewriteCond %{QUERY_STRING} !(^|&)html=1(&|$)
+RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
+RewriteCond %{HTTP_ACCEPT} !text/html
+RewriteRule ^(index\.html)?$ cli.php [L,QSA]
+
+RewriteCond %{QUERY_STRING} !(^|&)html=1(&|$)
+RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
+RewriteCond %{HTTP_ACCEPT} !text/html
+RewriteRule ^(quiz|jeu|boutique|a-propos)\.html$ cli.php?page=$1 [L,QSA]
+</IfModule>
+
+# Les caches intermédiaires doivent distinguer les deux rendus d'une même URL.
+<IfModule mod_headers.c>
+  <FilesMatch "(\.html|^cli\.php)$">
+    Header merge Vary "User-Agent, Accept"
+  </FilesMatch>
+</IfModule>
