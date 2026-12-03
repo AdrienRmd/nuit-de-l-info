@@ -154,6 +154,36 @@ export function motsDePasse(cfg) {
     `<button class="cy-mdp-opt" type="button" data-opt="${i}"><span class="cy-mdp-txt" translate="no">${esc(o.texte)}</span><span class="cy-mdp-motif" hidden></span></button>`).join('\n')
 }
 
+/* Visite guidée (CONFIG.visite) : indicateur « Salle n / N » + lien vers la
+   salle suivante, rendu au build (lisible sans JS), data-t → FR | EN.
+   • <!--aube:visite:CLE-->     : en-tête de la salle (dans .tete-grille) ;
+   • <!--aube:visite-fin:CLE--> : fin de salle, lien plus visible.
+   Dernière salle → retour au hall ; page hors tableau → « Hors parcours »
+   + entrée en salle 1. Navigation = simples liens <a> (aucun JS). */
+export function visite(cfg, cle, fin = false) {
+  const v = cfg.visite
+  if (!v || !Array.isArray(v.salles) || !v.salles.length) return ''
+  const i = v.salles.findIndex((s) => s.cle === cle)
+  const n = v.salles.length
+  const fleche = '<span class="visite-fleche" aria-hidden="true">→</span>'
+  const nom = (k) => `<span class="visite-nom" data-t="visite.salles.${k}.nom">${t(v.salles[k].nom)}</span>`
+  let etat, lien
+  if (i < 0) {
+    etat = `<span data-t="visite.horsParcours">${t(v.horsParcours)}</span>`
+    lien = `<a class="visite-lien" href="${esc(v.salles[0].href)}"><span class="visite-k" data-t="visite.commencer">${t(v.commencer)}</span> ${nom(0)}${fleche}</a>`
+  } else {
+    etat = `<span data-t="visite.salle">${t(v.salle)}</span> ${i + 1}${INSEC}/${INSEC}${n}`
+    lien = i + 1 < n
+      ? `<a class="visite-lien" href="${esc(v.salles[i + 1].href)}" rel="next"><span class="visite-k" data-t="visite.suivante">${t(v.suivante)}</span> ${nom(i + 1)}${fleche}</a>`
+      : `<a class="visite-lien" href="${esc(cfg.site.accueil)}"><span class="visite-k" data-t="visite.fin">${t(v.fin)}</span> <span class="visite-nom" data-t="visite.retour">${t(v.retour)}</span>${fleche}</a>`
+  }
+  const label = fin ? 'labelFin' : 'label'
+  return `<nav class="visite${fin ? ' visite--fin cadre' : ''}" aria-label="${esc(typo(v[label]))}" data-ta-aria-label="visite.${label}">
+  <p class="visite-etat"><span>${etat}</span></p>
+  ${lien}
+</nav>`
+}
+
 /* Remplace dans une page HTML :
    <!--aube:entete:CLE-->  <!--aube:pied-->  <!--aube:faits-->  <!--aube:mentions-->
    {{chemin.dans.config}}  (texte échappé + typo) */
@@ -230,6 +260,8 @@ function rendreFragments(html, cfg) {
   return annoter(html)
     .replace(/<!--aube:entete:([a-z]+)-->/g, (_, cle) => entete(cfg, cle))
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
+    .replace(/<!--aube:visite:([a-z]+)-->/g, (_, cle) => visite(cfg, cle))
+    .replace(/<!--aube:visite-fin:([a-z]+)-->/g, (_, cle) => visite(cfg, cle, true))
     .replace(/<!--aube:partage:([a-z]+)-->/g, (_, cle) => partage(cfg, cle))
     .replace(/<!--aube:faits-->/g, () => faits(cfg))
     .replace(/<!--aube:mentions-->/g, () => mentions(cfg))

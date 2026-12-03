@@ -14,8 +14,8 @@
 
 export const CONFIG = {
   meta: {
-    titre: 'AUBE · Nuit de l\'Info 2026',
-    description: 'AUBE : l\'équipe de l\'IUT du Littoral Côte d\'Opale à la Nuit de l\'Info 2026 (16h39 → 08h01).',
+    titre: 'AUBE · Musée des réussites de l\'Humanité · Nuit de l\'Info 2026',
+    description: 'AUBE, le musée des réussites de l\'Humanité, 2006 → 2046 : revenus de 2046, nous transmettons ce que nous y avons vu. Visites, salles, collections, ouvert à toutes et tous. IUT du Littoral Côte d\'Opale, Nuit de l\'Info 2026.',
     policeDisplay: '"Fraunces", Georgia, serif',   // élégante (titres géants)
     policeSans: '"Space Grotesk", system-ui, sans-serif', // neutre (UI, labels)
     // Aperçu de partage (Open Graph / Twitter), injecté au build sur les 6 pages
@@ -45,30 +45,30 @@ export const CONFIG = {
   /* ---------- Section 1 : galerie courbée ----------
      Rôle après 16h39 : visuels / faits du partenaire (1 carte = 1 fait). */
   galerie: {
-    kicker: 'NUIT DE L\'INFO 2026 · CALAIS',
-    titre: 'On ne connaît pas encore le sujet',
-    accroche: 'Mais on sait déjà qu\'on le rendra à 08h01.',
+    kicker: 'MUSÉE DES RÉUSSITES DE L\'HUMANITÉ · 2006 → 2046',
+    titre: 'Nous revenons de 2046.',
+    accroche: 'Nous y avons vu ce que l\'Humanité réussira. Avant que le souvenir s\'efface, voici le musée : visites, salles, collections. Ouvert à toutes et tous.',
     // action = URL relative à la racine du site (/ndi2026/) ou ancre '#hero-n'
     boutons: [
-      { libelle: 'Tester le quiz', action: './quiz.html' },
-      { libelle: 'Jouer à l\'escape game', action: './jeu.html' }
+      { libelle: 'Commencer la visite', action: './traversee.html' },
+      { libelle: 'Salle des énigmes', action: './jeu.html' }
     ],
     nbCartes: 14,        // cartes de la courbe
     vitesseBase: 0.12,   // degrés/frame à 60 fps (0,12 → 1 tour en 50 s)
-    texteCartes: ['16h39', 'Sujet', 'Café', 'Défis', 'Premier commit', 'Pizza', '00h00', 'Bug', 'Fix', '03h12', 'Café', 'Figé', '08h01', 'Jury']
+    texteCartes: ['2006', 'Hall', 'Salles', 'Collections', '2016', 'Énigmes', 'Traversée', '2026', 'Retour', 'Transmettre', '2036', 'Inspirer', 'Visites', '2046']
   },
 
   /* ---------- Section 2 : bandeau typographique ----------
      Rôle après 16h39 : le mot-clé du sujet. */
   marquee: {
-    marque: 'NUIT DE L\'INFO',  // le mot géant répété
+    marque: '2006 → 2046',  // le mot géant répété (neutre : identique FR | EN)
     separateur: '✦',
     lignes: 1,                 // lignes de bandeau
     coins: {
       hautGauche: '50.95° N · 1.86° E · Calais',
-      hautDroite: 'Départ national (coucher du soleil) : 16h39',
+      hautDroite: 'Musée des réussites de l\'Humanité',
       basGauche: '2 / 5',
-      basDroite: 'Lever : 08h01'
+      basDroite: 'Ouvert à toutes et tous'
     },
     // bouton pause (WCAG 2.2.2) : aria-label selon l'état
     libelles: { pause: 'Mettre le bandeau en pause', lecture: 'Relancer le bandeau' }
@@ -77,12 +77,12 @@ export const CONFIG = {
   /* ---------- Section 3 : éditorial ----------
      Rôle après 16h39 : le problème + LE chiffre clé (compteur). */
   editorial: {
-    surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · L\'ÉQUIPE',   // 16h39 : remplacer « L'ÉQUIPE » par le vrai nom
-    titreLignes: ['UNE NUIT,', 'UNE ASSO,', 'UNE APPLI'],
-    texte: 'À 16h39, une association nous confie un vrai problème. On a 15 h 22 pour lui rendre un outil qui marche.',
-    bouton: 'Faire le quiz',
-    lienBouton: './quiz.html',         // URL ou ancre ; vide → <button> sans action
-    chiffre: { valeur: 922, suffixe: ' min', libelle: 'entre le sujet (16h39) et le figeage (08h01)' },
+    surtitre: 'LE HALL · MUSÉE DES RÉUSSITES DE L\'HUMANITÉ',
+    titreLignes: ['UN VOYAGE,', 'UN MUSÉE,', 'SEPT SALLES'],
+    texte: 'Une IA nous a projetés en 2046. Retour en 2026, à quelques minutes de la vingtième Nuit de l\'Info : il faut transmettre ce que nous avons vu, avant de l\'oublier. Sept salles, à visiter dans l\'ordre ou au hasard.',
+    bouton: 'Commencer la visite',
+    lienBouton: './traversee.html',         // URL ou ancre ; vide → <button> sans action
+    chiffre: { valeur: 2046, suffixe: '', libelle: 'l\'année d\'où nous revenons, avec quarante ans de réussites à transmettre' },
     nbFormes: 1,         // 1 forme pleine (V6) ; 2-3 = compositions
     photo: ''            // ex. 'content/equipe.jpg' → remplit la forme (masque organique conservé)
   },
@@ -90,9 +90,9 @@ export const CONFIG = {
   /* ---------- Section 4 : paysage 3D brumeux ----------
      Rôle après 16h39 : le terrain (où ça se passe, données). */
   paysage: {
-    texte: 'En 2025, 6 177 étudiants ont fait pareil, dans 79 hubs.',
+    texte: 'Quarante ans de réussites, de 2006 à 2046. Le musée les garde pour celles et ceux qui viennent.',
     etiquette: 'HUB · CALAIS',
-    repere: { coordonnees: '50.95° N · 1.86° E', alt: 'NATIONAL · 16H39 → 08H01' },
+    repere: { coordonnees: '50.95° N · 1.86° E', alt: '2046 → 2026' },
     particulesDesktop: 9000,
     particulesMobile: 1800,
     brume: 0.028,  // densité exponentielle du FogExp2
@@ -104,8 +104,8 @@ export const CONFIG = {
      Rôle après 16h39 : appel à l'action + navigation vers les modules. */
   nuit: {
     mot: 'AUBE',         // mot géant révélé lettre par lettre
-    texteGauche: 'RENDU À 08H01. ON DORMIRA APRÈS.',
-    navLabel: 'Modules de l\'application AUBE',   // aria-label du <nav>
+    texteGauche: 'LE MUSÉE EST OUVERT. ENTREZ.',
+    navLabel: 'Salles du musée AUBE',   // aria-label du <nav>
     // chaîne → ancre #hero-(i+1) ; objet { libelle, action } → lien direct
     navigation: [
       // mêmes libellés et même ordre que la nav du haut (site.nav)
@@ -207,11 +207,11 @@ export const CONFIG = {
      ============================================================ */
   pages: {
     jeu: {
-      titreOnglet: 'Escape game · AUBE',
-      description: 'Escape game de cybersécurité : six verrous, une intrusion, une nuit. Défi Cyber Escape Challenge, Nuit de l\'Info 2026.',
-      kicker: 'Défi Cyber Escape · Aman Technologies',
+      titreOnglet: 'Salle des énigmes · AUBE',
+      description: 'Salle des énigmes du musée AUBE : escape game de cybersécurité, six verrous, une intrusion, une nuit. Défi Cyber Escape Challenge, Nuit de l\'Info 2026.',
+      kicker: 'Salle des énigmes · Défi Cyber Escape · Aman Technologies',
       titre: 'Opération Aube Rouge',
-      chapo: '23h41. Le serveur de l\'asso ne répond plus. Six verrous. Vous avez la nuit.',
+      chapo: 'Pièce maîtresse de la salle : la nuit où une asso a repris la main sur son serveur. 23h41, il ne répond plus. Six verrous. Vous avez la nuit.',
       etat: { libelle: 'État de la partie', verrous: 'Verrous', chrono: 'Chrono', indices: 'Indices' },
       lancer: 'Lancer la mission',
       enCours: 'Mission en cours',
@@ -272,11 +272,11 @@ export const CONFIG = {
       regles: 'Réponses insensibles à la casse et aux accents. Chaque indice ajoute 2 minutes au chrono. La progression reste dans ce navigateur ; les réponses, elles, ne quittent jamais le serveur.'
     },
     quiz: {
-      titreOnglet: 'Quiz · AUBE',
-      description: 'Le quiz AUBE : deux minutes, chaque réponse expliquée. Nuit de l\'Info 2026.',
-      kicker: 'Le quiz',
+      titreOnglet: 'Salle interactive · AUBE',
+      description: 'Salle interactive du musée AUBE : un quiz de deux minutes, chaque réponse expliquée. Nuit de l\'Info 2026.',
+      kicker: 'Salle interactive · Le quiz',
       titre: 'Deux minutes, et chaque réponse expliquée.',
-      chapo: 'Même les bonnes. Surtout les bonnes, en fait : c\'est là qu\'on apprend pourquoi.',
+      chapo: 'Ici, on touche à tout. Même les bonnes réponses sont expliquées, surtout les bonnes, en fait : c\'est là qu\'on apprend pourquoi.',
       progression: 'Progression du quiz',
       suivant: 'Suivant',
       resultat: 'Voir le résultat',
@@ -305,11 +305,11 @@ export const CONFIG = {
       ]
     },
     boutique: {
-      titreOnglet: 'Caméléon · AUBE',
-      description: 'Défi Decathlon Digital : une page produit qui se métamorphose selon l\'article, chaussettes ou vélo gravel.',
-      kicker: 'Défi Decathlon Digital',
+      titreOnglet: 'Boutique du musée · AUBE',
+      description: 'Boutique du musée AUBE, le sport pour tous. Défi Decathlon Digital : une page produit qui se métamorphose selon l\'article, chaussettes ou vélo gravel.',
+      kicker: 'Boutique du musée · Le sport pour tous · Decathlon Digital',
       titre: 'La page produit caméléon',
-      chapo: 'Des chaussettes et un vélo gravel ne se vendent pas avec la même page. Changez de produit : la page change avec.',
+      chapo: 'Le sport pour tous, une réussite qui se transmet. Des chaussettes et un vélo gravel ne se vendent pas avec la même page : changez de produit, la page change avec.',
       choixLabel: 'Choix du produit',
       produits: { chaussettes: 'Chaussettes RS 100', velo: 'Vélo gravel Van Rysel' },
       peaux: { chaleureuse: 'chaleureuse', technique: 'technique' },
@@ -490,11 +490,11 @@ export const CONFIG = {
       sourceHref: 'https://github.com/Weamix/nuit_info_2026_decathlon_smart_description'
     },
     equipe: {
-      titreOnglet: 'L\'équipe · AUBE',
-      description: 'L\'équipe AUBE, IUT du Littoral Côte d\'Opale (Calais), à la Nuit de l\'Info 2026.',
-      kicker: 'L\'équipe',
+      titreOnglet: 'Les conservateurs · AUBE',
+      description: 'Les conservateurs du musée AUBE : l\'équipe de l\'IUT du Littoral Côte d\'Opale (Calais), revenue de 2046 pour la Nuit de l\'Info 2026.',
+      kicker: 'Les conservateurs · L\'équipe',
       titre: 'L\'équipe',                // remplacé par data/equipe.json → nom
-      chapo: 'Des étudiants de l\'IUT du Littoral Côte d\'Opale, à Calais. Le nom, on le choisit en début de nuit.',
+      chapo: 'Ils ont vu 2046 et sont revenus le raconter : des étudiants de l\'IUT du Littoral Côte d\'Opale, à Calais, qui tiennent le musée le temps d\'une nuit.',
       journalKicker: 'Journal de nuit',
       journalTitre: 'Ce qu\'on a vraiment fait, heure par heure.',
       ndiKicker: 'La Nuit de l\'Info',
@@ -506,10 +506,10 @@ export const CONFIG = {
     },
     jury: {
       titreOnglet: 'Espace jury · AUBE',
-      description: 'Espace jury AUBE : comment vérifier chaque défi en 30 secondes, Nuit de l\'Info 2026.',
-      kicker: 'Espace jury',
+      description: 'Espace jury du musée AUBE : comment vérifier chaque défi en 30 secondes, Nuit de l\'Info 2026.',
+      kicker: 'Espace jury · Les coulisses du musée',
       titre: 'Chaque défi se vérifie en 30 secondes.',
-      chapo: 'Pas besoin de nous croire sur parole : une commande, un lien ou un bouton par défi, et le résultat attendu.',
+      chapo: 'Les coulisses du musée. Pas besoin de nous croire sur parole : une commande, un lien ou un bouton par défi, et le résultat attendu.',
       attendu: 'Résultat attendu',
       copier: 'Copier',
       copie: 'Copié',
@@ -629,11 +629,11 @@ export const CONFIG = {
       }
     },
     traversee: {
-      titreOnglet: 'Mode traversée · AUBE',
-      description: 'Mode traversée AUBE : le site reste utilisable sans réseau, défi Getlink de la Nuit de l\'Info 2026.',
-      kicker: 'Défi Getlink · Traversée sous la Manche',
+      titreOnglet: 'La Traversée · AUBE',
+      description: 'La Traversée, salle immersive du musée AUBE : à bord du Shuttle, le site reste utilisable sans réseau. Défi Getlink de la Nuit de l\'Info 2026.',
+      kicker: 'La Traversée · Défi Getlink · Sous la Manche',
       titre: 'Le réseau tombe. Le site continue.',
-      chapo: 'Lancez la traversée : le réseau est coupé pour de faux pendant 90 secondes, et cinq événements du tunnel arrivent l\'un après l\'autre. Naviguez pendant ce temps, tout reste lisible.',
+      chapo: 'Une réussite transmanche, revécue de l\'intérieur, à bord du Shuttle. Lancez la traversée : le réseau est coupé pour de faux pendant 90 secondes, et cinq événements du tunnel arrivent l\'un après l\'autre. Naviguez pendant ce temps, tout reste lisible.',
       lancer: 'Mode traversée',
       arreter: 'Arrêter la traversée',
       etatKicker: 'Cet appareil',
@@ -660,10 +660,10 @@ export const CONFIG = {
        verrous serveur de l'escape game. Les réponses attendues vivent dans
        cyber.js ; ici, seulement les textes (FR, et i18n.en plus bas). */
     cyber: {
-      titreOnglet: 'Cyber Escape · AUBE',
-      kicker: 'Cyber Escape · Aman Technologies',
+      titreOnglet: 'Salle Cyber Escape · AUBE',
+      kicker: 'Salle Cyber Escape · Aman Technologies',
       titre: 'Cyber Escape',
-      chapo: '22h10, la veille de l\'intrusion. Le local de l\'asso est encore ouvert et trois failles attendent qu\'on les referme. Trois énigmes, dans l\'ordre.',
+      chapo: 'Reconstitution d\'époque. 22h10, la veille de l\'intrusion : le local de l\'asso est encore ouvert et trois failles attendent qu\'on les referme. Trois énigmes, dans l\'ordre.',
       etat: { enigmes: 'Énigmes', indices: 'Indices', libelle: 'État du Cyber Escape' },
       reinitialiser: 'Recommencer',
       reinitConfirm: 'Effacer la progression du Cyber Escape ?',
@@ -765,7 +765,7 @@ export const CONFIG = {
       titreOnglet: 'Mentions légales et confidentialité · AUBE',
       description: 'Mentions légales du site AUBE, Nuit de l\'Info 2026.',
       kicker: 'Mentions légales · Confidentialité',
-      titre: 'Qui fait ce site, et ce qu\'il garde de vous.',
+      titre: 'Qui tient ce musée, et ce qu\'il garde de vous.',
       /* Politique de confidentialité = CE site, traitement par traitement.
          Même contenu que le registre (docs/conforme/registre.md → PDF) : à
          modifier ensemble. {contact} : data/equipe.json (admin).
@@ -787,10 +787,10 @@ export const CONFIG = {
       ]
     },
     stats: {
-      titreOnglet: 'Statistiques · AUBE',
-      kicker: 'Mesure d\'audience · lecture publique',
+      titreOnglet: 'Fréquentation du musée · AUBE',
+      kicker: 'Fréquentation du musée · Lecture publique',
       titre: 'Ce que nous comptons, tout ce que nous comptons.',
-      chapo: 'Des pages vues, comptées seulement chez les visiteurs qui ont accepté. Pas d\'IP, pas de cookie, pas d\'identifiant : un total par page et par jour, rien de plus.',
+      chapo: 'Le registre des entrées, salle par salle : des pages vues, comptées seulement chez les visiteurs qui ont accepté. Pas d\'IP, pas de cookie, pas d\'identifiant : un total par page et par jour, rien de plus.',
       total: 'Pages vues au total',
       aujourdhui: 'Aujourd\'hui',
       depuis: 'Depuis le',
@@ -843,10 +843,48 @@ export const CONFIG = {
     }
   },
 
+  /* ============================================================
+     VISITE GUIDÉE — fil des salles du musée (lib/rendu.js → visite,
+     rendu AU BUILD dans l'en-tête et en fin de page de chaque salle :
+     <!--aube:visite:CLE--> et <!--aube:visite-fin:CLE-->). L'ordre du
+     tableau = l'ordre de la visite. Une page absente du tableau (jury,
+     mentions) est « hors parcours » et propose d'entrer en salle 1.
+     ============================================================ */
+  visite: {
+    label: 'Visite guidée',
+    labelFin: 'Suite de la visite',
+    salle: 'Salle',
+    suivante: 'Salle suivante',
+    fin: 'Fin de la visite',
+    retour: 'Retour au hall',
+    horsParcours: 'Hors parcours',
+    commencer: 'Commencer la visite',
+    salles: [
+      { cle: 'traversee', nom: 'La Traversée', href: './traversee.html' },
+      { cle: 'jeu', nom: 'Salle des énigmes', href: './jeu.html' },
+      { cle: 'cyber', nom: 'Salle Cyber Escape', href: './cyber.html' },
+      { cle: 'quiz', nom: 'Salle interactive', href: './quiz.html' },
+      { cle: 'boutique', nom: 'Boutique du musée', href: './boutique.html' },
+      { cle: 'equipe', nom: 'Les conservateurs', href: './a-propos.html' },
+      { cle: 'stats', nom: 'Fréquentation du musée', href: './stats.html' }
+    ]
+  },
+
   /* Anglais (événement « Contrôle britannique ») : mêmes chemins que
      ci-dessus ; une clé absente reste en français. */
   i18n: {
     en: {
+      visite: {
+        label: 'Guided tour',
+        labelFin: 'Next on the tour',
+        salle: 'Room',
+        suivante: 'Next room',
+        fin: 'End of the tour',
+        retour: 'Back to the hall',
+        horsParcours: 'Off the tour',
+        commencer: 'Start the tour',
+        salles: [{ nom: 'The Crossing' }, { nom: 'Puzzle Room' }, { nom: 'Cyber Escape Room' }, { nom: 'Interactive Room' }, { nom: 'Museum Shop' }, { nom: 'The curators' }, { nom: 'Museum attendance' }]
+      },
       site: {
         nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Cyber Escape' }, { libelle: 'Account' }],
         statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
@@ -882,8 +920,8 @@ export const CONFIG = {
         }
       },
       meta: {
-        titre: 'AUBE · Nuit de l\'Info 2026',
-        description: 'AUBE: the IUT du Littoral Côte d\'Opale team at the Nuit de l\'Info 2026 (4:39 pm → 8:01 am).'
+        titre: 'AUBE · Museum of Humanity\'s Achievements · Nuit de l\'Info 2026',
+        description: 'AUBE, the museum of Humanity\'s achievements, 2006 → 2046: back from 2046, we pass on what we saw there. Tours, rooms, collections, open to everyone. IUT du Littoral Côte d\'Opale, Nuit de l\'Info 2026.'
       },
       accueil: {
         pointsLabel: 'Home page sections',
@@ -893,36 +931,36 @@ export const CONFIG = {
       },
       // accueil (sections construites en JS : data-t posés par src/sections/*)
       galerie: {
-        kicker: 'NUIT DE L\'INFO 2026 · CALAIS',
-        titre: 'We don\'t know the brief yet',
-        accroche: 'But we already know we\'ll hand it in at 8:01 am.',
-        boutons: [{ libelle: 'Try the quiz' }, { libelle: 'Play the escape game' }],
-        texteCartes: ['4:39 pm', 'Brief', 'Coffee', 'Challenges', 'First commit', 'Pizza', '12:00 am', 'Bug', 'Fix', '3:12 am', 'Coffee', 'Frozen', '8:01 am', 'Judges']
+        kicker: 'MUSEUM OF HUMANITY\'S ACHIEVEMENTS · 2006 → 2046',
+        titre: 'We are back from 2046.',
+        accroche: 'We saw there what Humanity will achieve. Before the memory fades, here is the museum: tours, rooms, collections. Open to everyone.',
+        boutons: [{ libelle: 'Start the tour' }, { libelle: 'Puzzle Room' }],
+        texteCartes: ['2006', 'Hall', 'Rooms', 'Collections', '2016', 'Puzzles', 'Crossing', '2026', 'Return', 'Pass it on', '2036', 'Inspire', 'Tours', '2046']
       },
       marquee: {
-        coins: { hautDroite: 'National start (sunset): 4:39 pm', basDroite: 'Sunrise: 8:01 am' },
+        coins: { hautDroite: 'Museum of Humanity\'s achievements', basDroite: 'Open to everyone' },
         libelles: { pause: 'Pause the banner', lecture: 'Resume the banner' }
       },
       editorial: {
-        surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · THE TEAM',
-        titreLignes: ['ONE NIGHT,', 'ONE CHARITY,', 'ONE APP'],
-        texte: 'At 4:39 pm, a charity hands us a real problem. We have 15 h 22 to give it back a tool that works.',
-        bouton: 'Take the quiz',
-        chiffre: { libelle: 'between the brief (4:39 pm) and code freeze (8:01 am)' }
+        surtitre: 'THE HALL · MUSEUM OF HUMANITY\'S ACHIEVEMENTS',
+        titreLignes: ['ONE JOURNEY,', 'ONE MUSEUM,', 'SEVEN ROOMS'],
+        texte: 'An AI threw us forward to 2046. Back in 2026, minutes before the twentieth Nuit de l\'Info, we have to pass on what we saw before we forget it. Seven rooms, to visit in order or at random.',
+        bouton: 'Start the tour',
+        chiffre: { libelle: 'the year we came back from, with forty years of achievements to pass on' }
       },
-      paysage: { texte: 'In 2025, 6,177 students did the same, in 79 hubs.', libelles: { pause: 'Pause the landscape', lecture: 'Resume the landscape' } },
+      paysage: { texte: 'Forty years of achievements, from 2006 to 2046. The museum keeps them for those who come next.', libelles: { pause: 'Pause the landscape', lecture: 'Resume the landscape' } },
       nuit: {
-        navLabel: 'AUBE app modules',
-        texteGauche: 'HANDED IN AT 8:01 AM. SLEEP CAN WAIT.',
+        navLabel: 'Rooms of the AUBE museum',
+        texteGauche: 'THE MUSEUM IS OPEN. COME IN.',
         navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Cyber Escape' }]
       },
       pages: {
         traversee: {
-          titreOnglet: 'Crossing mode · AUBE',
-          description: 'AUBE crossing mode: the site stays usable without a network, Getlink challenge at the Nuit de l\'Info 2026.',
-          kicker: 'Getlink challenge · Under the Channel',
+          titreOnglet: 'The Crossing · AUBE',
+          description: 'The Crossing, the AUBE museum\'s immersive room: aboard the Shuttle, the site stays usable without a network. Getlink challenge at the Nuit de l\'Info 2026.',
+          kicker: 'The Crossing · Getlink challenge · Under the Channel',
           titre: 'The network drops. The site carries on.',
-          chapo: 'Start the crossing: the network is cut, on purpose, for 90 seconds, and five tunnel events arrive one after another. Keep browsing meanwhile, everything stays readable.',
+          chapo: 'A cross-Channel achievement, relived from the inside, aboard the Shuttle. Start the crossing: the network is cut, on purpose, for 90 seconds, and five tunnel events arrive one after another. Keep browsing meanwhile, everything stays readable.',
           lancer: 'Crossing mode',
           arreter: 'Stop the crossing',
           etatKicker: 'This device',
@@ -945,14 +983,14 @@ export const CONFIG = {
           note: 'The simulation cuts the network in this browser only. The admin area and the API are never cached.'
         },
         jeu: {
-          titreOnglet: 'Escape game · AUBE',
-          description: 'Cybersecurity escape game: six locks, one intrusion, one night. Cyber Escape Challenge, Nuit de l\'Info 2026.',
+          titreOnglet: 'Puzzle Room · AUBE',
+          description: 'The AUBE museum\'s Puzzle Room: a cybersecurity escape game, six locks, one intrusion, one night. Cyber Escape Challenge, Nuit de l\'Info 2026.',
           etat: { libelle: 'Game status', verrous: 'Locks', chrono: 'Clock', indices: 'Hints' },
           reinitialiser: 'Reset', listeTitre: 'The six locks', repondre: 'Your answer', valider: 'Submit',
           victoireTitre: 'Server back under control.', pseudo: 'Your name', versQuiz: 'Take the quiz',
           regles: 'Answers ignore case and accents. Each hint adds 2 minutes to the clock. Progress stays in this browser; the answers themselves never leave the server.',
           vide: 'Pick a lock. They open in any order you like.',
-          kicker: 'Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: '11:41 pm. The charity\'s server is down. Six locks. You have the night.',
+          kicker: 'Puzzle Room · Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: 'The room\'s centrepiece: the night a charity took back control of its server. 11:41 pm, it is down. Six locks. You have the night.',
           lancer: 'Start the mission', enCours: 'Mission under way', indice: 'Hint', inscrire: 'Add to the board',
           msg: {
             etatFerme: 'Locked', etatOuvert: 'Open', etatAttente: 'Waiting for network',
@@ -977,10 +1015,10 @@ export const CONFIG = {
           }
         },
         quiz: {
-          titreOnglet: 'Quiz · AUBE',
-          description: 'The AUBE quiz: two minutes, every answer explained. Nuit de l\'Info 2026.',
+          titreOnglet: 'Interactive Room · AUBE',
+          description: 'The AUBE museum\'s Interactive Room: a two-minute quiz, every answer explained. Nuit de l\'Info 2026.',
           progression: 'Quiz progress',
-          kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.',
+          kicker: 'Interactive Room · The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Hands on, here. Even the right answers are explained, especially the right ones: that is where you learn why.',
           suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No', versJeu: 'Carry on with the escape game',
           xp: {
             invite: 'With an account, these right answers earn XP.', creer: 'Create an account',
@@ -996,8 +1034,8 @@ export const CONFIG = {
             { titre: 'It\'s a start.', texte: 'That\'s normal, it\'s what it\'s for. Try again after reading the explanations.' }
           ]
         },
-        boutique: { titreOnglet: 'Chameleon · AUBE', signauxKicker: 'Under the hood',
-          description: 'Decathlon Digital challenge: a product page that transforms itself to suit the item, socks or gravel bike.',
+        boutique: { titreOnglet: 'Museum Shop · AUBE', signauxKicker: 'Under the hood',
+          description: 'The AUBE museum shop, sport for everyone. Decathlon Digital challenge: a product page that transforms itself to suit the item, socks or gravel bike.',
           choixLabel: 'Choose a product',
           produits: { chaussettes: 'RS 100 socks', velo: 'Van Rysel gravel bike' },
           peaux: { chaleureuse: 'warm', technique: 'technical' },
@@ -1007,7 +1045,7 @@ export const CONFIG = {
           signaux: { peau: 'Chosen skin', score: 'Complexity score', seuil: 'threshold', sur: 'out of', benefices: 'Structured benefits', fonctionnalites: 'Feature sections', niveau: 'Skill level', poids: 'Weight', variantes: 'Variants', sports: 'Sports listed' },
           source: 'Data: the JSON provided by Decathlon for the challenge.', signauxTitre: 'How the page picks its skin',
           signauxTexte: 'The engine reads the product\'s Decathlon data (benefits, features, skill level, weight, text length) and derives a complexity score. Above 12 out of 20, the page turns into a spec sheet.',
-          kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.',
+          kicker: 'Museum Shop · Sport for everyone · Decathlon Digital', titre: 'The chameleon product page', chapo: 'Sport for everyone, an achievement worth passing on. Socks and a gravel bike do not sell with the same page: switch products, the page switches too.',
           vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' },
           lecture: { libelle: 'Focused reading', aide: 'No 3D, no animation, larger text with more contrast.' },
           tailles: {
@@ -1160,14 +1198,14 @@ export const CONFIG = {
             }
           }
         },
-        equipe: { titreOnglet: 'The team · AUBE', titre: 'The team',
-          description: 'The AUBE team, IUT du Littoral Côte d\'Opale (Calais), at the Nuit de l\'Info 2026.',
+        equipe: { titreOnglet: 'The curators · AUBE', titre: 'The team',
+          description: 'The curators of the AUBE museum: the IUT du Littoral Côte d\'Opale team (Calais), back from 2046 for the Nuit de l\'Info 2026.',
           faits: [
             { unite: '→ 8:01 am', texte: 'From sunset to sunrise in Mulhouse, on 3 and 4 December. Twentieth edition since 2007.' },
             { unite: 'students', texte: '903 teams and 79 sites in 2025, all on the same brief, revealed at sunset.' },
             { unite: 'in 2025', texte: 'The IUT team “Les guignols de l\'info” finished second in the “Clean up the web” challenge. We are aiming higher.' }
           ], journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
-          kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
+          kicker: 'The curators · The team', chapo: 'They saw 2046 and came back to tell the tale: students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.' },
         connexion: {
           titreOnglet: 'Sign in · AUBE', kicker: 'Player account', titre: 'Your night, counted in points.',
           description: 'AUBE player account: create an account, earn XP in the escape game and the quiz, climb from nightfall to sunrise.',
@@ -1224,9 +1262,9 @@ export const CONFIG = {
           instant: 'just now',
           types: { jeu: 'Escape game', quiz: 'Quiz', compte: 'Account' }
         },
-        jury: { titreOnglet: 'For the judges · AUBE', kicker: 'For the judges',
-          description: 'AUBE judges\' page: how to check each challenge in 30 seconds, Nuit de l\'Info 2026.',
-          attendu: 'Expected result', copier: 'Copy', copie: 'Copied', copieKo: 'Select the command', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
+        jury: { titreOnglet: 'For the judges · AUBE', kicker: 'For the judges · Behind the scenes',
+          description: 'The AUBE museum\'s judges\' page: how to check each challenge in 30 seconds, Nuit de l\'Info 2026.',
+          attendu: 'Expected result', copier: 'Copy', copie: 'Copied', copieKo: 'Select the command', titre: 'Every challenge checks out in 30 seconds.', chapo: 'Behind the scenes of the museum. No need to take our word for it: one command, link or button per challenge, and the expected result.',
           getlink: {
             kicker: 'Offline crossing · Getlink',
             titre: 'The network drops. The site carries on.',
@@ -1252,10 +1290,10 @@ export const CONFIG = {
           }
         },
         cyber: {
-          titreOnglet: 'Cyber Escape · AUBE',
-          kicker: 'Cyber Escape · Aman Technologies',
+          titreOnglet: 'Cyber Escape Room · AUBE',
+          kicker: 'Cyber Escape Room · Aman Technologies',
           titre: 'Cyber Escape',
-          chapo: '10:10 pm, the night before the break-in. The charity\'s office is still open and three security holes are waiting to be closed. Three puzzles, in order.',
+          chapo: 'A period reconstruction. 10:10 pm, the night before the break-in: the charity\'s office is still open and three security holes are waiting to be closed. Three puzzles, in order.',
           etat: { enigmes: 'Puzzles', indices: 'Hints', libelle: 'Cyber Escape status' },
           reinitialiser: 'Start over',
           reinitConfirm: 'Erase your Cyber Escape progress?',
@@ -1357,7 +1395,7 @@ export const CONFIG = {
           titreOnglet: 'Legal notice and privacy · AUBE',
           kicker: 'Legal notice · Privacy',
           description: 'Legal notice and privacy policy for the AUBE site, Nuit de l\'Info 2026.',
-          titre: 'Who makes this site, and what it keeps about you.',
+          titre: 'Who runs this museum, and what it keeps about you.',
           sections: [
             { titre: 'Publisher', texte: 'AUBE, built during the Nuit de l\'Info 2026 (3 to 4 December) by a team of students from the IUT du Littoral Côte d\'Opale (Calais). The team is responsible for publication and is the controller of the processing described below.', contact: 'Team contact (questions, exercising your rights): ' },
             { titre: 'Hosting', texte: 'OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. The server (VPS) is located in Gravelines, France: no data leaves the European Union. The source code is public on GitHub; GitHub receives no data about visitors to the site.' },
@@ -1375,10 +1413,10 @@ export const CONFIG = {
           ]
         },
         stats: {
-          titreOnglet: 'Statistics · AUBE',
-          kicker: 'Audience measurement · public read access',
+          titreOnglet: 'Museum attendance · AUBE',
+          kicker: 'Museum attendance · Public read access',
           titre: 'What we count, all that we count.',
-          chapo: 'Page views, counted only for visitors who accepted. No IP, no cookie, no identifier: one total per page and per day, nothing more.',
+          chapo: 'The visitors\' register, room by room: page views, counted only for visitors who accepted. No IP, no cookie, no identifier: one total per page and per day, nothing more.',
           total: 'Total page views',
           aujourdhui: 'Today',
           depuis: 'Since',
