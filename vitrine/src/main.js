@@ -13,12 +13,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { CONFIG } from './config.js'
 import { initCurseur } from './cursor.js'
 import { initTransitions } from './transitions.js'
+import { chargerContenu, initCommun } from './commun.js'
+import { monterFonds } from './lib/fond-anime.js'
 
 import { initGalerie } from './sections/hero-galerie.js'
 import { initMarquee } from './sections/hero-marquee.js'
 import { initEditorial } from './sections/hero-editorial.js'
-import { initPaysage } from './sections/hero-paysage.js'
-import { initNuit } from './sections/hero-nuit.js'
+// paysage + nuit embarquent three.js (~650 kB) : chargés APRÈS le premier
+// écran (import dynamique) pour que la galerie s'affiche sans l'attendre.
+const chargerPaysage = () => import('./sections/hero-paysage.js').then((m) => m.initPaysage)
+const chargerNuit = () => import('./sections/hero-nuit.js').then((m) => m.initNuit)
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -51,63 +55,50 @@ const DEFINITIONS = [
   { cle: 'galerie', el: document.getElementById('hero-1'), init: initGalerie, claire: true },
   { cle: 'marquee', el: document.getElementById('hero-2'), init: initMarquee },
   { cle: 'editorial', el: document.getElementById('hero-3'), init: initEditorial, claire: true },
-  { cle: 'paysage', el: document.getElementById('hero-4'), init: initPaysage },
-  { cle: 'nuit', el: document.getElementById('hero-5'), init: initNuit }
+  { cle: 'paysage', el: document.getElementById('hero-4'), charger: chargerPaysage },
+  { cle: 'nuit', el: document.getElementById('hero-5'), charger: chargerNuit }
 ]
 
 /* ---------- contenu au runtime (P9) ----------
    content/vitrine.json (copié tel quel dans dist/ depuis public/)
-   SURCHARGE la CONFIG embarquée : on peut corriger un texte sur le
-   serveur sans rebuild. Fusion PROFONDE : un objet n'écrase que les
-   clés qu'il fournit ; un tableau ou une valeur simple remplace.
-   On fusionne DANS l'objet CONFIG (mutation) : cursor.js et
-   transitions.js, qui l'importent aussi, voient le contenu fusionné.
-   Si le fichier manque, est invalide ou met > 0,8 s : repli silencieux
-   sur la CONFIG embarquée. */
-function estObjet(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) }
-function fusionProfonde(cible, source) {
-  for (const cle of Object.keys(source)) {
-    if (cle === '__proto__' || cle === 'constructor' || cle === 'prototype') continue
-    const v = source[cle]
-    if (estObjet(v) && estObjet(cible[cle])) fusionProfonde(cible[cle], v)
-    else cible[cle] = v
-  }
-  return cible
-}
-async function chargerContenu() {
-  const abandon = new AbortController()
-  const minuteur = setTimeout(() => abandon.abort(), 800)  // V4 : le 1er écran ne doit pas attendre
-  try {
-    const rep = await fetch('content/vitrine.json', { cache: 'no-cache', signal: abandon.signal })
-    if (!rep.ok) throw new Error(`HTTP ${rep.status}`)
-    const json = await rep.json()
-    if (estObjet(json)) fusionProfonde(CONFIG, json)
-  } catch (e) {
-    console.info('[vitrine] content/vitrine.json indisponible → CONFIG embarquée', e.message || e)
-  } finally {
-    clearTimeout(minuteur)
-  }
-  // métadonnées de la page (titre d'onglet, description)
-  if (CONFIG.meta?.titre) document.title = CONFIG.meta.titre
-  const desc = document.querySelector('meta[name="description"]')
-  if (desc && CONFIG.meta?.description) desc.setAttribute('content', CONFIG.meta.description)
-}
+   SURCHARGE la CONFIG embarquée (fusion profonde, src/commun.js).
+   La barre du haut (compte à rebours, ton clair/sombre) est commune
+   à toutes les pages : initCommun(). */
+initCommun()
 
 /* Pas de top-level await (cible es2020) : on enchaîne par une promesse. */
+function initSection(def, init) {
+  try {
+    const module = init(def.el, { ...ctx, config: CONFIG[def.cle] })
+    ctx.sections.set(def.cle, module)
+  } catch (e) {
+    // une section ne doit jamais casser le reste du site
+    console.error(`[vitrine] section ${def.cle} en échec :`, e)
+    def.el.innerHTML = `<div class="secours-sec"><p>Section momentanément indisponible.</p></div>`
+  }
+}
+
 function lancer() {
-  const initiales = []
+  const differees = []
   for (const def of DEFINITIONS) {
     if (!def.el) continue
-    try {
-      const module = def.init(def.el, { ...ctx, config: CONFIG[def.cle] })
-      ctx.sections.set(def.cle, module)
-      if (module && module.initiales) initiales.push(module.initiales())
-    } catch (e) {
-      // une section ne doit jamais casser le reste du site
-      console.error(`[vitrine] section ${def.cle} en échec :`, e)
-      def.el.innerHTML = `<div class="secours-sec"><p>Section momentanément indisponible.</p></div>`
-    }
+    if (def.charger) differees.push(def)
+    else initSection(def, def.init)
   }
+  /* fond animé du premier écran : brume crème qui dérive derrière la
+     galerie — même moteur que les en-têtes de pages, branché sur le
+     ticker GSAP (aucune boucle rAF supplémentaire). Monté APRÈS
+     initGalerie (qui reconstruit le contenu de la section). */
+  const hero1 = document.getElementById('hero-1')
+  if (hero1) { hero1.dataset.fond = 'papier'; hero1.dataset.fondClairiere = '50,26,46,34'; monterFonds(hero1, { ticker: gsap.ticker }) }
+  // sections 3D : module chargé à la demande, puis ScrollTrigger recalcule
+  Promise.all(differees.map((def) => def.charger()
+    .then((init) => initSection(def, init))
+    .catch((e) => {
+      console.error(`[vitrine] chargement ${def.cle} en échec :`, e)
+      def.el.innerHTML = `<div class="secours-sec"><p>Section momentanément indisponible.</p></div>`
+    })
+  )).then(() => ScrollTrigger.refresh())
 
   /* ---------- navigation par points (1 → 5) ---------- */
   const nav = document.getElementById('points')

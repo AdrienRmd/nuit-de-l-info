@@ -1,0 +1,263 @@
+/* ============================================================
+   ESCAPE GAME — la salle est sombre (Tokyo Night), l'en-tête
+   reste sur papier : la page « descend » dans la nuit.
+   Les verrous sont une table des matières numérotée, pas une
+   grille de cartes ; le panneau s'ouvre à côté (desktop).
+   ============================================================ */
+
+/* ---------- état de partie (en-tête) ---------- */
+.etat {
+  display: flex;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.etat div { display: grid; gap: 0.2rem; }
+.etat dt { font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.etat dd { font: 400 1.6rem/1 var(--font-display); letter-spacing: -0.02em; }
+.etat b { font-weight: 400; }
+@media (max-width: 640px) {
+  .etat { margin-left: 0; width: 100%; padding-top: 1.25rem; border-top: 1px solid var(--paper-line); justify-content: space-between; }
+}
+
+/* ---------- la salle ---------- */
+.salle { padding-block: clamp(3rem, 9vh, 6rem); }
+.salle-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.salle-liste { position: sticky; top: calc(var(--barre-h) + 1.5rem); min-width: 0; }
+.salle-liste .kicker { padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
+.salle-scene { min-width: 0; }
+.salle-vide {
+  display: none;
+  font: 400 clamp(1.5rem, 2.6vw, 2.25rem)/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  max-width: 22ch;
+  padding-top: 2.5rem;
+}
+#panel[hidden] ~ #g-win[hidden] ~ .salle-vide { display: block; }
+.salle-regles { margin-top: clamp(2.5rem, 7vh, 4rem); padding-top: 1.25rem; border-top: 1px solid var(--border); }
+@media (max-width: 900px) {
+  .salle-grille { grid-template-columns: minmax(0, 1fr); }
+  .salle-liste { position: static; }
+  .salle-vide { padding-top: 0; font-size: 1.35rem; }
+}
+
+/* ---------- les verrous (rangées) ---------- */
+.verrous { display: grid; }
+.verrou {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.95rem 0.5rem 0.95rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  position: relative;
+  transition: transform var(--t-ui) var(--ease-spring), color var(--t-ui) var(--ease-out);
+}
+/* repère de sélection : un filet cyan qui pousse depuis la gauche */
+.verrou::before {
+  content: "";
+  position: absolute; left: 0; bottom: -1px;
+  width: 100%; height: 1px;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 460ms var(--ease-spring);
+}
+.verrou.actif::before { transform: scaleX(1); }
+.verrou:active, .verrou.est-presse { transform: translateX(4px); transition: transform 100ms ease-out; }
+.v-num {
+  font: 300 2rem/1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--muted);
+  transition: color var(--t-ui) var(--ease-out);
+}
+.v-corps { display: grid; gap: 0.2rem; min-width: 0; }
+.v-titre { font: 500 1.0625rem/1.3 var(--font-sans); letter-spacing: -0.005em; overflow-wrap: break-word; }
+.v-cat { font: 500 0.6875rem/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.v-etat {
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.verrou.open .v-num { color: var(--ok); }
+.verrou.open .v-etat { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.verrou.attente .v-etat { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.verrou.actif .v-num { color: var(--accent); }
+@media (hover: hover) {
+  .verrou:hover .v-num { color: var(--text); }
+  .verrou.open:hover .v-num { color: var(--ok); }
+}
+@media (max-width: 420px) {
+  .verrou { grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: 0.75rem; }
+  .v-num { font-size: 1.6rem; }
+  .v-etat { font-size: 0.6875rem; padding: 0.35rem 0.5rem; }
+}
+
+/* ---------- le panneau d'énigme ---------- */
+.panneau { min-width: 0; }
+/* matérialisation : flou + échelle ensemble (skill §12), rejouée à chaque ouverture */
+.panneau.arrive { animation: materialise 520ms var(--ease-spring) both; }
+@keyframes materialise {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.panneau-titre {
+  font: 400 clamp(1.9rem, 3.6vw, 3rem)/1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  margin-bottom: 1.1rem;
+  overflow-wrap: break-word;
+}
+.panneau-kicker {
+  display: block;
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.9rem;
+}
+.panneau-recit { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; max-width: 40rem; }
+.panneau-question { font: 500 1.125rem/1.45 var(--font-sans); margin-top: 1.5rem; }
+
+/* terminal : balisage fourni par data/enigmes.json (.t-head, .t-dot, pre, .ln-*) */
+.terminal {
+  margin-top: 1.5rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--bg-deep) 90%, transparent);
+}
+.terminal .t-head {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  font: 500 0.75rem/1 var(--font-mono);
+  color: var(--muted);
+}
+.terminal .t-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.terminal pre {
+  margin: 0;
+  padding: 1rem 1.1rem 1.15rem;
+  font: 400 0.8125rem/1.7 var(--font-mono);
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.terminal .ln-warn { color: var(--warn); }
+.terminal .ln-ko { color: var(--ko); }
+.terminal .ln-ok { color: var(--ok); }
+.terminal .ln-mut { color: var(--muted); }
+.terminal .ln-ip { color: var(--accent2); }
+/* journal d'accès (verrou 03) : la colonne des codes 404 est l'indice →
+   elle doit tenir dans 390 px ; le reste défile, barre visible. */
+@media (max-width: 420px) {
+  .terminal pre {
+    padding: 0.8rem 0.75rem 0.9rem;
+    font-size: clamp(0.625rem, 2.7vw, 0.8125rem);
+    line-height: 1.65;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+  }
+}
+
+/* champ + actions */
+.reponse { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.champ {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+  color: var(--text);
+  font: 400 16px/1.2 var(--font-mono);   /* ≥ 16 px : pas de zoom iOS (L11) */
+  letter-spacing: 0.02em;
+  transition: border-color var(--t-rapide) var(--ease-out), box-shadow var(--t-rapide) var(--ease-out);
+}
+.champ::placeholder { color: var(--muted); opacity: 0.8; }
+.champ:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.champ:focus-visible { outline: none; }
+.champ:disabled { opacity: 0.5; }
+/* refus : petite secousse amortie (désactivée en mouvement réduit, cf. jeu.js) */
+.champ.refus { animation: refus 380ms var(--ease-out); }
+@keyframes refus {
+  20% { transform: translateX(-6px); } 45% { transform: translateX(5px); }
+  70% { transform: translateX(-2px); } 100% { transform: none; }
+}
+
+.retour { min-height: 1.6em; margin-top: 0.9rem; font-size: 0.9375rem; color: var(--muted); }
+.retour--ok { color: var(--ok); }
+.retour--ko { color: var(--ko); }
+.retour--attente { color: var(--warn); }
+.indices { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
+.indice {
+  padding: 0.8rem 1rem;
+  border-left: 2px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.9375rem; line-height: 1.55;
+}
+.indice-n { display: block; font: 500 0.6875rem/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); margin-bottom: 0.2rem; }
+.explication {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 2px solid var(--ok);
+  background: color-mix(in srgb, var(--ok) 7%, transparent);
+  border-radius: 0 10px 10px 0;
+  line-height: 1.6;
+}
+
+/* ---------- victoire ---------- */
+.victoire { min-width: 0; }
+.victoire .kicker { color: var(--ok); }
+.victoire-titre {
+  font: 400 clamp(2.6rem, 6vw, 5rem)/0.98 var(--font-display);
+  letter-spacing: -0.04em;
+  margin: 0.8rem 0 1.25rem;
+}
+.victoire-msg { color: var(--muted); font-size: 1.0625rem; line-height: 1.6; max-width: 38rem; }
+.victoire-stats { margin-top: 1rem; font: 500 0.9375rem/1.5 var(--font-mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.victoire .reponse { margin-top: 1.75rem; max-width: 34rem; }
+.victoire-note { margin-top: 0.8rem; font-size: 0.9375rem; color: var(--muted); }
+.victoire > p:last-child { margin-top: 1.75rem; }
+.tableau { margin-top: 1.5rem; max-width: 34rem; }
+.tableau-vide { color: var(--muted); font-size: 0.9375rem; margin-bottom: 0.6rem; }
+.tableau table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tableau th { font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 0 0.6rem; border-bottom: 1px solid var(--border); }
+.tableau td { padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+.tableau td:first-child { width: 4rem; font-family: var(--font-display); font-size: 1.25rem; color: var(--muted); }
+.tableau td:last-child { text-align: right; font-family: var(--font-mono); }
+.tableau th:last-child { text-align: right; }
+.tableau small { color: var(--muted); font-size: 0.75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau.arrive, .champ.refus { animation: none; }
+  .verrou::before { transition: none; }
+  .verrou:active, .verrou.est-presse { transform: none; }
+}
+@media (prefers-contrast: more) {
+  .v-cat, .v-etat, .panneau-recit, .victoire-msg { color: var(--text); }
+}

@@ -1,0 +1,216 @@
+/* ============================================================
+   CAMÉLÉON — page produit qui se métamorphose selon l'article
+   (port v2 de site/js/produits.js). Défi Decathlon Digital.
+   Même analyse de signaux, mêmes ids produits (chaussettes / velo),
+   deux peaux : chaleureuse (papier) / technique (nuit).
+   Données : data/produits.json (admin) ; repli embarqué.
+   ============================================================ */
+import { demarrerPage, reduit, rafraichirTon } from '../commun.js'
+import { typo, esc, suspendu } from '../lib/typo.js'
+import { PRODUITS as EMBARQUE } from '../data/produits-embarques.js'
+
+const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
+
+function charger() {
+  const ctrl = new AbortController()
+  const t = setTimeout(() => ctrl.abort(), 3000)
+  return fetch('data/produits.json', { signal: ctrl.signal, cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => (Array.isArray(d) && ['chaussettes', 'velo'].every((id) => d.some((x) => x && x.id === id)) ? d : EMBARQUE))
+    .catch(() => EMBARQUE)
+    .finally(() => clearTimeout(t))
+}
+
+/* ---------- analyse des signaux (identique à v1) ---------- */
+function analyse(p) {
+  const texte = p.description === p.designedFor ? (p.description || '') : (p.description || '') + ' ' + (p.designedFor || '')
+  const s = {
+    benefices: (p.benefices || []).length,
+    fonctionnalites: (p.fonctionnalites || []).length,
+    niveau: (p.niveau || []).join(' / '),
+    poids: p.poids,
+    variantes: p.nbVariantes,
+    sports: (p.sports || []).length,
+    mots: texte.split(/\s+/).filter(Boolean).length
+  }
+  let score = s.benefices * 2 + s.fonctionnalites * 2 + s.mots / 40
+  if (/confirmé|expert|avancé/i.test(s.niveau)) score += 3
+  if (/débutant|occasionnel/i.test(s.niveau)) score -= 2
+  if (parseFloat(String(s.poids).replace(',', '.')) > 5) score += 2
+  score = Math.max(0, Math.min(SCORE_MAX, score))
+  s.score = Math.round(score * 10) / 10
+  s.peau = score >= SEUIL_TECH ? 'technique' : 'chaleureuse'
+  return s
+}
+
+/* ---------- nettoyage des libellés Decathlon bruts ----------
+   casse (MAJUSCULES, « rs 100 »), virgules collées, décimales à la
+   française, majuscule initiale, puis typo (espaces insécables). */
+function propre(s, { initiale = false } = {}) {
+  if (typeof s !== 'string') return s
+  s = s.replace(/\s+,/g, ',').replace(/,\s*$/, '').replace(/[ \t]{2,}/g, ' ')
+  s = s.replace(/\bDEBUTANT\b/gi, 'débutant').replace(/\bCONFIRME\b/gi, 'confirmé')
+  s = s.replace(/\brs (\d+)\b/gi, (m, d) => 'RS ' + d)
+  if (s === s.toUpperCase() && s.length > 3) s = s.toLowerCase()
+  s = s.replace(/(\d+)\.0%/g, '$1\u00A0%').replace(/(\d+)\.(\d+)%/g, '$1,$2\u00A0%')
+  s = s.replace(/(\d)\.(\d+)\s?kg\b/g, '$1,$2\u00A0kg')
+  s = s.trim()
+  if (initiale && s) s = s.charAt(0).toUpperCase() + s.slice(1)
+  return typo(s)
+}
+const t = (s, o) => esc(propre(s, o))
+const marque = (s) => (s && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s || '')
+const note = (n) => String(Math.round(n * 10) / 10).replace('.', ',')
+const fleche = '<svg class="btn-fleche" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const pastilles = (p) => (p.couleurs || []).map((c) =>
+  // la teinte vient des données produit (Decathlon), pas de la palette du site
+  `<span class="pastille" style="background:${esc(/^#[0-9a-f]{3,8}$/i.test(c.hex || '') ? c.hex : 'var(--muted)')}" title="${esc(c.label)}"><span class="sr">${esc(c.label)}</span></span>`).join('')
+const image = (url, alt, eager) =>
+  `<img src="${esc(url)}" alt="${esc(propre(alt))}" width="640" height="640" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+
+/* ---------- peau CHALEUREUSE (produit simple) ---------- */
+function rendChaleureuse(p, T) {
+  const benefices = (p.benefices || []).map((b, i) =>
+    `<li><span class="prod-num">${String(i + 1).padStart(2, '0')}</span><div><h4>${t(b.label, { initiale: true })}</h4><p>${t(b.valeur)}</p></div></li>`).join('')
+  const entretien = (p.entretien || []).map((e) => `<li>${t(e)}</li>`).join('')
+  return `<article class="prod prod--simple">
+  <div class="cadre prod-une">
+    <figure class="prod-media">${image(p.images[0], p.label, true)}
+      <figcaption class="prod-sports">${(p.sports || []).map((x) => t(x)).join(' · ')}</figcaption></figure>
+    <div class="prod-info">
+      <p class="kicker">${t(marque(p.marque))} · ${t(p.categorie || '')}</p>
+      <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
+      <p class="prod-avis"><strong>${note(p.note)}</strong>/5 · ${p.avis.toLocaleString('fr-FR')} ${esc(typo(T.avis))}</p>
+      <p class="prod-accroche">${t(p.catchline)}</p>
+      <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(T.pour))}</span> ${t(p.designedFor)}</p>
+      <p class="prod-ligne prod-couleurs"><span class="prod-etiquette">${esc(typo(T.couleur))}</span> ${pastilles(p)}</p>
+      <p class="prod-cta"><a class="btn" href="${esc(p.url)}" rel="noopener">${esc(typo(T.cta))} ${fleche}</a></p>
+    </div>
+  </div>
+  <div class="cadre prod-suite">
+    <h3 class="prod-h3">${esc(typo(T.aime))}</h3>
+    <ol class="prod-benefices">${benefices}</ol>
+    <div class="prod-duo">
+      <div><h3 class="prod-h3">${esc(typo(T.matiere))}</h3><p class="prod-compo">${t(p.composition)}</p></div>
+      <div><h3 class="prod-h3">${esc(typo(T.durent))}</h3><ul class="prod-liste">${entretien}</ul></div>
+    </div>
+    ${p.tests ? `<p class="prod-tests">${t(suspendu(p.tests))}</p>` : ''}
+  </div>
+</article>`
+}
+
+/* ---------- peau TECHNIQUE (produit expert) ---------- */
+function rendTechnique(p, T) {
+  const specs = (p.benefices || []).map((b) => `<tr><th scope="row">${t(b.label, { initiale: true })}</th><td>${t(b.valeur)}</td></tr>`).join('')
+  const fonctions = (p.fonctionnalites || []).map((f) =>
+    `<div class="prod-fonction"><h4>${t(f.titre, { initiale: true })}</h4><p>${t(f.valeur)}</p></div>`).join('')
+  return `<article class="prod prod--tech">
+  <div class="cadre prod-une">
+    <figure class="prod-media">${image(p.images[0], p.label, true)}
+      <figcaption class="prod-badges"><span>Niveau ${t((p.niveau || [])[0] || '')}</span>${p.poids ? `<span>${t(p.poids)}</span>` : ''}</figcaption></figure>
+    <div class="prod-info">
+      <p class="kicker">${t(p.marque)} · ${t(p.categorie || '')}</p>
+      <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
+      <p class="prod-avis"><strong>${note(p.note)}</strong>/5 · ${p.avis.toLocaleString('fr-FR')} ${esc(typo(T.avis))}</p>
+      <p class="prod-accroche">${t(p.catchline)}</p>
+      <table class="specs"><caption>${esc(typo(T.fiche))}</caption>${specs}</table>
+      <p class="prod-ligne prod-couleurs"><span class="prod-etiquette">${esc(typo(T.couleur))}</span> ${pastilles(p)}</p>
+      <p class="prod-cta"><a class="btn btn--clair" href="${esc(p.url)}" rel="noopener">${esc(typo(T.cta))} ${fleche}</a></p>
+    </div>
+  </div>
+  <div class="cadre prod-suite">
+    <h3 class="prod-h3">${esc(typo(T.conception))}</h3>
+    <div class="prod-fonctions">${fonctions}</div>
+    <div class="prod-duo">
+      <div><h3 class="prod-h3">${esc(typo(T.labo))}</h3>
+        <div class="terminal"><div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;validation.lab</div><pre>${esc(suspendu(p.tests || ''))}</pre></div></div>
+      <div>${p.maintenance ? `<h3 class="prod-h3">${esc(typo(T.entretien))}</h3><p class="prod-maintenance">${t(p.maintenance)}</p>` : ''}
+        <table class="specs"><caption>${esc(typo(T.donnees))}</caption>
+          <tr><th scope="row">Poids</th><td>${t(p.poids)}</td></tr>
+          <tr><th scope="row">Variantes</th><td>${p.nbVariantes} modèle${p.nbVariantes > 1 ? 's' : ''}</td></tr>
+          <tr><th scope="row">Univers</th><td>${esc((p.sports || []).join(' · '))}</td></tr>
+          <tr><th scope="row">Composition</th><td>${t(p.composition)}</td></tr></table></div>
+    </div>
+  </div>
+</article>`
+}
+
+function rendSignaux(s, P) {
+  const S = P.signaux
+  const lignes = [
+    [S.benefices, s.benefices], [S.fonctionnalites, s.fonctionnalites], [S.niveau, propre(s.niveau || '—')],
+    [S.poids, propre(String(s.poids || '—'))], [S.variantes, s.variantes], [S.sports, s.sports]
+  ].map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')
+  const tech = s.peau === 'technique'
+  return `<div class="signaux-verdict">
+    <p class="kicker">${esc(S.peau)}</p>
+    <p class="signaux-peau signaux-peau--${tech ? 'tech' : 'simple'}">${esc(P.peaux[s.peau] || s.peau)}</p>
+    <div class="jauge" role="img" aria-label="${esc(S.score)} : ${String(s.score).replace('.', ',')} sur ${SCORE_MAX}, ${esc(S.seuil)} ${SEUIL_TECH}">
+      <span class="jauge-plein" style="--v:${(s.score / SCORE_MAX).toFixed(3)}"></span>
+      <span class="jauge-seuil" style="--s:${(SEUIL_TECH / SCORE_MAX).toFixed(3)}"></span>
+    </div>
+    <p class="jauge-legende"><span>${esc(S.score)} <strong>${String(s.score).replace('.', ',')}</strong>/${SCORE_MAX}</span><span>${esc(S.seuil)} ${SEUIL_TECH}</span></p>
+  </div>
+  <table class="specs specs--papier">${lignes}</table>`
+}
+
+demarrerPage((CONFIG) => {
+  const P = CONFIG.pages.boutique
+  let PRODUITS = EMBARQUE
+  let courant = null
+  let minuteur = null
+  const root = document.getElementById('produit-root')
+  const signaux = document.getElementById('signals')
+  const sw = { chaussettes: document.getElementById('sw-chaussettes'), velo: document.getElementById('sw-velo') }
+  const seg = sw.chaussettes.parentElement
+  const pouce = seg.querySelector('.seg-pouce')
+
+  /* le pouce du segment glisse vers l'option active ; une transition CSS
+     repart de la position affichée, donc un double clic rapide s'inverse
+     en douceur (interruptible) */
+  function placerPouce() {
+    const b = sw[courant]
+    if (!b || !pouce) return
+    pouce.style.width = b.offsetWidth + 'px'
+    pouce.style.transform = `translateX(${b.offsetLeft}px)`
+  }
+
+  function affiche(id) {
+    const p = PRODUITS.find((x) => x.id === id)
+    if (!p) return
+    courant = id
+    const s = analyse(p)
+    const tech = s.peau === 'technique'
+    const html = tech ? rendTechnique(p, P.tech) : rendChaleureuse(p, P.simple)
+    const pose = () => {
+      root.innerHTML = html
+      root.dataset.peau = tech ? 'tech' : 'simple'
+      root.dataset.ton = tech ? 'sombre' : 'clair'
+      root.classList.toggle('sombre', tech)
+      root.classList.remove('mue')
+      rafraichirTon()
+    }
+    if (minuteur) { clearTimeout(minuteur); minuteur = null }   // le dernier clic gagne
+    if (!root.dataset.peau || reduit) pose()                     // 1er rendu : synchrone, sans CLS
+    else { root.classList.add('mue'); minuteur = setTimeout(() => { minuteur = null; pose() }, 240) }
+    Object.keys(sw).forEach((k) => sw[k].setAttribute('aria-pressed', String(k === id)))
+    placerPouce()
+    signaux.innerHTML = rendSignaux(s, P)
+  }
+
+  sw.chaussettes.addEventListener('click', () => affiche('chaussettes'))
+  sw.velo.addEventListener('click', () => affiche('velo'))
+  PRODUITS.forEach((prod) => {
+    const v = document.getElementById('img-' + prod.id)
+    if (v && prod.images && prod.images[0]) { v.src = prod.images[0]; v.hidden = false }
+  })
+  affiche('chaussettes')
+  requestAnimationFrame(() => seg.classList.add('pret'))   // pas d'animation du pouce au chargement
+  addEventListener('resize', placerPouce)
+  document.fonts?.ready?.then(placerPouce)
+  charger().then((d) => {
+    if (d === PRODUITS || JSON.stringify(d) === JSON.stringify(PRODUITS)) return
+    PRODUITS = d
+    affiche(courant || 'chaussettes')
+  })
+})

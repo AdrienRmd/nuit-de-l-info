@@ -32,6 +32,10 @@
   /* typo (auto-hébergées dans /public/fonts) */
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace; /* système, zéro fichier */
+
+  /* chrome commun (barre du haut) */
+  --barre-h: 56px;
 
   /* rythme */
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
