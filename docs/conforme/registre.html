@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>AUBE · Conforme by design · Registre et preuves</title>
+<!-- Source du PDF docs/conforme-registre.pdf (≤ 4 pages A4).
+     Régénérer : node docs/conforme/pdf.mjs  (Playwright/Chromium, A4).
+     Le contenu doit rester IDENTIQUE à la politique du site
+     (vitrine/src/config.js → pages.mentions.sections) : à modifier ensemble. -->
+<style>
+@font-face { font-family: "Fraunces"; src: url("../../vitrine/public/fonts/fraunces-latin.woff2") format("woff2"); font-weight: 300 900; }
+@font-face { font-family: "Space Grotesk"; src: url("../../vitrine/public/fonts/spacegrotesk-latin.woff2") format("woff2"); font-weight: 300 700; }
+/* palette = vitrine/src/styles/variables.css (Tokyo Night §12 + papier) */
+:root {
+  --bg: #0d1220; --bg-deep: #080b14; --border: #232f4a; --text: #d7e0f2; --muted: #8a94ab;
+  --accent: #2ac3de; --accent2: #bb9af7; --ok: #9ece6a; --warn: #e0af68;
+  --paper: #f4f1ea; --paper-2: #eae5d9; --ink: #191d29; --ink-soft: #4a5164; --paper-line: #d5cebd;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 400 8.3pt/1.38 "Space Grotesk", system-ui, sans-serif; color: var(--ink); background: #fff; }
+.page { break-after: page; }
+.page:last-child { break-after: auto; }
+h1 { font: 400 25pt/1 "Fraunces", Georgia, serif; letter-spacing: -0.02em; margin: 2mm 0 2.5mm; }
+h2 { font: 500 12.5pt/1.15 "Fraunces", Georgia, serif; letter-spacing: -0.01em; margin: 3.2mm 0 1.4mm; padding-top: 1.6mm; border-top: 0.6pt solid var(--paper-line); }
+h3 { font: 600 8.8pt/1.3 "Space Grotesk", sans-serif; margin: 2.4mm 0 1mm; }
+.kicker { font: 500 7pt/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.chapo { font-size: 9.4pt; line-height: 1.45; color: var(--ink-soft); max-width: 160mm; }
+p + p { margin-top: 1.2mm; }
+code, .mono { font: 400 7.6pt/1.35 var(--mono); }
+code { background: var(--paper); padding: 0 0.6mm; border-radius: 1mm; }
+a { color: var(--ink); }
+ul { margin: 1mm 0 0 4mm; } li + li { margin-top: 0.6mm; }
+table { width: 100%; border-collapse: collapse; margin-top: 1.5mm; }
+th, td { text-align: left; vertical-align: top; padding: 1.3mm 1.6mm; border-bottom: 0.5pt solid var(--paper-line); }
+th { font: 500 6.6pt/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); background: var(--paper); }
+td:first-child { font-weight: 600; width: 27mm; }
+.urls { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin-top: 2.4mm; }
+.url { background: var(--bg); color: var(--text); border-radius: 2.5mm; padding: 2.6mm 3.2mm; }
+.url .kicker { color: var(--accent); }
+.url p { font: 500 9.6pt/1.3 var(--mono); margin-top: 0.8mm; word-break: break-all; color: var(--text); }
+.url small { display: block; color: var(--muted); font: 400 7.4pt/1.35 "Space Grotesk", sans-serif; margin-top: 0.8mm; }
+.etapes { counter-reset: e; list-style: none; margin: 1.5mm 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6mm; }
+.etapes li { counter-increment: e; background: var(--paper); border-radius: 2mm; padding: 1.6mm 2.4mm 1.6mm 9mm; margin: 0; position: relative; }
+.etapes li::before { content: counter(e); position: absolute; left: 2.6mm; top: 1.3mm; font: 400 14pt/1 "Fraunces", serif; color: var(--ink-soft); }
+.choix { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin-top: 1.5mm; }
+.carte { border: 0.6pt solid var(--paper-line); border-radius: 2.5mm; padding: 2.4mm 3mm; }
+.carte h3 { margin-top: 0; }
+.tag { display: inline-block; font: 500 6.6pt/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3mm 1.6mm; border-radius: 5mm; background: var(--ink); color: var(--paper); margin-bottom: 1mm; }
+.tag--ok { background: var(--ok); color: var(--ink); } .tag--warn { background: var(--warn); color: var(--ink); }
+.traitement { border-top: 1.2pt solid var(--ink); margin-top: 2.2mm; padding-top: 1.2mm; break-inside: avoid; }
+.traitement h3 { font: 500 11pt/1.2 "Fraunces", serif; margin: 0 0 0.6mm; }
+.traitement table { margin-top: 0.6mm; }
+.traitement td { padding: 0.6mm 1.4mm; line-height: 1.32; }
+.traitement td:first-child { width: 31mm; font: 500 6.6pt/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.preuves { display: grid; grid-template-columns: 1.55fr 0.62fr; gap: 3mm; align-items: start; margin-top: 2mm; }
+figure { margin: 0; } figure img { width: 100%; border: 0.5pt solid var(--paper-line); border-radius: 1.6mm; display: block; }
+figcaption { font-size: 7pt; color: var(--ink-soft); margin-top: 0.8mm; line-height: 1.3; }
+pre { font: 400 7pt/1.4 var(--mono); background: var(--bg); color: var(--text); border-radius: 2mm; padding: 2.2mm 2.8mm; white-space: pre-wrap; margin-top: 1.5mm; }
+pre .c { color: var(--muted); } pre .a { color: var(--accent); } pre .o { color: var(--ok); }
+.tests { columns: 2; column-gap: 5mm; margin: 1mm 0 0 4mm; font-size: 8pt; }
+.tests li { break-inside: avoid; }
+.pied { margin-top: 3mm; font-size: 7pt; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 ======================= -->
+<section class="page">
+  <p class="kicker">Nuit de l'Info 2026 · Défi « Conforme by design » · IUT de Bayonne et du Pays Basque</p>
+  <h1>AUBE, conforme by design</h1>
+  <p class="chapo">Un site qu'on peut mettre en ligne demain : pas de traceur avant le choix, un refus aussi simple que l'accord, une mesure d'audience maison qui ne sait rien de personne, et des documents qui décrivent CE site. Équipe AUBE, IUT du Littoral Côte d'Opale (Calais).</p>
+
+  <div class="urls">
+    <div class="url"><span class="kicker">Site</span><p>https://aremond.ovh/ndi2026/</p><small>Mentions légales et politique de confidentialité : <b>mentions-legales.html</b> (FR / EN, bascule en haut à droite).</small></div>
+    <div class="url"><span class="kicker">Statistiques, accès public en lecture</span><p>https://aremond.ovh/ndi2026/stats.html</p><small>Données brutes (JSON, sans compte) : <b>/ndi2026/api/stats.php</b>. Lien « Statistiques » dans le pied de chaque page.</small></div>
+  </div>
+
+  <h2>Visite témoin : comment vérifier en 30 secondes</h2>
+  <ol class="etapes">
+    <li>Ouvrir <b>n'importe quelle page</b> du site, par exemple <code>…/ndi2026/quiz.html</code>, dans un navigateur.</li>
+    <li>Dans le bandeau « Mesure d'audience », cliquer <b>Accepter</b>. La page en cours est comptée immédiatement.</li>
+    <li>Ouvrir <code>…/ndi2026/stats.html</code> : la ligne « Quiz » et le total du jour ont augmenté (la vue de stats.html aussi).</li>
+    <li>Ou en terminal : <code>curl -s https://aremond.ovh/ndi2026/api/stats.php</code> → <code>aujourdhui.pages.quiz</code>.</li>
+  </ol>
+  <p style="margin-top:1.6mm">Si le bandeau a déjà été fermé : lien <b>« Mesure d'audience : votre choix »</b> en bas de page. <b>Refuser</b> = aucune requête de mesure : la visite n'apparaît pas, c'est voulu (preuve que le refus est respecté).</p>
+
+  <h2>Nos choix pour l'audience et le partage</h2>
+  <div class="choix">
+    <div class="carte">
+      <span class="tag tag--warn">Soumis au consentement (par choix)</span>
+      <h3>Mesure d'audience : compteur maison</h3>
+      <p>Chaque page vue ajoute 1 au total <b>(jour, page)</b> dans un fichier JSON de notre serveur. Rien d'autre : <b>ni IP, ni cookie, ni identifiant, ni navigateur, ni provenance</b>, ni heure précise. On ne peut donc ni reconnaître ni suivre un visiteur : ce sont des statistiques anonymes, aucune donnée personnelle.</p>
+      <p>Un tel outil pourrait relever de l'exemption CNIL des mesures d'audience. Nous l'avons quand même <b>soumis au consentement</b> : aucune requête de mesure ne part avant « Accepter », et le refus coupe tout. Choix gardé 6 mois dans le navigateur (<code>localStorage aube.audience</code>), puis redemandé ; modifiable à tout moment depuis le pied de page. Aucun service externe, donc <b>aucun sous-traitant</b> pour l'audience.</p>
+    </div>
+    <div class="carte">
+      <span class="tag tag--ok">Exempté : aucun traceur</span>
+      <h3>Partage : LinkedIn, Facebook, Bluesky</h3>
+      <p>Sur l'accueil et l'escape game : trois <b>liens sortants simples</b> (<code>target="_blank" rel="noopener noreferrer"</code>) vers les pages de partage des réseaux, avec l'URL de la page en paramètre. <b>Aucun script, aucun bouton embarqué, aucune image</b> des réseaux : aucun cookie tiers, aucune requête vers un réseau tant que le visiteur ne clique pas. Il n'y a donc rien à soumettre au consentement.</p>
+      <h3>Autres stockages : exemptés</h3>
+      <p>Deux cookies de session <b>strictement nécessaires</b> (<code>aube_jeu</code>, <code>aube_joueur</code> : HttpOnly, SameSite=Strict, limités à <code>api/</code>, 24 h). Le reste est en <code>localStorage</code>, jamais envoyé : langue, choix d'audience, progression du jeu, préférences d'affichage.</p>
+    </div>
+  </div>
+
+  <h2>Le bandeau, tel qu'il s'affiche au premier chargement</h2>
+  <div class="preuves">
+    <figure><img src="captures/bandeau-desktop.png" alt="Bandeau d'audience sur ordinateur" style="height:50mm; object-fit:cover; object-position:50% 100%"><figcaption>Ordinateur : bandeau non bloquant (pas de voile, le site reste utilisable), « Refuser » et « Accepter » côte à côte, <b>même taille (120 × 40 px), même style, un clic chacun</b> : mesuré par test automatisé.</figcaption></figure>
+    <figure><img src="captures/bandeau-mobile.png" alt="Bandeau d'audience sur mobile" style="height:50mm; object-fit:cover; object-position:50% 72%"><figcaption>Mobile 375 px : au-dessus de la barre d'onglets, sans débordement.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ======================= PAGE 2 ======================= -->
+<section class="page">
+  <p class="kicker">Article 30 du RGPD</p>
+  <h1 style="font-size:20pt">Registre des traitements</h1>
+  <p><b>Responsable de traitement</b> : équipe AUBE (étudiants de l'IUT du Littoral Côte d'Opale, Calais), éditrice du site ; contact indiqué dans les mentions légales. <b>Hébergeur, seul sous-traitant</b> : OVH SAS, 2 rue Kellermann, 59100 Roubaix ; serveur VPS à <b>Gravelines (France)</b>. <b>Transferts hors UE : aucun.</b> <b>Destinataires externes : aucun</b> (ni régie, ni service de statistiques, ni réseau social). Délégué à la protection des données : non désigné (non obligatoire). Analyse d'impact : non requise (aucun traitement à risque élevé, aucune donnée sensible, pas de profilage). Date du registre : 3 décembre 2026.</p>
+
+  <div class="traitement">
+    <h3>1 · Comptes joueurs (Espace)</h3>
+    <table>
+      <tr><td>Finalité</td><td>Permettre au joueur de garder sa progression (points d'expérience, niveau) d'une visite à l'autre.</td></tr>
+      <tr><td>Base légale</td><td>Exécution du service demandé par la personne (art. 6.1.b) ; inscription facultative.</td></tr>
+      <tr><td>Personnes</td><td>Visiteurs qui créent un compte.</td></tr>
+      <tr><td>Données</td><td>Pseudo ; mot de passe haché (bcrypt, jamais lisible ni renvoyé) ; XP, niveau, nombre de parties et de bonnes réponses au quiz ; 12 derniers gains ; date de création. <b>Aucune adresse e-mail, aucun nom.</b></td></tr>
+      <tr><td>Destinataires</td><td>L'équipe seulement (administration). Hébergement OVH.</td></tr>
+      <tr><td>Durée</td><td>Jusqu'à la suppression par le joueur (bouton dans l'Espace, effacement immédiat) ; au plus tard le <b>4 mars 2027</b>, purge des comptes et de leurs copies de sauvegarde internes.</td></tr>
+      <tr><td>Sécurité</td><td>Fichier <code>data/.joueurs.json</code> refusé par Apache (403) ; HTTPS ; session HttpOnly + SameSite=Strict ; anti-force-brute ; écriture atomique sous verrou (<code>flock</code>).</td></tr>
+    </table>
+  </div>
+
+  <div class="traitement">
+    <h3>2 · Tableau des scores de l'escape game</h3>
+    <table>
+      <tr><td>Finalité</td><td>Afficher un classement public des meilleurs temps.</td></tr>
+      <tr><td>Base légale</td><td>Consentement (art. 6.1.a) : le joueur choisit d'inscrire un pseudo en fin de partie.</td></tr>
+      <tr><td>Données</td><td>Pseudo choisi, temps mesuré par le serveur, date.</td></tr>
+      <tr><td>Destinataires</td><td>Public (affichage du tableau). Aucun tiers.</td></tr>
+      <tr><td>Durée</td><td>Jusqu'au 4 mars 2027 ; retrait plus tôt sur simple demande.</td></tr>
+    </table>
+  </div>
+
+  <div class="traitement">
+    <h3>3 · Sécurité du service</h3>
+    <table>
+      <tr><td>Finalité</td><td>Faire fonctionner le jeu et la connexion ; empêcher la triche et la force brute ; journaliser pour la sécurité.</td></tr>
+      <tr><td>Base légale</td><td>Intérêt légitime (art. 6.1.f) ; cookies strictement nécessaires, exemptés de consentement (art. 82 loi Informatique et Libertés).</td></tr>
+      <tr><td>Données</td><td>Cookies de session <code>aube_jeu</code> (partie en cours, chrono serveur) et <code>aube_joueur</code> (connexion) ; empreinte SHA-256 de l'IP et du pseudo (anti-force-brute) ; journaux Apache (IP, URL, date, navigateur).</td></tr>
+      <tr><td>Destinataires</td><td>L'équipe seulement. Hébergement OVH.</td></tr>
+      <tr><td>Durée</td><td>Sessions : 24 h. Empreintes anti-force-brute : 60 secondes. Journaux du serveur : 14 jours (rotation quotidienne). <b>Jamais utilisés pour l'audience.</b></td></tr>
+    </table>
+  </div>
+
+  <div class="traitement">
+    <h3>4 · Mesure d'audience (compteur maison)</h3>
+    <table>
+      <tr><td>Finalité</td><td>Savoir quelles pages sont vues, et combien de fois par jour.</td></tr>
+      <tr><td>Base légale</td><td>Consentement recueilli par le bandeau (choix de prudence : l'outil ne traite aucune donnée personnelle).</td></tr>
+      <tr><td>Données</td><td>Uniquement des totaux <b>(jour, page) → nombre</b>. Structure complète du fichier : <code>{"v":1, "depuis":"2026-12-03", "jours":{"2026-12-03":{"quiz":12, …}}}</code>. Côté navigateur : le choix (<code>aube.audience</code>, 6 mois).</td></tr>
+      <tr><td>Destinataires</td><td>Public, en lecture (stats.html, api/stats.php). Aucun service externe.</td></tr>
+      <tr><td>Durée</td><td>13 mois glissants (purge automatique à chaque écriture). Choix du visiteur : 6 mois, puis redemandé.</td></tr>
+    </table>
+  </div>
+
+  <h2>Droits des personnes</h2>
+  <p>Accès, rectification, effacement, limitation, opposition, portabilité (art. 15 à 21) et retrait du consentement à tout moment. <b>Effacement en libre-service</b> : bouton de suppression du compte dans l'Espace (effacement immédiat du fichier). Audience : le lien « Mesure d'audience : votre choix », présent dans le pied de chaque page, rouvre le bandeau ; retirer son accord prend un clic, comme le donner. Autres demandes : contact de l'équipe (mentions légales), réponse sous un mois. Réclamation possible auprès de la CNIL (cnil.fr).</p>
+</section>
+
+<!-- ======================= PAGE 3 ======================= -->
+<section class="page">
+  <p class="kicker">Preuves</p>
+  <h1 style="font-size:20pt">De quoi le prouver</h1>
+
+  <h2>1. Le code : ce qui part, et quand</h2>
+  <pre><span class="c">// vitrine/src/lib/audience.js — seule requête de mesure du site</span>
+export function compterPage() {
+  const page = document.body.dataset.page
+  if (choixAudience() <span class="a">!== 'oui'</span> || !PAGES.includes(page)) return Promise.resolve(false)   <span class="c">// refus ou pas de choix : RIEN</span>
+  envoi = fetch('api/audience.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ page }), <span class="a">credentials: 'omit'</span> })   <span class="c">// pas même le cookie de session</span>
+}
+<span class="c">// site/lib/audience.php — tout ce qui est écrit côté serveur</span>
+$d['jours'][date('Y-m-d')][$page] = $n + 1;   <span class="c">// ni $_SERVER['REMOTE_ADDR'], ni user-agent, ni cookie, ni session</span></pre>
+  <p style="margin-top:1.4mm">L'API d'écriture refuse ce qui n'est pas une page connue de la liste blanche (400), une autre origine (403) ou un autre format que JSON (415) : un site tiers ne peut pas gonfler les compteurs depuis un navigateur. Le fichier brut <code>data/.audience.json</code> n'est pas servi (403) ; la lecture publique passe par <code>api/stats.php</code>.</p>
+
+  <h2>2. Les tests automatisés (Playwright, navigateur réel)</h2>
+  <p><code>vitrine/test-conforme.mjs</code> : <b>54 vérifications, 54 OK</b>. <code>vitrine/test-csp.mjs</code> (Apache, <code>.htaccess</code> de production) : 0 violation CSP et <b>0 requête hors origine</b> sur les 11 pages publiques, ordinateur et mobile.</p>
+  <ul class="tests">
+    <li>1er chargement : bandeau visible, <b>0 requête de mesure avant le choix</b>.</li>
+    <li>Accepter / Refuser : même taille, même style (fond, couleur, police).</li>
+    <li>Refuser : 1 clic ; puis 0 requête de mesure sur 3 pages et rechargement.</li>
+    <li>Pied de page : rouvre le bandeau, affiche le choix actuel.</li>
+    <li>Accepter : la page en cours apparaît aussitôt dans <code>stats.php</code>.</li>
+    <li>Retrait du consentement : plus aucun comptage.</li>
+    <li>Choix de plus de 6 mois : redemandé, rien compté entre-temps.</li>
+    <li>Fichier d'audience : uniquement <code>{v, depuis, jours}</code>, aucune IP.</li>
+    <li>POST de comptage : 204, <b>aucun cookie posé</b>.</li>
+    <li>Partage : 3 réseaux, <code>_blank</code> + <code>noopener</code>, aucun réseau contacté avant clic.</li>
+    <li>Bandeau, partage, statistiques, mentions : FR et EN.</li>
+    <li>Mobile 375 px : pas de débordement, pas de chevauchement.</li>
+  </ul>
+
+  <h2>3. Vérifiable par le jury, sans nous croire sur parole</h2>
+  <pre><span class="c"># statistiques publiques (agrégats seulement)</span>
+curl -s https://aremond.ovh/ndi2026/api/stats.php
+<span class="c"># le fichier brut et les comptes ne sont pas exposés</span>
+curl -sI https://aremond.ovh/ndi2026/data/.audience.json   <span class="o"># → 403</span>
+curl -sI https://aremond.ovh/ndi2026/data/.joueurs.json    <span class="o"># → 403</span>
+<span class="c"># politique d'origine : rien d'autre que le site lui-même (scripts, polices, connexions)</span>
+curl -sI 'https://aremond.ovh/ndi2026/?html=1' | grep -i content-security-policy
+<span class="o">  default-src 'self'; … script-src 'self' 'sha256-…'</span></pre>
+  <p style="margin-top:1.4mm">Dans le navigateur : outils de développement → Réseau, puis Application → Cookies. Avant tout choix, aucune requête vers <code>api/audience.php</code> et aucun cookie ; seule l'image d'un produit Decathlon dont la copie locale manquerait peut être demandée en repli (déclaré dans les mentions).</p>
+
+  <div class="preuves" style="grid-template-columns: 1fr 1fr">
+    <figure><img src="captures/stats.png" alt="Page statistiques" style="height:52mm; object-fit:cover; object-position:50% 40%"><figcaption>stats.html : total, jour, détail par page et par jour, choix du visiteur rappelé, lien vers le JSON brut.</figcaption></figure>
+    <figure><img src="captures/partage.png" alt="Boutons de partage"><figcaption>Partage (ici en anglais) : trois liens texte, aucun logo ni script tiers ; la note l'explique au visiteur.</figcaption>
+      <h3 style="margin-top:3mm">Ce que le site ne fait pas</h3>
+      <ul>
+        <li>Aucun outil tiers d'audience, de publicité ou de A/B test.</li>
+        <li>Aucune police, aucun script, aucune iframe externe.</li>
+        <li>Aucun e-mail collecté, aucune donnée vendue ou partagée.</li>
+        <li>Aucun « mur de cookies » : refuser ne bloque rien.</li>
+      </ul>
+    </figure>
+  </div>
+  <p class="pied">Sources : <code>site/lib/audience.php</code>, <code>site/api/audience.php</code>, <code>site/api/stats.php</code>, <code>vitrine/src/lib/audience.js</code>, <code>vitrine/src/lib/rendu.js</code> (partage), <code>vitrine/src/config.js</code> (textes FR/EN). Dépôt public : github.com/AdrienRmd/nuit-de-l-info.</p>
+</section>
+
+</body>
+</html>

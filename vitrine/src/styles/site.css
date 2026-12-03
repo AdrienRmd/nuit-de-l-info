@@ -418,3 +418,94 @@ body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--
 @media (max-width: 640px) {
   body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--marge) + var(--branche) + 2.6rem); }
 }
+
+/* ============================================================
+   CONFORME BY DESIGN — bandeau d'audience (#aud-*), pied, partage.
+   Bandeau : matériau sombre translucide flottant en bas, NON bloquant
+   (pas de voile : la page reste utilisable). Accepter et Refuser :
+   même classe, même taille, même poids visuel — le refus est aussi
+   simple que l'accord. Entrée/sortie par le bas (même chemin).
+   ============================================================ */
+.aud {
+  position: fixed;
+  z-index: 870;               /* au-dessus de la barre (850) et du bandeau traversée (860) */
+  left: max(1rem, env(safe-area-inset-left));
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));   /* remonté en JS au-dessus du bandeau traversée s'il est affiché */
+  margin: 0 auto;
+  max-width: 46rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem 1.5rem;
+  padding: 1.1rem 1.25rem 1.1rem 1.4rem;
+  border-radius: 22px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-deep) 84%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent),
+              0 0 0 1px color-mix(in srgb, var(--border) 80%, transparent),
+              0 18px 48px rgba(8, 11, 20, 0.35);
+  overflow-wrap: break-word;
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition: opacity var(--t-ui) var(--ease-out), transform 520ms var(--ease-spring);
+}
+.aud.aud--visible { opacity: 1; transform: none; }
+.aud-corps { min-width: 0; }
+.aud-titre { font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; }
+.aud-texte { font-size: 0.9375rem; line-height: 1.5; letter-spacing: 0.005em; }
+.aud-etat { font-size: 0.875rem; color: var(--muted); margin-top: 0.35rem; }
+.aud-liens { margin-top: 0.4rem; font-size: 0.875rem; }
+.aud-liens a { color: var(--text); text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); text-underline-offset: 3px; }
+.aud-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+/* les deux choix strictement identiques (clair sur matériau sombre) */
+.aud .aud-choix { background: var(--paper); color: var(--ink); min-width: 7.5rem; }
+@media (hover: hover) { .aud .aud-choix:not(:disabled):hover { background: var(--paper-2); } }
+.aud .aud-choix[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.aud-fermer {
+  position: absolute; top: 0.35rem; right: 0.5rem;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font: 400 1.5rem/1 var(--font-sans); cursor: pointer;
+}
+.aud-fermer:hover { color: var(--text); }
+.aud :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) {
+  /* au-dessus de la barre d'onglets fixée en bas */
+  .aud { bottom: var(--onglets-reserve, 5.5rem); grid-template-columns: minmax(0, 1fr); padding: 1rem 1.1rem; }
+  .aud-actions .aud-choix { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aud { transform: none; transition: opacity 200ms ease; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .aud { background: var(--bg-deep); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .aud { background: var(--bg-deep); box-shadow: 0 0 0 1px var(--text); }
+}
+
+/* lien-bouton du pied (#aud-gerer) : même allure que les liens voisins */
+.pied-bouton {
+  font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent); text-underline-offset: 3px;
+  text-align: inherit;
+}
+.pied-bouton:hover { text-decoration-color: var(--accent); }
+.pied :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- partage (accueil, jeu) : liens sortants sobres ---------- */
+.partage { background: var(--bg); color: var(--text); border-top: 1px solid var(--border); }
+.partage-in {
+  max-width: 1440px; margin: 0 auto; min-width: 0;
+  padding: clamp(1.75rem, 5vh, 2.75rem) clamp(1.25rem, 5vw, 4.5rem);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem 2rem;
+}
+.partage .partage-titre { color: var(--muted); }
+.partage-liste { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.partage-fleche { font-size: 0.85em; opacity: 0.7; }
+.partage-note { grid-column: 1 / -1; font-size: 0.875rem; color: var(--muted); max-width: 44rem; overflow-wrap: break-word; }
+.partage :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) { .partage-in { grid-template-columns: minmax(0, 1fr); } }
