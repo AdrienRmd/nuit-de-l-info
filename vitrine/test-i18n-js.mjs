@@ -92,6 +92,96 @@ try {
     await ctx.close()
   }
 
+  // XP quiz : réponses serveur simulées (gain / session expirée / hors ligne), EN puis relu en FR
+  async function finirQuiz(p) {
+    await p.click('.quiz-opt >> nth=0')
+    for (let k = 0; k < 25; k++) {
+      if (await p.isHidden('#quiz-root')) break
+      const lib = await p.textContent('#q-next')
+      await p.click('#q-next')
+      if (lib === 'See the result' || lib === 'Voir le résultat') break
+      await p.click('.quiz-opt >> nth=0')
+    }
+    await attendre(400)
+  }
+  const CAS_QUIZ = [
+    ['gain', { status: 200, body: { connecte: true, joueur: { pseudo: 'testeur', xp: 120, niveau: { nom: 'Aube' } }, quiz: { gagne: 30 } } },
+      /^\+30 XP · 120 XP in total, level Aube\. See my account$/, /^\+30 XP · 120 XP au total, niveau Aube\. Voir mon espace$/],
+    ['session expirée', { status: 401, body: { error: 'non connecté' } },
+      /^Session expired: sign in again/, /^Session expirée\s:\sreconnectez-vous/],
+    ['hors ligne', null, /^Offline: these points are not counted\.$/, /^Hors ligne\s:\sces points ne sont pas comptés\.$/]
+  ]
+  for (const [nom, rep, en, fr] of CAS_QUIZ) {
+    console.log(`quiz XP (${nom})`)
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' })
+    const p = await ctx.newPage()
+    const erreurs = []
+    p.on('pageerror', (e) => erreurs.push(e.message))
+    await ctx.addInitScript((a) => {
+      localStorage.setItem('aube.joueur', 'testeur')
+      localStorage.setItem('aube.traversee', JSON.stringify({ debut: Date.now() - a * 1000 }))
+    }, 34)
+    await p.route('**/api/joueur.php', (r) => {
+      if (r.request().method() !== 'POST') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ connecte: true, joueur: { pseudo: 'testeur', xp: 90, niveau: { nom: 'Aube' } } }) })
+      if (!rep) return r.abort('internetdisconnected')
+      return r.fulfill({ status: rep.status, contentType: 'application/json', body: JSON.stringify(rep.body) })
+    })
+    await p.goto(BASE + 'quiz.html?nosw=1', { waitUntil: 'load' })
+    await attendre(500)
+    await finirQuiz(p)
+    const xe = (await p.textContent('#quiz-xp')).trim()
+    ok(en.test(xe), `XP anglais : ${xe}`)
+    await p.click('.trav-quitter')
+    await attendre(400)
+    const xf = (await p.textContent('#quiz-xp')).trim()
+    ok(fr.test(xf), `XP relu en français : ${xf}`)
+    ok(erreurs.length === 0, `aucune erreur JS (${erreurs.join(' | ')})`)
+    await ctx.close()
+  }
+
+  // jeu : inscription du score (envoyerFin) + XP, réponse serveur simulée, EN puis relu en FR
+  const CAS_JEU = [
+    ['meilleur + XP', { ok: true, time: 754000, meilleur: true, rang: 2, xp: { gagne: 50, niveau: 'Aube' }, scores: [] },
+      /^Official score: 12:34 · rank 2\. \+50 XP on your account \(level Aube\)\.$/, /^Score officiel\s:\s12:34 · rang 2\. \+50 XP sur votre espace \(niveau Aube\)\.$/],
+    ['meilleur reste + XP déjà', { ok: true, time: 754000, meilleur: false, xp: { gagne: 0 }, scores: [] },
+      /^Your best time under this name stays on the board \(12:34 does not beat it\)\. Game counted on your account/, /^Votre meilleur temps sous ce pseudo reste au tableau \(12:34 ne le bat pas\)\. Partie comptée sur votre espace/]
+  ]
+  for (const [nom, rep, en, fr] of CAS_JEU) {
+    console.log(`jeu score (${nom})`)
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' })
+    const p = await ctx.newPage()
+    const erreurs = []
+    p.on('pageerror', (e) => erreurs.push(e.message))
+    await ctx.addInitScript((a) => {
+      localStorage.setItem('aube.traversee', JSON.stringify({ debut: Date.now() - a * 1000 }))
+      if (!sessionStorage.getItem('init')) {
+        sessionStorage.setItem('init', '1')
+        const t = Date.now() - 754000
+        localStorage.setItem('aube_jeu_v2', JSON.stringify({ started: t, frozen: Date.now(), solved: ['crypto', 'websec', 'forensic', 'network', 'reverse', 'stegano'], hintsUsed: {}, board: [] }))
+      }
+    }, 34)
+    await p.route('**/api/verrou.php', (r) => {
+      if (r.request().method() !== 'POST') return r.abort('internetdisconnected')   // pas de session serveur : état local
+      return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(rep) })
+    })
+    await p.route('**/api/score.php', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
+    await p.goto(BASE + 'jeu.html?nosw=1', { waitUntil: 'load' })
+    await attendre(800)
+    ok(await p.isVisible('#g-win'), 'écran de victoire affiché')
+    await p.fill('#g-pseudo', 'testeur')
+    await p.click('#g-save')
+    await attendre(500)
+    const msg = () => p.evaluate(() => (document.getElementById('g-board').previousElementSibling?.textContent || '').trim())
+    const me = await msg()
+    ok(en.test(me), `message anglais : ${me}`)
+    await p.click('.trav-quitter')
+    await attendre(400)
+    const mf = await msg()
+    ok(fr.test(mf), `message relu en français : ${mf}`)
+    ok(erreurs.length === 0, `aucune erreur JS (${erreurs.join(' | ')})`)
+    await ctx.close()
+  }
+
   console.log('bascule FR | EN : toutes les pages')
   {
     const PAGES = ['index', 'jeu', 'quiz', 'boutique', 'a-propos', 'mentions-legales', 'jury', 'traversee', 'connexion', 'espace']
