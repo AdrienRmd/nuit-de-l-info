@@ -46,7 +46,7 @@ sudo chown -R www-data:www-data "$PROD"
 # 4) smoke tests (L10 : curl + grep du contenu attendu)
 U=https://aremond.ovh/ndi2026
 UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36'
-for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html; do
+for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html jury.html; do
   curl -sf -A "$UA" -H 'Accept: text/html' "$U/$p" -o /tmp/ndi-smoke.html || fail "page $p injoignable"
 done
 grep -qi 'fraunces\|AUBE' /tmp/ndi-smoke.html || fail "index ne rend pas la v2"
@@ -76,12 +76,18 @@ for f in sys.argv[2:]:
         h = "'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'"
         if h not in csp: print(f, h); sys.exit(1)
 PY
-# og: image de partage servie en PNG + balise og:image sur les 6 pages (?html=1 force le HTML)
+# og: image de partage servie en PNG + balise og:image sur les 7 pages (?html=1 force le HTML)
 OG=$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$U/og-image.png")
 case "$OG" in "200 image/png "[1-9]*) ;; *) fail "og-image.png ($OG)";; esac
-for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html; do
+for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html jury.html; do
   curl -sf -A curl "$U/$p?html=1" | grep -q 'property="og:image" content="[^"]*og-image\.png' || fail "og:image absent de /$p"
 done
+# jury.html : les commandes affichées tiennent leur promesse (403 réponses, 410 score manuel, curl en texte)
+grep -q 'data/\.reponses\.json' vitrine/dist/jury.html && grep -q 'api/score\.php' vitrine/dist/jury.html || fail "jury.html ne montre plus les commandes testées ici"
+curl -s -o /dev/null -w '%{http_code}' "$U/data/.reponses.json" | grep -qx 403 || fail "jury : .reponses.json ≠ 403"
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/api/score.php" -H 'Content-Type: application/json' -d '{"pseudo":"jury","time":1}')
+[ "$CODE" = 410 ] || fail "jury : POST api/score.php ≠ 410 ($CODE)"
+curl -s "$U/quiz.html" | grep -qi '<html' && fail "jury : curl quiz.html rend du HTML (cli.php attendu)"
 curl -s -A Discordbot -H 'Accept: */*' "$U/" | grep -q 'og:image' || fail "robots de partage sans og:image"
 # espace joueur : pages, API d'état, fichier des comptes privé, échec de connexion générique
 for p in connexion.html espace.html; do
