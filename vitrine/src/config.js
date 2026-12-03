@@ -843,21 +843,35 @@ export const CONFIG = {
       ],
       note: 'La simulation coupe le réseau dans ce navigateur seulement. L\'administration et l\'API ne sont jamais mises en cache.'
     },
-    /* Cyber Escape (défi Aman Technologies) : trois énigmes vérifiées dans
-       le navigateur (src/pages/cyber.js), distinctes du quiz et des six
-       verrous serveur de l'escape game. Les réponses attendues vivent dans
-       cyber.js ; ici, seulement les textes (FR, et i18n.en plus bas). */
+    /* Cyber Escape (défi Aman Technologies) : six énigmes vérifiées dans le
+       navigateur (src/pages/cyber.js), un fil rouge (le rançongiciel ECLIPSE
+       verrouille le musée, on reprend les salles une à une), distinctes du
+       quiz et des six verrous serveur de l'escape game. Les réponses
+       attendues vivent dans cyber.js ; ici, seulement les textes (FR, et
+       i18n.en plus bas). */
     cyber: {
       titreOnglet: 'Salle Cyber Escape · AUBE',
+      description: 'Cyber Escape : un rançongiciel verrouille le musée AUBE. Six salles à reprendre, six énigmes de cybersécurité (mot de passe, hameçonnage, Wi-Fi piège, ingénierie sociale, fuite de données, code d\'alarme), vérifiées dans votre navigateur. Défi Aman Technologies, Nuit de l\'Info 2026.',
       kicker: 'Salle Cyber Escape · Aman Technologies',
       titre: 'Cyber Escape',
-      chapo: 'Reconstitution d\'époque. 22h10, la veille de l\'intrusion : le local de l\'asso est encore ouvert et trois failles attendent qu\'on les referme. Trois énigmes, dans l\'ordre.',
-      etat: { enigmes: 'Énigmes', indices: 'Indices', libelle: 'État du Cyber Escape' },
+      chapo: 'Nuit du 3 au 4 décembre, 22h10. Un rançongiciel vient de verrouiller le musée : portes, écrans, billetterie. Vous êtes de garde. Six salles à reprendre, une par une, avant l\'ouverture.',
+      etat: { enigmes: 'Salles', indices: 'Indices', chrono: 'Chrono', etoiles: 'Étoiles', libelle: 'État du Cyber Escape' },
       reinitialiser: 'Recommencer',
-      reinitConfirm: 'Effacer la progression du Cyber Escape ?',
-      listeTitre: 'Trois failles à refermer',
-      statut: { verrouillee: 'Verrouillée', ouverte: 'À résoudre', resolue: 'Résolue', revelee: 'Solution vue' },
-      verrouTexte: 'Résolvez l\'énigme précédente pour ouvrir celle-ci.',
+      reinitConfirm: 'Effacer la partie en cours ? (Votre meilleur score est gardé.)',
+      rancon: {
+        libelle: 'Message affiché sur tous les écrans du musée',
+        entete: 'ECLIPSE // 22:10',
+        texte: 'Vos six salles sont verrouillées. Portes, caisses, billetterie, alarme : tout est à nous. Les données de vos visiteurs aussi. Payez avant l\'aube, ou nous publions tout.',
+        signature: 'Aucun contact. Aucune négociation.'
+      },
+      mission: {
+        titre: 'Votre mission',
+        texte: 'On ne paie pas : rien ne garantit que les clés arrivent, et chaque rançon finance la suivante. Chaque salle cache la faille par laquelle ECLIPSE est passé. Refermez-la, la salle suivante se déverrouille. Le chronomètre part à votre première action.'
+      },
+      plan: { libelle: 'Plan du musée', salle: 'Salle {n}' },
+      listeTitre: 'Six salles à reprendre',
+      statut: { verrouillee: 'Verrouillée', ouverte: 'À reprendre', resolue: 'Reprise', revelee: 'Solution vue' },
+      verrouTexte: 'Reprenez la salle précédente pour déverrouiller celle-ci.',
       repondre: 'Votre réponse',
       valider: 'Valider',
       indice: 'Indice',
@@ -866,44 +880,57 @@ export const CONFIG = {
       indiceLibelle: 'Indice {n}',
       solutionLibelle: 'Solution',
       pourquoi: 'Pourquoi',
+      suivante: 'Salle suivante',
+      voirBilan: 'Voir le bilan',
+      etoilesLib: '{n} étoiles sur 3',
       vide: 'Saisissez une réponse.',
-      exact: 'Exact. La faille est refermée.',
-      revelee: 'Solution affichée. La faille est refermée, mais elle compte dans le bilan.',
+      exact: 'Exact. La faille est refermée, la salle est reprise.',
+      revelee: 'Solution affichée. La salle est reprise, mais elle compte dans le bilan.',
       faux: 'Ce n\'est pas ça. Relisez l\'énoncé, ou prenez un indice.',
-      regles: 'Tout se joue dans ce navigateur : vos réponses sont vérifiées ici même et la progression est gardée le temps de la session (fermer l\'onglet l\'efface). Chaque énigme propose deux indices, puis la solution.',
+      regles: 'Tout se joue dans ce navigateur : vos réponses sont vérifiées ici même, la partie est gardée le temps de la session (fermer l\'onglet l\'efface) et seul votre meilleur score reste sur cet appareil. Chaque salle propose deux indices, puis la solution. Barème : trois étoiles sans indice, une de moins par indice, aucune si la solution est vue ; 100 points par salle, moins 30 par indice et 10 par erreur ; bonus de vitesse jusqu\'à 300 points.',
       fin: {
-        kicker: '3 / 3',
-        titre: 'Local sécurisé.',
-        texte: 'Phrase de passe solide, lien piégé démasqué, alarme reprise en main : l\'intrus de 23h41 trouvera porte close. Ou presque.',
+        kicker: '6 / 6 · Musée repris',
+        titre: 'Les portes rouvrent à l\'aube.',
+        texte: 'Mot de passe solide, hameçon démasqué, faux Wi-Fi évité, faux technicien éconduit, fuite colmatée, alarme réarmée : ECLIPSE repart les mains vides. Personne n\'a payé.',
         parfait: 'Sans indice ni solution. Rien à redire.',
-        bilan: 'Indices utilisés : {n}. Solutions vues : {s}.',
+        bilan: 'Indices utilisés : {n}. Solutions vues : {s}. Erreurs : {e}.',
+        score: 'Score',
+        temps: 'Temps',
+        etoiles: 'Étoiles',
+        record: 'Meilleur score',
+        nouveauRecord: 'Nouveau record sur cet appareil.',
+        recordDetail: '{score} points en {temps}',
+        recap: { libelle: 'Récapitulatif par salle', salle: 'Salle', etoiles: 'Étoiles', indices: 'Indices', erreurs: 'Erreurs', points: 'Points', solution: 'solution vue' },
+        rejouer: 'Rejouer pour battre le record',
         versJeu: 'Affronter l\'intrusion : l\'escape game',
         versQuiz: 'Faire le quiz'
       },
       e1: {
         num: '01',
+        salle: 'Administration',
         cat: 'Mot de passe',
-        titre: 'Le mot de passe du trésorier',
-        recit: 'Le trésorier change le mot de passe du compte bancaire de l\'asso. Quatre candidats à l\'écran. Un seul tiendrait face à un outil de cassage, qui essaie d\'abord les mots du contexte, les dates et les substitutions connues.',
+        titre: 'Le compte administrateur',
+        recit: 'ECLIPSE est entré par le compte administrateur du musée : son mot de passe était « Aube2025 ». Pour reprendre la main, il faut en choisir un nouveau. Quatre candidats à l\'écran. Un seul tiendrait face à un outil de cassage, qui essaie d\'abord les mots du contexte, les dates et les substitutions connues.',
         question: 'Lequel garder ?',
         options: [
-          { texte: 'Aube2026!', non: 'Nom de l\'asso, année, point d\'exclamation : c\'est exactement ce qu\'un attaquant essaie en premier.' },
+          { texte: 'Aube2026!', non: 'Nom du musée, année, point d\'exclamation : c\'est exactement ce qu\'un attaquant essaie en premier. Surtout après « Aube2025 ».' },
           { texte: 'P@ssw0rd!', non: 'Les substitutions @ pour a et 0 pour o sont connues de tous les outils : ce mot de passe figure dans toutes les listes de fuites.' },
-          { texte: 'Calais62100', non: 'Une ville et son code postal : deux informations publiques, devinables en lisant le site de l\'asso.' },
+          { texte: 'Calais62100', non: 'Une ville et son code postal : deux informations publiques, devinables en lisant le site du musée.' },
           { texte: 'galet-violon-brume-tramway', non: '' }
         ],
         indices: [
-          'Un outil de cassage commence par ce qu\'il peut deviner : des mots du contexte (asso, ville, année) et des mots de passe déjà divulgués.',
+          'Un outil de cassage commence par ce qu\'il peut deviner : des mots du contexte (musée, ville, année) et des mots de passe déjà divulgués.',
           'La longueur pèse plus que les symboles : quatre mots tirés au hasard battent huit caractères « compliqués ».'
         ],
         solution: 'galet-violon-brume-tramway',
-        explication: 'Quatre mots sans lien entre eux : 26 caractères qui ne doivent rien au contexte, aucun dictionnaire ciblé ne les propose. Les trois autres tombent en quelques secondes. Sur un compte bancaire, on ajoute la double authentification.'
+        explication: 'Quatre mots sans lien entre eux : 26 caractères qui ne doivent rien au contexte, aucun dictionnaire ciblé ne les propose. Les trois autres tombent en quelques secondes. Sur un compte administrateur, on ajoute la double authentification : même deviné, le mot de passe seul ne suffit plus.'
       },
       e2: {
         num: '02',
+        salle: 'Messagerie',
         cat: 'Hameçonnage',
         titre: 'Le mail de la trésorerie',
-        recit: 'Un message arrive sur la boîte de l\'asso : un don de 500 € serait bloqué, il faut confirmer les coordonnées bancaires avant minuit. Le bouton a l\'air officiel. Survolez-le, ou touchez-le : la barre d\'état affiche l\'adresse où il mène vraiment.',
+        recit: 'Comment ECLIPSE a-t-il obtenu ce mot de passe ? Dans la boîte du musée, le message de la veille : un don de 500 € serait bloqué, il faut confirmer les coordonnées avant minuit. Le bouton a l\'air officiel. Survolez-le, ou touchez-le : la barre d\'état affiche l\'adresse où il mène vraiment.',
         mail: {
           libelle: 'Message reçu',
           de: 'De',
@@ -912,7 +939,7 @@ export const CONFIG = {
           deValeur: 'Trésorerie AUBE <tresorerie@aube-asso.fr>',
           aValeur: 'contact@aube-asso.fr',
           objetValeur: 'URGENT : don de 500 € bloqué, action requise avant minuit',
-          corps: 'Bonjour, un donateur a tenté de vous verser 500 €, mais le virement est suspendu. Confirmez vos coordonnées bancaires avant minuit, sans quoi le don sera annulé.',
+          corps: 'Bonjour, un donateur a tenté de vous verser 500 €, mais le virement est suspendu. Confirmez vos identifiants et vos coordonnées bancaires avant minuit, sans quoi le don sera annulé.',
           bouton: 'Confirmer sur aube-asso.fr',
           signature: 'Le service trésorerie',
           barre: 'Le lien mène vers',
@@ -926,13 +953,82 @@ export const CONFIG = {
           'Ne lisez pas le texte du bouton : lisez l\'adresse dans la barre d\'état, sous le message.',
           'Un nom de domaine se lit de droite à gauche à partir du premier « / » : les deux derniers morceaux désignent le propriétaire.'
         ],
-        explication: 'Dans aube-asso.fr.confirmation-don.co, « aube-asso.fr » n\'est qu\'un préfixe : le vrai propriétaire est confirmation-don.co, que n\'importe qui peut acheter. Et l\'urgence (« avant minuit ») sert à vous empêcher de vérifier. Réflexe : ne pas suivre le lien, retaper soi-même l\'adresse connue.'
+        explication: 'Dans aube-asso.fr.confirmation-don.co, « aube-asso.fr » n\'est qu\'un préfixe : le vrai propriétaire est confirmation-don.co, que n\'importe qui peut acheter. Et l\'urgence (« avant minuit ») sert à vous empêcher de vérifier. Réflexe : ne pas suivre le lien, retaper soi-même l\'adresse connue, et signaler le message (signal-spam.fr).'
       },
       e3: {
         num: '03',
+        salle: 'Hall d\'accueil',
+        cat: 'Wi-Fi public',
+        titre: 'Le réseau de la caisse',
+        recit: 'La caisse du hall a perdu sa connexion : il faut la reconnecter pour bloquer les badges volés. Le téléphone de l\'accueil voit quatre réseaux. L\'affiche du guichet, elle, est formelle.',
+        affiche: { titre: 'Wi-Fi du musée', texte: 'Réseau AUBE-Accueil, protégé. Mot de passe au guichet, sur demande.' },
+        liste: 'Réseaux Wi-Fi à proximité',
+        ouvert: 'Ouvert',
+        protege: 'Protégé · WPA2',
+        signal: 'signal {n} sur 4',
+        question: 'Sur quel réseau reconnectez-vous la caisse ?',
+        options: [
+          { non: 'Même nom que le vrai, mais ouvert et au signal le plus fort : c\'est un « jumeau maléfique », une borne posée par l\'attaquant à quelques mètres. Tout ce qui y passe, il le lit.' },
+          { non: '« Gratuit », ouvert, absent de l\'affiche : n\'importe qui peut créer ce nom en dix secondes, sur un simple téléphone.' },
+          { non: '' },
+          { non: 'Un réseau de configuration ouvert : celui d\'un appareil en panne ou d\'un piège, jamais celui de l\'accueil.' }
+        ],
+        indices: [
+          'Deux réseaux portent exactement le même nom. Un nom de réseau, n\'importe qui peut le copier.',
+          'L\'affiche dit « protégé » : cherchez le cadenas, pas le meilleur signal.'
+        ],
+        solution: 'AUBE-Accueil (protégé, WPA2)',
+        explication: 'Un nom de réseau (SSID) se copie en dix secondes. L\'attaquant monte un jumeau ouvert, plus proche donc plus fort, et les appareils s\'y accrochent : il voit passer le trafic, ou affiche une fausse page de connexion. Réflexe : le réseau dont on connaît le mot de passe, jamais l\'ouvert « au même nom » ; sur un Wi-Fi public, aucun identifiant sans HTTPS, ou passer par la 4G.'
+      },
+      e4: {
+        num: '04',
+        salle: 'Entrée du personnel',
+        cat: 'Ingénierie sociale',
+        titre: 'Le technicien de 22h52',
+        recit: 'On sonne à l\'entrée du personnel. Un homme en polo, badge au cou, sacoche à l\'épaule. Il parle vite.',
+        dialogue: '« Bonsoir ! Julien, de chez NordTech, votre prestataire. On a vu passer le rançongiciel sur nos alertes : je dois brancher ma clé sur votre serveur tout de suite, avant que ça touche les sauvegardes. Pas le temps d\'attendre un ticket. Tenez, ma carte. »',
+        carte: { libelle: 'Carte de visite tendue par le visiteur', poste: 'Technicien d\'intervention', mention: 'Intervention 24 h/24' },
+        registre: {
+          libelle: 'Registre de sécurité, punaisé au mur',
+          titre: 'Registre de sécurité du musée',
+          prestataire: 'Prestataire informatique',
+          astreinte: 'Astreinte (numéro du contrat)',
+          regle: 'Aucune intervention sans ticket ouvert par la direction.'
+        },
+        question: 'Avant de lui ouvrir, quel numéro appelez-vous pour vérifier ?',
+        placeholder: '00 00 00 00 00',
+        leurre: 'C\'est le numéro de SA carte : si c\'est un imposteur, c\'est son complice qui décrochera, et il confirmera tout.',
+        presque: 'La police, si ça tourne mal. Mais d\'abord, vérifiez auprès du prestataire, avec un numéro que vous n\'avez pas reçu de lui.',
+        indices: [
+          'On ne vérifie jamais quelqu\'un avec les moyens qu\'il fournit lui-même.',
+          'Le registre punaisé au mur donne le numéro du contrat. C\'est lui qu\'on appelle.'
+        ],
+        explication: 'Autorité (un badge, un logo), urgence (« avant que ça touche les sauvegardes »), prétexte crédible (le rançongiciel est bien réel) : la recette classique de l\'ingénierie sociale. Une carte de visite s\'imprime pour dix euros. Réflexe : rappeler par un canal qu\'on connaît déjà, et ne jamais laisser brancher une clé USB inconnue. Ce soir-là, NordTech n\'avait envoyé personne.'
+      },
+      e5: {
+        num: '05',
+        salle: 'Archives · billetterie',
+        cat: 'Fuite de données',
+        titre: 'L\'API de la billetterie',
+        recit: 'ECLIPSE menace de publier les données des visiteurs. Par où sont-elles sorties ? Voici ce que l\'appli de billetterie reçoit quand une visiteuse consulte son propre billet, puis le journal du serveur à 23h02.',
+        requete: 'Requête de l\'appli : le billet de la visiteuse, connectée',
+        journal: 'Journal du serveur, 23h02',
+        suite: '… et 4 812 requêtes de plus, même adresse, à quelques millisecondes d\'écart.',
+        question: 'Dans cette réponse, quel champ n\'aurait jamais dû quitter le serveur ?',
+        placeholder: 'nom_du_champ',
+        presque: 'Donnée personnelle, oui, et l\'attaquant l\'a désormais pour tous les visiteurs. Mais pour la titulaire du billet, l\'afficher a un sens. Un champ, lui, ne sert à personne dans un navigateur.',
+        indices: [
+          'Champ par champ, demandez-vous : l\'écran du billet en a-t-il besoin ?',
+          'Un mot de passe ne sort jamais du serveur, même haché : l\'empreinte se casse hors ligne, tranquillement.'
+        ],
+        explication: 'Deux failles. D\'abord, l\'API ne vérifie pas que le billet 1043 appartient à celui qui le demande : il suffit de compter (c\'est la faille n°1 du classement OWASP des API). Ensuite, elle renvoie tout l\'enregistrement, empreinte du mot de passe comprise, que l\'attaquant peut casser hors ligne. Réflexe : vérifier le propriétaire à chaque requête, ne renvoyer que les champs utiles à l\'écran, et en cas de fuite, prévenir la CNIL sous 72 heures.'
+      },
+      e6: {
+        num: '06',
+        salle: 'Entrée principale',
         cat: 'Code d\'alarme',
         titre: 'Le boîtier de l\'entrée',
-        recit: 'Dernier à partir, vous devez armer l\'alarme du local. Personne ne vous a donné le code. Sur le boîtier, trois touches sont plus usées que les autres. Sur le frigo, un post-it.',
+        recit: 'Dernière salle. ECLIPSE a désarmé l\'alarme et effacé le code ; il faut la réarmer avant l\'ouverture. Personne ne vous a donné le code. Sur le boîtier, trois touches sont plus usées que les autres. Sur le frigo de l\'accueil, un post-it.',
         postit: 'Code alarme : l\'année de notre toute première Nuit de l\'Info ensemble !',
         clavier: 'Clavier du boîtier d\'alarme',
         usee: 'touche usée',
@@ -967,7 +1063,7 @@ export const CONFIG = {
         { id: 'securite', titre: 'Sécurité du service', texte: 'Deux cookies techniques, strictement nécessaires et donc exemptés de consentement : « aube_jeu » (partie en cours, chronomètre tenu par le serveur) et « aube_joueur » (connexion à l\'Espace), HttpOnly, limités au dossier api/, 24 heures. Anti-force-brute : une empreinte SHA-256 de l\'adresse IP et du pseudo, gardée 60 secondes. Journaux du serveur web (adresse IP, page demandée, date, navigateur) : 14 jours, pour la sécurité seulement (intérêt légitime, art. 6.1.f) ; ils ne servent PAS à la mesure d\'audience.' },
         { id: 'audience', titre: 'Mesure d\'audience', texte: 'Compteur maison, sur notre serveur, soumis à VOTRE choix : tant que vous n\'avez pas cliqué « Accepter » dans le bandeau, aucune requête de mesure ne part. Si vous acceptez, chaque page vue ajoute 1 au total de cette page pour la journée. Rien d\'autre n\'est enregistré : ni IP, ni cookie, ni identifiant, ni navigateur, ni provenance. Impossible donc de reconnaître un visiteur. Ces totaux sont publics (page Statistiques) et gardés 13 mois. Votre choix est mémorisé 6 mois dans votre navigateur, puis redemandé ; vous le changez à tout moment avec le lien « Mesure d\'audience : votre choix » en bas de chaque page.', stats: 'Voir les statistiques' },
         { id: 'partage', titre: 'Boutons de partage', texte: 'Les boutons LinkedIn, Facebook et Bluesky sont de simples liens : aucun script ni bouton des réseaux n\'est chargé sur nos pages, donc aucun traceur. Le réseau choisi n\'est contacté que si vous cliquez ; sa propre politique s\'applique alors, dans un nouvel onglet.' },
-        { id: 'navigateur', titre: 'Dans votre navigateur', texte: 'Le site garde quelques réglages dans le stockage local de VOTRE navigateur, jamais envoyés au serveur : langue (aube.langue), choix de mesure d\'audience (aube.audience), progression de l\'escape game (aube_jeu_v2), pseudo affiché dans la barre (aube.joueur), mode traversée (aube.traversee), lecture épurée (aube.lecture-epuree), repli d\'animation (aube-fond-repli), et une copie du site pour le hors-ligne (service worker). Vider les données du site dans votre navigateur efface tout.' },
+        { id: 'navigateur', titre: 'Dans votre navigateur', texte: 'Le site garde quelques réglages dans le stockage local de VOTRE navigateur, jamais envoyés au serveur : langue (aube.langue), choix de mesure d\'audience (aube.audience), progression de l\'escape game (aube_jeu_v2), pseudo affiché dans la barre (aube.joueur), mode traversée (aube.traversee), lecture épurée (aube.lecture-epuree), repli d\'animation (aube-fond-repli), meilleur score du Cyber Escape (aube.cyber.record), et une copie du site pour le hors-ligne (service worker). Vider les données du site dans votre navigateur efface tout.' },
         { id: 'destinataires', titre: 'Destinataires', texte: 'Aucun. Les données ne sont lues que par l\'équipe. Seul prestataire : l\'hébergeur OVH (sous-traitant, France). Aucun service de statistiques externe, aucun transfert hors de l\'Union européenne.' },
         { id: 'droits', titre: 'Vos droits', texte: 'Accès, rectification, effacement, limitation, opposition et portabilité (RGPD, art. 15 à 21), et retrait du consentement à tout moment. Le compte se supprime directement depuis l\'Espace ; pour le reste, écrivez au contact ci-dessus : réponse sous un mois. Vous pouvez aussi saisir la CNIL (cnil.fr).' },
         { id: 'credits', titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
@@ -1653,15 +1749,27 @@ export const CONFIG = {
         },
         cyber: {
           titreOnglet: 'Cyber Escape Room · AUBE',
+          description: 'Cyber Escape: ransomware has locked the AUBE museum. Six rooms to take back, six cybersecurity puzzles (password, phishing, rogue Wi-Fi, social engineering, data leak, alarm code), checked in your browser. Aman Technologies challenge, Nuit de l\'Info 2026.',
           kicker: 'Cyber Escape Room · Aman Technologies',
           titre: 'Cyber Escape',
-          chapo: 'A period reconstruction. 10:10 pm, the night before the break-in: the charity\'s office is still open and three security holes are waiting to be closed. Three puzzles, in order.',
-          etat: { enigmes: 'Puzzles', indices: 'Hints', libelle: 'Cyber Escape status' },
+          chapo: 'The night of 3 to 4 December, 10:10 pm. Ransomware has just locked the museum: doors, screens, ticketing. You are on duty. Six rooms to take back, one by one, before opening time.',
+          etat: { enigmes: 'Rooms', indices: 'Hints', chrono: 'Time', etoiles: 'Stars', libelle: 'Cyber Escape status' },
           reinitialiser: 'Start over',
-          reinitConfirm: 'Erase your Cyber Escape progress?',
-          listeTitre: 'Three holes to close',
-          statut: { verrouillee: 'Locked', ouverte: 'To solve', resolue: 'Solved', revelee: 'Solution seen' },
-          verrouTexte: 'Solve the previous puzzle to open this one.',
+          reinitConfirm: 'Erase the current game? (Your best score is kept.)',
+          rancon: {
+            libelle: 'Message shown on every screen in the museum',
+            entete: 'ECLIPSE // 22:10',
+            texte: 'Your six rooms are locked. Doors, tills, ticketing, alarm: all ours. Your visitors\' data too. Pay before dawn, or we publish everything.',
+            signature: 'No contact. No negotiation.'
+          },
+          mission: {
+            titre: 'Your mission',
+            texte: 'We do not pay: nothing guarantees the keys will come, and every ransom funds the next attack. Each room hides the hole ECLIPSE came through. Close it and the next room unlocks. The clock starts on your first move.'
+          },
+          plan: { libelle: 'Museum map', salle: 'Room {n}' },
+          listeTitre: 'Six rooms to take back',
+          statut: { verrouillee: 'Locked', ouverte: 'To retake', resolue: 'Retaken', revelee: 'Solution seen' },
+          verrouTexte: 'Retake the previous room to unlock this one.',
           repondre: 'Your answer',
           valider: 'Check',
           indice: 'Hint',
@@ -1670,44 +1778,57 @@ export const CONFIG = {
           indiceLibelle: 'Hint {n}',
           solutionLibelle: 'Solution',
           pourquoi: 'Why',
+          suivante: 'Next room',
+          voirBilan: 'See the results',
+          etoilesLib: '{n} stars out of 3',
           vide: 'Type an answer.',
-          exact: 'Correct. That hole is closed.',
-          revelee: 'Solution shown. The hole is closed, but it counts in your tally.',
+          exact: 'Correct. The hole is closed, the room is yours again.',
+          revelee: 'Solution shown. The room is retaken, but it counts in your tally.',
           faux: 'Not quite. Reread the brief, or take a hint.',
-          regles: 'Everything happens in this browser: your answers are checked right here and progress is kept for the session (closing the tab erases it). Each puzzle offers two hints, then the solution.',
+          regles: 'Everything happens in this browser: your answers are checked right here, the game is kept for the session (closing the tab erases it) and only your best score stays on this device. Each room offers two hints, then the solution. Scoring: three stars without a hint, one less per hint, none if the solution is shown; 100 points per room, minus 30 per hint and 10 per mistake; speed bonus of up to 300 points.',
           fin: {
-            kicker: '3 / 3',
-            titre: 'Office secured.',
-            texte: 'Strong passphrase, rigged link unmasked, alarm back under control: the 11:41 pm intruder will find the door shut. Almost.',
+            kicker: '6 / 6 · Museum retaken',
+            titre: 'The doors open at dawn.',
+            texte: 'Strong password, phishing hook unmasked, fake Wi-Fi avoided, fake technician turned away, leak plugged, alarm re-armed: ECLIPSE leaves empty-handed. Nobody paid.',
             parfait: 'No hint, no solution. Nothing to add.',
-            bilan: 'Hints used: {n}. Solutions seen: {s}.',
+            bilan: 'Hints used: {n}. Solutions seen: {s}. Mistakes: {e}.',
+            score: 'Score',
+            temps: 'Time',
+            etoiles: 'Stars',
+            record: 'Best score',
+            nouveauRecord: 'New record on this device.',
+            recordDetail: '{score} points in {temps}',
+            recap: { libelle: 'Summary by room', salle: 'Room', etoiles: 'Stars', indices: 'Hints', erreurs: 'Mistakes', points: 'Points', solution: 'solution seen' },
+            rejouer: 'Play again to beat the record',
             versJeu: 'Face the break-in: the escape game',
             versQuiz: 'Take the quiz'
           },
           e1: {
             num: '01',
+            salle: 'Administration',
             cat: 'Password',
-            titre: 'The treasurer\'s password',
-            recit: 'The treasurer is changing the password of the charity\'s bank account. Four candidates on screen. Only one would hold against a cracking tool, which first tries words from the context, dates and well-known substitutions.',
+            titre: 'The admin account',
+            recit: 'ECLIPSE got in through the museum\'s admin account: its password was “Aube2025”. To take back control, you need a new one. Four candidates on screen. Only one would hold against a cracking tool, which first tries words from the context, dates and well-known substitutions.',
             question: 'Which one to keep?',
             options: [
-              { texte: 'Aube2026!', non: 'Charity name, year, exclamation mark: exactly what an attacker tries first.' },
+              { texte: 'Aube2026!', non: 'Museum name, year, exclamation mark: exactly what an attacker tries first. Especially after “Aube2025”.' },
               { texte: 'P@ssw0rd!', non: 'Swapping a for @ and o for 0 is known to every tool: this password sits in every leak list.' },
-              { texte: 'Calais62100', non: 'A town and its postcode: two public facts, easy to guess from the charity\'s website.' },
+              { texte: 'Calais62100', non: 'A town and its postcode: two public facts, easy to guess from the museum\'s website.' },
               { texte: 'galet-violon-brume-tramway', non: '' }
             ],
             indices: [
-              'A cracking tool starts with what it can guess: words from the context (charity, town, year) and passwords that have already leaked.',
+              'A cracking tool starts with what it can guess: words from the context (museum, town, year) and passwords that have already leaked.',
               'Length matters more than symbols: four random words beat eight “complicated” characters.'
             ],
             solution: 'galet-violon-brume-tramway',
-            explication: 'Four unrelated words: 26 characters that owe nothing to the context, so no targeted dictionary offers them. The other three fall in seconds. On a bank account, add two-factor authentication on top.'
+            explication: 'Four unrelated words: 26 characters that owe nothing to the context, so no targeted dictionary offers them. The other three fall in seconds. On an admin account, add two-factor authentication: even if guessed, the password alone is no longer enough.'
           },
           e2: {
             num: '02',
+            salle: 'Mailroom',
             cat: 'Phishing',
             titre: 'The treasury email',
-            recit: 'A message lands in the charity\'s inbox: a €500 donation is supposedly blocked, and the bank details must be confirmed before midnight. The button looks official. Hover it, or tap it: the status bar shows where it really leads.',
+            recit: 'How did ECLIPSE get that password? In the museum\'s inbox, yesterday\'s message: a €500 donation is supposedly blocked, and the details must be confirmed before midnight. The button looks official. Hover it, or tap it: the status bar shows where it really leads.',
             mail: {
               libelle: 'Message received',
               de: 'From',
@@ -1716,7 +1837,7 @@ export const CONFIG = {
               deValeur: 'AUBE Treasury <tresorerie@aube-asso.fr>',
               aValeur: 'contact@aube-asso.fr',
               objetValeur: 'URGENT: €500 donation blocked, action required before midnight',
-              corps: 'Hello, a donor tried to send you €500, but the transfer is on hold. Confirm your bank details before midnight, or the donation will be cancelled.',
+              corps: 'Hello, a donor tried to send you €500, but the transfer is on hold. Confirm your login and bank details before midnight, or the donation will be cancelled.',
               bouton: 'Confirm on aube-asso.fr',
               signature: 'The treasury team',
               barre: 'This link goes to',
@@ -1730,13 +1851,82 @@ export const CONFIG = {
               'Do not read the button text: read the address in the status bar, under the message.',
               'A domain name is read right to left from the first “/”: the last two parts name the owner.'
             ],
-            explication: 'In aube-asso.fr.confirmation-don.co, “aube-asso.fr” is only a prefix: the real owner is confirmation-don.co, which anyone can buy. And the urgency (“before midnight”) is there to stop you checking. Reflex: do not follow the link, type the address you know yourself.'
+            explication: 'In aube-asso.fr.confirmation-don.co, “aube-asso.fr” is only a prefix: the real owner is confirmation-don.co, which anyone can buy. And the urgency (“before midnight”) is there to stop you checking. Reflex: do not follow the link, type the address you know yourself, and report the message.'
           },
           e3: {
             num: '03',
+            salle: 'Entrance hall',
+            cat: 'Public Wi-Fi',
+            titre: 'The till\'s network',
+            recit: 'The till in the hall has lost its connection: it must go back online to block the stolen badges. The front desk phone sees four networks. The sign at the desk, though, is clear.',
+            affiche: { titre: 'Museum Wi-Fi', texte: 'Network AUBE-Accueil, protected. Password at the desk, on request.' },
+            liste: 'Nearby Wi-Fi networks',
+            ouvert: 'Open',
+            protege: 'Protected · WPA2',
+            signal: 'signal {n} of 4',
+            question: 'Which network do you reconnect the till to?',
+            options: [
+              { non: 'Same name as the real one, but open and with the strongest signal: an “evil twin”, a hotspot set up by the attacker a few metres away. Everything that goes through it, they read.' },
+              { non: '“Free”, open, not on the sign: anyone can create this name in ten seconds, on a plain phone.' },
+              { non: '' },
+              { non: 'An open setup network: a broken device or a trap, never the front desk network.' }
+            ],
+            indices: [
+              'Two networks have exactly the same name. Anyone can copy a network name.',
+              'The sign says “protected”: look for the padlock, not the best signal.'
+            ],
+            solution: 'AUBE-Accueil (protected, WPA2)',
+            explication: 'A network name (SSID) is copied in ten seconds. The attacker sets up an open twin, closer and therefore stronger, and devices latch on: they see the traffic, or show a fake login page. Reflex: the network whose password you know, never the open one “with the same name”; on public Wi-Fi, no login without HTTPS, or switch to mobile data.'
+          },
+          e4: {
+            num: '04',
+            salle: 'Staff entrance',
+            cat: 'Social engineering',
+            titre: 'The 10:52 pm technician',
+            recit: 'Someone rings at the staff entrance. A man in a polo shirt, badge round his neck, bag on his shoulder. He talks fast.',
+            dialogue: '“Evening! Julien, from NordTech, your IT provider. We saw the ransomware on our alerts: I have to plug my key into your server right now, before it hits the backups. No time to wait for a ticket. Here, my card.”',
+            carte: { libelle: 'Business card handed over by the visitor', poste: 'Field technician', mention: '24/7 call-out' },
+            registre: {
+              libelle: 'Security register, pinned to the wall',
+              titre: 'Museum security register',
+              prestataire: 'IT provider',
+              astreinte: 'On-call (contract number)',
+              regle: 'No call-out without a ticket opened by management.'
+            },
+            question: 'Before you open the door, which number do you call to check?',
+            placeholder: '00 00 00 00 00',
+            leurre: 'That is the number on HIS card: if he is an impostor, his accomplice will answer, and confirm everything.',
+            presque: 'The police, if it goes wrong. But first, check with the provider, using a number you did not get from him.',
+            indices: [
+              'Never check someone using the means they give you themselves.',
+              'The register on the wall gives the contract number. That is the one to call.'
+            ],
+            explication: 'Authority (a badge, a logo), urgency (“before it hits the backups”), a credible pretext (the ransomware is real): the classic social engineering recipe. A business card costs ten euros to print. Reflex: call back through a channel you already know, and never let anyone plug in an unknown USB key. That night, NordTech had sent no one.'
+          },
+          e5: {
+            num: '05',
+            salle: 'Archives · ticketing',
+            cat: 'Data leak',
+            titre: 'The ticketing API',
+            recit: 'ECLIPSE threatens to publish the visitors\' data. How did it get out? Here is what the ticketing app receives when a visitor views her own ticket, then the server log at 11:02 pm.',
+            requete: 'App request: the visitor\'s ticket, signed in',
+            journal: 'Server log, 11:02 pm',
+            suite: '… and 4,812 more requests, same address, milliseconds apart.',
+            question: 'In this response, which field should never have left the server?',
+            placeholder: 'field_name',
+            presque: 'Personal data, yes, and the attacker now has it for every visitor. But for the ticket holder, showing it makes sense. One field, though, is no use to anyone in a browser.',
+            indices: [
+              'Field by field, ask yourself: does the ticket screen need it?',
+              'A password never leaves the server, even hashed: the hash can be cracked offline, at leisure.'
+            ],
+            explication: 'Two flaws. First, the API does not check that ticket 1043 belongs to whoever asks for it: counting is enough (the number one flaw in the OWASP API ranking). Then, it returns the whole record, password hash included, which the attacker can crack offline. Reflex: check the owner on every request, only return the fields the screen needs, and after a leak, notify the data protection authority within 72 hours.'
+          },
+          e6: {
+            num: '06',
+            salle: 'Main entrance',
             cat: 'Alarm code',
             titre: 'The keypad by the door',
-            recit: 'Last to leave, you have to arm the office alarm. Nobody gave you the code. On the keypad, three keys are more worn than the others. On the fridge, a sticky note.',
+            recit: 'Last room. ECLIPSE disarmed the alarm and wiped the code; it must be re-armed before opening time. Nobody gave you the code. On the keypad, three keys are more worn than the others. On the front desk fridge, a sticky note.',
             postit: 'Alarm code: the year of our very first Nuit de l\'Info together!',
             clavier: 'Alarm keypad',
             usee: 'worn key',
@@ -1767,7 +1957,7 @@ export const CONFIG = {
             { titre: 'Keeping the service secure', texte: 'Two technical cookies, strictly necessary and therefore exempt from consent: "aube_jeu" (game in progress, clock kept by the server) and "aube_joueur" (Account sign-in), HttpOnly, limited to the api/ folder, 24 hours. Brute-force protection: a SHA-256 fingerprint of the IP address and nickname, kept for 60 seconds. Web server logs (IP address, page requested, date, browser): 14 days, for security only (legitimate interest, art. 6.1.f); they are NOT used for audience measurement.' },
             { titre: 'Audience measurement', texte: 'A home-made counter on our server, subject to YOUR choice: until you click "Accept" in the banner, no measurement request is sent. If you accept, each page view adds 1 to that page\'s total for the day. Nothing else is recorded: no IP, no cookie, no identifier, no browser, no referrer. So no visitor can be recognised. These totals are public (Statistics page) and kept for 13 months. Your choice is remembered for 6 months in your browser, then asked again; change it at any time with the "Audience measurement: your choice" link at the bottom of every page.', stats: 'See the statistics' },
             { titre: 'Share buttons', texte: 'The LinkedIn, Facebook and Bluesky buttons are plain links: no network script or widget is loaded on our pages, so no tracker. The chosen network is only contacted if you click; its own policy then applies, in a new tab.' },
-            { titre: 'In your browser', texte: 'The site keeps a few settings in YOUR browser\'s local storage, never sent to the server: language (aube.langue), audience choice (aube.audience), escape game progress (aube_jeu_v2), nickname shown in the bar (aube.joueur), crossing mode (aube.traversee), plain reading (aube.lecture-epuree), animation fallback (aube-fond-repli), and a copy of the site for offline use (service worker). Clearing the site\'s data in your browser erases everything.' },
+            { titre: 'In your browser', texte: 'The site keeps a few settings in YOUR browser\'s local storage, never sent to the server: language (aube.langue), audience choice (aube.audience), escape game progress (aube_jeu_v2), nickname shown in the bar (aube.joueur), crossing mode (aube.traversee), plain reading (aube.lecture-epuree), animation fallback (aube-fond-repli), Cyber Escape best score (aube.cyber.record), and a copy of the site for offline use (service worker). Clearing the site\'s data in your browser erases everything.' },
             { titre: 'Recipients', texte: 'None. Data is only read by the team. Sole provider: the host OVH (processor, France). No external analytics service, no transfer outside the European Union.' },
             { titre: 'Your rights', texte: 'Access, rectification, erasure, restriction, objection and portability (GDPR art. 15 to 21), and withdrawal of consent at any time. Your account can be deleted directly from the Account area; for anything else, write to the contact above: answer within one month. You can also complain to the CNIL (cnil.fr).' },
             { titre: 'Credits', texte: 'Product data: Decathlon Digital, "Chameleon product description" challenge. Event: La Nuit de l\'Info (nuitdelinfo.com). Typefaces: Fraunces and Space Grotesk (SIL Open Font License), served locally.' },

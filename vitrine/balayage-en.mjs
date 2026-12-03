@@ -1,4 +1,4 @@
-// Balayage EN : parcourt les 10 pages en anglais (choix visiteur, localStorage
+// Balayage EN : parcourt les 11 pages en anglais (choix visiteur, localStorage
 // aube.langue = 'en') et relève TOUT texte visible resté en français —
 // nœuds texte, title / aria-label / placeholder / alt / value de bouton,
 // titre d'onglet, meta description — y compris les contenus injectés
@@ -193,6 +193,22 @@ export async function balayer(browser, BASE, opts = {}) {
     if (await past.count() > 1) { await past.nth(1).click(); await relever(`fiche ${id} coloris`) }
   }
   if (await p.isVisible('#lecture-epuree')) { await p.click('#lecture-epuree'); await pause(300); await relever('lecture épurée'); await p.click('#lecture-epuree') }
+
+  // ---------- cyber escape : six salles (erreurs, indices, solutions, victoire) ----------
+  await aller('cyber')
+  await capture('cyber')
+  await relever('accueil cyber')
+  if (await p.isVisible('#cy-e1-options .cy-mdp-opt')) {
+    await p.click('#cy-e1-options .cy-mdp-opt >> nth=0'); await relever('salle 1 erreur')
+    await p.click('#cy-e1-options .cy-mdp-opt >> nth=3'); await relever('salle 1 reprise')
+    for (const [k, faux] of [['e2', 'aube-asso.fr'], ['e4', '0612487730'], ['e5', 'email'], ['e6', '1234']]) {
+      if (k === 'e4') { await p.click('#cy-e3-options .cy-reseau >> nth=0'); await relever('salle 3 erreur'); await p.click('#cy-e3-indice'); await p.click('#cy-e3-indice'); await p.click('#cy-e3-indice'); await relever('salle 3 solution') }
+      await p.fill(`#cy-${k}-champ`, faux); await p.click(`#cy-${k}-valider`); await relever(`${k} erreur`)
+      for (let n = 0; n < 3; n++) await p.click(`#cy-${k}-indice`)
+      await relever(`${k} solution`)
+    }
+    await pause(300); await relever('victoire cyber')
+  }
 
   // ---------- pages de contenu ----------
   for (const nom of ['a-propos', 'mentions-legales', 'jury', 'traversee']) {
