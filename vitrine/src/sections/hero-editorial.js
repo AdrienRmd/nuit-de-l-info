@@ -110,11 +110,18 @@ export function initEditorial(section, ctx) {
 
   // colonne gauche : formes + plaque translucide du chiffre
   const scene = el('div', 'ed-scene')
+  scene.dataset.formes = String(nbFormes) // la CSS agrandit la forme quand elle est seule
   const formes = []
   for (let i = 0; i < nbFormes; i++) {
     const porteur = el('div', `ed-porteur ed-porteur--${i + 1}`) // reçoit la parallaxe
     const forme = el('div', `ed-forme ed-forme--${i + 1}`)        // reçoit le clip-path
     forme.setAttribute('aria-hidden', 'true')
+    // Photo optionnelle (config.photo) dans la 1re forme : le masque organique
+    // découpe la photo. Passée par variable CSS, chemin encodé (pas d'injection).
+    if (i === 0 && cfg.photo) {
+      forme.classList.add('ed-forme--photo')
+      forme.style.setProperty('--ed-photo', `url("${encodeURI(cfg.photo)}")`)
+    }
     porteur.appendChild(forme)
     scene.appendChild(porteur)
     formes.push({ porteur, forme, recette: HARMONIQUES[i] })

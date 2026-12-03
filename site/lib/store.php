@@ -16,7 +16,8 @@ const STORE_MAX_BYTES = 524288; // 512 Kio par fichier JSON
  * scores.json n'y figure pas : il se modère dans l'onglet dédié. */
 const STORE_EDITABLE = [
     'quiz'     => 'Quiz',
-    'enigmes'  => 'Énigmes (escape game)',
+    'enigmes'  => 'Énigmes (escape game, public)',
+    'reponses' => 'Réponses, indices, explications (privé)',
     'cause'    => 'La cause',
     'equipe'   => 'Équipe et journal',
     'defis'    => 'Défis et checklists',
@@ -34,12 +35,19 @@ const STORE_TEMPLATES = [
     ],
 ];
 
+/* Fichiers dont le nom sur disque diffère de la clé. Le point initial les rend privés :
+ * refusés par le vhost (<FilesMatch "^\.">) et par site/.htaccess (segment caché + règle explicite). */
+const STORE_FILENAMES = [
+    'reponses'  => '.reponses.json',   // réponses / indices / explications des énigmes
+    'ratelimit' => '.ratelimit.json',  // compteur anti-force-brute de api/verrou.php
+];
+
 function store_path(string $name): string
 {
-    if ($name !== 'scores' && !array_key_exists($name, STORE_EDITABLE)) {
+    if (!in_array($name, ['scores', 'ratelimit'], true) && !array_key_exists($name, STORE_EDITABLE)) {
         throw new InvalidArgumentException('Fichier hors liste blanche');
     }
-    return STORE_DATA_DIR . '/' . $name . '.json';
+    return STORE_DATA_DIR . '/' . (STORE_FILENAMES[$name] ?? $name . '.json');
 }
 
 /* Lecture tolérante : renvoie [données, empreinte] ; données = null si absent/cassé. */
@@ -60,7 +68,10 @@ function store_read(string $name): array
 
 function store_encode($data): string
 {
-    return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    // Indentation d'1 espace, comme les fichiers d'origine (diffs git lisibles). Sans risque :
+    // une chaîne JSON ne contient jamais de saut de ligne brut, donc seuls les retraits sont touchés.
+    return preg_replace_callback('/^(?: {4})+/m', fn($m) => str_repeat(' ', intdiv(strlen($m[0]), 4)), $json) . "\n";
 }
 
 /* Exécute $fn sous le verrou global d'écriture. $fn reçoit rien, renvoie ce qu'elle veut. */
@@ -92,7 +103,12 @@ function store_backup(string $name): void
     if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
         throw new RuntimeException('Création du dossier de sauvegarde impossible');
     }
-    if (!copy($src, $dir . '/' . $name . '.json')) {
+    // Deux écritures dans la même seconde : ne pas écraser la première copie.
+    $dst = $dir . '/' . $name . '.json';
+    for ($n = 2; file_exists($dst); $n++) {
+        $dst = $dir . '/' . $name . '.' . $n . '.json';
+    }
+    if (!copy($src, $dst)) {
         throw new RuntimeException('Copie de sauvegarde impossible');
     }
 }
@@ -263,7 +279,7 @@ function store_validate($v, array $schema, string $path = '$', int $depth = 0): 
             return ["$path : tableau sans modèle (pas d'ajout possible)"];
         }
         foreach ($v as $i => $x) {
-            $err = array_merge($err, store_validate($x, $schema['item'], "$path[$i]", $depth + 1));
+            $err = array_merge($err, store_validate($x, $schema['item'], "{$path}[$i]", $depth + 1));
         }
     } elseif ($t === 'string' && mb_strlen($v) > 20000) {
         $err[] = "$path : texte trop long";
@@ -290,13 +306,29 @@ function store_validate_semantic(string $name, $d): array
             if (($e['id'] ?? '') === '' || ($e['titre'] ?? '') === '') {
                 $err[] = 'Énigme ' . ($i + 1) . ' : id et titre obligatoires';
             }
-            if (empty(array_filter($e['answer'] ?? [], fn($a) => trim((string)$a) !== ''))) {
-                $err[] = 'Énigme ' . ($i + 1) . ' : au moins une réponse acceptée';
+            foreach (['answer', 'hints', 'expl'] as $secret) {
+                if (array_key_exists($secret, $e)) {
+                    $err[] = 'Énigme ' . ($i + 1) . " : « $secret » est secret, il va dans « Réponses (privé) »";
+                }
             }
             if (isset($ids[$e['id'] ?? ''])) {
                 $err[] = 'Énigme ' . ($i + 1) . ' : id en double';
             }
             $ids[$e['id'] ?? ''] = true;
+        }
+    } elseif ($name === 'reponses') {
+        $ids = [];
+        foreach ($d as $i => $r) {
+            if (($r['id'] ?? '') === '') {
+                $err[] = 'Réponse ' . ($i + 1) . ' : id obligatoire (le même que dans enigmes.json)';
+            }
+            if (isset($ids[$r['id'] ?? ''])) {
+                $err[] = 'Réponse ' . ($i + 1) . ' : id en double';
+            }
+            $ids[$r['id'] ?? ''] = true;
+            if (empty(array_filter($r['answer'] ?? [], fn($a) => store_norm_answer((string)$a) !== ''))) {
+                $err[] = 'Réponse ' . ($i + 1) . ' : au moins une réponse acceptée';
+            }
         }
     } elseif ($name === 'produits') {
         $ids = array_column($d, 'id');
@@ -307,6 +339,62 @@ function store_validate_semantic(string $name, $d): array
         }
     }
     return $err;
+}
+
+/* Normalisation des réponses, identique à l'ancien norm() de game.js :
+ * sans accents, minuscules, espaces et ponctuation ' " # ; , _ - . ignorés. */
+function store_norm_answer(string $v): string
+{
+    if (class_exists('Normalizer')) {
+        $v = Normalizer::normalize($v, Normalizer::FORM_D) ?: $v;
+    }
+    $v = preg_replace('/\p{Mn}+/u', '', $v) ?? '';
+    $v = mb_strtolower($v, 'UTF-8');
+    return trim(preg_replace('/[\s\'"#;,_\-.]+/u', '', $v) ?? '');
+}
+
+/* Ids des énigmes publiques et des réponses privées : doivent être identiques. */
+function store_ids_coherence(): array
+{
+    [$e] = store_read('enigmes');
+    [$r] = store_read('reponses');
+    $ie = is_array($e) ? array_column($e, 'id') : [];
+    $ir = is_array($r) ? array_column($r, 'id') : [];
+    return ['sans_reponse' => array_values(array_diff($ie, $ir)), 'sans_enigme' => array_values(array_diff($ir, $ie))];
+}
+
+/* ---------- Scores (partagé par api/score.php et api/verrou.php) ---------- */
+
+const SCORE_MAX_ENTRIES = 200;
+
+/* Lignes valides seulement, triées par temps croissant. */
+function store_scores_clean($rows): array
+{
+    if (!is_array($rows)) {
+        return [];
+    }
+    $out = [];
+    foreach ($rows as $r) {
+        if (is_array($r) && is_string($r['pseudo'] ?? null) && is_int($r['time'] ?? null)) {
+            $out[] = ['pseudo' => $r['pseudo'], 'time' => $r['time'], 'date' => (int)($r['date'] ?? 0)];
+        }
+    }
+    usort($out, fn($a, $b) => $a['time'] <=> $b['time']);
+    return $out;
+}
+
+/* Pseudo normalisé, ou null si invalide : 1-20 caractères, lettres (accents compris),
+ * chiffres, espace . _ - ; commence par une lettre ou un chiffre. */
+function store_pseudo($p): ?string
+{
+    if (!is_string($p)) {
+        return null;
+    }
+    $p = trim(preg_replace('/\s+/u', ' ', $p) ?? '');
+    if (!preg_match('/^[\p{L}\p{N}][\p{L}\p{N} ._\-]{0,19}$/u', $p) || mb_strlen($p) > 20) {
+        return null;
+    }
+    return $p;
 }
 
 function store_h($s): string

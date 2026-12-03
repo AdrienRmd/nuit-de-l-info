@@ -406,3 +406,18 @@ html.js .reveal.in {
 }
 .journal-ligne:last-child { border-bottom: none; }
 .journal-heure { color: var(--warn); font-size: .9rem; flex: none; letter-spacing: .02em; }
+
+/* ---------- mobile (R2 V3) : nav défilable, topbar 1 ligne, countdown 4 col ---------- */
+@media (max-width: 640px) {
+  .nav-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 2px 0; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .topbar .wrap span:first-child { display: none; }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cd-cell { min-width: 0; padding: 10px 4px 8px; }
+  .cd-num { font-size: 1.5rem; }
+  .cd-label { font-size: .62rem; letter-spacing: .08em; }
+}
+
+/* ---------- verrous (R2 V11) : grille régulière, états textuels ---------- */
+@media (min-width: 641px) { .enigma-list { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+.verrou .v-state { text-transform: lowercase; }

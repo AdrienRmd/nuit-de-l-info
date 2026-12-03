@@ -7,8 +7,8 @@
 
 export const CONFIG = {
   meta: {
-    titre: 'AUBE — Nuit de l\'Info 2026',
-    description: 'AUBE — l\'équipe de l\'IUT du Littoral Côte d\'Opale à la Nuit de l\'Info 2026 (16h39 → 08h01).',
+    titre: 'AUBE · Nuit de l\'Info 2026',
+    description: 'AUBE : l\'équipe de l\'IUT du Littoral Côte d\'Opale à la Nuit de l\'Info 2026 (16h39 → 08h01).',
     policeDisplay: '"Fraunces", Georgia, serif',   // élégante (titres géants)
     policeSans: '"Space Grotesk", system-ui, sans-serif' // neutre (UI, labels)
   },
@@ -22,7 +22,7 @@ export const CONFIG = {
     // action = URL (relative à /ndi2026/v2/) ou ancre '#hero-n'
     boutons: [
       { libelle: 'Tester le quiz', action: '../quiz.html' },
-      { libelle: 'Jouer au Cyber Escape', action: '../jeu.html' }
+      { libelle: 'Jouer à l\'Escape game', action: '../jeu.html' }
     ],
     nbCartes: 14,        // cartes de la courbe
     vitesseBase: 0.12,   // degrés/frame à 60 fps (0,12 → 1 tour en 50 s)
@@ -36,7 +36,7 @@ export const CONFIG = {
     separateur: '✦',
     lignes: 1,                 // lignes de bandeau
     coins: {
-      hautGauche: '50.95° N · 1.86° E — Calais',
+      hautGauche: '50.95° N · 1.86° E · Calais',
       hautDroite: 'Coucher du soleil à Mulhouse : 16h39',
       basGauche: '2 / 5',
       basDroite: 'Lever : 08h01'
@@ -51,10 +51,11 @@ export const CONFIG = {
     surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · ÉQUIPE AUBE',
     titreLignes: ['UNE NUIT,', 'UNE ASSO,', 'UNE APPLI'],
     texte: 'À 16h39, une association nous confie un vrai problème. On a 15 h 22 pour lui rendre un outil qui marche.',
-    bouton: 'Voir le Caméléon',
-    lienBouton: '../boutique.html',   // URL ou ancre ; vide → <button> sans action
+    bouton: 'Faire le quiz',
+    lienBouton: '../quiz.html',         // URL ou ancre ; vide → <button> sans action
     chiffre: { valeur: 922, suffixe: ' min', libelle: 'entre le sujet (16h39) et le figeage (08h01)' },
-    nbFormes: 3
+    nbFormes: 1,         // 1 forme pleine (V6) ; 2-3 = compositions
+    photo: ''            // ex. 'content/equipe.jpg' → remplit la forme (masque organique conservé)
   },
 
   /* ---------- Section 4 : paysage 3D brumeux ----------
@@ -62,7 +63,7 @@ export const CONFIG = {
   paysage: {
     texte: 'En 2025, 6 177 étudiants ont fait pareil, dans 79 hubs.',
     etiquette: 'HUB · IUT DU LITTORAL',
-    repere: { coordonnees: '47.75° N · 7.34° E — Mulhouse', alt: 'COUCHER 16H39 · LEVER 08H01' },
+    repere: { coordonnees: '47.75° N · 7.34° E · Mulhouse', alt: 'COUCHER 16H39 · LEVER 08H01' },
     particulesDesktop: 9000,
     particulesMobile: 1800,
     brume: 0.028,  // densité exponentielle du FogExp2
@@ -78,11 +79,12 @@ export const CONFIG = {
     navLabel: 'Modules de l\'application AUBE',   // aria-label du <nav>
     // chaîne → ancre #hero-(i+1) ; objet { libelle, action } → lien direct
     navigation: [
-      { libelle: 'Accueil', action: '../index.html' },
+      // mêmes libellés et même ordre que la nav de la v1 (V8)
+      { libelle: 'L\'appli', action: '../index.html' },
       { libelle: 'Quiz', action: '../quiz.html' },
-      { libelle: 'Cyber Escape', action: '../jeu.html' },
       { libelle: 'Caméléon', action: '../boutique.html' },
-      { libelle: 'Équipe', action: '../a-propos.html' }
+      { libelle: 'Escape game', action: '../jeu.html' },
+      { libelle: 'L\'équipe', action: '../a-propos.html' }
     ]
   },
 

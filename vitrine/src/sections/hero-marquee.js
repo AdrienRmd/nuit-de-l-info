@@ -102,7 +102,10 @@ export function initMarquee(el, ctx) {
         etalement: devant ? 0.16 : 0.2
       })
       toile.className = `mq-couche mq-brume${devant ? ' mq-brume--devant' : ''}`
-      scene.appendChild(toile)
+      // cadre immobile porteur du masque (le canvas, lui, défile dedans)
+      const cadre = creer('div', 'mq-brume-cadre')
+      cadre.appendChild(toile)
+      scene.appendChild(cadre)
       couchesAnimees.push({ noeud: toile, phase: alea(), parallaxe: devant ? 1.25 : 0.42 })
     }
   })
@@ -531,8 +534,13 @@ function textureBrume({ periode, hauteur, octaves, alea, rgb, opaciteMax, centre
       let somme = 0, amp = 0.5, total = 0
       for (let o = 0; o < octaves; o++) {
         const f = 1 << o // 1, 2, 4, 8 : la fréquence double
-        const u = (x / periode) * nbNoeuds * f
-        somme += amp * bruit(u, y * ECHELLE * f, nbNoeuds * f)
+        // Décalage propre à chaque octave : sans lui, toutes les octaves
+        // ont leurs nœuds alignés sur les mêmes colonnes (u entier) et ces
+        // lignes de grille se renforcent → bandes verticales à bords droits.
+        // En x le décalage est un nombre ENTIER de nœuds (7·o) : le modulo
+        // de bruit() garde donc la texture tuilable. En y il est quelconque.
+        const u = (x / periode) * nbNoeuds * f + 7 * o
+        somme += amp * bruit(u, y * ECHELLE * f + 17.37 * o, nbNoeuds * f)
         total += amp
         amp *= 0.5
       }

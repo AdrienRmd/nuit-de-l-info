@@ -58,6 +58,17 @@
     return s;
   }
 
+
+  /* Nettoyage léger des libellés Decathlon bruts (casse, MAJUSCULES, virgules collées) */
+  function propre(s) {
+    if (typeof s !== "string") return s;
+    s = s.replace(/\s+,/g, ",").replace(/,\s*$/, "");
+    s = s.replace(/\bDEBUTANT\b/gi, "débutant").replace(/\bCONFIRME\b/gi, "confirmé");
+    s = s.replace(/\brs (\d+)\b/gi, function (m, d) { return "RS " + d; });
+    if (s === s.toUpperCase() && s.length > 3) s = s.toLowerCase();
+    return s.trim();
+  }
+
   /* ---------- helpers ---------- */
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -90,11 +101,11 @@
         '<div class="prod-media">' + img(p.images[0], p.label) +
           '<div class="c-chips">' + sports + "</div></div>" +
         '<div class="prod-info">' +
-          '<div class="c-brand">💛 ' + esc(p.marque) + " · " + esc(p.categorie || "") + "</div>" +
-          "<h1>" + esc(p.label) + "</h1>" +
+          '<div class="c-brand">' + esc(p.marque) + " · " + esc(p.categorie || "") + "</div>" +
+          "<h1>" + esc(propre(p.label)) + "</h1>" +
           '<div class="c-avis">' + etoiles(p.note) + ' — <b>' + p.avis.toLocaleString("fr-FR") + " avis</b> de sportifs contents</div>" +
           '<p class="c-catch">' + esc(p.catchline) + "</p>" +
-          '<div class="c-qui"><span class="c-benef-ic">👤</span><div><b>Pensées pour…</b><br><span class="muted">' + esc(p.designedFor) + "</span></div></div>" +
+          '<div class="c-qui"><span class="c-benef-ic"></span><div><b>Pensées pour…</b><br><span class="muted">' + esc(p.designedFor) + "</span></div></div>" +
           '<div class="c-couleurs"><b>Ta couleur :</b> ' + couleurs + "</div>" +
           '<div class="prod-cta"><a class="btn btn-primary" href="' + esc(p.url) + '" target="_blank" rel="noopener">Voir chez Decathlon →</a>' +
           '</div>' +
@@ -131,7 +142,7 @@
           (p.poids ? '<span class="t-badge">⚖ ' + esc(p.poids) + "</span>" : "") + "</div></div>" +
         '<div class="prod-info">' +
           '<div class="t-brand">' + esc(p.marque) + " — " + esc(p.categorie || "") + "</div>" +
-          "<h1>" + esc(p.label) + "</h1>" +
+          "<h1>" + esc(propre(p.label)) + "</h1>" +
           '<div class="t-avis">' + etoiles(p.note) + " · " + p.avis.toLocaleString("fr-FR") + " retours terrain</div>" +
           '<p class="t-catch">' + esc(p.catchline) + "</p>" +
           '<table class="t-specs"><caption>Fiche technique</caption>' + specRows + "</table>" +
@@ -179,7 +190,7 @@
     // boutons
     Object.keys(sw).forEach(function (k) {
       var actif = k === id;
-      sw[k].className = "btn " + (actif ? "btn-primary" : "btn-ghost");
+      sw[k].className = "btn sw-produit " + (actif ? "btn-primary" : "btn-ghost");
     });
     // panneau signaux
     var verdict = '<div class="card"><h3><span class="cat">Analyse automatique</span>Peau choisie : <b style="color:' +

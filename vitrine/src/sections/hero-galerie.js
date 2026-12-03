@@ -50,7 +50,8 @@ export function initGalerie(el, ctx) {
   kicker.textContent = cfg.kicker || ''
 
   const titre = document.createElement('h1')
-  titre.className = 'galerie-titre apparait'
+  // V4 : le H1 du haut de page n'est PAS animé — lisible dès la 1re frame
+  titre.className = 'galerie-titre'
   titre.textContent = cfg.titre || ''
 
   const accroche = document.createElement('p')

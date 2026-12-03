@@ -76,6 +76,8 @@
 .ed-porteur--1 { width: 72%; aspect-ratio: 1; left: 0;   top: 0; }
 .ed-porteur--2 { width: 52%; aspect-ratio: 1; right: 0;  top: 30%; }
 .ed-porteur--3 { width: 40%; aspect-ratio: 1; left: 14%; bottom: 2%; }
+/* forme unique : elle occupe la colonne (pas de vide au-dessus du texte) */
+.ed-scene[data-formes="1"] .ed-porteur--1 { width: 94%; left: 0; top: 4%; }
 
 .ed-forme {
   width: 100%;
@@ -83,16 +85,11 @@
   clip-path: ellipse(40% 40% at 50% 50%); /* repli avant le 1er calcul JS */
 }
 /* Visuels générés en CSS : dégradés issus de la palette */
-.ed-forme--1 {
-  background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--paper) 35%, transparent), transparent 55%),
-    linear-gradient(155deg, var(--accent2), var(--accent));
-}
-.ed-forme--2 {
-  background:
-    radial-gradient(circle at 65% 30%, color-mix(in srgb, var(--paper) 40%, transparent), transparent 50%),
-    linear-gradient(200deg, var(--warn), color-mix(in srgb, var(--warn) 45%, var(--ko)));
-}
+/* V6 : couleurs PLEINES (plus de dégradé « AI blob »), dérivées de la palette */
+.ed-forme--1 { background: color-mix(in srgb, var(--accent) 30%, var(--paper-2)); }
+.ed-forme--2 { background: color-mix(in srgb, var(--warn) 45%, var(--paper-2)); }
+/* photo d'équipe (config.photo) : remplit la forme, cadrée au centre */
+.ed-forme--photo { background: var(--paper-2) var(--ed-photo) center / cover no-repeat; }
 .ed-forme--3 {
   /* encre + hachures fines : contraste « gravure » de magazine */
   background:
@@ -143,7 +140,7 @@
 /* ---------- colonne droite : texte + bouton ---------- */
 .ed-corps {
   grid-area: corps;
-  align-self: end;
+  align-self: center;  /* V6 : plus de vide au-dessus du texte */
   min-width: 0;
   max-width: 34rem;
 }
@@ -218,6 +215,8 @@
   .ed-porteur--1 { width: 56%; }
   .ed-porteur--2 { width: 42%; top: 12%; }
   .ed-porteur--3 { width: 32%; left: 30%; bottom: 0; }
+  .ed-scene[data-formes="1"] { aspect-ratio: 1; max-width: 26rem; }
+  .ed-scene[data-formes="1"] .ed-porteur--1 { width: 92%; top: 0; }
   .ed-chiffre { border-radius: 18px; }
 }
 @media (max-width: 420px) {
