@@ -37,6 +37,70 @@ try {
     && await p.locator('#produit-root .prod-cta a[href^="http"]').count() === 1, 'boutique nominale : avis + image + CTA')
   await p.close()
 
+  // 2b. Caméléon N3 : lecture épurée — bascule (souris + clavier), persistance, rechargement,
+  //     3D retirée/rendue (WebGL swiftshader), typo/contraste, libellé EN, mobile 390 px
+  {
+    const b3 = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
+    const ctx = await b3.newContext({ viewport: { width: 1280, height: 900 } })
+    const q = await ctx.newPage(); const err = []; q.on('pageerror', (e) => err.push(e.message))
+    const CLE = 'aube.lecture-epuree'
+    const etat = () => q.evaluate((c) => ({
+      pressed: document.getElementById('lecture-epuree')?.getAttribute('aria-pressed'),
+      mode: document.documentElement.dataset.lecture || '',
+      cle: localStorage.getItem(c),
+      vue3d: document.querySelectorAll('#produit-root .vue3d, #produit-root canvas').length,
+      fond: [...document.querySelectorAll('.fond-anime')].every((f) => getComputedStyle(f).display === 'none'),
+      corps: parseFloat(getComputedStyle(document.querySelector('#produit-root .prod-ligne, #produit-root .prod-benefices p')).fontSize),
+      contraste: (() => { const a = document.querySelector('#produit-root .prod-etiquette'), b = document.querySelector('#produit-root .prod-titre'); return getComputedStyle(a).color === getComputedStyle(b).color })(),
+      transition: getComputedStyle(document.querySelector('#produit-root .prod')).transitionDuration
+    }), CLE)
+    const attendre3d = async () => { await q.locator('#produit-root .prod-media').scrollIntoViewIfNeeded(); return q.waitForSelector('#produit-root .vue3d-canvas', { timeout: 8000 }).then(() => true, () => false) }
+    await q.goto(BASE + 'boutique.html', { waitUntil: 'networkidle' })
+    const bt = q.locator('#lecture-epuree')
+    verif(await bt.isVisible() && /Lecture épurée/.test(await bt.innerText()), 'lecture épurée : bascule visible, libellé FR')
+    const e0 = await etat()
+    verif(e0.pressed === 'false' && !e0.mode && e0.cle === null, 'lecture épurée : désactivée par défaut')
+    const avec3d = await attendre3d()
+    console.log(`   (WebGL ${avec3d ? 'actif : 3D montée' : 'absent : photo seule'})`)
+    // clavier : Tab jusqu'à la bascule puis Espace
+    await q.evaluate(() => { window.scrollTo(0, 0); document.getElementById('sw-velo').focus() })
+    await q.keyboard.press('Tab')
+    verif(await q.evaluate(() => document.activeElement?.id === 'lecture-epuree' && document.activeElement.matches(':focus-visible')), 'lecture épurée : atteinte au clavier (Tab), focus visible')
+    await q.keyboard.press('Space'); await q.waitForTimeout(150)
+    const e1 = await etat()
+    verif(e1.pressed === 'true' && e1.mode === 'epuree' && e1.cle === '1', `lecture épurée : Espace → aria-pressed=true, :root marqué, localStorage ${CLE}=1`)
+    verif(await q.evaluate(() => document.activeElement?.id === 'lecture-epuree'), 'lecture épurée : focus conservé après bascule')
+    verif(e1.vue3d === 0 && await q.locator('#produit-root .prod-media img').isVisible(), `lecture épurée : 3D retirée, photo affichée (${e1.vue3d})`)
+    verif(e1.fond && e1.transition === '0s', `lecture épurée : fond animé masqué, transitions coupées (${e1.transition})`)
+    verif(e1.corps >= 18 && e1.corps > e0.corps, `lecture épurée : typo agrandie ${e0.corps}px → ${e1.corps}px`)
+    verif(e1.contraste && !e0.contraste, 'lecture épurée : tons secondaires ramenés à l’encre pleine')
+    await q.click('#sw-velo')
+    verif(await q.evaluate(() => document.getElementById('produit-root').dataset.peau) === 'tech' && !(await q.evaluate(() => document.getElementById('produit-root').classList.contains('mue'))), 'lecture épurée : bascule produit immédiate, sans mue')
+    await q.reload({ waitUntil: 'networkidle' }); await q.waitForTimeout(avec3d ? 1500 : 300)
+    await q.locator('#produit-root .prod-media').scrollIntoViewIfNeeded(); await q.waitForTimeout(avec3d ? 1500 : 200)
+    const e2 = await etat()
+    verif(e2.pressed === 'true' && e2.mode === 'epuree' && e2.vue3d === 0 && e2.corps >= 18, 'lecture épurée : persistée au rechargement (toujours sans 3D)')
+    await q.evaluate(() => document.querySelector('[data-langue-choix="en"]')?.click()); await q.waitForTimeout(150)
+    verif(/Focused reading/.test(await bt.innerText()), `lecture épurée : libellé EN (${(await bt.innerText()).trim()})`)
+    await q.evaluate(() => document.querySelector('[data-langue-choix="fr"]')?.click()); await q.waitForTimeout(150)
+    await bt.click(); await q.waitForTimeout(150)
+    const e3 = await etat()
+    verif(e3.pressed === 'false' && !e3.mode && e3.cle === null && !e3.contraste, 'lecture épurée : désactivation → clé retirée, styles d’origine')
+    if (avec3d) verif(await attendre3d(), 'lecture épurée : 3D remontée à la désactivation')
+    await q.reload({ waitUntil: 'networkidle' })
+    verif((await etat()).pressed === 'false', 'lecture épurée : désactivée au rechargement')
+    verif(err.length === 0, `lecture épurée : 0 erreur JS (${err.join(' | ')})`)
+    await ctx.close()
+    // mobile 390 px + reduced-motion : bascule ≥ 44 px, pas de débordement
+    const m = await b3.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+    await m.addInitScript(() => localStorage.setItem('aube.lecture-epuree', '1'))
+    await m.goto(BASE + 'boutique.html', { waitUntil: 'networkidle' })
+    const h = await m.locator('#lecture-epuree').evaluate((e) => e.getBoundingClientRect().height)
+    verif(h >= 44 && await m.locator('#lecture-epuree').getAttribute('aria-pressed') === 'true'
+      && !(await m.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `lecture épurée mobile : cible ${h}px, active, pas de débordement`)
+    await m.close(); await b3.close()
+  }
+
   // 3. quiz : questions serveur tardives, partie entamée → pas de remplacement ; appliquées au restart
   p = await neuve()
   let libere; const attente = new Promise((r) => (libere = r))

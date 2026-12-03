@@ -43,3 +43,5 @@
 - Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)
 - Nom d'équipe + e-mail de contact + membres → `data/equipe.json` via admin (page L'équipe vide aujourd'hui)
 - Pitch : qui filme, créneau 04h-05h
+- [x] **Caméléon N2 : guide des tailles + Seconde Vie/réparabilité** (fait 03/12 17h20, commit e6eaa90, `npm run test:cameleon`) — attendus révélés Decathlon (niveau 2 « créativité UX ») : guide des tailles intelligent sur la fiche chaussette (et vélo si pertinent : cadre/.tailles), bloc Seconde Vie/réparabilité (réparation atelier, état/products reconditionnés) — texte + composant sobre, palette registre, contrats JS intacts.
+- [x] **Caméléon N3 : mode lecture épurée (anti-surcharge cognitive)** (fait 03/12 17h30, déployé, `npm run test:robustesse` §2b : 17 vérifs) — attendus révélés Decathlon (niveau 3 bonus) : bascule « lecture épurée » sur les fiches produit (masque 3D/animations, typo agrandie aérée, contrastes renforcés), persistée localStorage (L13), reduced-motion respecté ; focus clavier conservé.

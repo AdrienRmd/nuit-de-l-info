@@ -271,6 +271,8 @@ export const CONFIG = {
       tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur' },
       signaux: { peau: 'Peau choisie', score: 'Score de complexité', seuil: 'seuil', benefices: 'Bénéfices structurés', fonctionnalites: 'Sections fonctionnalités', niveau: 'Niveau de pratique', poids: 'Poids', variantes: 'Variantes', sports: 'Sports listés' },
       vue3d: { label: 'Modèle 3D interactif', aide: 'Glisser pour faire tourner', photo: 'Photo', modele: '3D' },
+      /* Caméléon N3 : lecture épurée (anti-surcharge cognitive), choix gardé localement */
+      lecture: { libelle: 'Lecture épurée', aide: 'Sans 3D ni animation, texte plus grand et plus contrasté.' },
       /* Caméléon N2 : guide des tailles (repères indicatifs, grilles éditables ici) */
       tailles: {
         etiquette: 'Ta taille',
@@ -637,6 +639,7 @@ export const CONFIG = {
           signauxTexte: 'The engine reads the product\'s Decathlon data (benefits, features, skill level, weight, text length) and derives a complexity score. Above 12 out of 20, the page turns into a spec sheet.',
           kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.',
           vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' },
+          lecture: { libelle: 'Focused reading', aide: 'No 3D, no animation, larger text with more contrast.' },
           tailles: {
             etiquette: 'Your size',
             indicatif: 'Indicative guide, check it on the Decathlon page.',

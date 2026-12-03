@@ -18,6 +18,17 @@ const webgl = (() => { try { const c = document.createElement('canvas'); return 
 let module3d = null
 const charger3d = () => (module3d ||= import('../lib/produit-3d.js').catch((e) => { module3d = null; throw e }))
 
+/* ---------- Caméléon N3 : lecture épurée (anti-surcharge cognitive) ----------
+   Bascule #lecture-epuree (aria-pressed) : pas de 3D ni d'animation, typo
+   agrandie et aérée, contrastes renforcés (CSS : :root[data-lecture="epuree"]).
+   Choix gardé dans CE navigateur (localStorage, clé dédiée), suivi entre
+   onglets. Posé dès l'évaluation du module : pas de flash animé au rechargement. */
+const CLE_LECTURE = 'aube.lecture-epuree'
+const lireLecture = () => { try { return localStorage.getItem(CLE_LECTURE) === '1' } catch { return false } }
+let epuree = lireLecture()
+const marquerLecture = () => { if (epuree) document.documentElement.dataset.lecture = 'epuree'; else delete document.documentElement.dataset.lecture }
+marquerLecture()
+
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
 function charger() {
@@ -315,11 +326,18 @@ demarrerPage((CONFIG) => {
   /* entoure la photo d'un cadre ; au 1er passage dans le viewport, monte le
      modèle par-dessus (fondu croisé). Bouton Photo ⇄ 3D. Sans WebGL / module
      introuvable : rien ne change, la photo reste. */
-  function brancher3d(id) {
+  function retirer3d() {
     if (vue3d) { vue3d.detruire(); vue3d = null }
     if (guet3d) { guet3d.disconnect(); guet3d = null }
+    root.querySelector('.vue3d-bascule')?.remove()
+    const cadre = root.querySelector('.vue3d')
+    const img = cadre?.querySelector('img')
+    if (img) { cadre.replaceWith(img); img.style.opacity = '' } else cadre?.remove()
+  }
+  function brancher3d(id) {
+    retirer3d()
     const img = root.querySelector('.prod-media img')
-    if (!webgl || !img || !('IntersectionObserver' in window)) return
+    if (!webgl || epuree || !img || !('IntersectionObserver' in window)) return
     const cadre = document.createElement('div')
     cadre.className = 'vue3d'
     cadre.tabIndex = 0
@@ -386,7 +404,7 @@ demarrerPage((CONFIG) => {
       rafraichirTon()
     }
     if (minuteur) { clearTimeout(minuteur); minuteur = null }   // le dernier clic gagne
-    if (!root.dataset.peau || reduit) pose()                     // 1er rendu : synchrone, sans CLS
+    if (!root.dataset.peau || reduit || epuree) pose()                     // 1er rendu : synchrone, sans CLS
     else { root.classList.add('mue'); minuteur = setTimeout(() => { minuteur = null; pose() }, 240) }
     Object.keys(sw).forEach((k) => sw[k].setAttribute('aria-pressed', String(k === id)))
     placerPouce()
@@ -409,6 +427,19 @@ demarrerPage((CONFIG) => {
   root.addEventListener('input', surSaisie)
   root.addEventListener('change', surSaisie)
   document.addEventListener('aube:langue', () => root.querySelectorAll('.guide').forEach((g) => { delete g.querySelector('.guide-reponse').dataset.cle; majGuide(g) }))
+  /* lecture épurée : la bascule garde le focus (rien n'est re-rendu autour) */
+  const lecture = document.getElementById('lecture-epuree')
+  function appliquerLecture(on, garder) {
+    epuree = on
+    marquerLecture()
+    lecture?.setAttribute('aria-pressed', String(on))
+    if (garder) { try { on ? localStorage.setItem(CLE_LECTURE, '1') : localStorage.removeItem(CLE_LECTURE) } catch { /* stockage indisponible : effet limité à la page */ } }
+    if (on) retirer3d()
+    else if (courant && !root.querySelector('.vue3d')) brancher3d(courant)
+  }
+  lecture?.addEventListener('click', () => appliquerLecture(!epuree, true))
+  addEventListener('storage', (e) => { if (e.key === CLE_LECTURE || e.key === null) { const v = lireLecture(); if (v !== epuree) appliquerLecture(v, false) } })
+  lecture?.setAttribute('aria-pressed', String(epuree))
   sw.chaussettes.addEventListener('click', () => affiche('chaussettes'))
   sw.velo.addEventListener('click', () => affiche('velo'))
   PRODUITS.forEach((prod) => {

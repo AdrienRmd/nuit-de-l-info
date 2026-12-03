@@ -404,3 +404,89 @@
   .guide-libelle, .guide-reponse, .sv-liste p { color: inherit; }
   .guide, .prod--tech .guide { box-shadow: inset 0 0 0 1px currentColor; }
 }
+
+/* ---------- Caméléon N3 : lecture épurée (anti-surcharge cognitive) ----------
+   Bascule façon interrupteur (piste + pouce, ressort critique) ; l'état est
+   porté par aria-pressed, le mode par :root[data-lecture="epuree"].
+   En mode épuré : ni 3D, ni fond animé, ni transition ; typo agrandie,
+   interlignage et marges aérés ; tons secondaires ramenés à l'encre pleine.
+   Aucune teinte nouvelle : on ré-aiguille les variables existantes. */
+.lecture-bascule {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  min-height: 48px; padding: 0 1.1rem 0 0.6rem;
+  border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+  font: 500 0.9375rem/1.2 var(--font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+}
+.lecture-bascule:hover { background: var(--paper-2); }
+.lecture-bascule:active { transform: scale(0.97); transition: transform 100ms ease-out; }
+.lecture-bascule:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
+.lecture-piste {
+  position: relative; flex: 0 0 auto;
+  width: 2.75rem; height: 1.625rem; border-radius: 999px;
+  background: var(--paper-line);
+  transition: background-color var(--t-ui) var(--ease-out);
+}
+.lecture-pouce {
+  position: absolute; top: 3px; left: 3px;
+  width: calc(1.625rem - 6px); height: calc(1.625rem - 6px); border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 30%, transparent);
+  transition: transform var(--t-ui) var(--ease-spring);
+}
+.lecture-bascule[aria-pressed="true"] .lecture-piste { background: var(--ink); }
+.lecture-bascule[aria-pressed="true"] .lecture-pouce { transform: translateX(1.125rem); }
+.lecture-libelle { min-width: 0; overflow-wrap: break-word; }
+.lecture-aide { flex: 1 1 14rem; min-width: 0; max-width: 24rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-soft); overflow-wrap: break-word; }
+@media (prefers-reduced-motion: reduce) {
+  .lecture-bascule, .lecture-bascule:active { transform: none; transition: background-color 120ms linear; }
+  .lecture-pouce { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .lecture-bascule { box-shadow: inset 0 0 0 1px currentColor; }
+  .lecture-aide { color: inherit; }
+}
+
+/* contrastes : les tons « doux » prennent la valeur pleine (portée : fiche + signaux) */
+:root[data-lecture="epuree"] :is(#produit-root, .signaux-bloc, .tete) {
+  --ink-soft: var(--ink);
+  --muted: var(--text);
+  --paper-line: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  --border: color-mix(in srgb, var(--text) 38%, var(--bg));
+}
+:root[data-lecture="epuree"] .produit:not(.sombre) { background: var(--paper); }
+:root[data-lecture="epuree"] .lecture-aide { color: var(--ink); }
+
+/* immobilité : pas de 3D, pas de brume, pas de transition ni d'animation */
+:root[data-lecture="epuree"] .fond-anime,
+:root[data-lecture="epuree"] :is(.vue3d-canvas, .vue3d-aide, .vue3d-bascule, .terminal .t-dot) { display: none; }
+:root[data-lecture="epuree"] .vue3d img { opacity: 1; }
+:root[data-lecture="epuree"] :is(#produit-root, #signals) :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+:root[data-lecture="epuree"] .produit { transition: none; }
+:root[data-lecture="epuree"] .produit.mue .prod { opacity: 1; transform: none; filter: none; }
+
+/* typo : corps 18 px mini, interlignage 1.7, mesure ≈ 65 signes, chasse neutre */
+:root[data-lecture="epuree"] #produit-root :is(p, li, td, th, h4, .guide-libelle, .guide-reponse, .prod-teinte) {
+  font-size: max(1.125rem, 1em); line-height: 1.7; letter-spacing: 0.003em;
+}
+:root[data-lecture="epuree"] #produit-root :is(p, li, .prod-ligne) { max-width: 40rem; }
+:root[data-lecture="epuree"] #produit-root h4 { font-size: 1.1875rem; line-height: 1.45; font-weight: 600; }
+:root[data-lecture="epuree"] #produit-root .prod-accroche { font-size: clamp(1.25rem, 1.8vw, 1.5rem); line-height: 1.6; }
+:root[data-lecture="epuree"] #produit-root :is(.prod-etiquette, .specs caption, .prod-sports, .prod-badges span) {
+  font-size: 0.875rem; letter-spacing: 0.06em;
+}
+:root[data-lecture="epuree"] #produit-root :is(.specs td, .prod-compo, .terminal pre) { font-family: var(--font-sans); }
+:root[data-lecture="epuree"] #produit-root .terminal pre { font-size: 1.0625rem; line-height: 1.7; max-height: none; }
+
+/* aération : plus d'air entre les blocs, cibles inchangées */
+:root[data-lecture="epuree"] #produit-root .prod-une { row-gap: 3rem; padding-block: clamp(3.5rem, 10vh, 6.5rem) clamp(3rem, 8vh, 5rem); }
+:root[data-lecture="epuree"] #produit-root .prod-ligne { margin-top: 1.6rem; }
+:root[data-lecture="epuree"] #produit-root .prod-h3 { margin-top: clamp(2.5rem, 7vh, 4rem); margin-bottom: 1.75rem; }
+:root[data-lecture="epuree"] #produit-root :is(.prod-benefices, .sv-liste) { row-gap: 2.25rem; }
+:root[data-lecture="epuree"] #produit-root .prod-fonction { padding-block: 1.5rem; }
+:root[data-lecture="epuree"] #produit-root :is(.specs th, .specs td) { padding-block: 1rem; }
+:root[data-lecture="epuree"] #produit-root .guide { padding: 1.5rem; }
