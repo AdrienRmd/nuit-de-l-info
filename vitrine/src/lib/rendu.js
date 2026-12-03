@@ -21,13 +21,15 @@ export function entete(cfg, cle) {
   return `<header class="barre" id="barre">
   <div class="barre-in">
     <a class="barre-marque" href="${esc(s.accueil)}"${cle === 'accueil' ? ' aria-current="page"' : ''}>${t(s.marque)}</a>
-    <nav class="barre-nav" aria-label="${esc(s.navLabel)}" data-ta-aria-label="site.navLabel"><ul>${liens}</ul></nav>
+    <nav class="barre-nav" id="barre-nav" aria-label="${esc(s.navLabel)}" data-ta-aria-label="site.navLabel"><span class="menu-poignee" aria-hidden="true"></span><ul>${liens}</ul></nav>
     <p class="barre-temps">
       <span class="cd" id="countdown"><span class="cd-jours" hidden><span id="cd-j">0</span>${INSEC}j </span><span id="cd-h">--</span>:<span id="cd-m">--</span>:<span id="cd-s">--</span></span>
       <span class="cd-statut" id="topbar-status">${t(s.statut.avant)}</span>
     </p>
     ${bascule(s.langue)}
+    ${boutonMenu(s.menu)}
   </div>
+  <div class="menu-voile" aria-hidden="true"></div>
 </header>`
 }
 const INSEC = '\u00A0'
@@ -47,6 +49,14 @@ const ICONES = {
 function icone(cle) {
   const d = ICONES[cle]
   return d ? `<svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` : ''
+}
+
+/* Bouton menu MOBILE (≤ 760 px, lib/menu.js ; masqué sur desktop) : deux
+   traits qui se croisent à l'ouverture. Libellé FR/EN via data-t-aria
+   (la clé bascule ouvrir ↔ fermer avec aria-expanded). */
+function boutonMenu(m) {
+  if (!m) return ''
+  return `<button type="button" class="barre-menu" aria-controls="barre-nav" aria-expanded="false" data-t-aria="site.menu.ouvrir" aria-label="${esc(m.ouvrir)}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="menu-trait menu-trait--1" d="M5 9h14"/><path class="menu-trait menu-trait--2" d="M5 15h14"/></svg></button>`
 }
 
 /* Bascule FR | EN (lib/langue.js) : deux boutons aria-pressed dans un

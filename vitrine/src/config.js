@@ -199,7 +199,9 @@ export const CONFIG = {
       libelle: 'Langue du site',
       codes: { fr: 'FR', en: 'EN' },
       noms: { fr: 'FR, français', en: 'EN, English' }
-    }
+    },
+    // bouton menu mobile (≤ 760 px, lib/menu.js) : aria-label selon l'état
+    menu: { ouvrir: 'Ouvrir le menu', fermer: 'Fermer le menu' }
   },
 
   /* ============================================================
@@ -1561,6 +1563,7 @@ export const CONFIG = {
           audience: { libelle: 'Audience measurement: your choice' }
         },
         langue: { libelle: 'Site language' },
+        menu: { ouvrir: 'Open menu', fermer: 'Close menu' },
         navLabel: 'Site pages',
         compteDe: '{pseudo}\'s account',
         audience: {
