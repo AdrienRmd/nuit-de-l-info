@@ -12,7 +12,7 @@
 - [x] **Smoke test og dans deploy-pivot.sh** — après rsync : `og-image.png` en 200 `image/png` et `og:image` présent dans les 6 pages (`?html=1`), sinon rollback.
 - [x] **Régénérer l'og-image après 16h39** — mettre à jour `meta.og.visuel` (nom d'équipe / mot du sujet) dans `config.js` puis `cd vitrine && npm run og && npm run build`.
 - [x] **Brume : couture bas de hero + grain** — corriger la couture visible en bas du hero (masque dégradé) et affiner le grain (moins de taches floues, « écran sale ») ; GARDER l'animation (directive utilisateur : fond animé) mais intensité réduite sur les pages modules.
-- [ ] **Mobile : nav points masquée + topbar « L'équipe » coupé** — masquer la navigation par points sous 640px ; éviter la coupure du dernier item de la barre (masque de défilement propre).
+- [x] **Mobile : nav points masquée + topbar « L'équipe » coupé** — masquer la navigation par points sous 640px ; éviter la coupure du dernier item de la barre (masque de défilement propre).
 - [ ] **FPS adaptatif du fond animé** — mesurer le framerate ; si < 40 fps soutenu → basculer automatiquement sur le repli prêt (20 Hz ou 2 nappes) ; reduced-motion déjà OK.
 - [ ] **Page jury (squelette)** — `jury.html` dans le projet Vite : un bloc par défi « comment tester en 30 s » (escape : réponses jamais côté client/temps serveur ; curl : commande à copier ; Caméléon : lien ; Getlink : bouton traversée), style v2 sobre, lien discret dans le pied de page.
 - [ ] **Getlink v1** — service worker : cache pages+polices, network-first sur `data/*.json`, JAMAIS `api/` ni `admin/`, version de cache incrémentée par le build ; bouton « Mode traversée » (simulation coupure réseau, 5 événements, tremblement off en reduced-motion) sur une page ou section dédiée.
