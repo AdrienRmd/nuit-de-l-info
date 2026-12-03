@@ -5,6 +5,27 @@
 (function () {
   "use strict";
 
+  /* Données : data/produits.json (fetch) ; REPLI = tableau PRODUITS embarqué
+     par js/produits-data.js (file://, réseau coupé…). */
+  var EMBARQUE = typeof window.PRODUITS !== "undefined" ? window.PRODUITS : [];
+  var PRODUITS = EMBARQUE;
+
+  function charger() {
+    if (!window.fetch) return Promise.resolve(EMBARQUE);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+    return fetch("data/produits.json", ctrl ? { signal: ctrl.signal, cache: "no-cache" } : { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var ok = Array.isArray(d) && ["chaussettes", "velo"].every(function (id) {
+          return d.some(function (x) { return x && x.id === id; });
+        });
+        return ok ? d : EMBARQUE;
+      })
+      .catch(function () { return EMBARQUE; })
+      .then(function (d) { if (t) clearTimeout(t); return d; });
+  }
+
   var root = document.getElementById("produit-root");
   var signalsBox = document.getElementById("signals");
   var sw = { chaussettes: document.getElementById("sw-chaussettes"), velo: document.getElementById("sw-velo") };
@@ -76,7 +97,7 @@
           '<div class="c-qui"><span class="c-benef-ic">👤</span><div><b>Pensées pour…</b><br><span class="muted">' + esc(p.designedFor) + "</span></div></div>" +
           '<div class="c-couleurs"><b>Ta couleur :</b> ' + couleurs + "</div>" +
           '<div class="prod-cta"><a class="btn btn-primary" href="' + esc(p.url) + '" target="_blank" rel="noopener">Voir chez Decathlon →</a>' +
-          '<span class="muted" style="font-size:.85rem">en toute simplicité, comme ce produit</span></div>' +
+          '</div>' +
         "</div>" +
       "</div>" +
       '<section class="prod-suite">' +
@@ -172,8 +193,7 @@
       "<tr><th>Sports listés</th><td>" + s.sports + "</td></tr>" +
       "<tr><th>Score complexité</th><td>" + s.score + " / 20</td></tr></table>" +
       '<p class="muted">Le même moteur, deux templates opposés : discours, structure et fonctions suivent le produit — jamais l\'inverse.</p></div>' +
-      '<div class="card"><h3><span class="cat">Philosophie</span>Le moule n\'existe plus</h3>' +
-      '<p class="muted">Des chaussettes au gravel : la donnée pilote l\'expérience. Un produit simple mérite une page simple et chaleureuse ; un produit expert exige des specs, des sections et le ton juste. Demain, cette page s\'intégrera « de la manière la plus naturelle possible » au sujet national 2026.</p>' +
+      '' +
       '<p class="muted">Données enrichissables librement (fichiers JSON du défi) — le moteur absorbe tout produit intermédiaire.</p></div>';
     signalsBox.innerHTML = verdict;
   }
@@ -181,5 +201,17 @@
   /* ---------- init ---------- */
   sw.chaussettes.addEventListener("click", function () { affiche("chaussettes"); });
   sw.velo.addEventListener("click", function () { affiche("velo"); });
+  // vignettes produits dans les boutons de bascule (données Decathlon)
+  PRODUITS.forEach(function (prod) {
+    var vignette = document.getElementById("img-" + prod.id);
+    if (vignette && prod.images && prod.images[0]) { vignette.src = prod.images[0]; vignette.alt = prod.label; }
+  });
+  // premier rendu synchrone avec les données embarquées (pas de CLS, comme avant) ;
+  // on ne re-rend que si data/produits.json diffère réellement.
   affiche("chaussettes");
+  charger().then(function (d) {
+    if (d === PRODUITS || JSON.stringify(d) === JSON.stringify(PRODUITS)) return;
+    PRODUITS = d;
+    affiche(courant || "chaussettes");
+  });
 })();

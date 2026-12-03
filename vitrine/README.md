@@ -13,13 +13,31 @@ npm run build      # build statique → dist/ (base './' : déployable partout)
 Déploiement : `sudo cp -r dist/* /var/www/html/ndi2026/v2/ && sudo chown -R www-data:www-data /var/www/html/ndi2026/v2`
 
 ## Architecture — la souplesse AVANT TOUT
-**Tout le contenu (textes, chiffres, couleurs de peau, densités) vit dans `src/config.js`.**
+**Tout le contenu (textes, chiffres, liens, libellés accessibles, densités) vit dans `src/config.js`.**
 Adapter le site au sujet national (révélation jeudi 03/12 16h39) = éditer ce fichier UNIQUEMENT.
 
+### Éditer le contenu SANS rebuild : `content/vitrine.json`
+Au démarrage, `src/main.js` charge `content/vitrine.json` (à côté de `index.html`) et le **fusionne en profondeur** dans `CONFIG` :
+- un objet ne remplace que les clés qu'il donne (ex. `{"editorial":{"bouton":"…"}}` suffit) ;
+- un tableau ou une valeur simple remplace entièrement l'ancien ;
+- fichier absent, JSON invalide ou réponse > 1,5 s → repli silencieux sur la `CONFIG` embarquée.
+
+Source : `public/content/vitrine.json` (Vite le copie tel quel dans `dist/content/`).
+En prod, éditer directement `/var/www/html/ndi2026/v2/content/vitrine.json` (`sudo`, puis `chown www-data`). C'est pris en compte au rechargement, sans build (`cache: no-cache`).
+⚠ Le JSON **prime** sur `config.js` : si vous modifiez `config.js` puis faites un build, régénérez le JSON (sinon l'ancien JSON écrase vos changements) :
+```bash
+node -e "import('./src/config.js').then(m=>require('fs').writeFileSync('public/content/vitrine.json',JSON.stringify(m.CONFIG,null,2)+'\n'))"
 ```
-index.html              shells de sections (vides) + curseur + points + voile glitch
+
+### Liens vers l'appli v1
+v2 est servi sous `/ndi2026/v2/` : les modules v1 sont en `../quiz.html`, `../jeu.html`, `../boutique.html`, `../a-propos.html`.
+`galerie.boutons[].action`, `editorial.lienBouton` et `nuit.navigation[]` (`{ libelle, action }`) acceptent une URL ou une ancre `#hero-n`.
+
+```
+index.html              shells de sections (vides) + curseur + points + voile glitch (curseur et glitch désactivés : `global.curseurPersonnalise` / `global.glitch`)
 src/main.js             Lenis + GSAP + ScrollTrigger — UNE boucle rAF (gsap.ticker)
-src/config.js           ⬅ TOUT LE CONTENU
+src/config.js           ⬅ TOUT LE CONTENU (repli embarqué)
+public/content/vitrine.json ⬅ surcharge lue au runtime (édition sans rebuild)
 src/cursor.js           curseur custom (pointer fine + motion OK)
 src/transitions.js      glitch RVB entre sections
 src/styles/variables.css palette (registre ~/CHARTES-COULEURS.md §12 + extension vitrine)
@@ -45,8 +63,8 @@ RAPPORT-*.md            1 rapport par section : choix techniques et maths expliq
 ## Adapter au sujet (checklist 16h39)
 1. Lire le sujet → `docs/08-sujet-2026.md` (capture par `bin/rescrape-defis.sh`)
 2. `src/config.js` : titre/accroche (S1), marque+coins (S2), surtitre/titre/textes/chiffre (S3), textes+étiquettes (S4), mot/texte/nav (S5)
-3. Brancher les modules AUBE v1 (quiz, escape, caméléon) comme destination des boutons
-4. `npm run build` + déployer (commande ci-dessus)
+3. Liens vers les modules v1 : déjà branchés (voir « Liens vers l'appli v1 »)
+4. Petit changement de texte → `content/vitrine.json` en prod, sans build. Sinon `npm run build` (après régénération du JSON) + déploiement
 
 ## Notes
 - Bundle 725 ko (202 ko gzip — three+gsap) : acceptable pour une vitrine ; code-split possible plus tard

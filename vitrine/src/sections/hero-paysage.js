@@ -519,13 +519,46 @@ export function initPaysage(el, ctx) {
     nettoyages.push(() => window.removeEventListener('pointermove', surMouvement))
   }
 
+  /* ---------- 4.12 bis Bouton pause (WCAG 2.2.2) ----------
+     Les particules ondulent en continu : tout mouvement automatique
+     de plus de 5 s doit pouvoir être arrêté. La pause fige le temps
+     de l'ondulation ; la caméra reste pilotée par le scroll (c'est
+     l'utilisateur qui la bouge, ce n'est pas une animation imposée). */
+  const libelles = { pause: '', lecture: '', ...(cfg.libelles || {}) }
+  let enPause = false
+  if (libelles.pause) {
+    const bouton = document.createElement('button')
+    bouton.type = 'button'
+    bouton.className = 'paysage-pause'
+    bouton.setAttribute('aria-pressed', 'false')
+    bouton.setAttribute('aria-label', libelles.pause)
+    const icone = document.createElement('span')
+    icone.className = 'paysage-pause-icone'
+    icone.setAttribute('aria-hidden', 'true')
+    bouton.appendChild(icone)
+    el.appendChild(bouton)
+    // état pressé au pointer-down (retour immédiat, principe Apple)
+    const presse = () => bouton.classList.add('presse')
+    const relache = () => bouton.classList.remove('presse')
+    const basculer = () => {
+      enPause = !enPause
+      bouton.setAttribute('aria-pressed', String(enPause))
+      bouton.setAttribute('aria-label', enPause ? (libelles.lecture || libelles.pause) : libelles.pause)
+      bouton.classList.toggle('en-pause', enPause)
+    }
+    bouton.addEventListener('pointerdown', presse)
+    ;['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => bouton.addEventListener(t, relache))
+    bouton.addEventListener('click', basculer)
+    nettoyages.push(() => bouton.remove())
+  }
+
   /* ---------- 4.13 Boucle : on se branche sur le ticker GSAP ----------
      (main.js impose UNE seule boucle rAF pour tout le site) */
   let temps = 0
   function tic(_t, deltaMs) {
     if (!visible) return                           // hors écran : zéro calcul GPU
     const dt = Math.min(deltaMs, 50) / 1000        // plafonné : pas de saut après un onglet en veille
-    temps += dt
+    if (!enPause) temps += dt                      // en pause : l'ondulation se fige
     // Lissages « spring critique » approchés : la caméra rejoint sa cible
     // sans la dépasser, et reprend toujours depuis sa position courante
     // (interruptible : changer de sens de scroll ne crée aucune cassure).

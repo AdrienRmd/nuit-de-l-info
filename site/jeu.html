@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyber Escape — Opération Aube Rouge · AUBE</title>
+<title>Escape game · AUBE</title>
 <meta name="description" content="Escape game de cybersécurité : six verrous, une intrusion, une nuit. Défi Cyber Escape Challenge — Nuit de l'Info 2026.">
 <script>document.documentElement.classList.add('js');</script>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -27,9 +27,8 @@
 
 <header class="hero" style="padding:42px 0 46px">
   <div class="wrap">
-    <span class="kicker reveal">◆ Défi Cyber Escape Challenge — Aman Technologies</span>
     <h1>Opération <span class="accent">Aube Rouge</span></h1>
-    <p class="lead">23h41. Le serveur de l'association est compromis : une présence malveillante a verrouillé l'accès derrière <strong>six verrous</strong>. Une seule équipe de réponse peut reprendre le contrôle avant l'aube — la vôtre. Cryptographie, sécurité web, forensique, réseau, reverse… tout y passera.</p>
+    <p class="lead">23h41. Le serveur de l'asso ne répond plus. Six verrous. Vous avez la nuit.</p>
     <div class="game-state reveal" style="margin-bottom:10px">
       <span>Verrous : <b id="g-open">0</b>/<b id="g-total">6</b></span>
       <span>Chrono : <b id="g-chrono">00:00</b></span>
@@ -57,7 +56,7 @@
         <div class="answer-row">
           <input class="answer-input" id="p-answer" type="text" autocomplete="off" spellcheck="false" placeholder="votre réponse…" aria-label="Réponse">
           <button class="btn btn-primary" id="p-submit">Valider</button>
-          <button class="btn btn-hint btn-sm" id="p-hint">💡 Indice</button>
+          <button class="btn btn-hint btn-sm" id="p-hint">Indice</button>
         </div>
         <div class="feedback" id="p-feedback" aria-live="polite"></div>
         <div class="hints" id="p-hints"></div>
@@ -66,8 +65,8 @@
     </div>
 
     <div class="win-box" id="g-win" hidden>
-      <h3>🏆 Serveur repris — mission accomplie !</h3>
-      <p class="muted">Les six verrous sont tombés avant l'aube. L'association peut reprendre son activité, et vous savez maintenant repenser comme un attaquant — pour mieux défendre.</p>
+      <h3>Serveur repris.</h3>
+      <p class="muted" id="g-win-msg"></p>
       <p class="muted" id="g-win-stats"></p>
       <div class="answer-row" style="justify-content:center">
         <input class="pseudo-input" id="g-pseudo" type="text" maxlength="20" placeholder="votre pseudo…" aria-label="Pseudo">
@@ -87,7 +86,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <div><strong style="color:var(--text)">AUBE</strong> · Nuit de l'Info 2026<br>Équipe — IUT du Littoral Côte d'Opale</div>
-    <div><a href="https://www.nuitdelinfo.com/" target="_blank" rel="noopener">nuitdelinfo.com</a></div>
+    <div><a href="https://www.nuitdelinfo.com/" target="_blank" rel="noopener">nuitdelinfo.com</a><br><span class="muted" style="font-size:.8rem">Défi Cyber Escape · Aman Technologies</span></div>
   </div>
 </footer>
 

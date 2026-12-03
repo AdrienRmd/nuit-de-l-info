@@ -137,3 +137,55 @@
 @media (prefers-reduced-motion: reduce) {
   .paysage-label, .paysage-texte { transition: none; }
 }
+
+/* ---------- bouton pause (WCAG 2.2.2) — verre sombre, bas centre ---------- */
+.paysage-pause {
+  position: absolute; z-index: 2;
+  left: 50%; bottom: clamp(1rem, 3.2vw, 2.5rem);
+  transform: translateX(-50%);
+  width: 44px; height: 44px;          /* cible tactile ≥ 44 px */
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+  background: color-mix(in srgb, var(--bg-deep) 50%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  color: var(--text);
+  cursor: pointer;
+  display: grid; place-items: center;
+  touch-action: manipulation;
+  transition: transform var(--t-ui) var(--ease-spring), background-color var(--t-ui) var(--ease-out);
+}
+@media (hover: hover) {
+  .paysage-pause:hover { background: color-mix(in srgb, var(--bg-deep) 30%, transparent); }
+}
+.paysage-pause.presse,
+.paysage-pause:active { transform: translateX(-50%) scale(0.94); transition-duration: 100ms; }
+/* icône : deux barres (pause) ↔ triangle (lecture), dessinées en CSS */
+.paysage-pause-icone {
+  width: 12px; height: 14px;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+.paysage-pause.en-pause .paysage-pause-icone {
+  width: 0; height: 0;
+  border-right: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 12px solid currentColor;
+  margin-left: 3px;
+}
+@media (max-width: 640px) {
+  /* le texte est remonté (+3rem) et l'étiquette ALT occupe le bas droit :
+     le bouton se loge en bas à gauche, sous le texte */
+  .paysage-pause { left: clamp(1rem, 3.2vw, 2.5rem); transform: none; }
+  .paysage-pause.presse, .paysage-pause:active { transform: scale(0.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paysage-pause { transition: background-color 200ms ease; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .paysage-pause { background: var(--bg-deep); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .paysage-pause { background: var(--bg-deep); border-color: var(--text); }
+}

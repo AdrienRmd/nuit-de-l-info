@@ -1,0 +1,112 @@
+[
+ {
+  "id": "crypto",
+  "num": "VERROU 01",
+  "cat": "Crypto",
+  "titre": "Le message de l'aube",
+  "story": "L'équipe de veille a intercepté un message laissé par l'intrus sur le bureau du serveur. Il est court — et visiblement chiffré « à l'ancienne ».",
+  "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;message_intercepte.txt</div><pre>INSCRIPTION GRAVÉE :\n\n  <span class=\"ln-warn\">LQWUXV GHWHFWH — PRW FOp : DXEH</span></pre>",
+  "question": "Quel est le mot-clé (4 lettres) ?",
+  "answer": [
+   "aube"
+  ],
+  "hints": [
+   "Jules César chiffrait ses messages en décalant chaque lettre de 3 positions dans l'alphabet.",
+   "Décalez chaque lettre de 3 vers la gauche : D→A, X→U, E→B, H→E…"
+  ],
+  "expl": "Un chiffre de César (décalage +3) : D→A, X→U, E→B, H→E donne « AUBE ». Les chiffres de substitution se cassent par analyse de fréquence dès que le message s'allonge."
+ },
+ {
+  "id": "websec",
+  "num": "VERROU 02",
+  "cat": "Web",
+  "titre": "La porte dérobée du formulaire",
+  "story": "Le journal du pare-feu a capté la requête qui a ouvert la porte. Le WAF l'a enregistrée « encodée » — telle qu'elle voyage dans une URL.",
+  "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;waf.log</div><pre><span class=\"ln-mut\">10-12-2026 23:47:12</span> <span class=\"ln-ko\">SUSPECT</span>\nGET /login?user=<span class=\"ln-warn\">admin%27%20OR%201%3D1%23</span>&amp;go=1</pre>",
+  "question": "Décodez le payload : quel fragment SQL l'attaquant injecte-t-il ?",
+  "answer": [
+   "or 1=1",
+   "' or 1=1#",
+   "or 1=1#",
+   "or 1=1--",
+   "' or 1=1--",
+   "1=1"
+  ],
+  "hints": [
+   "Dans une URL, %27 = apostrophe ('), %20 = espace, %23 = dièse (#).",
+   "La requête SQL côté serveur ressemble à : …WHERE user='admin' OR 1=1#' AND pass=…"
+  ],
+  "expl": "Décodé : admin' OR 1=1#. L'apostrophe ferme la chaîne, « OR 1=1 » rend la condition toujours vraie, et # met le reste en commentaire (le mot de passe n'est plus vérifié). Parade : requêtes préparées."
+ },
+ {
+  "id": "forensic",
+  "num": "VERROU 03",
+  "cat": "Forensique",
+  "titre": "La rafale silencieuse",
+  "story": "Les journaux d'accès du serveur de l'association couvrent la fenêtre de l'intrusion. Une adresse s'est comportée différemment des autres.",
+  "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;access.log (extrait)</div><pre><span class=\"ln-mut\">23:44:02</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:46:39</span> <span class=\"ln-ip\">10.0.0.22</span>  GET  /adherer      <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:03</span> <span class=\"ln-ip\">10.0.0.31</span>  GET  /actualites   <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:41</span> <span class=\"ln-ip\">203.0.113.87</span> GET /wp-admin     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:44</span> <span class=\"ln-ip\">203.0.113.87</span> GET /.env         <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:47</span> <span class=\"ln-ip\">203.0.113.87</span> GET /backups/     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:52</span> <span class=\"ln-ip\">203.0.113.87</span> GET /admin        <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:50:04</span> <span class=\"ln-ip\">203.0.113.87</span> POST /login      <span class=\"ln-warn\">200</span> <span class=\"ln-ko\">&lt;!-- étrange --&gt;</span>\n<span class=\"ln-mut\">23:51:18</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span></pre>",
+  "question": "Quelle est l'adresse IP de l'attaquant ?",
+  "answer": [
+   "203.0.113.87"
+  ],
+  "hints": [
+   "Comparez le comportement des adresses internes (10.x.x.x) et des autres.",
+   "Une série de 404 rapprochés = quelqu'un qui cherche des pages cachées… puis trouve."
+  ],
+  "expl": "203.0.113.87 enchaîne les sondes (404) en quelques secondes puis réussit un POST /login : c'est le schéma classique reconnaissance → exploitation. Les 10.x.x.x naviguent normalement."
+ },
+ {
+  "id": "network",
+  "num": "VERROU 04",
+  "cat": "Réseau",
+  "titre": "Le signal régulier",
+  "story": "La capture réseau montre un dialogue louche : le serveur compromis « téléphone » régulièrement à l'extérieur. On appelle ça un beacon.",
+  "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;capture.pcap (extrait)</div><pre><span class=\"ln-mut\">00:12:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:13:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:14:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:15:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:16:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span></pre>",
+  "question": "Sur quel port écoute le serveur de commande (C2) ?",
+  "answer": [
+   "4443"
+  ],
+  "hints": [
+   "Le trafic légitime utilise 80/443. Cherchez le port qui ne devrait pas être là.",
+   "Un beacon appelle son maître à intervalle fixe — ici, toutes les 60 secondes."
+  ],
+  "expl": "Port 4443 : les connexions répétées toutes les 60 s vers un domaine au nom aléatoire signent un canal de commande et contrôle (C2). Bloquer ce flux coupe la main de l'attaquant."
+ },
+ {
+  "id": "reverse",
+  "num": "VERROU 05",
+  "cat": "Reverse",
+  "titre": "Le script de l'ombre",
+  "story": "Dans le dossier temporaire du serveur, un script minuscule tourne en boucle. Il n'affiche rien à l'écran — mais il connaît le prochain code.",
+  "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;shadow.js</div><pre>(function(){\n  var _0x = \"0K_EBUA\";\n  var out = _0x.split(\"\").reverse().join(\"\");\n  while(true){ /* boucle infinie : occupe le CPU */ }\n  console.log(out);\n})();</pre>",
+  "question": "Que contient la variable « out » ?",
+  "answer": [
+   "AUBE_K0",
+   "aube_k0"
+  ],
+  "hints": [
+   "Ne lancez pas le script : lisez-le. Que fait split(\"\").reverse().join(\"\") ?",
+   "Écrivez « 0K_EBUA » sur un papier et lisez-le de droite à gauche."
+  ],
+  "expl": "La chaîne « 0K_EBUA » renversée donne « AUBE_K0 ». En reverse engineering, on n'exécute jamais le code suspect : on l'analyse (la boucle infinie était le piège)."
+ },
+ {
+  "id": "stegano",
+  "num": "VERROU 06",
+  "cat": "Enquête",
+  "titre": "Sous vos yeux",
+  "story": "Dernier verrou. L'intrus a caché le code final « quelque part de évident » — tellement évident que personne ne regarde.",
+  "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;note_finale.txt</div><pre><span class=\"ln-mut\">« Le web a une mémoire : tout ce qui est servi</span>\n<span class=\"ln-mut\">  au navigateur lui a été donné par le serveur.</span>\n<span class=\"ln-mut\">  Le secret n'est jamais caché : il est ignoré. »</span></pre>",
+  "question": "Quel est le code final (deux mots, un tiret) ?",
+  "answer": [
+   "lune-noire",
+   "lune noire",
+   "lunenoire"
+  ],
+  "hints": [
+   "La page que vous lisez en ce moment est elle-même un document. Affichez son code source (Ctrl+U, ou clic droit → « Code source de la page »).",
+   "Cherchez un commentaire HTML — quelque chose entre &lt;!-- et --&gt; — vers la fin du document."
+  ],
+  "expl": "Le code « LUNE-NOIRE » était dans un commentaire HTML de la page, visible dans le code source. Règle d'or : tout ce qui arrive dans le navigateur est public — jamais de secret côté client."
+ }
+]

@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AUBE — Nuit de l'Info 2026 · IUT du Littoral Côte d'Opale</title>
-<meta name="description" content="Notre application pour la Nuit de l'Info 2026 : sensibiliser, découvrir, agir — plus un Cyber Escape Challenge. Sujet national révélé le 3 décembre à 16h39.">
+<title>AUBE · Nuit de l'Info 2026 · IUT Littoral (Calais)</title>
+<meta name="description" content="Ce qu'on code entre 16h39 et 08h01 à l'IUT du Littoral, à Calais. Nuit de l'Info 2026.">
 <script>document.documentElement.classList.add('js');</script>
-<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -17,9 +16,9 @@
     <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span> AUBE</a>
     <div class="nav-links">
       <a href="index.html" aria-current="page">Accueil</a>
-      <a href="quiz.html">Découvrir</a>
+      <a href="quiz.html">Quiz</a>
       <a href="boutique.html">Caméléon</a>
-      <a href="jeu.html">Cyber Escape</a>
+      <a href="jeu.html">Escape game</a>
       <a href="a-propos.html">L'équipe</a>
     </div>
   </div>
@@ -27,135 +26,51 @@
 
 <div class="topbar">
   <div class="wrap">
-    <span>📍 Nuit de l'Info 2026 · 3 déc. 16h39 → 4 déc. 08h01</span>
-    <span id="topbar-status"><strong>Sujet national secret</strong> — révélation au lancement</span>
+    <span>IUT du Littoral · Calais · 16h39 → 08h01</span>
+    <span id="topbar-status">Le sujet arrive à 16h39</span>
   </div>
 </div>
 
 <header class="hero">
   <div class="wrap">
-    <span class="kicker reveal">◆ Nuit de l'Info 2026</span>
-    <h1 class="reveal">Une application au service d'une cause,<br>codée en <span class="accent">une nuit</span>.</h1>
-    <p class="lead reveal">Chaque édition, une association ou une fondation porte le sujet : préserver les océans, lutter contre la précarité étudiante, sauver des vies en mer… Nous construisons <strong>AUBE</strong>, une application de sensibilisation et d'action — et un petit quelque chose en plus : un <strong>escape game cyber</strong> au cœur de l'appli.</p>
+    <h1 class="reveal">On ne connaît pas encore le sujet.<br>On a préparé <span class="accent">le reste</span>.</h1>
+    <p class="lead reveal">Ce soir, une association nous confie un vrai problème. Demain 08h01, on rend une application qui marche.</p>
     <div class="countdown reveal" id="countdown" aria-live="polite">
       <div class="cd-cell"><div class="cd-num" id="cd-j">–</div><div class="cd-label">jours</div></div>
       <div class="cd-cell"><div class="cd-num" id="cd-h">–</div><div class="cd-label">heures</div></div>
       <div class="cd-cell"><div class="cd-num" id="cd-m">–</div><div class="cd-label">minutes</div></div>
       <div class="cd-cell"><div class="cd-num" id="cd-s">–</div><div class="cd-label">secondes</div></div>
     </div>
-    <p class="muted mono reveal" style="font-size:.85rem">→ lancement du sujet national : jeudi 3 décembre 2026, 16h39 (heure de Paris)</p>
     <div class="hero-actions reveal">
-      <a class="btn btn-primary" href="quiz.html">▶ Découvrir le module sensibilisation</a>
-      <a class="btn btn-ghost" href="jeu.html">🔐 Essayer le Cyber Escape</a>
+      <a class="btn btn-primary" href="quiz.html">Faire le quiz</a>
+      <a class="btn btn-ghost" href="jeu.html">Jouer à l'escape game</a>
     </div>
   </div>
 </header>
 
 <main>
 
-  <!-- La cause (bloc adaptable au sujet révélé le 3/12) -->
   <section class="block">
     <div class="wrap">
       <div class="block-head reveal">
-        <h2>La cause</h2>
-        <p>Le sujet national reste secret jusqu'au lancement. Historiquement, il est porté par une structure à but non lucratif et demande une application complète : comprendre, ressentir, agir. Ce bloc est prêt à recevoir la cause de l'édition 2026.</p>
-      </div>
-      <div class="cause-hero">
-        <div class="card reveal">
-          <h3><span class="cat">Bloc « comprendre »</span>Le sujet 2026, bientôt ici</h3>
-          <p>Au lancement, cette section raconte la cause du partenaire : qui il est, ce qu'il défend, pourquoi c'est urgent. Contenu rédigé pendant la nuit à partir du dossier du partenaire.</p>
-          <span class="tag">contenu</span><span class="tag">storytelling</span><span class="tag">données fournies</span>
-        </div>
-        <div class="cause-note reveal">
-          <strong>Pattern des éditions passées :</strong>
-          <ul style="padding-left:18px;margin:8px 0 0">
-            <li>2024 — océans (Race For Water)</li>
-            <li>2023 — climat, le vrai du faux</li>
-            <li>2021 — sauvetages en mer</li>
-            <li>2019 — précarité étudiante</li>
-            <li>2016 — aide aux réfugiés</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Modules -->
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head reveal">
-        <h2>Quatre façons d'y entrer</h2>
-        <p>L'application s'articule en modules complémentaires, prêts avant le sujet et adaptables en quelques heures.</p>
-      </div>
-      <div class="grid grid-2">
-        <div class="card reveal">
-          <h3><span class="cat">Module 1</span>Découvrir</h3>
-          <p>Un quiz interactif qui vulgarise la cause : questions, explications, score partageable. Le format qui marche pour sensibiliser en 3 minutes.</p>
-          <a class="btn btn-sm" href="quiz.html">Ouvrir le quiz →</a>
-        </div>
-        <div class="card reveal">
-          <h3><span class="cat">Module 2</span>Jouer</h3>
-          <p>Le <strong>Cyber Escape Challenge</strong> : un escape game numérique à énigmes de cybersécurité intégré à l'appli, pour comprendre par le jeu. Défi Aman Technologies.</p>
-          <a class="btn btn-sm" href="jeu.html">Entrer dans la mission →</a>
-        </div>
-        <div class="card reveal">
-          <h3><span class="cat">Module 3</span>Choisir</h3>
-          <p>La <strong>page produit caméléon</strong> : une même page qui change de peau selon l'article — des chaussettes au vélo gravel. Défi Decathlon Digital, données fournies.</p>
-          <a class="btn btn-sm" href="boutique.html">Voir la page changer de peau →</a>
-        </div>
-        <div class="card reveal">
-          <h3><span class="cat">Module 4</span>Agir</h3>
-          <p>Passer du clic à l'action : dons, bénévolat, partage, gestes concrets. Le jury évalue aussi la capacité de l'appli à faire bouger les choses.</p>
-          <a class="btn btn-sm" href="#agir">Voir la trame →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Cyber Escape teaser -->
-  <section class="block">
-    <div class="wrap">
-      <div class="block-head reveal">
-        <h2>Le Cyber Escape, c'est maintenant</h2>
-        <p>Six verrous, une intrusion à neutraliser avant l'aube. Cryptographie, sécurité web, forensique, réseau, reverse… Le jeu fonctionne déjà — il s'intégrera au thème de la nuit.</p>
-      </div>
-      <div class="grid grid-2">
-        <div class="card reveal">
-          <h3><span class="cat">Mission</span>Opération Aube Rouge</h3>
-          <p>23h41. Le SOC détecte une intrusion sur le serveur de l'association. Six verrous verrouillent l'accès. Vous avez jusqu'à l'aube.</p>
-          <a class="btn btn-primary btn-sm" href="jeu.html">▶ Commencer la mission</a>
-        </div>
-        <div class="terminal reveal" aria-hidden="true">
-          <div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;intrusion.log</div>
-          <pre><span class="ln-ko">[ALERTE] activité anormale détectée</span>
-<span class="ln-mut">> 6 verrous actifs · reprise impossible</span>
-<span class="ln-ok">> équipe de réponse : AUBE</span>
-<span class="ln-warn">> compte à rebours engagé : 08h01</span></pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Agir -->
-  <section class="block" id="agir">
-    <div class="wrap">
-      <div class="block-head reveal">
-        <h2>Agir</h2>
-        <p>Une application de sensibilisation qui ne mène nulle part est un échec. Trois niveaux d'engagement, prêts à brancher sur la cause du partenaire.</p>
+        <h2>Dans l'appli</h2>
       </div>
       <div class="grid grid-3">
-        <div class="card reveal"><h3>🤝 S'engager</h3><ul class="action-list">
-          <li><span class="action-ic">✍</span><span>Devenir bénévole — formulaire prêt à brancher sur la cause du partenaire.</span></li>
-          <li><span class="action-ic">📍</span><span>Trouver une antenne près de chez soi (carte à brancher).</span></li>
-        </ul></div>
-        <div class="card reveal"><h3>❤️ Soutenir</h3><ul class="action-list">
-          <li><span class="action-ic">€</span><span>Don ponctuel ou mensuel — lien vers la plateforme officielle du partenaire.</span></li>
-          <li><span class="action-ic">🎁</span><span>Autres formes de soutien matériel, selon les besoins révélés au lancement.</span></li>
-        </ul></div>
-        <div class="card reveal"><h3>📣 Partager</h3><ul class="action-list">
-          <li><span class="action-ic">↗</span><span>Partage social du quiz et du score — la viralité est un critère de victoire.</span></li>
-          <li><span class="action-ic">💬</span><span>Parler de la cause autour de soi : kit de communication intégré.</span></li>
-        </ul></div>
+        <div class="card reveal">
+          <h3><span class="cat">Quiz</span>Cinq questions, deux minutes</h3>
+          <p>Chaque réponse est expliquée. Le format ne changera pas, les questions porteront sur la cause du partenaire.</p>
+          <a class="btn btn-sm" href="quiz.html">Faire le quiz</a>
+        </div>
+        <div class="card reveal">
+          <h3><span class="cat">Escape game</span>Six verrous avant l'aube</h3>
+          <p>Un serveur d'asso compromis, des énigmes de sécurité réelles : crypto, logs, trafic réseau. Chrono et indices compris.</p>
+          <a class="btn btn-sm" href="jeu.html">Commencer la mission</a>
+        </div>
+        <div class="card reveal">
+          <h3><span class="cat">Caméléon</span>La même page, deux peaux</h3>
+          <p>Des chaussettes de tennis au vélo gravel : la fiche produit lit ses données et choisit son interface. Pourquoi, est affiché.</p>
+          <a class="btn btn-sm" href="boutique.html">Voir la page changer</a>
+        </div>
       </div>
     </div>
   </section>
@@ -165,12 +80,12 @@
 <footer class="site-foot">
   <div class="wrap">
     <div>
-      <strong style="color:var(--text)">AUBE</strong> · Nuit de l'Info 2026<br>
-      Équipe — IUT du Littoral Côte d'Opale
+      <strong style="color:var(--text)">AUBE</strong> · fait à Calais, IUT du Littoral Côte d'Opale<br>
+      <span class="muted" data-equipe-nom>Équipe : à compléter cette nuit</span>
     </div>
     <div>
-      <a href="https://www.nuitdelinfo.com/" target="_blank" rel="noopener">nuitdelinfo.com</a><br>
-      <a href="a-propos.html">À propos de l'équipe</a>
+      <a href="https://github.com/AdrienRmd/nuit-de-l-info" target="_blank" rel="noopener">Code sur GitHub</a><br>
+      <a href="mentions-legales.html">Mentions légales</a>
     </div>
   </div>
 </footer>
