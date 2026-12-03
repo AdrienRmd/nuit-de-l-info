@@ -10,6 +10,12 @@ import { typo, esc, suspendu } from '../lib/typo.js'
 import { PRODUITS as EMBARQUE } from '../data/produits-embarques.js'
 import { imageLocale } from '../data/produits-images.js'
 
+/* visionneuse 3D (couche progressive) : la photo reste poster et repli ;
+   three + modèles chargés en dynamique à l'entrée dans le viewport */
+const webgl = (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))) } catch { return false } })()
+let module3d = null
+const charger3d = () => (module3d ||= import('../lib/produit-3d.js').catch((e) => { module3d = null; throw e }))
+
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
 function charger() {
@@ -196,6 +202,52 @@ demarrerPage((CONFIG) => {
   const seg = sw.chaussettes.parentElement
   document.addEventListener('error', repliDistant, true)   // visuels : local, sinon distant
   const pouce = seg.querySelector('.seg-pouce')
+  let vue3d = null, guet3d = null
+  const V = P.vue3d || {}
+
+  /* entoure la photo d'un cadre ; au 1er passage dans le viewport, monte le
+     modèle par-dessus (fondu croisé). Bouton Photo ⇄ 3D. Sans WebGL / module
+     introuvable : rien ne change, la photo reste. */
+  function brancher3d(id) {
+    if (vue3d) { vue3d.detruire(); vue3d = null }
+    if (guet3d) { guet3d.disconnect(); guet3d = null }
+    const img = root.querySelector('.prod-media img')
+    if (!webgl || !img || !('IntersectionObserver' in window)) return
+    const cadre = document.createElement('div')
+    cadre.className = 'vue3d'
+    cadre.tabIndex = 0
+    cadre.setAttribute('role', 'img')
+    cadre.setAttribute('aria-label', `${V.label || 'Modèle 3D'} : ${img.alt}. ${V.aide || ''}`)
+    img.replaceWith(cadre)
+    cadre.appendChild(img)
+    const aide = document.createElement('span')
+    aide.className = 'vue3d-aide'; aide.setAttribute('aria-hidden', 'true')
+    aide.textContent = V.aide || ''
+    const bascule = document.createElement('button')
+    bascule.type = 'button'; bascule.className = 'vue3d-bascule'; bascule.hidden = true
+    bascule.setAttribute('aria-pressed', 'false')
+    bascule.textContent = V.photo || 'Photo'
+    bascule.addEventListener('click', () => {
+      const photo = cadre.classList.toggle('vue3d-photo')
+      bascule.setAttribute('aria-pressed', String(photo))
+      bascule.textContent = photo ? (V.modele || '3D') : (V.photo || 'Photo')
+    })
+    cadre.after(bascule)
+    cadre.append(aide)
+    guet3d = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      guet3d.disconnect(); guet3d = null
+      charger3d().then((m) => {
+        if (courant !== id || !cadre.isConnected) return
+        vue3d = m.monterVue(cadre, id, {
+          reduit,
+          surPret: () => { cadre.classList.add('vue3d-pret'); bascule.hidden = false },
+          surEchec: () => { cadre.classList.remove('vue3d-pret'); bascule.hidden = true; vue3d = null }
+        })
+      }).catch(() => {})   // module 3D indisponible : la photo suffit
+    }, { rootMargin: '200px' })
+    guet3d.observe(cadre)
+  }
 
   /* le pouce du segment glisse vers l'option active ; une transition CSS
      repart de la position affichée, donc un double clic rapide s'inverse
@@ -215,7 +267,9 @@ demarrerPage((CONFIG) => {
     const tech = s.peau === 'technique'
     const html = tech ? rendTechnique(p, P.tech) : rendChaleureuse(p, P.simple)
     const pose = () => {
+      if (vue3d) { vue3d.detruire(); vue3d = null }
       root.innerHTML = html
+      brancher3d(id)
       root.dataset.peau = tech ? 'tech' : 'simple'
       root.dataset.ton = tech ? 'sombre' : 'clair'
       root.classList.toggle('sombre', tech)
