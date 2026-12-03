@@ -6,7 +6,9 @@
    Données : data/produits.json (admin) ; repli embarqué.
    ============================================================ */
 import { demarrerPage, reduit, rafraichirTon } from '../commun.js'
-import { typo, esc, suspendu } from '../lib/typo.js'
+import { typo, esc, suspendu, lire } from '../lib/typo.js'
+import { texte } from '../lib/langue.js'
+import { CONFIG } from '../config.js'
 import { PRODUITS as EMBARQUE } from '../data/produits-embarques.js'
 import { imageLocale } from '../data/produits-images.js'
 
@@ -117,6 +119,95 @@ const ctaHtml = (p, T, cls) => {
   return u ? `<p class="prod-cta"><a class="${cls}" href="${esc(u)}" rel="noopener">${esc(typo(T.cta))} ${fleche}</a></p>` : ''
 }
 
+/* ---------- Caméléon N2 : guide des tailles + seconde vie ----------
+   Textes : pages.boutique.tailles / secondeVie (config.js, FR + i18n.en).
+   Libellés statiques en [data-t] (langue.js les retraduit) ; la réponse
+   du guide est recalculée à chaque saisie et à chaque « aube:langue ».
+   Interaction native : <input type=number>, radios, <output> poli. */
+const TX = (k) => texte(k)
+const lib = (k, balise = 'span', cls = '') =>
+  `<${balise}${cls ? ` class="${cls}"` : ''} data-t="${k}">${esc(TX(k))}</${balise}>`
+const remplir = (tpl, v) => String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m))
+
+function guideHtml(id) {
+  const B = 'pages.boutique.tailles'
+  const G = lire(CONFIG, `${B}.${id}`)
+  if (!G) return ''
+  let champs = ''
+  if (id === 'chaussettes') {
+    const choix = (G.choix || []).map((c, i) =>
+      `<label class="guide-pilule"><input type="radio" name="guide-seances" value="${i}"${i === 1 ? ' checked' : ''}>${lib(`${B}.chaussettes.choix.${i}`)}</label>`).join('')
+    champs = `<label class="guide-champ">${lib(`${B}.chaussettes.pointure`, 'span', 'guide-libelle')}
+        <input class="guide-saisie" type="number" name="guide-valeur" inputmode="decimal" min="20" max="50" step="0.5" placeholder="42" autocomplete="off"></label>
+      <fieldset class="guide-choix"><legend class="guide-libelle" data-t="${B}.chaussettes.seances">${esc(TX(`${B}.chaussettes.seances`))}</legend><div class="guide-pilules">${choix}</div></fieldset>`
+  } else if (id === 'velo') {
+    champs = `<label class="guide-champ">${lib(`${B}.velo.hauteur`, 'span', 'guide-libelle')}
+        <input class="guide-saisie" type="number" name="guide-valeur" inputmode="numeric" min="120" max="220" step="1" placeholder="175" autocomplete="off"></label>`
+  } else return ''
+  return `<div class="guide" data-guide="${id}" role="group" aria-labelledby="guide-titre-${id}">
+    <span class="prod-etiquette" id="guide-titre-${id}" data-t="${B}.etiquette">${esc(TX(`${B}.etiquette`))}</span>
+    <div class="guide-champs">${champs}</div>
+    <output class="guide-reponse" aria-live="polite"></output>
+  </div>`
+}
+
+/* calcul pur : { taille, lignes[] } ou { lignes } (invite / hors grille) */
+function recommander(id, valeur, seances) {
+  const B = `pages.boutique.tailles.${id}`
+  const G = lire(CONFIG, B) || {}
+  const grille = Array.isArray(G.grille) ? G.grille : []
+  if (!Number.isFinite(valeur)) return { lignes: [TX(`${B}.invite`)] }
+  if (id === 'chaussettes') {
+    const v = Math.ceil(valeur)               // demi-pointure → taille au-dessus
+    const i = grille.findIndex((g) => v >= g.min && v <= g.max)
+    if (i < 0) return { lignes: [TX(`${B}.hors`)] }
+    const g = grille[i]
+    const lignes = []
+    if (v === g.max && i < grille.length - 1) lignes.push(TX(`${B}.limite`))
+    lignes.push(TX(`${B}.lots.${Math.min(2, Math.max(0, seances | 0))}`), TX(`${B}.resistance`))
+    return { taille: remplir(TX(`${B}.taille`), { t: `${g.min}–${g.max}` }), lignes }
+  }
+  if (id === 'velo') {
+    const i = grille.findIndex((g, k) => valeur >= g.min && (valeur < g.max || (k === grille.length - 1 && valeur <= g.max)))
+    if (i < 0) return { lignes: [TX(`${B}.hors`)] }
+    const g = grille[i]
+    const lignes = [remplir(TX(`${B}.cintre`), { n: g.cintre })]
+    const proche = (i > 0 && valeur - g.min < 2) || (i < grille.length - 1 && g.max - valeur <= 2)
+    if (proche) lignes.push(TX(`${B}.entre`))
+    lignes.push(TX('pages.boutique.tailles.indicatif'))
+    return { taille: remplir(TX(`${B}.taille`), { t: g.t }), lignes }
+  }
+  return { lignes: [] }
+}
+
+/* écrit la réponse en DOM (textContent, jamais innerHTML de saisie) */
+function majGuide(guide) {
+  const id = guide.dataset.guide
+  const brut = guide.querySelector('[name="guide-valeur"]')?.value.replace(',', '.') || ''
+  const valeur = brut === '' ? NaN : Number(brut)
+  const seances = Number(guide.querySelector('[name="guide-seances"]:checked')?.value ?? 1)
+  const r = recommander(id, valeur, seances)
+  const out = guide.querySelector('.guide-reponse')
+  const cle = JSON.stringify(r)
+  if (out.dataset.cle === cle) return
+  out.dataset.cle = cle
+  out.classList.toggle('guide-reponse--ok', !!r.taille)
+  out.replaceChildren()
+  if (r.taille) { const s = document.createElement('strong'); s.className = 'guide-taille'; s.textContent = r.taille; out.append(s) }
+  r.lignes.forEach((l) => { const p = document.createElement('span'); p.className = 'guide-ligne'; p.textContent = l; out.append(p) })
+}
+
+function secondeVieHtml(id) {
+  const B = 'pages.boutique.secondeVie'
+  const items = lire(CONFIG, `${B}.${id}`)
+  if (!Array.isArray(items) || !items.length) return ''
+  const lis = items.map((_, i) =>
+    `<li>${lib(`${B}.${id}.${i}.titre`, 'h4')}${lib(`${B}.${id}.${i}.texte`, 'p')}</li>`).join('')
+  return `<section class="seconde-vie" aria-labelledby="sv-titre-${id}">
+      <h3 class="prod-h3" id="sv-titre-${id}" data-t="${B}.titre">${esc(TX(`${B}.titre`))}</h3>
+      <ul class="sv-liste">${lis}</ul></section>`
+}
+
 /* ---------- peau CHALEUREUSE (produit simple) ---------- */
 function rendChaleureuse(p, T) {
   const benefices = (p.benefices || []).map((b, i) =>
@@ -133,6 +224,7 @@ function rendChaleureuse(p, T) {
       <p class="prod-accroche">${t(p.catchline)}</p>
       <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(T.pour))}</span> ${t(p.designedFor)}</p>
       ${couleursHtml(p, T.couleur)}
+      ${guideHtml(p.id)}
       ${ctaHtml(p, T, 'btn')}
     </div>
   </div>
@@ -144,6 +236,7 @@ function rendChaleureuse(p, T) {
       <div><h3 class="prod-h3">${esc(typo(T.durent))}</h3><ul class="prod-liste">${entretien}</ul></div>
     </div>
     ${p.tests ? `<p class="prod-tests">${t(suspendu(p.tests))}</p>` : ''}
+    ${secondeVieHtml(p.id)}
   </div>
 </article>`
 }
@@ -164,6 +257,7 @@ function rendTechnique(p, T) {
       <p class="prod-accroche">${t(p.catchline)}</p>
       <table class="specs"><caption>${esc(typo(T.fiche))}</caption>${specs}</table>
       ${couleursHtml(p, T.couleur)}
+      ${guideHtml(p.id)}
       ${ctaHtml(p, T, 'btn btn--clair')}
     </div>
   </div>
@@ -180,6 +274,7 @@ function rendTechnique(p, T) {
           <tr><th scope="row">Univers</th><td>${esc((p.sports || []).join(' · '))}</td></tr>
           <tr><th scope="row">Composition</th><td>${t(p.composition)}</td></tr></table></div>
     </div>
+    ${secondeVieHtml(p.id)}
   </div>
 </article>`
 }
@@ -281,6 +376,7 @@ demarrerPage((CONFIG) => {
     const pose = () => {
       if (vue3d) { vue3d.detruire(); vue3d = null }
       root.innerHTML = html
+      root.querySelectorAll('.guide').forEach(majGuide)
       teinte = root.querySelector('.pastille')?.dataset.teinte || null
       brancher3d(id)
       root.dataset.peau = tech ? 'tech' : 'simple'
@@ -308,6 +404,11 @@ demarrerPage((CONFIG) => {
     teinte = b.dataset.teinte || null
     if (teinte) vue3d?.teindre?.(teinte)
   })
+  /* guide des tailles : réponse à chaque frappe (pas de bouton « valider ») */
+  const surSaisie = (e) => { const g = e.target.closest?.('.guide'); if (g && root.contains(g)) majGuide(g) }
+  root.addEventListener('input', surSaisie)
+  root.addEventListener('change', surSaisie)
+  document.addEventListener('aube:langue', () => root.querySelectorAll('.guide').forEach((g) => { delete g.querySelector('.guide-reponse').dataset.cle; majGuide(g) }))
   sw.chaussettes.addEventListener('click', () => affiche('chaussettes'))
   sw.velo.addEventListener('click', () => affiche('velo'))
   PRODUITS.forEach((prod) => {
