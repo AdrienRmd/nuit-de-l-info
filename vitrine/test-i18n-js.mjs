@@ -311,6 +311,48 @@ try {
     await ctx.close()
   }
 
+  // ---------- VERROU produits EN (remarque 03/12 18h40) ----------
+  // Cas prod : data/produits.json servi SANS bloc « en » (déployé avant l'i18n).
+  // Le front greffe la traduction embarquée → fiche chaussette ET vélo en anglais,
+  // re-bascule FR → français. Un champ FR modifié par l'admin n'est pas remplacé.
+  console.log('fiches produits en anglais (données servies sans bloc « en »)')
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' })
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('aube.langue', 'en') } })
+    await ctx.route('**/data/produits.json', (r) => {
+      const d = JSON.parse(readFileSync(ICI + '.banc/ndi2026/data/produits.json', 'utf8'))
+      for (const x of d) delete x.en
+      d[1].maintenance = 'Entretien modifié par l’admin.'   // FR retouché : pas de traduction périmée
+      r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) })
+    })
+    const p = await ctx.newPage()
+    const erreurs = []
+    p.on('pageerror', (e) => erreurs.push(e.message))
+    await p.goto(BASE + 'boutique.html?nosw=1', { waitUntil: 'networkidle' })
+    await attendre(500)
+    const fiche = async () => (await p.textContent('#produit-root') || '').replace(/\s+/g, ' ')
+    const FR = /Vendues? en lot|Chaussettes de sport|Vélo gravel|Cette chaussette/
+    ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'boutique en anglais')
+    let txt = await fiche()
+    ok(/High sports socks RS 100/i.test(await p.textContent('.prod-titre')), `chaussettes : titre EN (${await p.textContent('.prod-titre')})`)
+    ok(/^This mostly cotton Artengo tennis sock/.test(await p.textContent('.prod-accroche')), 'chaussettes : accroche/description EN')
+    ok(!FR.test(txt), `chaussettes : aucune trace FR (${(txt.match(FR) || [''])[0]})`)
+    await p.click('#sw-velo'); await attendre(500)
+    txt = await fiche()
+    ok(/^Gravel bike SRAM Apex/.test(await p.textContent('.prod-titre')), `vélo : titre EN (${await p.textContent('.prod-titre')})`)
+    ok(/^Looking for freedom and nature/.test(await p.textContent('.prod-accroche')), 'vélo : accroche EN')
+    ok(!FR.test(txt), `vélo : aucune trace FR (${(txt.match(FR) || [''])[0]})`)
+    ok(/Entretien modifié par l’admin/.test(txt), 'vélo : champ FR retouché par l’admin affiché tel quel (pas de traduction périmée)')
+    await p.click('[data-langue-choix="fr"]'); await attendre(400)
+    ok(/^Vélo gravel SRAM Apex/.test(await p.textContent('.prod-titre')), `re-bascule FR : vélo en français (${await p.textContent('.prod-titre')})`)
+    await p.click('#sw-chaussettes'); await attendre(500)
+    ok(/^Chaussettes de sport hautes RS/.test(await p.textContent('.prod-titre')) && /Vendues? en lot/.test(await fiche()), 're-bascule FR : chaussettes en français (« Vendues en lot » revenu)')
+    await p.click('[data-langue-choix="en"]'); await attendre(400)
+    ok(/High sports socks/.test(await p.textContent('.prod-titre')) && !FR.test(await fiche()), 'bascule EN à chaud : chaussettes de nouveau en anglais')
+    ok(erreurs.length === 0, `aucune erreur JS (${erreurs.join(' | ')})`)
+    await ctx.close()
+  }
+
   console.log('API réelle (banc) : ?lang=en traduit, FR par défaut (curl, cli)')
   {
     const ctx = await browser.newContext()

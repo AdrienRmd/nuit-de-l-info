@@ -47,9 +47,27 @@ function charger() {
   const t = setTimeout(() => ctrl.abort(), 3000)
   return fetch('data/produits.json', { signal: ctrl.signal, cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
-    .then((d) => (Array.isArray(d) && ['chaussettes', 'velo'].every((id) => d.some((x) => x && x.id === id)) ? d : EMBARQUE))
+    .then((d) => (Array.isArray(d) && ['chaussettes', 'velo'].every((id) => d.some((x) => x && x.id === id)) ? d.map(completerEn) : EMBARQUE))
     .catch(() => EMBARQUE)
     .finally(() => clearTimeout(t))
+}
+
+/* ---------- surcouche « en » des données servies ----------
+   Le data/produits.json servi (admin, ou fichier déployé avant l'i18n) peut
+   ne pas porter le bloc « en » : sans lui, localiser() rend le FR même en
+   mode EN. On greffe alors, champ par champ, la traduction embarquée — mais
+   SEULEMENT si le champ FR servi est identique à l'embarqué : un texte
+   modifié par l'admin reste affiché tel quel plutôt qu'une traduction périmée.
+   Un champ déjà traduit dans les données servies a toujours priorité. */
+const memeValeur = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+function completerEn(p) {
+  const ref = p && EMBARQUE.find((x) => x.id === p.id)
+  if (!ref || !ref.en || typeof ref.en !== 'object') return p
+  const servi = p.en && typeof p.en === 'object' && !Array.isArray(p.en) ? p.en : {}
+  const en = {}
+  for (const k of Object.keys(ref.en)) if (memeValeur(p[k], ref[k])) en[k] = ref.en[k]
+  Object.assign(en, servi)
+  return Object.keys(en).length ? { ...p, en } : p
 }
 
 /* ---------- analyse des signaux (identique à v1) ---------- */
