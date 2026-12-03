@@ -207,7 +207,7 @@ try {
     let m = await mesure()
     ok(!m.deborde, '0 débordement horizontal (départ)')
     ok(m.champs, 'champs ≥ 16 px (L11)')
-    ok(m.onglets && m.nOnglets === 6, `${m.nOnglets} onglets ≥ 44 px`)
+    ok(m.onglets && m.nOnglets === 7, `${m.nOnglets} onglets ≥ 44 px`)
     ok(m.plan, 'plan du musée : cibles ≥ 44 px')
     await p.click('#cy-e1-options .cy-mdp-opt[data-opt="3"]')
     const anim = await p.evaluate(() => getComputedStyle(document.getElementById('cy-e1-expl')).animationName)
