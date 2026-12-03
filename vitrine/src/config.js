@@ -157,9 +157,40 @@ export const CONFIG = {
       signature: 'Fait à Calais, IUT du Littoral Côte d\'Opale.',
       edition: 'Nuit de l\'Info 2026 · 16h39 → 08h01',
       depot: { libelle: 'Code source', href: 'https://github.com/AdrienRmd/nuit-de-l-info' },
-      mentions: { libelle: 'Mentions légales', href: './mentions-legales.html' },
+      mentions: { libelle: 'Mentions légales · Confidentialité', href: './mentions-legales.html' },
       jury: { libelle: 'Espace jury', href: './jury.html' },
-      traversee: { libelle: 'Mode traversée', href: './traversee.html' }
+      traversee: { libelle: 'Mode traversée', href: './traversee.html' },
+      stats: { libelle: 'Statistiques', href: './stats.html' },
+      audience: { libelle: 'Mesure d\'audience : votre choix' }
+    },
+    /* Bandeau de mesure d'audience (src/lib/audience.js, IDs #aud-*) : au 1er
+       chargement, Accepter et Refuser côte à côte, même taille, même poids.
+       Refus (ou pas de choix) = aucune requête de comptage. */
+    audience: {
+      region: 'Mesure d\'audience',
+      titre: 'Mesure d\'audience',
+      texte: 'Avec votre accord, nous comptons les pages vues de ce site. Compteur maison sur notre serveur : ni cookie, ni adresse IP, ni identifiant, seulement un total par page et par jour. Refuser ne change rien au site.',
+      accepter: 'Accepter',
+      refuser: 'Refuser',
+      plus: 'En savoir plus',
+      plusHref: './mentions-legales.html#audience',
+      stats: 'Voir les statistiques',
+      etat: { oui: 'Choix actuel : accepté.', non: 'Choix actuel : refusé.' },
+      fermer: 'Fermer'
+    },
+    /* Partage (rendu au build, lib/rendu.js → partage) : de simples liens
+       sortants. Aucun script, aucun bouton embarqué, aucune requête vers un
+       réseau tant que le visiteur ne clique pas. */
+    partage: {
+      titre: 'Partager cette page',
+      note: 'Simples liens : aucun script de réseau social n\'est chargé ici. Le réseau n\'est contacté que si vous cliquez.',
+      nouvelOnglet: '(nouvel onglet)',
+      sur: 'Partager sur',
+      reseaux: [
+        { nom: 'LinkedIn', url: 'https://www.linkedin.com/sharing/share-offsite/?url={url}' },
+        { nom: 'Facebook', url: 'https://www.facebook.com/sharer/sharer.php?u={url}' },
+        { nom: 'Bluesky', url: 'https://bsky.app/intent/compose?text={texte}%20{url}' }
+      ]
     },
     // bascule FR | EN de la barre (lib/langue.js) ; choix gardé dans le navigateur
     langue: {
@@ -731,18 +762,56 @@ export const CONFIG = {
       }
     },
     mentions: {
-      titreOnglet: 'Mentions légales · AUBE',
+      titreOnglet: 'Mentions légales et confidentialité · AUBE',
       description: 'Mentions légales du site AUBE, Nuit de l\'Info 2026.',
-      kicker: 'Mentions légales',
+      kicker: 'Mentions légales · Confidentialité',
       titre: 'Qui fait ce site, et ce qu\'il garde de vous.',
-      // {contact} est remplacé par le contact de data/equipe.json
+      /* Politique de confidentialité = CE site, traitement par traitement.
+         Même contenu que le registre (docs/conforme/registre.md → PDF) : à
+         modifier ensemble. {contact} : data/equipe.json (admin).
+         id → ancre (#audience : lien « En savoir plus » du bandeau). */
       sections: [
-        { titre: 'Éditeur', texte: 'Application réalisée pendant la Nuit de l\'Info 2026 par une équipe d\'étudiants de l\'IUT du Littoral Côte d\'Opale (Calais), encadrés par l\'établissement.', contact: 'Contact de l\'équipe : ' },
-        { titre: 'Hébergement', texte: 'Serveur privé de l\'équipe. Le code source est public sur GitHub.' },
-        { titre: 'Données personnelles', texte: 'Aucun cookie de mesure d\'audience, aucun traceur tiers, aucune ressource externe au chargement (polices et images servies par nos soins, visuels produits Decathlon compris ; l\'adresse d\'origine chez Decathlon ne sert qu\'en repli, si la copie locale manque). L\'escape game garde dans votre navigateur (localStorage) votre progression, vos indices et le pseudo que vous saisissez. Le tableau des scores partagé ne conserve que ce pseudo et le temps de jeu ; suppression sur simple demande au contact de l\'équipe.' },
-        { titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
-        { titre: 'Transparence', texte: 'Le socle technique a été préparé avant la nuit avec l\'aide d\'assistants IA. Le sujet, les contenus et les choix de la nuit sont ceux de l\'équipe.' }
+        { id: 'editeur', titre: 'Éditeur', texte: 'Site AUBE, réalisé pendant la Nuit de l\'Info 2026 (3 au 4 décembre) par une équipe d\'étudiants de l\'IUT du Littoral Côte d\'Opale (Calais). L\'équipe est responsable de la publication et responsable des traitements décrits ci-dessous.', contact: 'Contact de l\'équipe (questions, exercice de vos droits) : ' },
+        { id: 'hebergement', titre: 'Hébergement', texte: 'OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Le serveur (VPS) est situé à Gravelines, en France : aucune donnée ne quitte l\'Union européenne. Le code source est public sur GitHub ; GitHub ne reçoit aucune donnée des visiteurs du site.' },
+        { id: 'principe', titre: 'Confidentialité, en bref', texte: 'Ce site ne dépose aucun cookie de mesure ou de publicité, ne charge aucune ressource tierce (polices, images, scripts : tout est servi par notre serveur ; seule exception, en repli, un visuel produit Decathlon dont la copie locale manquerait) et ne vend ni ne transmet aucune donnée. Il traite seulement ce qui suit.' },
+        { id: 'comptes', titre: 'Comptes joueurs', texte: 'Si vous créez un compte dans l\'Espace : pseudo, mot de passe haché (bcrypt, jamais lisible), points d\'expérience, niveau, nombre de parties et de bonnes réponses au quiz, vos 12 derniers gains et la date de création. Finalité : vous faire progresser d\'une visite à l\'autre. Base légale : exécution du service que vous demandez (art. 6.1.b du RGPD). Durée : jusqu\'à la suppression du compte, que vous faites vous-même dans l\'Espace (effacement immédiat) ; au plus tard le 4 mars 2027, date de purge de tous les comptes et de leurs copies de sauvegarde internes. Aucune adresse e-mail n\'est demandée.' },
+        { id: 'scores', titre: 'Tableau des scores', texte: 'À la fin de l\'escape game, si vous choisissez d\'inscrire un pseudo : ce pseudo, votre temps (mesuré par le serveur) et la date. Ils sont affichés publiquement dans le tableau. Base légale : votre consentement (l\'inscription est facultative). Durée : jusqu\'au 4 mars 2027 ; retrait plus tôt sur simple demande au contact.' },
+        { id: 'securite', titre: 'Sécurité du service', texte: 'Deux cookies techniques, strictement nécessaires et donc exemptés de consentement : « aube_jeu » (partie en cours, chronomètre tenu par le serveur) et « aube_joueur » (connexion à l\'Espace), HttpOnly, limités au dossier api/, 24 heures. Anti-force-brute : une empreinte SHA-256 de l\'adresse IP et du pseudo, gardée 60 secondes. Journaux du serveur web (adresse IP, page demandée, date, navigateur) : 14 jours, pour la sécurité seulement (intérêt légitime, art. 6.1.f) ; ils ne servent PAS à la mesure d\'audience.' },
+        { id: 'audience', titre: 'Mesure d\'audience', texte: 'Compteur maison, sur notre serveur, soumis à VOTRE choix : tant que vous n\'avez pas cliqué « Accepter » dans le bandeau, aucune requête de mesure ne part. Si vous acceptez, chaque page vue ajoute 1 au total de cette page pour la journée. Rien d\'autre n\'est enregistré : ni IP, ni cookie, ni identifiant, ni navigateur, ni provenance. Impossible donc de reconnaître un visiteur. Ces totaux sont publics (page Statistiques) et gardés 13 mois. Votre choix est mémorisé 6 mois dans votre navigateur, puis redemandé ; vous le changez à tout moment avec le lien « Mesure d\'audience : votre choix » en bas de chaque page.', stats: 'Voir les statistiques' },
+        { id: 'partage', titre: 'Boutons de partage', texte: 'Les boutons LinkedIn, Facebook et Bluesky sont de simples liens : aucun script ni bouton des réseaux n\'est chargé sur nos pages, donc aucun traceur. Le réseau choisi n\'est contacté que si vous cliquez ; sa propre politique s\'applique alors, dans un nouvel onglet.' },
+        { id: 'navigateur', titre: 'Dans votre navigateur', texte: 'Le site garde quelques réglages dans le stockage local de VOTRE navigateur, jamais envoyés au serveur : langue (aube.langue), choix de mesure d\'audience (aube.audience), progression de l\'escape game (aube_jeu_v2), pseudo affiché dans la barre (aube.joueur), mode traversée (aube.traversee), lecture épurée (aube.lecture-epuree), repli d\'animation (aube-fond-repli), et une copie du site pour le hors-ligne (service worker). Vider les données du site dans votre navigateur efface tout.' },
+        { id: 'destinataires', titre: 'Destinataires', texte: 'Aucun. Les données ne sont lues que par l\'équipe. Seul prestataire : l\'hébergeur OVH (sous-traitant, France). Aucun service de statistiques externe, aucun transfert hors de l\'Union européenne.' },
+        { id: 'droits', titre: 'Vos droits', texte: 'Accès, rectification, effacement, limitation, opposition et portabilité (RGPD, art. 15 à 21), et retrait du consentement à tout moment. Le compte se supprime directement depuis l\'Espace ; pour le reste, écrivez au contact ci-dessus : réponse sous un mois. Vous pouvez aussi saisir la CNIL (cnil.fr).' },
+        { id: 'credits', titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
+        { id: 'transparence', titre: 'Transparence', texte: 'Le socle technique a été préparé avant la nuit avec l\'aide d\'assistants IA. Le sujet, les contenus et les choix de la nuit sont ceux de l\'équipe.' }
       ]
+    },
+    stats: {
+      titreOnglet: 'Statistiques · AUBE',
+      kicker: 'Mesure d\'audience · lecture publique',
+      titre: 'Ce que nous comptons, tout ce que nous comptons.',
+      chapo: 'Des pages vues, comptées seulement chez les visiteurs qui ont accepté. Pas d\'IP, pas de cookie, pas d\'identifiant : un total par page et par jour, rien de plus.',
+      total: 'Pages vues au total',
+      aujourdhui: 'Aujourd\'hui',
+      depuis: 'Depuis le',
+      parPage: 'Par page',
+      parJour: 'Par jour',
+      colPage: 'Page',
+      colVues: 'Vues',
+      colJour: 'Jour',
+      maj: 'Mis à jour à',
+      rafraichir: 'Actualiser',
+      json: 'Données brutes (JSON)',
+      chargement: 'Chargement…',
+      erreur: 'Statistiques indisponibles pour l\'instant (hors ligne ?).',
+      vide: 'Aucune vue comptée pour l\'instant.',
+      choix: {
+        oui: 'Vous avez accepté : vos visites comptent, celle-ci comprise.',
+        non: 'Vous avez refusé : vos visites ne sont pas comptées.',
+        aucun: 'Vous n\'avez pas encore choisi : rien n\'est compté.'
+      },
+      gerer: 'Changer mon choix',
+      noms: { accueil: 'Accueil', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Caméléon', equipe: 'L\'équipe', mentions: 'Mentions légales', jury: 'Espace jury', traversee: 'Mode traversée', connexion: 'Connexion', espace: 'Espace joueur', cyber: 'Cyber Escape', stats: 'Statistiques' }
     }
   },
 
@@ -785,13 +854,32 @@ export const CONFIG = {
           signature: 'Made in Calais, IUT du Littoral Côte d\'Opale.',
           edition: 'Nuit de l\'Info 2026 · 4:39 pm → 8:01 am',
           depot: { libelle: 'Source code' },
-          mentions: { libelle: 'Legal notice' },
+          mentions: { libelle: 'Legal notice · Privacy' },
           jury: { libelle: 'For the judges' },
-          traversee: { libelle: 'Crossing mode' }
+          traversee: { libelle: 'Crossing mode' },
+          stats: { libelle: 'Statistics' },
+          audience: { libelle: 'Audience measurement: your choice' }
         },
         langue: { libelle: 'Site language' },
         navLabel: 'Site pages',
-        compteDe: '{pseudo}\'s account'
+        compteDe: '{pseudo}\'s account',
+        audience: {
+          region: 'Audience measurement',
+          titre: 'Audience measurement',
+          texte: 'With your consent, we count page views on this site. A home-made counter on our own server: no cookie, no IP address, no identifier, just a total per page and per day. Declining changes nothing on the site.',
+          accepter: 'Accept',
+          refuser: 'Decline',
+          plus: 'Learn more',
+          stats: 'See the statistics',
+          etat: { oui: 'Current choice: accepted.', non: 'Current choice: declined.' },
+          fermer: 'Close'
+        },
+        partage: {
+          titre: 'Share this page',
+          note: 'Plain links: no social network script is loaded here. The network is only contacted if you click.',
+          nouvelOnglet: '(new tab)',
+          sur: 'Share on'
+        }
       },
       meta: {
         titre: 'AUBE · Nuit de l\'Info 2026',
@@ -1265,15 +1353,54 @@ export const CONFIG = {
             explication: 'Two flaws in one. A code drawn from a known fact (a year, a birthday) is guessed in a few tries, and keypad wear narrows it further: three digits over four positions, only 36 combinations. Reflex: a random code, changed whenever a volunteer leaves, and a keypad wiped clean.'
           }
         },
-        mentions: { titreOnglet: 'Legal notice · AUBE', kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.',
-          description: 'Legal notice for the AUBE site, Nuit de l\'Info 2026.',
+        mentions: {
+          titreOnglet: 'Legal notice and privacy · AUBE',
+          kicker: 'Legal notice · Privacy',
+          description: 'Legal notice and privacy policy for the AUBE site, Nuit de l\'Info 2026.',
+          titre: 'Who makes this site, and what it keeps about you.',
           sections: [
-            { titre: 'Publisher', texte: 'App built during the Nuit de l\'Info 2026 by a team of students from IUT du Littoral Côte d\'Opale (Calais), supervised by the institution.', contact: 'Team contact: ' },
-            { titre: 'Hosting', texte: 'The team\'s private server. The source code is public on GitHub.' },
-            { titre: 'Personal data', texte: 'No audience-measurement cookie, no third-party tracker, no external resource on load (fonts and images served by us, Decathlon product visuals included; the original Decathlon address is only a fallback, if the local copy is missing). The escape game keeps in your browser (localStorage) your progress, your hints and the name you type. The shared scoreboard keeps only that name and the playing time; deletion on simple request to the team contact.' },
-            { titre: 'Credits', texte: 'Product data: Decathlon Digital, “The Chameleon Product Description” challenge. Event: La Nuit de l\'Info (nuitdelinfo.com). Typefaces: Fraunces and Space Grotesk (SIL Open Font License), served locally.' },
-            { titre: 'Transparency', texte: 'The technical foundation was prepared before the night with the help of AI assistants. The brief, the content and the choices made during the night are the team\'s own.' }
-          ] }
+            { titre: 'Publisher', texte: 'AUBE, built during the Nuit de l\'Info 2026 (3 to 4 December) by a team of students from the IUT du Littoral Côte d\'Opale (Calais). The team is responsible for publication and is the controller of the processing described below.', contact: 'Team contact (questions, exercising your rights): ' },
+            { titre: 'Hosting', texte: 'OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. The server (VPS) is located in Gravelines, France: no data leaves the European Union. The source code is public on GitHub; GitHub receives no data about visitors to the site.' },
+            { titre: 'Privacy, in short', texte: 'This site sets no analytics or advertising cookie, loads no third-party resource (fonts, images, scripts: everything is served by our server; the only exception, as a fallback, is a Decathlon product image whose local copy would be missing) and neither sells nor shares any data. It only processes what follows.' },
+            { titre: 'Player accounts', texte: 'If you create an account in the Account area: nickname, hashed password (bcrypt, never readable), experience points, level, number of games and correct quiz answers, your last 12 gains and the creation date. Purpose: letting you progress from one visit to the next. Legal basis: providing the service you ask for (GDPR art. 6.1.b). Retention: until you delete the account yourself in the Account area (immediate erasure); at the latest 4 March 2027, when all accounts and their internal backup copies are purged. No e-mail address is asked for.' },
+            { titre: 'Scoreboard', texte: 'At the end of the escape game, if you choose to enter a nickname: that nickname, your time (measured by the server) and the date. They are shown publicly on the board. Legal basis: your consent (entering a nickname is optional). Retention: until 4 March 2027; removed earlier on simple request to the contact.' },
+            { titre: 'Keeping the service secure', texte: 'Two technical cookies, strictly necessary and therefore exempt from consent: "aube_jeu" (game in progress, clock kept by the server) and "aube_joueur" (Account sign-in), HttpOnly, limited to the api/ folder, 24 hours. Brute-force protection: a SHA-256 fingerprint of the IP address and nickname, kept for 60 seconds. Web server logs (IP address, page requested, date, browser): 14 days, for security only (legitimate interest, art. 6.1.f); they are NOT used for audience measurement.' },
+            { titre: 'Audience measurement', texte: 'A home-made counter on our server, subject to YOUR choice: until you click "Accept" in the banner, no measurement request is sent. If you accept, each page view adds 1 to that page\'s total for the day. Nothing else is recorded: no IP, no cookie, no identifier, no browser, no referrer. So no visitor can be recognised. These totals are public (Statistics page) and kept for 13 months. Your choice is remembered for 6 months in your browser, then asked again; change it at any time with the "Audience measurement: your choice" link at the bottom of every page.', stats: 'See the statistics' },
+            { titre: 'Share buttons', texte: 'The LinkedIn, Facebook and Bluesky buttons are plain links: no network script or widget is loaded on our pages, so no tracker. The chosen network is only contacted if you click; its own policy then applies, in a new tab.' },
+            { titre: 'In your browser', texte: 'The site keeps a few settings in YOUR browser\'s local storage, never sent to the server: language (aube.langue), audience choice (aube.audience), escape game progress (aube_jeu_v2), nickname shown in the bar (aube.joueur), crossing mode (aube.traversee), plain reading (aube.lecture-epuree), animation fallback (aube-fond-repli), and a copy of the site for offline use (service worker). Clearing the site\'s data in your browser erases everything.' },
+            { titre: 'Recipients', texte: 'None. Data is only read by the team. Sole provider: the host OVH (processor, France). No external analytics service, no transfer outside the European Union.' },
+            { titre: 'Your rights', texte: 'Access, rectification, erasure, restriction, objection and portability (GDPR art. 15 to 21), and withdrawal of consent at any time. Your account can be deleted directly from the Account area; for anything else, write to the contact above: answer within one month. You can also complain to the CNIL (cnil.fr).' },
+            { titre: 'Credits', texte: 'Product data: Decathlon Digital, "Chameleon product description" challenge. Event: La Nuit de l\'Info (nuitdelinfo.com). Typefaces: Fraunces and Space Grotesk (SIL Open Font License), served locally.' },
+            { titre: 'Transparency', texte: 'The technical groundwork was prepared before the night with the help of AI assistants. The brief, content and choices made during the night are the team\'s own.' }
+          ]
+        },
+        stats: {
+          titreOnglet: 'Statistics · AUBE',
+          kicker: 'Audience measurement · public read access',
+          titre: 'What we count, all that we count.',
+          chapo: 'Page views, counted only for visitors who accepted. No IP, no cookie, no identifier: one total per page and per day, nothing more.',
+          total: 'Total page views',
+          aujourdhui: 'Today',
+          depuis: 'Since',
+          parPage: 'By page',
+          parJour: 'By day',
+          colPage: 'Page',
+          colVues: 'Views',
+          colJour: 'Day',
+          maj: 'Updated at',
+          rafraichir: 'Refresh',
+          json: 'Raw data (JSON)',
+          chargement: 'Loading…',
+          erreur: 'Statistics unavailable right now (offline?).',
+          vide: 'No views counted yet.',
+          choix: {
+            oui: 'You accepted: your visits count, this one included.',
+            non: 'You declined: your visits are not counted.',
+            aucun: 'You have not chosen yet: nothing is counted.'
+          },
+          gerer: 'Change my choice',
+          noms: { accueil: 'Home', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Chameleon', equipe: 'The team', mentions: 'Legal notice', jury: 'For the judges', traversee: 'Crossing mode', connexion: 'Sign in', espace: 'Account', cyber: 'Cyber Escape', stats: 'Statistics' }
+        }
       },
       traversee: {
         evenements: [

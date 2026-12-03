@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.stats.titreOnglet}}</title>
+  <meta name="description" content="Statistiques publiques du site AUBE : pages vues comptées avec consentement, sans cookie ni adresse IP.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/stats.css">
+</head>
+<body data-page="stats">
+<!--aube:entete:stats-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.stats.kicker">{{pages.stats.kicker}}</span></p>
+      <h1 class="tete-titre" data-t="pages.stats.titre">{{pages.stats.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.stats.chapo">{{pages.stats.chapo}}</p>
+    </div>
+  </header>
+
+  <section class="bloc cadre st" aria-labelledby="st-chiffres-titre">
+    <h2 class="sr" id="st-chiffres-titre" data-t="pages.stats.total">{{pages.stats.total}}</h2>
+    <div class="st-choix">
+      <p class="st-choix-texte" id="aud-choix-stats" aria-live="polite"></p>
+      <button type="button" class="btn btn--trait btn--petit" data-aud-gerer aria-controls="aud-bandeau" data-t="pages.stats.gerer">{{pages.stats.gerer}}</button>
+    </div>
+
+    <dl class="st-chiffres">
+      <div class="st-chiffre"><dt data-t="pages.stats.total">{{pages.stats.total}}</dt><dd id="aud-total">–</dd></div>
+      <div class="st-chiffre"><dt data-t="pages.stats.aujourdhui">{{pages.stats.aujourdhui}}</dt><dd id="aud-jour">–</dd></div>
+      <div class="st-chiffre st-chiffre--date"><dt data-t="pages.stats.depuis">{{pages.stats.depuis}}</dt><dd id="aud-depuis">–</dd></div>
+    </dl>
+
+    <p class="st-statut" id="aud-statut" role="status" aria-live="polite" data-t="pages.stats.chargement">{{pages.stats.chargement}}</p>
+
+    <div class="st-tables">
+      <div class="st-table">
+        <h3 class="kicker" data-t="pages.stats.parPage">{{pages.stats.parPage}}</h3>
+        <table>
+          <thead><tr><th scope="col" data-t="pages.stats.colPage">{{pages.stats.colPage}}</th><th scope="col" class="st-n" data-t="pages.stats.colVues">{{pages.stats.colVues}}</th></tr></thead>
+          <tbody id="aud-pages"></tbody>
+        </table>
+      </div>
+      <div class="st-table">
+        <h3 class="kicker" data-t="pages.stats.parJour">{{pages.stats.parJour}}</h3>
+        <table>
+          <thead><tr><th scope="col" data-t="pages.stats.colJour">{{pages.stats.colJour}}</th><th scope="col" class="st-n" data-t="pages.stats.colVues">{{pages.stats.colVues}}</th></tr></thead>
+          <tbody id="aud-jours"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="st-actions">
+      <button type="button" class="btn btn--petit" id="aud-rafraichir" data-t="pages.stats.rafraichir">{{pages.stats.rafraichir}}</button>
+      <a class="btn btn--trait btn--petit" href="api/stats.php" id="aud-json" data-t="pages.stats.json">{{pages.stats.json}}</a>
+      <span class="st-maj" id="aud-maj"></span>
+    </p>
+  </section>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/stats.js"></script>
+</body>
+</html>

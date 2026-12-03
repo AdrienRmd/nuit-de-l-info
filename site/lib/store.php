@@ -41,6 +41,7 @@ const STORE_FILENAMES = [
     'reponses'  => '.reponses.json',   // réponses / indices / explications des énigmes
     'ratelimit' => '.ratelimit.json',  // compteur anti-force-brute de api/verrou.php et api/joueur.php
     'joueurs'   => '.joueurs.json',    // comptes de l'espace joueur (hachés bcrypt) : JAMAIS public
+    'audience'  => '.audience.json',   // mesure d'audience : compteurs agrégés page/jour (lus via api/stats.php)
 ];
 
 /* Plafonds spécifiques (les autres fichiers : STORE_MAX_BYTES). */
@@ -50,7 +51,7 @@ const STORE_MAX_BYTES_PAR_FICHIER = [
 
 function store_path(string $name): string
 {
-    if (!in_array($name, ['scores', 'ratelimit', 'joueurs'], true) && !array_key_exists($name, STORE_EDITABLE)) {
+    if (!in_array($name, ['scores', 'ratelimit', 'joueurs', 'audience'], true) && !array_key_exists($name, STORE_EDITABLE)) {
         throw new InvalidArgumentException('Fichier hors liste blanche');
     }
     return STORE_DATA_DIR . '/' . (STORE_FILENAMES[$name] ?? $name . '.json');

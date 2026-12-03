@@ -15,7 +15,7 @@ const BANC = ICI + '.banc', APA = BANC + '/apache'
 const PORT = 8096, BASE = `http://127.0.0.1:${PORT}/ndi2026/`
 const ADMIN = { username: 'csp', password: 'banc-csp-local' }
 const PAGES = ['index.html', 'a-propos.html', 'boutique.html', 'connexion.html', 'espace.html',
-  'jeu.html', 'jury.html', 'mentions-legales.html', 'quiz.html', 'traversee.html', 'cyber.html', 'admin/']
+  'jeu.html', 'jury.html', 'mentions-legales.html', 'quiz.html', 'traversee.html', 'cyber.html', 'stats.html', 'admin/']
 
 // 1. banc : dist + backend copiés ; admin/.htaccess pointe sur un htpasswd de test
 execFileSync(ICI + 'banc.sh', ['--preparer'], { stdio: 'inherit' })
@@ -80,6 +80,13 @@ try {
   const ha = await fetch(BASE + 'admin/', { headers: { Authorization: 'Basic ' + Buffer.from(`${ADMIN.username}:${ADMIN.password}`).toString('base64') } })
   verif(ha.status === 200 && /frame-ancestors 'none'/.test(ha.headers.get('content-security-policy') || ''), `admin : 200 + CSP stricte PHP (${ha.status})`)
   verif((await fetch(BASE + 'admin/')).status === 401, 'admin sans identifiants : 401')
+  // Conforme by design : compteur d'audience sous Apache (.htaccess réel)
+  const pa = await fetch(BASE + 'api/audience.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"page":"jury"}' })
+  verif(pa.status === 204, `audience : POST même origine → 204 (${pa.status})`)
+  const sj = await fetch(BASE + 'api/stats.php')
+  const sd = sj.ok ? await sj.json() : {}
+  verif(sj.status === 200 && (sd.pages || []).some((x) => x.page === 'jury' && x.vues >= 1), `stats.php : 200 + vue jury lisible (${sj.status})`)
+  verif((await fetch(BASE + 'data/.audience.json')).status === 403, 'data/.audience.json (agrégats bruts) : 403')
 
   const browser = await chromium.launch()
   for (const [vue, opts] of Object.entries(VIEWS)) {
