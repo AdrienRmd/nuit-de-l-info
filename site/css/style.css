@@ -409,7 +409,8 @@ html.js .reveal.in {
 
 /* ---------- mobile (R2 V3) : nav défilable, topbar 1 ligne, countdown 4 col ---------- */
 @media (max-width: 640px) {
-  .nav-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 2px 0; }
+  .nav-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 2px 0; -webkit-mask-image: linear-gradient(to right, black 88%, transparent); mask-image: linear-gradient(to right, black 88%, transparent); }
+  .nav-links a { white-space: nowrap; flex: 0 0 auto; }
   .nav-links::-webkit-scrollbar { display: none; }
   .topbar .wrap span:first-child { display: none; }
   .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
