@@ -5,7 +5,7 @@
  *   POST {"action":"inscription","pseudo","mdp","email"?} → crée le compte et connecte (201)
  *   POST {"action":"connexion","pseudo","mdp"}  → connecte (échec générique, limité)
  *   POST {"action":"deconnexion"}               → ferme la session
- *   POST {"action":"quiz","reponses":[i,…]}     → corrige contre data/quiz.json, crédite l'XP
+ *   POST {"action":"quiz","reponses":[i|null,…]} → corrige contre data/quiz.json, crédite l'XP (null = hors parcours)
  *   POST {"action":"suppression","mdp"}         → supprime le compte (droit à l'effacement)
  *
  * Aucune XP n'est jamais déclarée par le client : quiz corrigé ici, escape game crédité par
@@ -238,12 +238,21 @@ try {
             if (!is_array($rep) || !array_is_list($rep) || count($rep) !== count($qs)) {
                 out(409, ['ok' => false, 'error' => 'Les questions ont changé entre-temps : rechargez le quiz.']);
             }
+            // null = question hors du parcours joué (quiz par catégorie) : ni bonne ni mauvaise
+            $jouees = 0;
             foreach ($rep as $x) {
+                if ($x === null) {
+                    continue;
+                }
                 if (!is_int($x) || $x < 0 || $x > 20) {
                     out(422, ['ok' => false, 'error' => 'Réponses invalides.']);
                 }
+                $jouees++;
             }
-            $r = joueur_modifier($moi, function (array &$l) use ($qs, $rep) {
+            if ($jouees === 0) {
+                out(422, ['ok' => false, 'error' => 'Réponses invalides.']);
+            }
+            $r = joueur_modifier($moi, function (array &$l) use ($qs, $rep, $jouees) {
                 if ($l['dernier_quiz'] > time() - QUIZ_INTERVALLE) {
                     return 'vite';
                 }
@@ -258,13 +267,13 @@ try {
                         }
                     }
                 }
-                $total = count($qs);
+                $total = $jouees;
                 $l['acquises'] = array_slice($l['acquises'], -200);
                 $l['quiz_parties']++;
                 $l['dernier_quiz'] = time();
-                // meilleur quiz : au meilleur ratio (à ratio égal, le plus long)
-                if ($l['quiz_total'] === 0 || $bonnes * $l['quiz_total'] > $l['quiz_bonnes'] * $total
-                    || ($bonnes * $l['quiz_total'] === $l['quiz_bonnes'] * $total && $total > $l['quiz_total'])) {
+                // meilleur quiz : au meilleur ratio (à ratio égal, le plus long) — parcours complet seulement
+                if ($jouees === count($qs) && ($l['quiz_total'] === 0 || $bonnes * $l['quiz_total'] > $l['quiz_bonnes'] * $total
+                    || ($bonnes * $l['quiz_total'] === $l['quiz_bonnes'] * $total && $total > $l['quiz_total']))) {
                     $l['quiz_bonnes'] = $bonnes;
                     $l['quiz_total'] = $total;
                 }

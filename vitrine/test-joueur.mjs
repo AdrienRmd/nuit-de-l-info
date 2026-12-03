@@ -161,11 +161,19 @@ try {
   r = await lea.joueur({ action: 'quiz', reponses: BONNES })
   ok(r.status === 200 && r.data.quiz.bonnes === N && r.data.quiz.gagne === (N - 2) * 20, `sans faute → seules les ${N - 2} nouvelles questions rapportent (+${r.data.quiz && r.data.quiz.gagne})`)
   const xpQuiz = N * 20
-  ok(r.data.joueur.xp === xpQuiz && r.data.joueur.niveau.n === (xpQuiz >= 100 ? 2 : 1), `XP = ${xpQuiz}, niveau ${r.data.joueur.niveau.nom}`)
+  ok(r.data.joueur.xp === xpQuiz && r.data.joueur.niveau.nom === joueurNiveau(xpQuiz), `XP = ${xpQuiz}, niveau ${r.data.joueur.niveau.nom}`)
   await attendre(5200)
   r = await lea.joueur({ action: 'quiz', reponses: BONNES })
   ok(r.status === 200 && r.data.quiz.gagne === 0 && r.data.joueur.xp === xpQuiz, 'quiz rejoué : 0 XP (pas de farming)')
   ok(r.data.joueur.stats.quiz_bonnes === N && r.data.joueur.stats.quiz_total === N && r.data.joueur.stats.quiz_parties === 3, `meilleur quiz ${N}/${N}, 3 quiz joués`)
+  // parcours par catégorie : null = question hors parcours
+  await attendre(5200)
+  r = await lea.joueur({ action: 'quiz', reponses: BONNES.map(() => null) })
+  ok(r.status === 422, `parcours vide (que des null) → 422 (${r.status})`)
+  const partiel = BONNES.map((a, k) => (k < 5 ? a : null))
+  r = await lea.joueur({ action: 'quiz', reponses: partiel })
+  ok(r.status === 200 && r.data.quiz.bonnes === 5 && r.data.quiz.total === 5 && r.data.quiz.gagne === 0, `parcours partiel 5/5 → corrigé sur 5, 0 XP déjà acquise (${r.status})`)
+  ok(r.data.joueur.stats.quiz_total === N && r.data.joueur.stats.quiz_parties === 4, 'parcours partiel : meilleur quiz complet inchangé')
 
   /* ================= 6. XP fin de jeu (verrou.php) ================= */
   console.log('6. XP escape game')
@@ -239,17 +247,18 @@ try {
     ok((await page.textContent('.barre-compte')).includes('Noé'), 'barre : pseudo à la place de « Espace »')
 
     await page.goto(BASE + 'quiz.html')
+    // 5 bonnes réponses exactement (les autres fausses) : 100 XP = pile le seuil « Veille »
     for (let k = 0; k < N; k++) {
-      await page.click(`#q-options .quiz-opt >> nth=${QUIZ[k].a}`)
+      await page.click(`#q-options .quiz-opt >> nth=${k < 5 ? QUIZ[k].a : (QUIZ[k].a + 1) % QUIZ[k].opts.length}`)
       await page.click('#q-next')
     }
     await page.waitForSelector('#quiz-xp:not([hidden])', { timeout: 5000 }).catch(() => {})
     const xpTxt = await page.textContent('#quiz-xp')
-    ok(xpTxt.includes(`+${N * 20} XP`), `fin du quiz : « ${xpTxt.trim()} »`)
+    ok(xpTxt.includes(`+${5 * 20} XP`), `fin du quiz : « ${xpTxt.trim()} »`)
     await page.goto(BASE + 'espace.html')
     await page.waitForSelector('#es-contenu:not([hidden])', { timeout: 5000 }).catch(() => {})
-    await page.waitForFunction((v) => document.getElementById('es-xp').textContent.replace(/\s/g, '') === String(v), N * 20, { timeout: 3000 }).catch(() => {})
-    ok((await page.textContent('#es-xp')).replace(/\s/g, '') === String(N * 20), `espace rechargé : ${N * 20} XP`)
+    await page.waitForFunction((v) => document.getElementById('es-xp').textContent.replace(/\s/g, '') === String(v), 5 * 20, { timeout: 3000 }).catch(() => {})
+    ok((await page.textContent('#es-xp')).replace(/\s/g, '') === String(5 * 20), `espace rechargé : ${5 * 20} XP`)
     ok((await page.$$('.es-palier')).length === 6, '6 paliers affichés')
     ok((await page.$$('#es-histo .es-ligne')).length >= 2, 'historique récent rempli')
     // 100 XP = pile le seuil « Veille » : barre à 0, prochain seuil 250
