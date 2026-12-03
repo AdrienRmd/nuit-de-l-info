@@ -37,7 +37,7 @@ RewriteCond %{QUERY_STRING} !(^|&)html=1(&|$)
 RewriteCond %{HTTP_USER_AGENT} !(facebookexternalhit|Twitterbot|Discordbot|Slackbot|LinkedInBot|WhatsApp|TelegramBot) [NC]
 RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
 RewriteCond %{HTTP_ACCEPT} !text/html
-RewriteRule ^(quiz|jeu|boutique|a-propos|connexion|espace)\.html$ cli.php?page=$1 [L,QSA]
+RewriteRule ^(quiz|jeu|boutique|a-propos|connexion|espace|jury|traversee)\.html$ cli.php?page=$1 [L,QSA]
 </IfModule>
 
 # Les caches intermédiaires doivent distinguer les deux rendus d'une même URL.
