@@ -162,9 +162,11 @@ $pages = [
     'defis'    => 'Les défis relevés',
     'produits' => 'La boutique (fiches produits)',
     'joueurs'  => "L'espace joueur : comptes, XP et niveaux",
+    'traversee' => 'Mode traversée : le réseau tombe, le site tient',
+    'jury'     => 'Espace jury : chaque défi en 30 secondes',
 ];
 $page = (string)($_GET['page'] ?? 'accueil');
-// Alias = noms des pages HTML (la réécriture de .htaccess passe page=quiz|jeu|boutique|a-propos).
+// Alias = noms des pages HTML (la réécriture de .htaccess passe page=quiz|jeu|boutique|a-propos|…|jury|traversee).
 $page = ['' => 'accueil', 'index' => 'accueil', 'boutique' => 'produits', 'a-propos' => 'equipe', 'espace' => 'joueurs', 'connexion' => 'joueurs'][$page] ?? $page;
 if (!isset($pages[$page])) {
     http_response_code(404);
@@ -411,6 +413,77 @@ switch ($page) {
         $lines[] = '';
         $out .= "\n" . box('🏆 Classement XP', $lines);
         $out .= "  Créer un compte : " . $url . "connexion.html (dans un navigateur)\n";
+        break;
+
+    /* Textes repris de vitrine/src/config.js (pages.traversee, traversee.evenements,
+       pages.jury) : garder les deux synchronisés. */
+    case 'traversee':
+        $out .= heading('🚆 ' . $pages['traversee']);
+        $out .= para("Défi Getlink · Traversée sous la Manche. Dans un navigateur, le bouton « Mode traversée » coupe le réseau pour de faux pendant 90 secondes, et cinq événements du tunnel arrivent l'un après l'autre. Naviguez pendant ce temps : tout reste lisible.");
+        $evts = [
+            [5, 'Remous sous la Manche', "L'écran tremble un instant. Rien n'est perdu."],
+            [18, 'Passage dans le tunnel', "L'interface passe en sombre jusqu'à l'arrivée."],
+            [34, 'Contrôle britannique', "L'interface passe en anglais."],
+            [50, 'Retour côté français', 'Retour au français.'],
+            [62, 'Pause en famille', 'Un quiz de deux minutes, jouable sans réseau.'],
+        ];
+        $lines = [''];
+        $lines = array_merge($lines, wrap('Départ : le réseau est coupé, le site continue depuis la copie locale.', IN - 9, str_repeat(' ', 9)), ['']);
+        $lines[1] = pad('  0 s', 9) . ltrim($lines[1]);
+        foreach ($evts as $k => [$a, $t, $x]) {
+            $lines[] = pad(sprintf('%3d s', $a), 9) . sprintf('%d. %s', $k + 1, $t);
+            $lines = array_merge($lines, wrap($x, IN - 9, str_repeat(' ', 9)), ['']);
+        }
+        $lines[] = pad(' 90 s', 9) . 'Arrivée : le réseau est rétabli.';
+        $lines[] = '';
+        $out .= "\n" . box('Le trajet : cinq événements, dans l\'ordre', $lines);
+        $lines = [''];
+        foreach ([
+            'Toutes les pages et leurs polices, depuis la copie gardée dans le navigateur.',
+            "Le quiz en entier, explications comprises.",
+            "L'escape game : vos réponses sont gardées et partent au retour du réseau.",
+            'La page caméléon et ses données produits.',
+        ] as $t) {
+            $w = wrap($t, IN - 4, '    ');
+            $w[0] = '  ▸ ' . ltrim($w[0]);
+            $lines = array_merge($lines, $w);
+        }
+        $lines[] = '';
+        $out .= "\n" . box('Sans réseau : ce qui marche toujours', $lines);
+        $out .= "\n" . para("La simulation coupe le réseau dans ce navigateur seulement. L'administration et l'API ne sont jamais mises en cache.", '  ');
+        $out .= "\n  Lancer la traversée : " . $url . "traversee.html (dans un navigateur)\n";
+        $out .= "  Le quiz de la pause, en texte :\n  " . cmd($url, 'page=quiz') . "\n";
+        break;
+
+    case 'jury':
+        $out .= heading('⚖  ' . $pages['jury']);
+        $out .= para('Pas besoin de nous croire sur parole : une commande, un lien ou un bouton par défi, et le résultat attendu.');
+        $defi = function (string $kicker, string $titre, string $texte, array $tests) use (&$out): void {
+            $out .= heading($kicker);
+            $out .= para($titre . ' ' . $texte);
+            foreach ($tests as [$c, $r]) {
+                $out .= "\n  " . $c . "\n" . para('→ ' . $r, '    ');
+            }
+        };
+        $defi('🔐 Cyber Escape · Aman Technologies', 'Les réponses ne sont jamais dans le navigateur.',
+            'Le fichier des réponses est refusé par le serveur, et le chrono est mesuré côté serveur : un score envoyé à la main est rejeté.', [
+            ["\$ curl -s -o /dev/null -w '%{http_code}\\n' " . $url . 'data/.reponses.json', '403 : fichier refusé.'],
+            ["\$ curl -s -X POST " . $url . "api/score.php -H 'Content-Type: application/json' -d '{\"pseudo\":\"jury\",\"time\":1}'", '410 : les scores passent par le serveur, temps mesuré par lui.'],
+        ]);
+        $defi('⌨  Curl-moi ça', 'Le site entier se lit dans un terminal.', 'Même contenu, mêmes données que la version navigateur, en 80 colonnes.', [
+            [cmd($url), 'Le sommaire en texte, cadres compris.'],
+            [cmd($url . 'quiz.html'), 'Le quiz, jouable en lecture.'],
+        ]);
+        $defi('🦎 Description caméléon · Decathlon Digital', 'Une page qui change de peau avec le produit.',
+            'Passez des chaussettes au vélo gravel : la page bascule en fiche technique, et le score qui décide est affiché en bas.', [
+            ['Navigateur : ' . $url . 'boutique.html', 'La fiche se transforme selon le produit choisi.'],
+            [cmd($url . 'boutique.html'), 'Les fiches produits en texte.'],
+        ]);
+        $defi('🚆 Traversée hors ligne · Getlink', 'Le réseau tombe, le site tient.',
+            "Touchez « Mode traversée » : le réseau est coupé 90 secondes et cinq événements du tunnel s'enchaînent, le site reste lisible. Second test : coupez le réseau sur l'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.", [
+            ['Navigateur : ' . $url . 'traversee.html', 'Bouton « Mode traversée » : 90 s sans réseau, cinq événements.'],
+            [cmd($url . 'traversee.html'), 'Les cinq événements et ce qui marche hors ligne, en texte.'],
+        ]);
         break;
 
     case 'accueil':
