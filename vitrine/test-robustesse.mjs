@@ -4,7 +4,7 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 const PORT = 8097, BASE = `http://127.0.0.1:${PORT}/`
-const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' })
+const srv = spawn(new URL('./node_modules/.bin/vite', import.meta.url).pathname, ['preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], { stdio: 'ignore' })
 let ok = 0, ko = 0
 const verif = (c, m) => { c ? ok++ : ko++; console.log(`${c ? 'OK' : 'KO'} ${m}`) }
 try {
