@@ -28,7 +28,15 @@ sudo rsync -a --delete site/api/  "$PROD/api/"
 sudo rsync -a --delete site/lib/  "$PROD/lib/"
 sudo rsync -a --delete site/admin/ "$PROD/admin/"
 sudo rsync -a site/cli.php site/.htaccess "$PROD/"
+sudo mkdir -p "$PROD/css" && sudo rsync -a site/css/style.css "$PROD/css/"   # l'admin en dépend (../css/style.css + ../fonts/ du dist)
 sudo rsync -a vitrine/dist/ "$PROD/"   # SANS --delete : api/lib/admin/data/cli/.htaccess restent
+# assets/ orphelins (hachés d'anciens builds) : purge ciblée du SEUL dossier assets/, jamais de --delete global
+[ -n "$(ls -A vitrine/dist/assets 2>/dev/null)" ] || fail "dist/assets vide (purge refusée)"
+ORPH=0
+while IFS= read -r -d '' f; do
+  n=${f##*/}; [ -e "vitrine/dist/assets/$n" ] || { sudo rm -f -- "$f"; ORPH=$((ORPH+1)); }
+done < <(sudo find "$PROD/assets" -maxdepth 1 -type f -print0)
+echo "assets orphelins purgés : $ORPH"
 sudo rm -rf "$PROD/v2" "$PROD/verrou.php"   # vestiges v1/v2 (dans le backup)
 sudo chown -R www-data:www-data "$PROD"
 
@@ -44,7 +52,11 @@ CODE=$(curl -s -o /tmp/ndi-v.json -w '%{http_code}' -X POST "$U/api/verrou.php" 
 [ "$CODE" = 200 ] && grep -q '"ok":true' /tmp/ndi-v.json || fail "verrou.php start ($CODE)"
 curl -s -o /dev/null -w '%{http_code}' "$U/data/.reponses.json" | grep -q 403 || fail ".reponses.json accessible"
 curl -s -o /dev/null "$U/admin/" -w '%{http_code}' | grep -q 401 || fail "admin sans 401"
-curl -s -o /dev/null "$U/css/style.css" -w '%{http_code}' | grep -q 200 || fail "css/style.css (admin) absent"   # reliquat v1 non redéployé : cf. RAPPORT-menage-v1 §1
+curl -s -o /dev/null "$U/css/style.css" -w '%{http_code}' | grep -q 200 || fail "css/style.css (admin) absent"
+# après purge : chaque asset référencé par les pages du dist doit répondre 200
+for a in $(grep -oh 'assets/[^"'"'"' )?]*' vitrine/dist/*.html | sort -u); do
+  curl -s -o /dev/null -w '%{http_code}' "$U/$a" | grep -q 200 || fail "$a absent après purge"
+done
 curl -s -A curl "$U/" | head -c 200 | grep -q '.' || fail "cli.php muet pour curl"
 # og: image de partage servie en PNG + balise og:image sur les 6 pages (?html=1 force le HTML)
 OG=$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$U/og-image.png")
