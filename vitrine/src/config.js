@@ -144,7 +144,8 @@ export const CONFIG = {
       signature: 'Fait à Calais, IUT du Littoral Côte d\'Opale.',
       edition: 'Nuit de l\'Info 2026 · 16h39 → 08h01',
       depot: { libelle: 'Code source', href: 'https://github.com/AdrienRmd/nuit-de-l-info' },
-      mentions: { libelle: 'Mentions légales', href: './mentions-legales.html' }
+      mentions: { libelle: 'Mentions légales', href: './mentions-legales.html' },
+      jury: { libelle: 'Espace jury', href: './jury.html' }
     }
   },
 
@@ -248,6 +249,49 @@ export const CONFIG = {
         { chiffre: '6 177', unite: 'étudiants', texte: '903 équipes et 79 sites en 2025, tous sur le même sujet, révélé au coucher du soleil.' },
         { chiffre: '2e', unite: 'en 2025', texte: 'L\'équipe « Les guignols de l\'info » de l\'IUT a fini deuxième sur le défi « Nettoyez le web ». On vise plus haut.' }
       ]
+    },
+    jury: {
+      titreOnglet: 'Espace jury · AUBE',
+      kicker: 'Espace jury',
+      titre: 'Chaque défi se vérifie en 30 secondes.',
+      chapo: 'Pas besoin de nous croire sur parole : une commande, un lien ou un bouton par défi, et le résultat attendu.',
+      attendu: 'Résultat attendu',
+      copier: 'Copier',
+      copie: 'Copié',
+      copieKo: 'Sélectionnez la commande',
+      escape: {
+        kicker: 'Cyber Escape · Aman Technologies',
+        titre: 'Les réponses ne sont jamais dans le navigateur.',
+        texte: 'Le fichier des réponses est refusé par le serveur, et le chrono est mesuré côté serveur : un score envoyé à la main est rejeté.',
+        cmd1: 'curl -s -o /dev/null -w \'%{http_code}\\n\' https://aremond.ovh/ndi2026/data/.reponses.json',
+        res1: '403 : fichier refusé.',
+        cmd2: 'curl -s -X POST https://aremond.ovh/ndi2026/api/score.php -H \'Content-Type: application/json\' -d \'{"pseudo":"jury","time":1}\'',
+        res2: '410 : les scores passent par le serveur, temps mesuré par lui.',
+        lien: 'Ouvrir l\'escape game'
+      },
+      curl: {
+        kicker: 'Curl-moi ça',
+        titre: 'Le site entier se lit dans un terminal.',
+        texte: 'Même contenu, mêmes données que la version navigateur, en 80 colonnes.',
+        cmd1: 'curl -s https://aremond.ovh/ndi2026/',
+        res1: 'Le sommaire en texte, cadres compris.',
+        cmd2: 'curl -s https://aremond.ovh/ndi2026/quiz.html',
+        res2: 'Le quiz, jouable en lecture.'
+      },
+      cameleon: {
+        kicker: 'Description caméléon · Decathlon Digital',
+        titre: 'Une page qui change de peau avec le produit.',
+        texte: 'Passez des chaussettes au vélo gravel : la page bascule en fiche technique, et le score qui décide est affiché en bas.',
+        lien: 'Ouvrir la page caméléon'
+      },
+      getlink: {
+        kicker: 'Traversée hors ligne · Getlink',
+        titre: 'Le réseau tombe, le site tient.',
+        texte: 'Dès aujourd\'hui : coupez le réseau sur l\'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.',
+        bouton: 'Mode traversée',
+        bientot: 'Le bouton de simulation arrive dans la nuit.',
+        lien: 'Tester sur l\'escape game'
+      }
     },
     mentions: {
       titreOnglet: 'Mentions légales · AUBE',
