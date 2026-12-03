@@ -216,7 +216,7 @@ $url = ($https ? 'https' : 'http') . '://' . $host . $base . '/';
 
 $pages = [
     'accueil'  => 'Sommaire',
-    'quiz'     => 'Le quiz cybersécurité',
+    'quiz'     => 'Le quiz : web, cybersécurité, numérique responsable',
     'jeu'      => "L'escape game : les 6 verrous",
     'equipe'   => "L'équipe, la cause et le journal de nuit",
     'defis'    => 'Les défis relevés',
@@ -701,7 +701,7 @@ switch ($page) {
             [18, 'Passage dans le tunnel', "L'interface passe en sombre jusqu'à l'arrivée."],
             [34, 'Contrôle britannique', "L'interface passe en anglais."],
             [50, 'Retour côté français', 'Retour au français.'],
-            [62, 'Pause en famille', 'Un quiz de deux minutes, jouable sans réseau.'],
+            [62, 'Pause en famille', 'Un quiz de cinq minutes en trois catégories, jouable sans réseau.'],
         ];
         $lines = [''];
         $lines = array_merge($lines, wrap('Départ : le réseau est coupé, le site continue depuis la copie locale.', IN - 9, str_repeat(' ', 9)), ['']);
