@@ -45,4 +45,11 @@ CODE=$(curl -s -o /tmp/ndi-v.json -w '%{http_code}' -X POST "$U/api/verrou.php" 
 curl -s -o /dev/null -w '%{http_code}' "$U/data/.reponses.json" | grep -q 403 || fail ".reponses.json accessible"
 curl -s -o /dev/null "$U/admin/" -w '%{http_code}' | grep -q 401 || fail "admin sans 401"
 curl -s -A curl "$U/" | head -c 200 | grep -q '.' || fail "cli.php muet pour curl"
+# og: image de partage servie en PNG + balise og:image sur les 6 pages (?html=1 force le HTML)
+OG=$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$U/og-image.png")
+case "$OG" in "200 image/png "[1-9]*) ;; *) fail "og-image.png ($OG)";; esac
+for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html; do
+  curl -sf -A curl "$U/$p?html=1" | grep -q 'property="og:image" content="[^"]*og-image\.png' || fail "og:image absent de /$p"
+done
+curl -s -A Discordbot -H 'Accept: */*' "$U/" | grep -q 'og:image' || fail "robots de partage sans og:image"
 echo "SMOKE OK — v2 en ligne : $U ($(TZ=Europe/Paris date '+%H:%M'))"
