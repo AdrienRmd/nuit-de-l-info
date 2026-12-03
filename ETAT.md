@@ -38,3 +38,6 @@ Substitutes si besoin : GreenSkill, IA qu'à demander, Le pingouin.
 
 ## Remarque utilisateur 17h50 — i18n EN incomplet
 « La version anglaise ne couvre pas tout le site » → brief flotte 06b-i18n-complet (audit exhaustif + fix front commun/main/cursor/transitions + contenus serveur data/*.json bilingues + verrou test). File : après 06, avant 07. Toutes missions suivantes : FR+EN obligatoire, test de balayage EN = garde permanent.
+
+## 19h10 — 5 défis livrés (bilan SUIVI-DEFIS.md)
+Getlink 6/6 · Decathlon N1-N4 · curl-moi ça (barème complet) · Cyber Escape · Conforme by design. i18n EN intégral (bug produits corrigé : data servi sans bloc en). Parallelisation lanes git + intégrateur. Reste humain : inscription hub + équipe + pitch.
