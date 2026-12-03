@@ -42,14 +42,20 @@ let choixNiveau = lireNiveau()
 
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
-/* catalogue : 5 fiches (ids = contrat des boutons #sw-<id>) ; 3D par famille,
-   le roller garde sa photo (pas de modèle procédural) */
+/* catalogue : 5 fiches (ids = contrat des boutons #sw-<id>) ; chacune a SON
+   modèle 3D procédural (lib/produit-3d.js : jamais deux fiches sur le même gabarit) */
 const IDS = ['chaussettes', 'rs500', 'velo', 'grlvl', 'roller']
-const AVEC_3D = new Set(['chaussettes', 'rs500', 'velo', 'grlvl'])
+const AVEC_3D = new Set(IDS)
 let CATALOGUE = EMBARQUE   // données courantes (servies ou embarquées), lues par le cross-sell
 
 /* données servies : ids historiques exigés ; une fiche absente du JSON servi
-   (admin déployé avant l'ajout des 3 produits) est complétée par l'embarqué */
+   (admin déployé avant l'ajout des 3 produits) est complétée par l'embarqué,
+   et une fiche servie à qui il MANQUE un champ du canevas marketing (prix,
+   caractéristiques, pastilles, verbatims… : données relevées sur decathlon.fr,
+   non gérées par l'admin, ajoutées après le dernier déploiement des données)
+   le reçoit de l'embarqué — sinon la bascule vers cette fiche affichait une
+   page sans prix (bug constaté sur le JSON servi le 03/12). Les champs gérés
+   par l'admin (note, images, avis…) restent tels que servis : absents = masqués. */
 function charger() {
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), 3000)
@@ -57,7 +63,7 @@ function charger() {
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!(Array.isArray(d) && ['chaussettes', 'velo'].every((id) => d.some((x) => x && x.id === id)))) return EMBARQUE
-      const servis = d.map(completerEn)
+      const servis = d.map(completer).map(completerEn)
       return servis.concat(EMBARQUE.filter((e) => !servis.some((x) => x && x.id === e.id)))
     })
     .catch(() => EMBARQUE)
@@ -72,6 +78,14 @@ function charger() {
    modifié par l'admin reste affiché tel quel plutôt qu'une traduction périmée.
    Un champ déjà traduit dans les données servies a toujours priorité. */
 const memeValeur = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const CANEVAS = ['prix', 'caracteristiques', 'pastilles', 'verbatims', 'repartition', 'pointFort']
+function completer(p) {
+  const ref = p && EMBARQUE.find((x) => x.id === p.id)
+  if (!ref) return p
+  const o = { ...p }
+  for (const k of CANEVAS) if (o[k] == null && ref[k] != null) o[k] = ref[k]
+  return o
+}
 function completerEn(p) {
   const ref = p && EMBARQUE.find((x) => x.id === p.id)
   if (!ref || !ref.en || typeof ref.en !== 'object') return p
@@ -322,17 +336,24 @@ const euros = (v) => {
   if (!Number.isFinite(n) || n <= 0) return ''
   try { return n.toLocaleString(langueCourante() === 'en' ? 'en-GB' : 'fr-FR', { style: 'currency', currency: 'EUR' }) } catch { return `${n} €` }
 }
+/* date du relevé PROPRE à la fiche (données prix.releve, AAAA-MM-JJ), dans la langue courante */
+function dateReleve(iso) {
+  const m = typeof iso === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return ''
+  try { return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(langueCourante() === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) } catch { return iso }
+}
 function prixHtml(p) {
   const x = p.prix
   if (!x || typeof x !== 'object' || !euros(x.valeur)) return ''
   const C = K().prix || {}
   const v = Number(x.valeur), i = Number(x.initial), u = Number(x.parUnite)
+  const d = C.releve ? dateReleve(x.releve) : ''
   const remise = Number.isFinite(i) && i > v
     ? `<s class="prix-initial"><span class="sr">${esc(typo(C.initial || ''))} </span>${euros(i)}</s><span class="prix-remise">${esc(remplir(C.remise, { n: Math.round((1 - v / i) * 100) }))}</span>`
     : ''
   const unite = Number.isFinite(u) && u > 0 ? `<span class="prix-unite">${esc(remplir(C.unite, { p: euros(u) }))}</span>` : ''
   return `<div class="prix"><p class="prix-ligne"><span class="sr">${esc(typo(C.libelle || ''))} </span><strong class="prix-actuel">${euros(v)}</strong>${remise}${unite}</p>
-    <p class="prix-releve">${esc(typo(C.releve || ''))}</p></div>`
+    ${d ? `<p class="prix-releve">${esc(typo(remplir(C.releve, { d })))}</p>` : ''}</div>`
 }
 const sommaireHtml = () => {
   const C = K()
