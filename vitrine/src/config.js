@@ -271,6 +271,53 @@ export const CONFIG = {
       tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur' },
       signaux: { peau: 'Peau choisie', score: 'Score de complexité', seuil: 'seuil', benefices: 'Bénéfices structurés', fonctionnalites: 'Sections fonctionnalités', niveau: 'Niveau de pratique', poids: 'Poids', variantes: 'Variantes', sports: 'Sports listés' },
       vue3d: { label: 'Modèle 3D interactif', aide: 'Glisser pour faire tourner', photo: 'Photo', modele: '3D' },
+      /* Caméléon N2 : guide des tailles (repères indicatifs, grilles éditables ici) */
+      tailles: {
+        etiquette: 'Ta taille',
+        indicatif: 'Repère indicatif, à confirmer sur la fiche Decathlon.',
+        chaussettes: {
+          pointure: 'Pointure', seances: 'Séances par semaine',
+          choix: ['1', '2 à 3', '4 et plus'],
+          invite: 'Entrez votre pointure : on vous dit la taille, et combien de lots prendre.',
+          hors: 'Cette chaussette va du 27 au 46.',
+          taille: 'Taille {t}',
+          limite: 'Vous êtes en haut de la taille : pied large ou semelle épaisse, prenez la suivante.',
+          lots: [
+            'Un lot de 3 paires suffit : une paire par séance, le temps du lavage.',
+            'Un lot de 3 paires : une paire par séance, toujours une de rechange propre.',
+            'Deux lots : six paires en rotation, chacune sèche complètement entre deux lavages et la bouclette s\'use moins vite.'
+          ],
+          resistance: 'Talon et pointe renforcés, testés en abrasion et en lavages répétés.',
+          grille: [{ min: 27, max: 30 }, { min: 31, max: 34 }, { min: 35, max: 38 }, { min: 39, max: 42 }, { min: 43, max: 46 }]
+        },
+        velo: {
+          hauteur: 'Votre taille (cm)',
+          invite: 'Entrez votre taille : on vous dit le cadre et la largeur de cintre qui vont avec.',
+          hors: 'Ce cadre convient de 1,53 m à 1,95 m.',
+          taille: 'Cadre {t}',
+          cintre: 'Cintre de {n} mm monté d\'origine sur cette taille.',
+          entre: 'Entre deux tailles : la plus petite pour un vélo plus vif, la plus grande pour plus de stabilité chargé.',
+          grille: [
+            { t: 'XS', min: 153, max: 162, cintre: 400 }, { t: 'S', min: 162, max: 170, cintre: 420 },
+            { t: 'M', min: 170, max: 178, cintre: 440 }, { t: 'L', min: 178, max: 186, cintre: 440 },
+            { t: 'XL', min: 186, max: 195, cintre: 460 }
+          ]
+        }
+      },
+      /* Caméléon N2 : seconde vie / réparabilité (faits tirés des données Decathlon du défi) */
+      secondeVie: {
+        titre: 'Seconde vie',
+        chaussettes: [
+          { titre: 'Faites-les durer', texte: 'Programme délicat, pas de sèche-linge : elles ont passé les tests de vieillissement accéléré et de lavages répétés.' },
+          { titre: 'Reprisez', texte: 'Un accroc au talon se reprise en cinq minutes : c\'est là que la bouclette est la plus épaisse.' },
+          { titre: 'Recyclez', texte: 'Usées pour de bon, elles vont au point de collecte textile, pas à la poubelle. Garantie 1 an.' }
+        ],
+        velo: [
+          { titre: 'Atelier', texte: 'Révision, réglage de la transmission, purge des freins hydrauliques : l\'atelier Decathlon entretient et répare ce vélo, pièces détachées comprises.' },
+          { titre: 'Garantie', texte: 'À vie sur le cadre, 5 ans sur la fourche carbone, 2 ans sur la peinture et les composants.' },
+          { titre: 'Occasion', texte: 'Decathlon Seconde Vie : vélos d\'occasion contrôlés et reconditionnés en atelier, et reprise de votre ancien vélo.' }
+        ]
+      },
       signauxKicker: 'Sous le capot',
       signauxTitre: 'Comment la page choisit sa peau',
       signauxTexte: 'Le moteur lit les données Decathlon du produit (bénéfices, fonctionnalités, niveau de pratique, poids, longueur du texte) et en tire un score de complexité. Au-dessus de 12 sur 20, la page passe en fiche technique.',
@@ -589,7 +636,46 @@ export const CONFIG = {
         boutique: { titreOnglet: 'Chameleon · AUBE', signauxKicker: 'Under the hood', signauxTitre: 'How the page picks its skin',
           signauxTexte: 'The engine reads the product\'s Decathlon data (benefits, features, skill level, weight, text length) and derives a complexity score. Above 12 out of 20, the page turns into a spec sheet.',
           kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.',
-          vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' } },
+          vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' },
+          tailles: {
+            etiquette: 'Your size',
+            indicatif: 'Indicative guide, check it on the Decathlon page.',
+            chaussettes: {
+              pointure: 'EU shoe size', seances: 'Sessions per week',
+              choix: ['1', '2 to 3', '4 or more'],
+              invite: 'Enter your shoe size: we tell you the size, and how many packs to get.',
+              hors: 'This sock runs from EU 27 to 46.',
+              taille: 'Size {t}',
+              limite: 'You are at the top of the size: wide foot or thick insole, take the next one up.',
+              lots: [
+                'One pack of 3 pairs is enough: one pair per session, while the other is in the wash.',
+                'One pack of 3 pairs: one pair per session, always a clean spare.',
+                'Two packs: six pairs in rotation, each one dries fully between washes and the terry loops wear more slowly.'
+              ],
+              resistance: 'Reinforced heel and toe, tested for abrasion and repeated washing.'
+            },
+            velo: {
+              hauteur: 'Your height (cm)',
+              invite: 'Enter your height: we tell you the frame size and the matching handlebar width.',
+              hors: 'This frame fits riders from 1.53 m to 1.95 m.',
+              taille: 'Frame {t}',
+              cintre: '{n} mm handlebar fitted as standard on this size.',
+              entre: 'Between two sizes: the smaller one for a livelier bike, the larger one for more stability when loaded.'
+            }
+          },
+          secondeVie: {
+            titre: 'Second life',
+            chaussettes: [
+              { titre: 'Make them last', texte: 'Delicate cycle, no tumble dryer: they passed accelerated ageing and repeated washing tests.' },
+              { titre: 'Darn them', texte: 'A snag at the heel takes five minutes to darn: that is where the terry loops are thickest.' },
+              { titre: 'Recycle them', texte: 'Worn out for good, they go to a textile collection point, not the bin. 1-year warranty.' }
+            ],
+            velo: [
+              { titre: 'Workshop', texte: 'Servicing, drivetrain tuning, hydraulic brake bleeding: the Decathlon workshop maintains and repairs this bike, spare parts included.' },
+              { titre: 'Warranty', texte: 'Lifetime on the frame, 5 years on the carbon fork, 2 years on paint and components.' },
+              { titre: 'Second hand', texte: 'Decathlon Second Life: used bikes checked and refurbished in the workshop, and trade-in of your old bike.' }
+            ]
+          } },
         equipe: { titreOnglet: 'The team · AUBE', titre: 'The team', journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
           kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
         connexion: {

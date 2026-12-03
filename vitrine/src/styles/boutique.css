@@ -327,3 +327,80 @@
   .vue3d-aide { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .prod--tech .vue3d-aide { background: var(--card); }
 }
+
+/* ---------- Caméléon N2 : guide des tailles ----------
+   Contrôles natifs (number + radios) habillés aux deux peaux.
+   Réponse en direct, sans bouton : la taille apparaît pendant la frappe. */
+.guide {
+  margin-top: 1.5rem;
+  max-width: 38rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+}
+.prod--tech .guide { border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+.guide-champs { display: flex; flex-wrap: wrap; gap: 0.9rem 1.5rem; align-items: flex-end; margin-top: 0.6rem; }
+.guide-champ { display: grid; gap: 0.35rem; min-width: 0; }
+.guide-libelle { font: 500 0.8125rem/1.3 var(--font-sans); color: var(--ink-soft); padding: 0; }
+.prod--tech .guide-libelle { color: var(--muted); }
+.guide-saisie {
+  width: 8.5rem; min-height: 44px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--paper-line);
+  border-radius: 12px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 500 1.0625rem/1.2 var(--font-sans);   /* ≥ 16 px : pas de zoom iOS (L11) */
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--t-rapide) var(--ease-out), box-shadow var(--t-rapide) var(--ease-out);
+}
+.guide-saisie:focus-visible { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 16%, transparent); }
+.prod--tech .guide-saisie { border-radius: 6px; border-color: var(--border); background: var(--bg-deep); color: var(--text); font-family: var(--font-mono); }
+.prod--tech .guide-saisie:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.guide-choix { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 0.35rem; }
+.guide-pilules { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.guide-pilule { position: relative; display: inline-flex; }
+.guide-pilule input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; font-size: 16px; }
+.guide-pilule span {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 1rem;
+  border-radius: 999px; border: 1px solid var(--paper-line);
+  font: 500 0.9375rem/1 var(--font-sans); color: var(--ink-soft);
+  transition: background-color var(--t-rapide) var(--ease-out), color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+}
+.guide-pilule input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.guide-pilule input:active + span { transform: scale(0.97); transition: transform 100ms ease-out; }
+.guide-pilule input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guide-reponse { display: grid; gap: 0.3rem; margin-top: 1rem; font-size: 0.9375rem; line-height: 1.55; color: var(--ink-soft); }
+.guide-taille {
+  font: 400 clamp(1.6rem, 2.6vw, 2rem)/1.05 var(--font-display);
+  letter-spacing: -0.025em; color: var(--ink);
+  animation: guide-arrive 360ms var(--ease-spring);
+}
+.prod--tech .guide-reponse { color: var(--muted); }
+.prod--tech .guide-taille { font: 600 1.5rem/1.1 var(--font-mono); letter-spacing: -0.01em; color: var(--accent); }
+@keyframes guide-arrive { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------- Caméléon N2 : seconde vie / réparabilité ---------- */
+.sv-liste { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem clamp(1.5rem, 4vw, 3rem); }
+.sv-liste li { min-width: 0; padding-top: 0.9rem; border-top: 2px solid color-mix(in srgb, var(--ok) 55%, var(--ink)); }
+.sv-liste h4 { font: 600 1rem/1.35 var(--font-sans); margin-bottom: 0.3rem; }
+.sv-liste p { color: var(--ink-soft); line-height: 1.55; overflow-wrap: break-word; }
+.prod--tech .sv-liste li { border-top: 1px solid var(--ok); }
+.prod--tech .sv-liste h4 { font: 500 0.9375rem/1.4 var(--font-sans); color: var(--text); }
+.prod--tech .sv-liste p { color: var(--muted); font-size: 0.9375rem; }
+
+@media (max-width: 480px) {
+  .guide { padding: 1rem; }
+  .guide-saisie { width: 100%; }
+  .guide-champ { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-taille { animation: guide-fondu 160ms linear; }
+  .guide-pilule span, .guide-pilule input:active + span { transform: none; transition: background-color 120ms linear, color 120ms linear; }
+}
+@keyframes guide-fondu { from { opacity: 0; } }
+@media (prefers-contrast: more) {
+  .guide-libelle, .guide-reponse, .sv-liste p { color: inherit; }
+  .guide, .prod--tech .guide { box-shadow: inset 0 0 0 1px currentColor; }
+}
