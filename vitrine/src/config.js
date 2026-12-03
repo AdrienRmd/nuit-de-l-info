@@ -292,7 +292,6 @@ export const CONFIG = {
         titre: 'Le réseau tombe, le site tient.',
         texte: 'Dès aujourd\'hui : coupez le réseau sur l\'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.',
         bouton: 'Mode traversée',
-        bientot: 'Le bouton de simulation arrive dans la nuit.',
         lien: 'Tester sur l\'escape game'
       }
     },

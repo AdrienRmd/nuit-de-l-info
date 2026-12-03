@@ -179,6 +179,28 @@ console.log('5. mobile + ?nosw=1')
   await ctx.close()
 }
 
+/* ---------- 6. page jury : #jury-traversee lance la simulation ---------- */
+console.log('6. bouton jury')
+{
+  const { ctx, page, erreurs } = await contexte()
+  await page.goto(BASE + 'jury.html', { waitUntil: 'load' })
+  await attendre(500)
+  const b = '#jury-traversee'
+  ok(await page.$eval(b, (n) => !n.disabled && n.getAttribute('aria-pressed') === 'false'), 'jury : bouton actif, aria-pressed=false')
+  ok(!(await page.$('#jury-bientot')), 'jury : note « bientôt » retirée')
+  await page.click(b)
+  await attendre(400)
+  ok(await page.evaluate(() => document.documentElement.classList.contains('traversee-active')), 'jury : clic → traversée active')
+  ok(await page.$eval(b, (n) => n.getAttribute('aria-pressed') === 'true' && /Arrêter/.test(n.textContent)), 'jury : libellé « Arrêter », aria-pressed=true')
+  await page.screenshot({ path: OUT + 'traversee-jury.png' })
+  await page.click(b)
+  await attendre(400)
+  ok(await page.evaluate(() => !document.documentElement.classList.contains('traversee-active') && !localStorage.getItem('aube.traversee')), 'jury : 2e clic → traversée arrêtée')
+  ok(await page.$eval(b, (n) => n.getAttribute('aria-pressed') === 'false' && /traversée/i.test(n.textContent)), 'jury : libellé revenu')
+  ok(erreurs.length === 0, `jury : aucune erreur JS (${erreurs.join(' | ')})`)
+  await ctx.close()
+}
+
 await browser.close()
 console.log(echecs ? `ÉCHECS : ${echecs}` : 'TOUT OK')
 process.exit(echecs ? 1 : 0)
