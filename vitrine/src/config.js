@@ -178,20 +178,6 @@ export const CONFIG = {
       etat: { oui: 'Choix actuel : accepté.', non: 'Choix actuel : refusé.' },
       fermer: 'Fermer'
     },
-    /* Partage (rendu au build, lib/rendu.js → partage) : de simples liens
-       sortants. Aucun script, aucun bouton embarqué, aucune requête vers un
-       réseau tant que le visiteur ne clique pas. */
-    partage: {
-      titre: 'Partager cette page',
-      note: 'Simples liens : aucun script de réseau social n\'est chargé ici. Le réseau n\'est contacté que si vous cliquez.',
-      nouvelOnglet: '(nouvel onglet)',
-      sur: 'Partager sur',
-      reseaux: [
-        { nom: 'LinkedIn', url: 'https://www.linkedin.com/sharing/share-offsite/?url={url}' },
-        { nom: 'Facebook', url: 'https://www.facebook.com/sharer/sharer.php?u={url}' },
-        { nom: 'Bluesky', url: 'https://bsky.app/intent/compose?text={texte}%20{url}' }
-      ]
-    },
     // bascule FR | EN de la barre (lib/langue.js) ; choix gardé dans le navigateur
     langue: {
       libelle: 'Langue du site',
@@ -778,7 +764,6 @@ export const CONFIG = {
         { id: 'scores', titre: 'Tableau des scores', texte: 'À la fin de l\'escape game, si vous choisissez d\'inscrire un pseudo : ce pseudo, votre temps (mesuré par le serveur) et la date. Ils sont affichés publiquement dans le tableau. Base légale : votre consentement (l\'inscription est facultative). Durée : jusqu\'au 4 mars 2027 ; retrait plus tôt sur simple demande au contact.' },
         { id: 'securite', titre: 'Sécurité du service', texte: 'Deux cookies techniques, strictement nécessaires et donc exemptés de consentement : « aube_jeu » (partie en cours, chronomètre tenu par le serveur) et « aube_joueur » (connexion à l\'Espace), HttpOnly, limités au dossier api/, 24 heures. Anti-force-brute : une empreinte SHA-256 de l\'adresse IP et du pseudo, gardée 60 secondes. Journaux du serveur web (adresse IP, page demandée, date, navigateur) : 14 jours, pour la sécurité seulement (intérêt légitime, art. 6.1.f) ; ils ne servent PAS à la mesure d\'audience.' },
         { id: 'audience', titre: 'Mesure d\'audience', texte: 'Compteur maison, sur notre serveur, soumis à VOTRE choix : tant que vous n\'avez pas cliqué « Accepter » dans le bandeau, aucune requête de mesure ne part. Si vous acceptez, chaque page vue ajoute 1 au total de cette page pour la journée. Rien d\'autre n\'est enregistré : ni IP, ni cookie, ni identifiant, ni navigateur, ni provenance. Impossible donc de reconnaître un visiteur. Ces totaux sont publics (page Statistiques) et gardés 13 mois. Votre choix est mémorisé 6 mois dans votre navigateur, puis redemandé ; vous le changez à tout moment avec le lien « Mesure d\'audience : votre choix » en bas de chaque page.', stats: 'Voir les statistiques' },
-        { id: 'partage', titre: 'Boutons de partage', texte: 'Les boutons LinkedIn, Facebook et Bluesky sont de simples liens : aucun script ni bouton des réseaux n\'est chargé sur nos pages, donc aucun traceur. Le réseau choisi n\'est contacté que si vous cliquez ; sa propre politique s\'applique alors, dans un nouvel onglet.' },
         { id: 'navigateur', titre: 'Dans votre navigateur', texte: 'Le site garde quelques réglages dans le stockage local de VOTRE navigateur, jamais envoyés au serveur : langue (aube.langue), choix de mesure d\'audience (aube.audience), progression de l\'escape game (aube_jeu_v2), pseudo affiché dans la barre (aube.joueur), mode traversée (aube.traversee), lecture épurée (aube.lecture-epuree), repli d\'animation (aube-fond-repli), et une copie du site pour le hors-ligne (service worker). Vider les données du site dans votre navigateur efface tout.' },
         { id: 'destinataires', titre: 'Destinataires', texte: 'Aucun. Les données ne sont lues que par l\'équipe. Seul prestataire : l\'hébergeur OVH (sous-traitant, France). Aucun service de statistiques externe, aucun transfert hors de l\'Union européenne.' },
         { id: 'droits', titre: 'Vos droits', texte: 'Accès, rectification, effacement, limitation, opposition et portabilité (RGPD, art. 15 à 21), et retrait du consentement à tout moment. Le compte se supprime directement depuis l\'Espace ; pour le reste, écrivez au contact ci-dessus : réponse sous un mois. Vous pouvez aussi saisir la CNIL (cnil.fr).' },
@@ -912,12 +897,6 @@ export const CONFIG = {
           etat: { oui: 'Current choice: accepted.', non: 'Current choice: declined.' },
           fermer: 'Close'
         },
-        partage: {
-          titre: 'Share this page',
-          note: 'Plain links: no social network script is loaded here. The network is only contacted if you click.',
-          nouvelOnglet: '(new tab)',
-          sur: 'Share on'
-        }
       },
       meta: {
         titre: 'AUBE · Museum of Humanity\'s Achievements · Nuit de l\'Info 2026',
@@ -1404,7 +1383,6 @@ export const CONFIG = {
             { titre: 'Scoreboard', texte: 'At the end of the escape game, if you choose to enter a nickname: that nickname, your time (measured by the server) and the date. They are shown publicly on the board. Legal basis: your consent (entering a nickname is optional). Retention: until 4 March 2027; removed earlier on simple request to the contact.' },
             { titre: 'Keeping the service secure', texte: 'Two technical cookies, strictly necessary and therefore exempt from consent: "aube_jeu" (game in progress, clock kept by the server) and "aube_joueur" (Account sign-in), HttpOnly, limited to the api/ folder, 24 hours. Brute-force protection: a SHA-256 fingerprint of the IP address and nickname, kept for 60 seconds. Web server logs (IP address, page requested, date, browser): 14 days, for security only (legitimate interest, art. 6.1.f); they are NOT used for audience measurement.' },
             { titre: 'Audience measurement', texte: 'A home-made counter on our server, subject to YOUR choice: until you click "Accept" in the banner, no measurement request is sent. If you accept, each page view adds 1 to that page\'s total for the day. Nothing else is recorded: no IP, no cookie, no identifier, no browser, no referrer. So no visitor can be recognised. These totals are public (Statistics page) and kept for 13 months. Your choice is remembered for 6 months in your browser, then asked again; change it at any time with the "Audience measurement: your choice" link at the bottom of every page.', stats: 'See the statistics' },
-            { titre: 'Share buttons', texte: 'The LinkedIn, Facebook and Bluesky buttons are plain links: no network script or widget is loaded on our pages, so no tracker. The chosen network is only contacted if you click; its own policy then applies, in a new tab.' },
             { titre: 'In your browser', texte: 'The site keeps a few settings in YOUR browser\'s local storage, never sent to the server: language (aube.langue), audience choice (aube.audience), escape game progress (aube_jeu_v2), nickname shown in the bar (aube.joueur), crossing mode (aube.traversee), plain reading (aube.lecture-epuree), animation fallback (aube-fond-repli), and a copy of the site for offline use (service worker). Clearing the site\'s data in your browser erases everything.' },
             { titre: 'Recipients', texte: 'None. Data is only read by the team. Sole provider: the host OVH (processor, France). No external analytics service, no transfer outside the European Union.' },
             { titre: 'Your rights', texte: 'Access, rectification, erasure, restriction, objection and portability (GDPR art. 15 to 21), and withdrawal of consent at any time. Your account can be deleted directly from the Account area; for anything else, write to the contact above: answer within one month. You can also complain to the CNIL (cnil.fr).' },

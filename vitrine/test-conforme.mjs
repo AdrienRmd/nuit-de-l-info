@@ -1,5 +1,5 @@
 // Défi « Conforme by design » : bandeau d'audience (consentement), compteur
-// maison (api/audience.php → api/stats.php), boutons de partage, mentions FR/EN.
+// maison (api/audience.php → api/stats.php), absence de partage externe, mentions FR/EN.
 // Banc autonome : ./banc.sh --preparer + php -S 127.0.0.1:$PORT (défaut 8191 ;
 // 8094/8097 réservés). Données copiées : site/data du dépôt jamais touché.
 // Usage : npm run build && node test-conforme.mjs [--captures]   — sortie 1 si échec.
@@ -134,19 +134,16 @@ console.log('Expiration du choix (6 mois)')
   await ctx.close()
 }
 
-console.log('Partage')
+console.log('Partage (retiré le 03/12 19h10 — doit être ABSENT)')
 for (const page of ['index.html', 'jeu.html']) {
   const { ctx, p } = await contexte()
   await p.goto(BASE + page, { waitUntil: 'networkidle' })
-  const liens = await p.$$eval('.partage a', (as) => as.map((a) => ({ h: new URL(a.href).host, t: a.target, r: a.rel, u: decodeURIComponent(a.href) })))
-  const hotes = new Set(liens.map((l) => l.h))
-  ok(hotes.size >= 2, `${page} : ${hotes.size} réseaux (${[...hotes].join(', ')})`)
-  ok(liens.every((l) => l.t === '_blank' && l.r.includes('noopener')), `${page} : target _blank + rel noopener`)
-  ok(liens.every((l) => l.u.includes('https://aremond.ovh/ndi2026/' + (page === 'index.html' ? '' : page))), `${page} : URL absolue de la page partagée`)
-  ok(p.horsOrigine.size === 0, `${page} : aucun réseau contacté avant clic`)
+  ok((await p.$$('.partage')).length === 0, `${page} : aucun bloc .partage`)
+  const reseaux = await p.$$eval('a[href]', (as) => as.filter((a) => /linkedin\.com|facebook\.com|bsky\.app/.test(a.href)).length)
+  ok(reseaux === 0, `${page} : aucun lien de partage vers un réseau`)
+  ok(p.horsOrigine.size === 0, `${page} : aucun réseau contacté`)
   await p.click('[data-langue-choix="en"]')
-  ok((await p.textContent('.partage-titre')) === 'Share this page', `${page} : partage en anglais`)
-  if (CAPTURES && page === 'jeu.html') { await p.click('#aud-refuser'); await p.locator('.partage').screenshot({ path: ICI + '../docs/conforme/captures/partage.png' }) }
+  ok(!/Share this page|Partager cette page/.test(await p.textContent('body')), `${page} : ni « Partager » ni « Share » (FR/EN)`)
   await ctx.close()
 }
 
@@ -156,7 +153,8 @@ console.log('Mentions / confidentialité')
   await p.goto(BASE + 'mentions-legales.html', { waitUntil: 'networkidle' })
   ok(await p.isVisible('#audience'), 'ancre #audience (lien « En savoir plus » du bandeau)')
   const fr = await p.textContent('main')
-  for (const m of ['OVH SAS', 'Gravelines', 'aube_joueur', 'bcrypt', '13 mois', '4 mars 2027', 'LinkedIn', 'CNIL']) ok(fr.includes(m), `mentions FR : « ${m} »`)
+  for (const m of ['OVH SAS', 'Gravelines', 'aube_joueur', 'bcrypt', '13 mois', '4 mars 2027', 'CNIL']) ok(fr.includes(m), `mentions FR : « ${m} »`)
+  ok(!/LinkedIn|Facebook|Bluesky|Boutons de partage/.test(fr), 'mentions FR : plus aucune déclaration de partage')
   await p.click('[data-langue-choix="en"]')
   const en = await p.textContent('main')
   ok(en.includes('Player accounts') && en.includes('13 months') && !en.includes('Comptes joueurs'), 'mentions entièrement en anglais')
