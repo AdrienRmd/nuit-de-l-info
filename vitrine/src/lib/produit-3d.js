@@ -2,8 +2,8 @@
    PRODUIT 3D — visionneuse interactive de la page caméléon.
    Chargé en import DYNAMIQUE par pages/boutique.js (chunk three
    partagé), seulement quand la fiche entre dans le viewport.
-   • Modèles procéduraux low-poly : chaussette (balayage d'anneaux
-     le long d'une courbe) et vélo gravel (tubes, roues, cintre).
+   • Modèles procéduraux : chaussette (balayage d'anneaux lisse le long
+     d'une courbe, tricot sheen) et vélo gravel low-poly (tubes, roues, cintre).
      Zéro fichier, zéro requête.
    • Couleurs : variables Tokyo Night de variables.css lues au
      runtime (getComputedStyle) — aucune teinte hors palette.
@@ -20,7 +20,8 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Color, Vector3, Box3, Sphere,
   MeshStandardMaterial, LineBasicMaterial, LineSegments, BufferGeometry, Float32BufferAttribute,
   CylinderGeometry, TorusGeometry, SphereGeometry, BoxGeometry, TubeGeometry, CatmullRomCurve3,
-  DirectionalLight, AmbientLight, DoubleSide, SRGBColorSpace
+  DirectionalLight, AmbientLight, SRGBColorSpace, MeshPhysicalMaterial, MeshBasicMaterial, PlaneGeometry,
+  CanvasTexture, BackSide, ACESFilmicToneMapping, NoToneMapping
 } from 'three'
 
 let renderer = null   // unique pour la page
@@ -39,58 +40,97 @@ function palette() {
 }
 const mat = (color, o = {}) => new MeshStandardMaterial({ color, roughness: 0.82, metalness: 0, flatShading: true, ...o })
 
-/* ---------- CHAUSSETTE : anneaux balayés le long d'une courbe ---------- */
+/* ---------- CHAUSSETTE : anneaux balayés le long d'une courbe ----------
+   Géométrie indexée lisse (M × N+1 sommets). Repère d'anneau EXPLICITE
+   (courbe plane z = 0) : av = z × tangente pointe vers l'avant de la jambe
+   puis vers le cou-de-pied ; −av = arrière / semelle. Pas de Frenet (son
+   transport parallèle peut basculer d'un anneau à l'autre). */
+const lisse = (x) => x * x * (3 - 2 * x)
+function profil(cles, t) {           // interpolation douce entre points clés [t, valeur]
+  if (t <= cles[0][0]) return cles[0][1]
+  for (let k = 1; k < cles.length; k++) {
+    const [t1, v1] = cles[k], [t0, v0] = cles[k - 1]
+    if (t <= t1) return v0 + (v1 - v0) * lisse((t - t0) / (t1 - t0))
+  }
+  return cles[cles.length - 1][1]
+}
+const cloche = (t, c, l) => Math.exp(-((t - c) ** 2) / l)
 function chaussette(P) {
+  // jambe inclinée ≈ 10° vers l'avant, pied qui descend ≈ 12° vers la pointe
   const courbe = new CatmullRomCurve3([
-    v3(0, 1.05), v3(0, 0.72), v3(0.02, 0.38), v3(0.11, 0.1), v3(0.33, -0.02), v3(0.62, -0.04), v3(0.84, -0.01)
+    v3(0.115, 0.95), v3(0.07, 0.68), v3(0.02, 0.42), v3(0.005, 0.23), v3(0.12, 0.035), v3(0.38, -0.05), v3(0.62, -0.1), v3(0.84, -0.15)
   ])
-  const N = 34, M = 12
-  const { normals, binormals } = courbe.computeFrenetFrames(N, false)
+  const N = 90, M = 40, Z = v3(0, 0, 1), ARRIERE = v3(-1, -0.45).normalize()
+  const T_TALON = 0.5, T_REVERS = 0.08
+  // mollet → cheville → talon → voûte → avant-pied ; la pointe se ferme en ellipse (10 % finaux)
+  const RAYON = [[0, 0.16], [0.17, 0.16], [0.38, 0.125], [0.51, 0.15], [0.66, 0.13], [0.82, 0.14], [0.9, 0.125]]
   const rayon = (t) => {
-    let r = 0.168 - 0.018 * Math.exp(-((t - 0.3) ** 2) / 0.01)    // cheville un peu plus fine
-    r += 0.02 * Math.exp(-((t - 0.47) ** 2) / 0.003)               // talon
-    if (t > 0.88) r *= Math.sqrt(Math.max(0, 1 - ((t - 0.88) / 0.12) ** 2))   // bout arrondi
+    let r = profil(RAYON, t)
+    if (t > 0.9) r *= Math.sqrt(Math.max(0, 1 - ((t - 0.9) / 0.1) ** 2))
     return r
   }
-  const plat = (t) => (t > 0.45 ? 0.78 : 1 - 0.22 * Math.max(0, (t - 0.3) / 0.15))  // pied aplati
-  const anneaux = []
+  const pied = (t) => lisse(Math.min(1, Math.max(0, (t - 0.53) / 0.16)))   // fondu jambe ronde → pied (talon gardé rond)
+  const pos = [], col = [], idx = []
+  const av = new Vector3(), p = new Vector3(), q = new Vector3()
+  const renfort = new Color()
   for (let i = 0; i <= N; i++) {
-    const t = i / N, p = courbe.getPointAt(t), r = Math.max(rayon(t), 0.004), f = plat(t)
-    const a = []
-    for (let j = 0; j < M; j++) {
-      const ang = (j / M) * Math.PI * 2
-      a.push(p.clone().addScaledVector(normals[i], Math.cos(ang) * r * f).addScaledVector(binormals[i], Math.sin(ang) * r))
-    }
-    anneaux.push(a)
-  }
-  // une couleur par face : corps encre, talon / pointe / bord côte encre douce
-  const teinte = (i) => {
     const t = i / N
-    if (t > 0.86 || (t > 0.4 && t < 0.54)) return P.inkSoft
-    if (t < 0.12) return i % 2 ? P.inkSoft : P.ink
-    return P.ink
-  }
-  const pos = [], col = []
-  const tri = (a, b, c, k) => { pos.push(...a.toArray(), ...b.toArray(), ...c.toArray()); for (let n = 0; n < 3; n++) col.push(k.r, k.g, k.b) }
-  for (let i = 0; i < N; i++) {
-    const k = teinte(i)
+    courbe.getPointAt(t, p)
+    av.crossVectors(Z, courbe.getTangentAt(t)).normalize()
+    p.addScaledVector(ARRIERE, 0.085 * cloche(t, T_TALON - 0.01, 0.004))   // bosse de talon : arrière-bas, hors de l'axe
+    const r0 = Math.max(rayon(t), 0.003), f = pied(t)
+    // section : semelle plate (0,45) / cou-de-pied bombé (0,85), aplati à 0,6 vers la pointe
+    const dessus = 1 - f * (1 - (0.85 - 0.25 * lisse(Math.min(1, Math.max(0, (t - 0.72) / 0.22)))))
+    const dessous = 1 - f * 0.55
+    // côtes verticales : marquées au revers, franches sur la jambe, estompées sur le pied
+    const bord = lisse(Math.min(1, Math.max(0, (T_REVERS + 0.012 - t) / 0.024)))   // revers : transition sur 2 anneaux
+    const cote = 0.05 * bord + (1 - bord) * (0.03 * (1 - f) + 0.008 * f)
+    const revers = 1 + 0.04 * bord
+    // renfort talon / pointe : à peine suggéré (≤ 18 % vers encre douce)
+    renfort.copy(P.ink).lerp(P.inkSoft, 0.18 * Math.max(cloche(t, T_TALON + 0.01, 0.003), lisse(Math.min(1, Math.max(0, (t - 0.86) / 0.06)))))
     for (let j = 0; j < M; j++) {
-      const a = anneaux[i][j], b = anneaux[i][(j + 1) % M], c = anneaux[i + 1][j], d = anneaux[i + 1][(j + 1) % M]
-      tri(a, c, b, k); tri(b, c, d, k)
+      const ang = (j / M) * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang)
+      const r = r0 * revers * (1 + cote * Math.cos(ang * 20))
+      q.copy(p).addScaledVector(av, c * r * (c >= 0 ? dessus : dessous)).addScaledVector(Z, s * r)
+      pos.push(q.x, q.y, q.z)
+      col.push(renfort.r, renfort.g, renfort.b)
+    }
+  }
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < M; j++) {
+      const a = i * M + j, b = i * M + ((j + 1) % M), c = a + M, d = b + M
+      idx.push(a, b, c, b, d, c)   // sens trigo vu de l'extérieur : normales sortantes
     }
   }
   const g = new BufferGeometry()
   g.setAttribute('position', new Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new Float32BufferAttribute(col, 3))
+  g.setIndex(idx)
   g.computeVertexNormals()
-  const corps = new Mesh(g, mat(0xffffff, { vertexColors: true, side: DoubleSide, roughness: 0.95 }))
-  // ourlet : un bourrelet côtelé au bord de l'ouverture
-  const ourlet = new Mesh(new TorusGeometry(0.17, 0.018, 4, M), mat(P.inkSoft, { roughness: 0.95 }))
-  ourlet.rotation.x = Math.PI / 2
-  ourlet.position.set(0, 1.05, 0)
+  // tricot : sheen (duvet sur les bords), aucune brillance
+  const tricot = new MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0,
+    sheen: 1, sheenColor: P.inkSoft, sheenRoughness: 0.8 })
+  const corps = new Mesh(g, tricot)
+  const interieur = new Mesh(g, new MeshStandardMaterial({ color: P.deep, roughness: 1, side: BackSide }))
+  // lisière du revers : fine épaisseur de maille, alignée sur l'ouverture
+  const r0 = rayon(0) * 1.04
+  const lisiere = new Mesh(new TorusGeometry(r0, 0.012, 8, 40), tricot)
+  lisiere.position.copy(courbe.getPointAt(0))
+  lisiere.quaternion.setFromUnitVectors(Z, courbe.getTangentAt(0))
   const grp = new Group()
-  grp.add(corps, ourlet)
-  return { objet: grp, lacet: 0.7, tangage: 0.18, cadrage: 0.92 }
+  grp.add(corps, interieur, lisiere)
+  // ombre de contact : dégradé radial encre sous la semelle (hors boîte de cadrage)
+  const boite = new Box3().setFromObject(grp)
+  const tx = document.createElement('canvas'); tx.width = tx.height = 128
+  const cx = tx.getContext('2d'), rad = cx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  const encre = (a) => P.ink.getStyle().replace('rgb(', 'rgba(').replace(')', `,${a})`)
+  rad.addColorStop(0, encre(0.22)); rad.addColorStop(0.55, encre(0.08)); rad.addColorStop(1, encre(0))
+  cx.fillStyle = rad; cx.fillRect(0, 0, 128, 128)
+  const texture = new CanvasTexture(tx); texture.colorSpace = SRGBColorSpace
+  const ombre = new Mesh(new PlaneGeometry(1.25, 0.5), new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }))
+  ombre.rotation.x = -Math.PI / 2
+  ombre.position.set(0.4, boite.min.y - 0.015, 0)
+  return { objet: grp, ombre, lacet: 0.45, tangage: 0.1, cadrage: 1.03, rendu: { tonal: true, key: 3, contreJour: 1.2 } }
 }
 
 /* ---------- VÉLO GRAVEL : cadre papier, périphériques encre ---------- */
@@ -198,16 +238,23 @@ export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEc
   const P = palette()
   const scene = new Scene()
   const camera = new PerspectiveCamera(28, 1, 0.05, 20)
-  const key = new DirectionalLight(P.paper, 2.4); key.position.set(2.2, 3, 2.6)     // key chaude
+  const { objet, ombre, lacet: lacet0, tangage: tangage0, cadrage, rendu = {} } = MODELES[id](P)
+  // renderer partagé : tone mapping propre à chaque modèle (le vélo garde son rendu linéaire)
+  renderer.toneMapping = rendu.tonal ? ACESFilmicToneMapping : NoToneMapping
+  const key = new DirectionalLight(P.paper, rendu.key || 2.4); key.position.set(2.2, 3, 2.6)     // key chaude
   const fill = new DirectionalLight(P.accent, 0.45); fill.position.set(-3, 0.5, -1.5) // fill froid discret
   scene.add(key, fill, new AmbientLight(P.paper2, 0.9))
+  if (rendu.contreJour) {   // contre-jour : détache le contour sombre du fond papier
+    const dos = new DirectionalLight(P.paper, rendu.contreJour); dos.position.set(-1.5, 1, -3)
+    scene.add(dos)
+  }
 
-  const { objet, lacet: lacet0, tangage: tangage0, cadrage } = MODELES[id](P)
   // centrer l'objet sur l'origine (pivot = centre de la boîte englobante)
   const boite = new Box3().setFromObject(objet)
   const centre = boite.getCenter(new Vector3())
   objet.position.sub(centre)
   const pivot = new Group(); pivot.add(objet); scene.add(pivot)
+  if (ombre) { ombre.position.sub(centre); pivot.add(ombre) }   // hors boîte : n'influe pas sur le cadrage
   const rayonObj = boite.getBoundingSphere(new Sphere()).radius
 
   const canvas = renderer.domElement
@@ -366,7 +413,7 @@ export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEc
       canvas.removeEventListener('pointercancel', haut)
       canvas.removeEventListener('wheel', molette)
       cadre.removeEventListener('keydown', clavier)
-      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.() })
+      scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.() })
       canvas.remove()
       if (actif === vue) actif = null
     }
