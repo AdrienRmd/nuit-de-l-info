@@ -3,7 +3,7 @@
 // Tap RÉEL (écran tactile émulé) sur chaque onglet depuis chaque page.
 import { chromium } from 'playwright'
 const BASE = process.argv[2] || 'http://127.0.0.1:8099/ndi2026/'
-const PAGES = ['', 'jeu.html', 'quiz.html', 'boutique.html', 'a-propos.html', 'connexion.html', 'espace.html', 'mentions-legales.html', 'jury.html', 'traversee.html']
+const PAGES = ['', 'jeu.html', 'quiz.html', 'boutique.html', 'a-propos.html', 'connexion.html', 'espace.html', 'mentions-legales.html', 'jury.html', 'traversee.html', 'cyber.html']
 let ko = 0, n = 0
 const ok = (c, m) => { n++; console.log((c ? '  OK ' : '  KO ') + m); if (!c) ko++ }
 const browser = await chromium.launch()
@@ -31,6 +31,7 @@ for (const p of PAGES) {
       fixe: getComputedStyle(nav).position === 'fixed',
       label: nav.getAttribute('aria-label'),
       basOk: Math.abs(innerHeight - r.bottom - 10) <= 2,
+      n: liens.length,
       cibles: liens.every((b) => b.width >= 44 && b.height >= 44),
       dedans: liens.every((b) => b.left >= r.left - 0.5 && b.right <= r.right + 0.5),
       debordeX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -42,7 +43,7 @@ for (const p of PAGES) {
   })
   const nom = p || 'index'
   ok(m.fixe && m.basOk && m.label, `${nom} : capsule fixée en bas (landmark « ${m.label} »)`)
-  ok(m.cibles && m.dedans, `${nom} : 5 cibles ≥ 44 px, toutes dans la capsule`)
+  ok(m.cibles && m.dedans, `${nom} : ${m.n} cibles ≥ 44 px, toutes dans la capsule`)
   ok(!m.debordeX && m.langue, `${nom} : 0 débordement horizontal, FR | EN visible`)
   ok(m.piedLibre, `${nom} : dernier lien du pied au-dessus de la capsule`)
   ok(m.icones && m.courants <= 1, `${nom} : icônes aria-hidden, aria-current ≤ 1`)

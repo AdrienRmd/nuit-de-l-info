@@ -1,0 +1,402 @@
+/* ============================================================
+   CYBER ESCAPE — même grammaire que l'escape game : en-tête papier,
+   salle sombre (Tokyo Night). Les trois énigmes sont des rangées
+   numérotées séparées par des filets, pas des cartes. Les seuls
+   objets « physiques » sont les pièces à conviction : le mail
+   (papier), le boîtier d'alarme (matière sombre) et le post-it.
+   Palette : variables.css uniquement (dérivés color-mix).
+   ============================================================ */
+
+/* ---------- en-tête : état + piste de progression ---------- */
+.cy-etat {
+  display: flex;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+}
+.cy-etat div { display: grid; gap: 0.2rem; }
+.cy-etat dt { font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.cy-etat dd { font: 400 1.6rem/1 var(--font-display); letter-spacing: -0.02em; }
+.cy-etat b { font-weight: 400; }
+.cy-piste {
+  grid-column: 1 / -1;
+  height: 2px;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  background: var(--paper-line);
+  overflow: hidden;
+}
+.cy-piste-barre {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 640ms var(--ease-spring);   /* repart de la valeur affichée */
+}
+
+/* ---------- la salle ---------- */
+.cy-salle { padding-block: clamp(3rem, 9vh, 6rem); }
+.cy-salle-titre { padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
+.cy-enigmes { list-style: none; }
+.cy-enigme {
+  padding-block: clamp(2rem, 6vh, 3.5rem);
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.cy-tete {
+  display: grid;
+  grid-template-columns: clamp(3.5rem, 8vw, 6.5rem) minmax(0, 1fr) auto;
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: end;
+}
+.cy-num {
+  font: 300 clamp(2.6rem, 6vw, 4.5rem)/0.85 var(--font-display);
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--muted);
+  transition: color var(--t-ui) var(--ease-out);
+}
+.cy-tete-txt { min-width: 0; }
+.cy-cat { font: 500 0.6875rem/1.4 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.4rem; }
+.cy-titre {
+  font: 400 clamp(1.6rem, 3.2vw, 2.6rem)/1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.cy-statut {
+  font: 500 0.6875rem/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color var(--t-ui) var(--ease-out);
+}
+.cy-enigme[data-etat="ouverte"] .cy-statut { color: var(--accent); }
+.cy-enigme[data-etat="resolue"] .cy-statut { color: var(--ok); }
+.cy-enigme[data-etat="revelee"] .cy-statut { color: var(--warn); }
+.cy-enigme[data-etat="ouverte"] .cy-num { color: var(--text); }
+.cy-enigme[data-etat="resolue"] .cy-num { color: var(--ok); }
+.cy-enigme[data-etat="revelee"] .cy-num { color: var(--warn); }
+
+/* corps aligné sous le titre (desktop) */
+.cy-corps {
+  margin-left: calc(clamp(3.5rem, 8vw, 6.5rem) + clamp(1rem, 2.5vw, 2rem));
+  max-width: 48rem;
+  min-width: 0;
+}
+.cy-verrou { display: none; margin-top: 1rem; color: var(--muted); font-size: 0.9375rem; }
+.cy-enigme[data-etat="verrouillee"] .cy-verrou { display: block; }
+.cy-enigme[data-etat="verrouillee"] .cy-contenu { display: none; }
+.cy-enigme[data-etat="verrouillee"] .cy-tete { opacity: 0.55; }
+
+.cy-recit {
+  margin-top: 1.25rem;
+  font-size: clamp(1.02rem, 1.3vw, 1.125rem);
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--text) 82%, var(--muted));
+  max-width: 42rem;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.cy-question {
+  margin-top: 1.75rem;
+  font: 400 clamp(1.25rem, 2vw, 1.6rem)/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+}
+
+/* ---------- 01 · mots de passe (rangées) ---------- */
+.cy-mdp { display: grid; margin-top: 1rem; border-top: 1px solid var(--border); }
+.cy-mdp-opt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  width: 100%;
+  min-height: 60px;
+  padding: 0.9rem 0.5rem 0.9rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--t-ui) var(--ease-spring), color var(--t-ui) var(--ease-out), opacity var(--t-ui) var(--ease-out);
+}
+.cy-mdp-txt {
+  min-width: 0;
+  font: 400 clamp(1.05rem, 1.5vw, 1.25rem)/1.3 var(--font-mono);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+/* pastille d'état à droite : vide → ✓ / ✕ */
+.cy-mdp-opt::after {
+  content: '';
+  grid-column: 2; grid-row: 1;
+  width: 1.75rem; height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+  display: grid; place-items: center;
+  font: 600 0.8rem/1 var(--font-sans);
+  transition: background-color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+}
+.cy-mdp-motif {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ko) 70%, var(--text));
+  overflow-wrap: break-word;
+}
+@media (hover: hover) {
+  .cy-mdp-opt:not(:disabled):hover { color: var(--accent); }
+  .cy-mdp-opt:not(:disabled):hover::after { border-color: var(--accent); }
+}
+.cy-mdp-opt:active:not(:disabled) { transform: translateX(4px); transition: transform 100ms ease-out; }
+.cy-mdp-opt:disabled { cursor: default; }
+.cy-mdp-opt.ko .cy-mdp-txt { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--text) 50%, transparent); color: var(--muted); }
+.cy-mdp-opt.ko::after { content: '✕'; background: color-mix(in srgb, var(--ko) 22%, transparent); border-color: transparent; color: var(--ko); }
+.cy-mdp-opt.ok { color: var(--ok); }
+.cy-mdp-opt.ok::after { content: '✓'; background: var(--ok); border-color: transparent; color: var(--bg-deep); }
+.cy-mdp-opt.eteint { opacity: 0.4; }
+.cy-mdp-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 02 · le mail (papier : une pièce à conviction) ---------- */
+.cy-mail {
+  margin-top: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 18px 48px -18px color-mix(in srgb, var(--bg-deep) 85%, transparent);
+  min-width: 0;
+}
+.cy-mail-tete {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem clamp(1rem, 3vw, 1.6rem);
+  border-bottom: 1px solid var(--paper-line);
+  font-size: 0.9375rem;
+}
+.cy-mail-tete div { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.75rem; }
+.cy-mail-tete dt { font: 500 0.6875rem/1.9 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.cy-mail-tete dd { min-width: 0; overflow-wrap: anywhere; }
+.cy-mail-objet { font-weight: 600; }
+.cy-mail-corps { padding: 1.25rem clamp(1rem, 3vw, 1.6rem) 1.4rem; display: grid; gap: 1rem; line-height: 1.6; }
+.cy-mail-corps p { overflow-wrap: break-word; }
+.cy-mail-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.75rem 1.4rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: var(--accent);
+  color: var(--bg-deep);
+  font: 600 1rem/1.2 var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--t-ui) var(--ease-spring), background-color var(--t-ui) var(--ease-out);
+}
+.cy-mail-btn:active { transform: scale(0.97); transition: transform 100ms ease-out; }
+@media (hover: hover) { .cy-mail-btn:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); } }
+.cy-mail-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cy-mail-sign { color: var(--ink-soft); font-size: 0.9375rem; }
+/* barre d'état du navigateur : l'adresse réelle apparaît au survol / focus */
+.cy-mail-barre {
+  padding: 0.7rem clamp(1rem, 3vw, 1.6rem);
+  background: var(--paper-2);
+  border-top: 1px solid var(--paper-line);
+  font: 400 0.8125rem/1.5 var(--font-mono);
+  color: var(--ink-soft);
+  min-height: 2.9rem;
+}
+.cy-mail-url { color: var(--ink); overflow-wrap: anywhere; font-size: 0.9375rem; }
+.cy-mail-barre.est-visible .cy-mail-url { animation: cy-fondu 220ms var(--ease-out); }
+
+/* ---------- 03 · boîtier d'alarme + post-it ---------- */
+.cy-alarme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  margin-top: 1.5rem;
+}
+.cy-boitier {
+  flex: 0 1 17.5rem;
+  min-width: 0;
+  padding: 1.1rem;
+  border-radius: 1.4rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-top-color: color-mix(in srgb, var(--text) 16%, var(--border));   /* arête qui accroche la lumière */
+  box-shadow: 0 18px 44px -20px color-mix(in srgb, var(--bg-deep) 90%, transparent);
+}
+.cy-ecran {
+  display: block;
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--card) 70%, var(--bg-deep));
+  border: 1px solid var(--border);
+  font: 500 1.6rem/1.2 var(--font-mono);
+  letter-spacing: 0.5em;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+}
+.cy-ecran.est-saisi { color: var(--text); }
+.cy-boitier.est-arme .cy-ecran { color: var(--ok); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 45%, transparent), 0 0 24px -6px color-mix(in srgb, var(--ok) 55%, transparent); }
+.cy-clavier { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+.cy-touche {
+  min-height: 52px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font: 500 1.25rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--t-ui) var(--ease-spring), background-color var(--t-rapide) var(--ease-out);
+}
+/* usure : trace de doigts (halo terne) + chiffre à moitié effacé */
+.cy-touche--usee {
+  background: radial-gradient(circle at 46% 42%, color-mix(in srgb, var(--text) 16%, var(--card)) 0 38%, var(--card) 72%);
+  color: color-mix(in srgb, var(--text) 52%, var(--card));
+}
+.cy-touche--effacer { font-size: 1.05rem; color: var(--muted); }
+.cy-touche--ok { background: color-mix(in srgb, var(--ok) 20%, var(--card)); color: var(--ok); font: 600 0.9375rem/1 var(--font-mono); letter-spacing: 0.08em; }
+@media (hover: hover) { .cy-touche:not(:disabled):hover { background-color: color-mix(in srgb, var(--text) 10%, var(--card)); } }
+.cy-touche:active:not(:disabled) { transform: scale(0.94); transition: transform 100ms ease-out; }
+.cy-touche:disabled { cursor: default; opacity: 0.6; }
+.cy-touche:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.cy-postit {
+  flex: 0 1 13.5rem;
+  min-width: 0;
+  padding: 1.1rem 1.1rem 1.6rem;
+  background: var(--warn);
+  color: var(--ink);
+  font: italic 400 1.1rem/1.35 var(--font-display);
+  letter-spacing: -0.01em;
+  transform: rotate(-2.5deg);
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--bg-deep) 90%, transparent);
+  overflow-wrap: break-word;
+}
+
+/* ---------- saisie (≥ 16 px : pas de zoom iOS, L11) ---------- */
+.cy-actions { margin-top: 1.25rem; }
+.cy-reponse { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.cy-champ {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+  color: var(--text);
+  font: 400 16px/1.2 var(--font-mono);
+  letter-spacing: 0.02em;
+  transition: border-color var(--t-rapide) var(--ease-out), box-shadow var(--t-rapide) var(--ease-out);
+}
+.cy-champ--code { flex: 0 1 9rem; letter-spacing: 0.35em; text-align: center; }
+.cy-champ::placeholder { color: var(--muted); opacity: 0.8; }
+.cy-champ:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.cy-champ:disabled { opacity: 0.55; }
+
+.cy-retour { min-height: 1.6em; margin-top: 0.9rem; font-size: 0.9375rem; line-height: 1.5; color: var(--muted); overflow-wrap: break-word; }
+.cy-retour--ok { color: var(--ok); }
+.cy-retour--ko { color: var(--ko); }
+.cy-retour--presque, .cy-retour--attente { color: var(--warn); }
+
+/* indices : libellé mono + texte, séparés par des filets */
+.cy-indices { list-style: none; display: grid; margin-top: 0.5rem; }
+.cy-indices:empty { display: none; }
+.cy-indice {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9875rem;
+  line-height: 1.6;
+}
+.cy-indice-lib { font: 500 0.6875rem/2.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--warn); }
+.cy-indice-txt { min-width: 0; overflow-wrap: break-word; color: var(--text); }
+.cy-indice--solution .cy-indice-txt { font: 500 1.05rem/1.5 var(--font-mono); color: var(--warn); overflow-wrap: anywhere; }
+
+/* « Pourquoi » : l'explication une fois la faille refermée */
+.cy-expl {
+  margin-top: 1.5rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid color-mix(in srgb, var(--ok) 40%, var(--border));
+  max-width: 44rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--text) 85%, var(--muted));
+  overflow-wrap: break-word;
+}
+.cy-expl::before {
+  content: attr(data-verdict);
+  display: block;
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ok);
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- fin ---------- */
+.cy-fin { padding-block: clamp(2.5rem, 7vh, 4.5rem) 0; max-width: 56rem; outline: none; }
+.cy-fin .kicker { color: var(--ok); }
+.cy-fin-titre { margin-top: 0.75rem; font: 400 clamp(2.4rem, 6vw, 4.75rem)/0.98 var(--font-display); letter-spacing: -0.04em; text-wrap: balance; }
+.cy-fin-texte { margin-top: 1rem; font-size: 1.125rem; line-height: 1.6; color: color-mix(in srgb, var(--text) 85%, var(--muted)); max-width: 40rem; }
+.cy-fin-bilan { margin-top: 0.75rem; font: 500 0.9375rem/1.5 var(--font-mono); color: var(--muted); }
+.cy-fin-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.cy-regles { margin-top: clamp(2.5rem, 7vh, 4rem); padding-top: 1.25rem; border-top: 1px solid var(--border); }
+
+/* ---------- mouvement : entrée douce, refus amorti ---------- */
+.cy-entre { animation: cy-entre 520ms var(--ease-spring) both; }
+@keyframes cy-entre { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes cy-fondu { from { opacity: 0; } to { opacity: 1; } }
+.cy-refus { animation: cy-refus 380ms var(--ease-out); }
+@keyframes cy-refus {
+  20% { transform: translateX(-6px); } 45% { transform: translateX(5px); }
+  70% { transform: translateX(-2px); } 100% { transform: none; }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 640px) {
+  .cy-etat { width: 100%; padding-top: 1.25rem; border-top: 1px solid var(--paper-line); justify-content: space-between; }
+  .cy-tete { grid-template-columns: 3rem minmax(0, 1fr); row-gap: 0.75rem; }
+  .cy-statut { grid-column: 2; justify-self: start; }
+  .cy-corps { margin-left: 0; }
+  .cy-boitier, .cy-postit { flex: 1 1 100%; }
+  .cy-postit { transform: rotate(-1.2deg); }
+  .cy-indice { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .cy-mail-tete div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* ---------- accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cy-entre, .cy-refus, .cy-mail-barre.est-visible .cy-mail-url { animation: none; }
+  .cy-piste-barre { transition: none; }
+  .cy-mdp-opt:active:not(:disabled), .cy-touche:active:not(:disabled), .cy-mail-btn:active { transform: none; }
+}
+@media (prefers-contrast: more) {
+  .cy-recit, .cy-expl, .cy-fin-texte, .cy-indice-txt { color: var(--text); }
+  .cy-touche--usee { color: var(--text); }
+  .cy-mdp-opt.eteint { opacity: 0.7; }
+}

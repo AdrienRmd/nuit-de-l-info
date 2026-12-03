@@ -40,6 +40,7 @@ const ICONES = {
   quiz: '<path d="M12 4.5a7.5 7.5 0 1 1-4.1 13.8L4.5 19.5l1.2-3.3A7.5 7.5 0 0 1 12 4.5z"/><path d="M10 10.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.3M12 16.1h.01"/>',
   boutique: '<path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
   equipe: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8M15.5 5.8a3 3 0 0 1 0 5.6M17 14.6c1.8.6 3 2.1 3.5 4.4"/>',
+  cyber: '<path d="M12 3.5l7 2.8v5.1c0 4.3-2.9 7.6-7 9.1-4.1-1.5-7-4.8-7-9.1V6.3z"/><path d="M9.2 12.2l2 2 3.8-4"/>',
   espace: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="2.8"/><path d="M6.7 18.2c1.2-2 3-3 5.3-3s4.1 1 5.3 3"/>'
 }
 function icone(cle) {
@@ -113,6 +114,14 @@ export function gains(cfg) {
           <span class="cx-gain-v">${t(g.valeur)}<span class="cx-gain-u"> XP</span></span>
           <span class="cx-gain-t" data-t="pages.connexion.gains.${i}.texte">${t(g.texte)}</span>
         </li>`).join('\n')
+}
+
+/* Cyber Escape, énigme 01 : les mots de passe candidats sont des DONNÉES,
+   rendus tels quels (échappés, SANS typo : « Aube2026! » ne doit pas
+   recevoir d'espace fine). Même valeur en FR et en EN. */
+export function motsDePasse(cfg) {
+  return (cfg.pages.cyber.e1.options || []).map((o, i) =>
+    `<button class="cy-mdp-opt" type="button" data-opt="${i}"><span class="cy-mdp-txt" translate="no">${esc(o.texte)}</span><span class="cy-mdp-motif" hidden></span></button>`).join('\n')
 }
 
 /* Remplace dans une page HTML :
@@ -196,6 +205,7 @@ function rendreFragments(html, cfg) {
     .replace(/<!--aube:etapes-->/g, () => etapes(cfg))
     .replace(/<!--aube:horsligne-->/g, () => horsLigne(cfg))
     .replace(/<!--aube:gains-->/g, () => gains(cfg))
+    .replace(/<!--aube:mdp-->/g, () => motsDePasse(cfg))
     .replace(/\{\{=?([a-zA-Z0-9_.]+)\}\}/g, (m, chemin) => {
       const v = lire(cfg, chemin)
       if (v == null) throw new Error(`[aube] clé de config absente : ${chemin}`)
