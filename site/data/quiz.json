@@ -1,98 +1,333 @@
 {
  "questions": [
   {
+   "cat": "histoire",
+   "q": "En quelle année s'est tenue la toute première Nuit de l'Info ?",
+   "opts": [
+    "1999",
+    "2003",
+    "2007",
+    "2012"
+   ],
+   "a": 2,
+   "expl": "La première édition a eu lieu en décembre 2007 : le site officiel affiche d'ailleurs « © 2007–2026 ». Depuis, l'événement revient chaque année début décembre et réunit des milliers d'étudiants dans des dizaines d'écoles et d'universités partout en France.",
+   "en": {
+    "q": "In which year was the very first Nuit de l'Info held?",
+    "opts": [
+     "1999",
+     "2003",
+     "2007",
+     "2012"
+    ],
+    "expl": "The first edition took place in December 2007: the official website still shows “© 2007–2026”. Since then the event has come back every year in early December, gathering thousands of students in dozens of schools and universities across France."
+   }
+  },
+  {
+   "cat": "histoire",
+   "q": "La Nuit de l'Info dure exactement…",
+   "opts": [
+    "Du coucher au lever du soleil",
+    "48 heures non-stop",
+    "Une semaine, en ligne",
+    "De minuit à midi"
+   ],
+   "a": 0,
+   "expl": "Les équipes codent du coucher du soleil jusqu'à son lever le lendemain matin, soit une quinzaine d'heures en décembre. C'est ce cadre qui donne son nom à l'événement — et à notre musée, AUBE, qui ferme ses portes au lever du jour.",
+   "en": {
+    "q": "The Nuit de l'Info lasts exactly…",
+    "opts": [
+     "From sunset to sunrise",
+     "48 hours non-stop",
+     "A week, online",
+     "From midnight to noon"
+    ],
+    "expl": "Teams code from sunset until sunrise the next morning, roughly fifteen hours in December. That frame gives the event its name — and our museum, AUBE (“dawn”), its own: the doors close at daybreak."
+   }
+  },
+  {
+   "cat": "histoire",
    "q": "Chaque année, le sujet national de la Nuit de l'Info est porté par…",
    "opts": [
     "Une grande entreprise technologique",
     "Une structure associative ou une fondation à but non lucratif",
-    "Le ministère de l'Enseignement supérieur"
+    "Le ministère de l'Enseignement supérieur",
+    "Un vote des étudiants la veille"
    ],
    "a": 1,
-   "expl": "Depuis 2007, le sujet est une vraie problématique d'association ou de fondation : océans (Race For Water 2024), climat (2023), sauvetages en mer (2021), précarité étudiante (2019)…",
+   "expl": "Le sujet national est une vraie problématique d'association ou de fondation : océans (Race For Water 2024), climat (2023), sauvetages en mer (2021), précarité étudiante (2019)… À côté, des partenaires proposent des défis techniques, comme le défi Decathlon Digital de notre boutique.",
    "en": {
     "q": "Every year, the national brief of the Nuit de l'Info comes from…",
     "opts": [
      "A big tech company",
      "A charity or a non-profit foundation",
-     "The Ministry of Higher Education"
+     "The Ministry of Higher Education",
+     "A student vote the night before"
     ],
-    "expl": "Since 2007, the brief has been a real problem faced by a charity or foundation: oceans (Race For Water 2024), climate (2023), sea rescue (2021), student poverty (2019)…"
+    "expl": "The national brief is a real problem faced by a charity or foundation: oceans (Race For Water 2024), climate (2023), sea rescue (2021), student poverty (2019)… Alongside it, partners set technical challenges, like the Decathlon Digital challenge behind our shop."
    }
   },
   {
+   "cat": "histoire",
+   "q": "Où Tim Berners-Lee a-t-il inventé le World Wide Web, en 1989 ?",
+   "opts": [
+    "Au MIT, à Boston",
+    "Au CERN, près de Genève",
+    "Chez Xerox PARC, en Californie",
+    "À l'INRIA, en France"
+   ],
+   "a": 1,
+   "expl": "En mars 1989, Tim Berners-Lee, chercheur au CERN, propose un système d'information fondé sur l'hypertexte. Le premier site web, info.cern.ch, est en ligne fin 1990, et le 30 avril 1993 le CERN verse la technologie du web dans le domaine public : c'est pour cela qu'elle est gratuite pour tous.",
+   "en": {
+    "q": "Where did Tim Berners-Lee invent the World Wide Web, in 1989?",
+    "opts": [
+     "At MIT, in Boston",
+     "At CERN, near Geneva",
+     "At Xerox PARC, in California",
+     "At INRIA, in France"
+    ],
+    "expl": "In March 1989, Tim Berners-Lee, a researcher at CERN, proposed a hypertext-based information system. The first website, info.cern.ch, went live at the end of 1990, and on 30 April 1993 CERN put the web technology in the public domain: that is why it is free for everyone."
+   }
+  },
+  {
+   "cat": "histoire",
+   "q": "Quel organisme élabore les standards du web comme HTML et CSS ?",
+   "opts": [
+    "L'ICANN",
+    "L'ISO",
+    "Google",
+    "Le W3C"
+   ],
+   "a": 3,
+   "expl": "Le World Wide Web Consortium (W3C) a été fondé en 1994 par Tim Berners-Lee pour que le web reste ouvert et interopérable. Il publie notamment les CSS et les règles d'accessibilité WCAG ; le HTML vivant est aujourd'hui maintenu par le WHATWG, en lien avec lui. L'ICANN, elle, gère les noms de domaine.",
+   "en": {
+    "q": "Which organisation develops web standards such as HTML and CSS?",
+    "opts": [
+     "ICANN",
+     "ISO",
+     "Google",
+     "The W3C"
+    ],
+    "expl": "The World Wide Web Consortium (W3C) was founded in 1994 by Tim Berners-Lee to keep the web open and interoperable. It publishes CSS and the WCAG accessibility guidelines; the living HTML standard is now maintained by the WHATWG, in coordination with it. ICANN, for its part, manages domain names."
+   }
+  },
+  {
+   "cat": "cyber",
    "q": "Le plus grand danger pour la sécurité de vos comptes, c'est…",
    "opts": [
     "Le piratage de votre box internet",
     "La réutilisation du même mot de passe partout",
-    "Les réseaux sociaux"
+    "Les réseaux sociaux",
+    "Le Wi-Fi de vos voisins"
    ],
    "a": 1,
-   "expl": "Quand une base est divulguée, les attaquants testent vos identifiants partout : c'est le « credential stuffing ». Un mot de passe unique par service (gestionnaire de mots de passe) protège efficacement.",
+   "expl": "Quand une base de données fuit, les attaquants testent automatiquement les identifiants volés sur des milliers d'autres sites : c'est le « credential stuffing ». Un mot de passe unique par service, rangé dans un gestionnaire de mots de passe, coupe court à cette réaction en chaîne.",
    "en": {
     "q": "The biggest threat to the security of your accounts is…",
     "opts": [
      "Someone hacking your home router",
      "Reusing the same password everywhere",
-     "Social media"
+     "Social media",
+     "Your neighbours' Wi-Fi"
     ],
-    "expl": "When a database leaks, attackers try your credentials everywhere: that is “credential stuffing”. One unique password per service (with a password manager) is an effective protection."
+    "expl": "When a database leaks, attackers automatically try the stolen credentials on thousands of other sites: that is “credential stuffing”. One unique password per service, kept in a password manager, stops that chain reaction."
    }
   },
   {
+   "cat": "cyber",
    "q": "Que signifie le cadenas 🔒 dans la barre d'adresse d'un navigateur ?",
    "opts": [
     "Le site est sûr et ne peut pas être malveillant",
     "La connexion avec le site est chiffrée",
-    "Le site a été validé par l'État"
+    "Le site a été validé par l'État",
+    "Vos données ne seront jamais revendues"
    ],
    "a": 1,
-   "expl": "HTTPS garantit le chiffrement entre vous et le serveur — pas l'honnêteté du serveur ! Un site de phishing peut parfaitement avoir un cadenas.",
+   "expl": "HTTPS garantit que les échanges entre vous et le serveur sont chiffrés et que vous parlez bien au domaine affiché — pas que ce domaine est honnête. Depuis que les certificats sont gratuits (Let's Encrypt, 2015), la plupart des sites de phishing ont eux aussi un cadenas : vérifiez toujours l'adresse.",
    "en": {
     "q": "What does the padlock 🔒 in a browser's address bar mean?",
     "opts": [
      "The site is safe and cannot be malicious",
      "The connection to the site is encrypted",
-     "The site has been approved by the government"
+     "The site has been approved by the government",
+     "Your data will never be sold"
     ],
-    "expl": "HTTPS guarantees encryption between you and the server — not the server's honesty! A phishing site can perfectly well have a padlock."
+    "expl": "HTTPS guarantees that traffic between you and the server is encrypted and that you are talking to the domain shown — not that the domain is honest. Since certificates became free (Let's Encrypt, 2015), most phishing sites have a padlock too: always check the address."
    }
   },
   {
+   "cat": "cyber",
+   "q": "Un code reçu sur votre téléphone en plus du mot de passe, c'est…",
+   "opts": [
+    "Un mot de passe de secours",
+    "Un antivirus",
+    "Un chiffrement de bout en bout",
+    "Une double authentification (2FA)"
+   ],
+   "a": 3,
+   "expl": "La double authentification combine deux preuves de nature différente : ce que vous savez (le mot de passe) et ce que vous possédez (le téléphone, une clé de sécurité). Même volé, le mot de passe seul ne suffit plus ; une application d'authentification ou une clé physique est plus robuste qu'un SMS.",
+   "en": {
+    "q": "A code sent to your phone on top of your password is…",
+    "opts": [
+     "A backup password",
+     "An antivirus",
+     "End-to-end encryption",
+     "Two-factor authentication (2FA)"
+    ],
+    "expl": "Two-factor authentication combines two different kinds of proof: something you know (the password) and something you have (the phone, a security key). Even if your password is stolen, it is no longer enough on its own; an authenticator app or a hardware key is sturdier than a text message."
+   }
+  },
+  {
+   "cat": "cyber",
+   "q": "Un SMS annonce « Votre colis est bloqué, réglez 1,99 € ». Le bon réflexe ?",
+   "opts": [
+    "Payer : la somme est minime",
+    "Répondre STOP",
+    "Ne pas cliquer et le transférer au 33700",
+    "Cliquer pour vérifier si c'est vrai"
+   ],
+   "a": 2,
+   "expl": "C'est un hameçonnage (« smishing ») : la petite somme sert à récupérer votre numéro de carte bancaire. Le 33700 est le service gratuit des opérateurs pour signaler les SMS et appels frauduleux ; en cas de doute, consultez directement le site du transporteur, et cybermalveillance.gouv.fr si vous avez déjà payé.",
+   "en": {
+    "q": "A text says “Your parcel is on hold, pay €1.99”. The right move?",
+    "opts": [
+     "Pay: it's a tiny amount",
+     "Reply STOP",
+     "Don't click, forward it to 33700",
+     "Click to check whether it's true"
+    ],
+    "expl": "This is phishing by text (“smishing”): the small amount is there to harvest your card number. In France, 33700 is the operators' free service for reporting fraudulent texts and calls; if in doubt, go straight to the carrier's own website, and to cybermalveillance.gouv.fr if you have already paid."
+   }
+  },
+  {
+   "cat": "cyber",
    "q": "Une « arnaque au faux support technique » commence généralement par…",
    "opts": [
     "Un appel ou un pop-up annonçant un virus à corriger d'urgence",
     "Un e-mail de votre banque avec votre vrai solde",
-    "Un SMS du 118 712"
+    "Un SMS du 118 712",
+    "Une mise à jour automatique du système"
    ],
    "a": 0,
-   "expl": "La pression d'urgence (« votre PC est infecté, appelez vite ») est la signature des arnaques : aucun support sérieux ne vous contacte ainsi. Raccrochez, fermez, vérifiez par vous-même.",
+   "expl": "L'urgence (« votre PC est infecté, appelez vite ce numéro ») est la signature de l'arnaque : l'escroc veut prendre la main sur votre ordinateur à distance puis vous faire payer un faux dépannage. Aucun éditeur sérieux ne vous contacte ainsi : raccrochez, fermez l'onglet et vérifiez par vous-même.",
    "en": {
     "q": "A “fake tech support scam” usually starts with…",
     "opts": [
      "A call or a pop-up announcing a virus to fix urgently",
      "An email from your bank showing your real balance",
-     "A text from a directory enquiries number"
+     "A text from a directory enquiries number",
+     "An automatic system update"
     ],
-    "expl": "Urgency (“your PC is infected, call now”) is the signature of a scam: no genuine support team contacts you that way. Hang up, close it, check for yourself."
+    "expl": "Urgency (“your PC is infected, call this number now”) is the scam's signature: the crook wants remote control of your computer, then payment for a fake repair. No genuine vendor contacts you that way: hang up, close the tab and check for yourself."
    }
   },
   {
-   "q": "Le principe « privacy by design » (RGPD) veut dire…",
+   "cat": "green",
+   "q": "En France, d'où vient l'essentiel de l'empreinte carbone du numérique ?",
    "opts": [
-    "Ajouter une politique de confidentialité à la fin du projet",
-    "Penser la protection des données dès la conception de l'application",
-    "Crypter tous les disques durs"
+    "Des data centers",
+    "Des réseaux (fibre, 4G, 5G)",
+    "De la fabrication des appareils",
+    "De l'envoi d'e-mails"
+   ],
+   "a": 2,
+   "expl": "D'après l'étude ADEME-Arcep publiée en 2022, les terminaux (smartphones, ordinateurs, téléviseurs…) pèsent près de 80 % de l'empreinte carbone du numérique en France, surtout à cause de leur fabrication. Extraire les métaux et assembler les composants coûte bien plus que l'électricité consommée ensuite.",
+   "en": {
+    "q": "In France, where does most of the digital sector's carbon footprint come from?",
+    "opts": [
+     "Data centres",
+     "Networks (fibre, 4G, 5G)",
+     "Manufacturing the devices",
+     "Sending emails"
+    ],
+    "expl": "According to the ADEME-Arcep study published in 2022, end-user devices (smartphones, computers, TVs…) account for nearly 80% of the digital carbon footprint in France, mostly because of their manufacturing. Mining the metals and assembling the parts costs far more than the electricity they use afterwards."
+   }
+  },
+  {
+   "cat": "green",
+   "q": "Quel geste réduit le plus l'impact environnemental de votre smartphone ?",
+   "opts": [
+    "Passer en mode sombre",
+    "Supprimer ses vieux e-mails",
+    "Le garder plus longtemps, quitte à le faire réparer",
+    "Couper le Wi-Fi la nuit"
+   ],
+   "a": 2,
+   "expl": "Puisque la fabrication concentre l'essentiel de l'impact, chaque année d'usage en plus l'amortit : allonger la durée de vie est le levier n° 1 recommandé par l'ADEME. Remplacer une batterie ou un écran coûte bien moins, en carbone comme en euros, qu'un appareil neuf.",
+   "en": {
+    "q": "Which habit cuts your smartphone's environmental impact the most?",
+    "opts": [
+     "Switching to dark mode",
+     "Deleting old emails",
+     "Keeping it longer, repairing it if needed",
+     "Turning off Wi-Fi at night"
+    ],
+    "expl": "Since manufacturing concentrates most of the impact, every extra year of use spreads it out: extending lifespan is the number-one lever recommended by ADEME, the French environment agency. Replacing a battery or a screen costs far less, in carbon and in euros, than a new device."
+   }
+  },
+  {
+   "cat": "green",
+   "q": "Depuis 2021, l'indice de réparabilité affiché sur certains appareils en France, c'est…",
+   "opts": [
+    "Une note sur 10",
+    "Une étiquette de A à G",
+    "Le nombre d'années de garantie",
+    "Un label facultatif réservé aux marques françaises"
+   ],
+   "a": 0,
+   "expl": "Instauré par la loi anti-gaspillage (AGEC) et obligatoire depuis le 1er janvier 2021 pour les smartphones, ordinateurs portables, téléviseurs ou lave-linge, il note de 0 à 10 la facilité de réparation : documentation, démontage, disponibilité et prix des pièces. Il est progressivement remplacé par un indice de durabilité, plus complet, depuis 2025.",
+   "en": {
+    "q": "Since 2021, the repairability index shown on some devices in France is…",
+    "opts": [
+     "A score out of 10",
+     "A label from A to G",
+     "The number of years of warranty",
+     "An optional label for French brands only"
+    ],
+    "expl": "Introduced by the French anti-waste law (AGEC) and mandatory since 1 January 2021 for smartphones, laptops, TVs and washing machines, it scores from 0 to 10 how easy a device is to repair: documentation, disassembly, availability and price of spare parts. Since 2025 it has been gradually replaced by a broader durability index."
+   }
+  },
+  {
+   "cat": "green",
+   "q": "Pour alléger une page web, le levier le plus efficace est souvent…",
+   "opts": [
+    "Passer le site en mode sombre",
+    "Choisir une police plus fine",
+    "Raccourcir les noms de fichiers",
+    "Compresser et redimensionner les images"
+   ],
+   "a": 3,
+   "expl": "Les images représentent souvent la plus grosse part du poids d'une page. Les servir à la bonne taille, dans un format moderne (WebP, AVIF) et en chargement différé (loading=\"lazy\") divise ce poids sans perte visible. C'est l'une des bonnes pratiques du RGESN, le référentiel français d'écoconception des services numériques.",
+   "en": {
+    "q": "To make a web page lighter, the most effective lever is often…",
+    "opts": [
+     "Switching the site to dark mode",
+     "Picking a thinner font",
+     "Shortening file names",
+     "Compressing and resizing images"
+    ],
+    "expl": "Images are often the largest share of a page's weight. Serving them at the right size, in a modern format (WebP, AVIF) and lazy-loaded (loading=\"lazy\") cuts that weight with no visible loss. It is one of the good practices of the RGESN, the French reference framework for eco-designing digital services."
+   }
+  },
+  {
+   "cat": "green",
+   "q": "Un smartphone vendu « reconditionné » par un professionnel, c'est…",
+   "opts": [
+    "Un appareil neuf vendu moins cher",
+    "Un appareil d'occasion testé, remis en état et garanti",
+    "Un appareil d'occasion vendu en l'état, sans garantie",
+    "Un appareil fabriqué avec des matériaux recyclés"
    ],
    "a": 1,
-   "expl": "La protection des données se conçoit dès la première maquette : minimisation, sécurité par défaut…",
+   "expl": "Un appareil reconditionné a été testé pour vérifier toutes ses fonctions et remis en état si besoin ; vendu par un professionnel, il bénéficie d'une garantie légale de conformité d'au moins 12 mois. Choisir le reconditionné, c'est éviter la fabrication d'un appareil neuf, la phase la plus lourde.",
    "en": {
-    "q": "The “privacy by design” principle (GDPR) means…",
+    "q": "A smartphone sold as “refurbished” by a business is…",
     "opts": [
-     "Adding a privacy policy at the end of the project",
-     "Building data protection in from the very first design of the app",
-     "Encrypting every hard drive"
+     "A new device sold for less",
+     "A second-hand device that has been tested, restored and guaranteed",
+     "A second-hand device sold as is, with no warranty",
+     "A device made from recycled materials"
     ],
-    "expl": "Data protection is designed in from the very first mock-up: data minimisation, security by default…"
+    "expl": "A refurbished device has been tested to check all its functions and restored where needed; sold by a business in France, it comes with a legal conformity guarantee of at least 12 months. Choosing refurbished avoids manufacturing a new device, the heaviest phase."
    }
   }
  ]
