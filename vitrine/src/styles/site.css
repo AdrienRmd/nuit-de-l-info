@@ -421,7 +421,7 @@ body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--
 }
 
 /* ============================================================
-   CONFORME BY DESIGN — bandeau d'audience (#aud-*), pied.
+   CONFORME BY DESIGN — bandeau d'audience (#aud-*), pied, partage.
    Bandeau : matériau sombre translucide flottant en bas, NON bloquant
    (pas de voile : la page reste utilisable). Accepter et Refuser :
    même classe, même taille, même poids visuel — le refus est aussi
@@ -497,3 +497,16 @@ body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--
 .pied-bouton:hover { text-decoration-color: var(--accent); }
 .pied :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* ---------- partage (accueil, jeu) : liens sortants sobres ---------- */
+.partage { background: var(--bg); color: var(--text); border-top: 1px solid var(--border); }
+.partage-in {
+  max-width: 1440px; margin: 0 auto; min-width: 0;
+  padding: clamp(1.75rem, 5vh, 2.75rem) clamp(1.25rem, 5vw, 4.5rem);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem 2rem;
+}
+.partage .partage-titre { color: var(--muted); }
+.partage-liste { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.partage-fleche { font-size: 0.85em; opacity: 0.7; }
+.partage-note { grid-column: 1 / -1; font-size: 0.875rem; color: var(--muted); max-width: 44rem; overflow-wrap: break-word; }
+.partage :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) { .partage-in { grid-template-columns: minmax(0, 1fr); } }

@@ -87,7 +87,7 @@ pre .c { color: var(--muted); } pre .a { color: var(--accent); } pre .o { color:
   </ol>
   <p style="margin-top:1.6mm">Si le bandeau a déjà été fermé : lien <b>« Mesure d'audience : votre choix »</b> en bas de page. <b>Refuser</b> = aucune requête de mesure : la visite n'apparaît pas, c'est voulu (preuve que le refus est respecté).</p>
 
-  <h2>Nos choix pour l'audience et les stockages</h2>
+  <h2>Nos choix pour l'audience et le partage</h2>
   <div class="choix">
     <div class="carte">
       <span class="tag tag--warn">Soumis au consentement (par choix)</span>
@@ -97,7 +97,9 @@ pre .c { color: var(--muted); } pre .a { color: var(--accent); } pre .o { color:
     </div>
     <div class="carte">
       <span class="tag tag--ok">Exempté : aucun traceur</span>
-      <h3>Stockages : exemptés</h3>
+      <h3>Partage : LinkedIn, Facebook, Bluesky</h3>
+      <p>Sur l'accueil et l'escape game : trois <b>liens sortants simples</b> (<code>target="_blank" rel="noopener noreferrer"</code>) vers les pages de partage des réseaux, avec l'URL de la page en paramètre. <b>Aucun script, aucun bouton embarqué, aucune image</b> des réseaux : aucun cookie tiers, aucune requête vers un réseau tant que le visiteur ne clique pas. Il n'y a donc rien à soumettre au consentement.</p>
+      <h3>Autres stockages : exemptés</h3>
       <p>Deux cookies de session <b>strictement nécessaires</b> (<code>aube_jeu</code>, <code>aube_joueur</code> : HttpOnly, SameSite=Strict, limités à <code>api/</code>, 24 h). Le reste est en <code>localStorage</code>, jamais envoyé : langue, choix d'audience, progression du jeu, préférences d'affichage.</p>
     </div>
   </div>
@@ -194,8 +196,8 @@ $d['jours'][date('Y-m-d')][$page] = $n + 1;   <span class="c">// ni $_SERVER['RE
     <li>Choix de plus de 6 mois : redemandé, rien compté entre-temps.</li>
     <li>Fichier d'audience : uniquement <code>{v, depuis, jours}</code>, aucune IP.</li>
     <li>POST de comptage : 204, <b>aucun cookie posé</b>.</li>
-    <li>Aucun bouton ni lien de partage vers un réseau social (accueil, jeu).</li>
-    <li>Bandeau, statistiques, mentions : FR et EN.</li>
+    <li>Partage : 3 réseaux, <code>_blank</code> + <code>noopener</code>, aucun réseau contacté avant clic.</li>
+    <li>Bandeau, partage, statistiques, mentions : FR et EN.</li>
     <li>Mobile 375 px : pas de débordement, pas de chevauchement.</li>
   </ul>
 
@@ -212,18 +214,17 @@ curl -sI 'https://aremond.ovh/ndi2026/?html=1' | grep -i content-security-policy
 
   <div class="preuves" style="grid-template-columns: 1fr 1fr">
     <figure><img src="captures/stats.png" alt="Page statistiques" style="height:52mm; object-fit:cover; object-position:50% 40%"><figcaption>stats.html : total, jour, détail par page et par jour, choix du visiteur rappelé, lien vers le JSON brut.</figcaption></figure>
-    <figure>
-      <h3>Ce que le site ne fait pas</h3>
+    <figure><img src="captures/partage.png" alt="Boutons de partage"><figcaption>Partage (ici en anglais) : trois liens texte, aucun logo ni script tiers ; la note l'explique au visiteur.</figcaption>
+      <h3 style="margin-top:3mm">Ce que le site ne fait pas</h3>
       <ul>
         <li>Aucun outil tiers d'audience, de publicité ou de A/B test.</li>
         <li>Aucune police, aucun script, aucune iframe externe.</li>
-        <li>Aucun bouton de partage vers les réseaux sociaux.</li>
         <li>Aucun e-mail collecté, aucune donnée vendue ou partagée.</li>
         <li>Aucun « mur de cookies » : refuser ne bloque rien.</li>
       </ul>
     </figure>
   </div>
-  <p class="pied">Sources : <code>site/lib/audience.php</code>, <code>site/api/audience.php</code>, <code>site/api/stats.php</code>, <code>vitrine/src/lib/audience.js</code>, <code>vitrine/src/config.js</code> (textes FR/EN). Dépôt public : github.com/AdrienRmd/nuit-de-l-info.</p>
+  <p class="pied">Sources : <code>site/lib/audience.php</code>, <code>site/api/audience.php</code>, <code>site/api/stats.php</code>, <code>vitrine/src/lib/audience.js</code>, <code>vitrine/src/lib/rendu.js</code> (partage), <code>vitrine/src/config.js</code> (textes FR/EN). Dépôt public : github.com/AdrienRmd/nuit-de-l-info.</p>
 </section>
 
 </body>
