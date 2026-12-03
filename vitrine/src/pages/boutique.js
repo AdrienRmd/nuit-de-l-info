@@ -8,6 +8,7 @@
 import { demarrerPage, reduit, rafraichirTon } from '../commun.js'
 import { typo, esc, suspendu, lire } from '../lib/typo.js'
 import { texte, texteObjet, localiser, langueCourante } from '../lib/langue.js'
+import { analyser, trier, compterThemes } from '../lib/moteur-avis.js'
 import { CONFIG } from '../config.js'
 import { PRODUITS as EMBARQUE } from '../data/produits-embarques.js'
 import { imageLocale } from '../data/produits-images.js'
@@ -28,6 +29,16 @@ const lireLecture = () => { try { return localStorage.getItem(CLE_LECTURE) === '
 let epuree = lireLecture()
 const marquerLecture = () => { if (epuree) document.documentElement.dataset.lecture = 'epuree'; else delete document.documentElement.dataset.lecture }
 marquerLecture()
+
+/* ---------- Caméléon N4 : lecture adaptée au niveau (moteur déterministe) ----------
+   Deux registres rédigés par produit (config pages.boutique.fiche.<id>.{debutant,expert}).
+   Sans choix du visiteur, le moteur propose le registre d'après le produit
+   (peau technique → expert) ; dès qu'il choisit (#niv-debutant / #niv-expert),
+   ce choix vaut pour tous les produits, gardé dans CE navigateur. */
+const CLE_NIVEAU = 'aube.niveau'
+const NIVEAUX = ['debutant', 'expert']
+const lireNiveau = () => { try { const v = localStorage.getItem(CLE_NIVEAU); return NIVEAUX.includes(v) ? v : null } catch { return null } }
+let choixNiveau = lireNiveau()
 
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
@@ -225,6 +236,30 @@ function secondeVieHtml(id) {
       <ul class="sv-liste">${lis}</ul></section>`
 }
 
+/* registres débutant / expert : les deux sont posés, un seul visible (hidden) ;
+   la bascule n'a rien à re-rendre (focus et position de lecture conservés) */
+function niveauHtml(id) {
+  const B = `pages.boutique.fiche.${id}`
+  const F = lire(CONFIG, B)
+  if (!F || !F.debutant || !F.expert) return ''
+  const points = (F.debutant.points || []).map((_, i) => `<li>${lib(`${B}.debutant.points.${i}`)}</li>`).join('')
+  const lignes = (F.expert.lignes || []).map((_, i) =>
+    `<div class="niv-ligne">${lib(`${B}.expert.lignes.${i}.k`, 'dt')}${lib(`${B}.expert.lignes.${i}.v`, 'dd')}</div>`).join('')
+  return `<section class="niv" id="niv-bloc" data-produit="${id}">
+    <div class="niv-registre" data-registre="debutant">
+      <h3 class="niv-titre" id="niv-titre-debutant" data-t="${B}.debutant.titre">${esc(TX(`${B}.debutant.titre`))}</h3>
+      <ul class="niv-points">${points}</ul>
+      ${lib(`${B}.debutant.conseil`, 'p', 'niv-conseil')}
+    </div>
+    <div class="niv-registre" data-registre="expert" hidden>
+      <h3 class="niv-titre" id="niv-titre-expert" data-t="${B}.expert.titre">${esc(TX(`${B}.expert.titre`))}</h3>
+      <dl class="niv-specs">${lignes}</dl>
+      ${lib(`${B}.expert.note`, 'p', 'niv-note')}
+    </div>
+    <p class="niv-source" id="niv-source"></p>
+  </section>`
+}
+
 /* ---------- peau CHALEUREUSE (produit simple) ---------- */
 function rendChaleureuse(p, T) {
   const benefices = (p.benefices || []).map((b, i) =>
@@ -239,6 +274,7 @@ function rendChaleureuse(p, T) {
       <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
       ${avisHtml(p, T)}
       <p class="prod-accroche">${t(p.catchline)}</p>
+      ${niveauHtml(p.id)}
       <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(T.pour))}</span> ${t(p.designedFor)}</p>
       ${couleursHtml(p, T.couleur)}
       ${guideHtml(p.id)}
@@ -272,6 +308,7 @@ function rendTechnique(p, T) {
       <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
       ${avisHtml(p, T)}
       <p class="prod-accroche">${t(p.catchline)}</p>
+      ${niveauHtml(p.id)}
       <table class="specs"><caption>${esc(typo(T.fiche))}</caption>${specs}</table>
       ${couleursHtml(p, T.couleur)}
       ${guideHtml(p.id)}
@@ -409,6 +446,7 @@ demarrerPage(() => {
       root.dataset.ton = tech ? 'sombre' : 'clair'
       root.classList.toggle('sombre', tech)
       root.classList.remove('mue')
+      appliquerNiveau(false)
       rafraichirTon()
     }
     if (minuteur) { clearTimeout(minuteur); minuteur = null }   // le dernier clic gagne
@@ -417,7 +455,169 @@ demarrerPage(() => {
     Object.keys(sw).forEach((k) => sw[k].setAttribute('aria-pressed', String(k === id)))
     placerPouce()
     signaux.innerHTML = rendSignaux(s, P, p)
+    proposeNiveau = tech ? 'expert' : 'debutant'
+    niveauDecathlon = propre((p.niveau || [])[0] || '')
+    appliquerNiveau(false)
+    chargerAvis(id)
   }
+
+  /* ---------- N4 : niveau de lecture (bascule d'en-tête, persistée) ---------- */
+  let proposeNiveau = 'debutant', niveauDecathlon = ''
+  const nivSeg = document.getElementById('niv-choix')
+  const nivBoutons = { debutant: document.getElementById('niv-debutant'), expert: document.getElementById('niv-expert') }
+  const nivPouce = nivSeg?.querySelector('.seg-pouce')
+  const niveauEffectif = () => choixNiveau || proposeNiveau
+  function placerPouceNiveau() {
+    const b = nivBoutons[niveauEffectif()]
+    if (!b || !nivPouce) return
+    nivPouce.style.width = b.offsetWidth + 'px'
+    nivPouce.style.transform = `translateX(${b.offsetLeft}px)`
+  }
+  /* registre visible + phrase « pourquoi ce registre » ; changé = le visiteur a
+     basculé (re-classe aussi les avis : le bonus « votre niveau » bouge) */
+  function appliquerNiveau(change) {
+    const n = niveauEffectif()
+    Object.entries(nivBoutons).forEach(([k, b]) => b?.setAttribute('aria-pressed', String(k === n)))
+    placerPouceNiveau()
+    const bloc = root.querySelector('#niv-bloc')
+    if (bloc) {
+      bloc.dataset.niveau = n
+      bloc.querySelectorAll('.niv-registre').forEach((r) => { r.hidden = r.dataset.registre !== n })
+      const src = bloc.querySelector('#niv-source')
+      const r = TX(`pages.boutique.niveau.registres.${n}`)
+      const phrase = choixNiveau
+        ? remplir(TX('pages.boutique.niveau.choisi'), { r })
+        : remplir(TX('pages.boutique.niveau.auto'), { r, n: niveauDecathlon || '—' })
+      if (src && src.textContent !== phrase) src.textContent = phrase
+    }
+    if (change) rendreAvis(true)
+  }
+  function choisirNiveau(n, garder) {
+    if (!NIVEAUX.includes(n)) return
+    const avant = niveauEffectif()
+    choixNiveau = n
+    if (garder) { try { localStorage.setItem(CLE_NIVEAU, n) } catch { /* stockage indisponible : choix pour cette page */ } }
+    appliquerNiveau(avant !== n || garder)
+  }
+  Object.values(nivBoutons).forEach((b) => b?.addEventListener('click', () => choisirNiveau(b.dataset.niveau, true)))
+  addEventListener('storage', (e) => {
+    if (e.key !== CLE_NIVEAU && e.key !== null) return
+    const v = lireNiveau()
+    if (v === choixNiveau) return
+    choixNiveau = v
+    appliquerNiveau(true)
+  })
+
+  /* ---------- N4 : tri intelligent des avis (lib/moteur-avis.js) ----------
+     Analyse sur le texte français (canonique), affichage dans la langue
+     courante. Filtres cumulables + ordre ; la liste se ré-ordonne en
+     glissant (FLIP, part de la position affichée : interruptible). */
+  const A = 'pages.boutique.avis'
+  const F = { note: 'tout', terrain: false, niveau: false, theme: null, ordre: 'utilite' }
+  let AVIS = [], avisId = null
+  const triListe = document.getElementById('tri-liste')
+  const triCompte = document.getElementById('tri-compte')
+  const triVide = document.getElementById('tri-vide')
+  const triThemes = document.getElementById('tri-themes')
+  const triNote = document.getElementById('tri-note')
+  const triTerrain = document.getElementById('tri-terrain')
+  const triNiveau = document.getElementById('tri-niveau')
+  const triOrdre = document.getElementById('tri-ordre')
+  const presse = (b, on) => b?.setAttribute('aria-pressed', String(!!on))
+  function chargerAvis(id) {
+    if (!triListe || id === avisId) return
+    avisId = id
+    AVIS = analyser(lire(CONFIG, `${A}.liste.${id}`), id)
+    F.theme = null
+    rendreThemes()
+    rendreAvis(false)
+  }
+  function rendreThemes() {
+    if (!triThemes) return
+    const groupe = document.getElementById('tri-themes-groupe')
+    const th = compterThemes(AVIS, avisId)
+    if (groupe) groupe.hidden = !th.length
+    triThemes.replaceChildren(...th.map(([k, n]) => {
+      const b = document.createElement('button')
+      b.type = 'button'; b.className = 'tri-puce'; b.dataset.theme = k
+      b.setAttribute('aria-pressed', String(F.theme === k))
+      const l = document.createElement('span'); l.textContent = TX(`${A}.sujets.${k}`)
+      const c = document.createElement('span'); c.className = 'tri-n'; c.textContent = n
+      b.append(l, ' ', c)
+      return b
+    }))
+  }
+  const dateAvis = (d) => {
+    const m = /^(\d{4})-(\d{2})/.exec(d || '')
+    if (!m) return ''
+    try { return new Intl.DateTimeFormat(langueCourante() === 'en' ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' }).format(new Date(+m[1], +m[2] - 1, 1)) } catch { return d }
+  }
+  function carteAvis({ a, score, raisons }) {
+    const li = document.createElement('li')
+    li.className = 'avis'
+    li.dataset.k = String(a.i)
+    const tete = document.createElement('div'); tete.className = 'avis-tete'
+    const et = document.createElement('span'); et.className = 'avis-etoiles'
+    et.setAttribute('role', 'img'); et.setAttribute('aria-label', remplir(TX(`${A}.etoiles`), { n: a.note }))
+    for (let k = 1; k <= 5; k++) { const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); s.textContent = '★'; if (k > a.note) s.className = 'avis-etoile-vide'; et.append(s) }
+    const qui = document.createElement('span'); qui.className = 'avis-qui'
+    const nom = document.createElement('strong'); nom.textContent = a.auteur || ''
+    const meta = document.createElement('span'); meta.className = 'avis-meta'
+    meta.textContent = [TX(`${A}.niveaux.${a.niveau}`), dateAvis(a.date)].filter(Boolean).join(' · ')
+    qui.append(nom, meta)
+    const sc = document.createElement('span'); sc.className = 'avis-score'
+    sc.textContent = remplir(TX(`${A}.utilite`), { n: score })
+    tete.append(et, qui, sc)
+    const p = document.createElement('p'); p.className = 'avis-texte'
+    p.textContent = TX(`${A}.liste.${avisId}.${a.i}.texte`) || a.texte
+    li.append(tete, p)
+    if (raisons.length) {
+      const ul = document.createElement('ul'); ul.className = 'avis-raisons'
+      raisons.forEach(([k, n]) => { const r = document.createElement('li'); r.dataset.raison = k; r.textContent = remplir(TX(`${A}.raisons.${k}`), { n }); ul.append(r) })
+      li.append(ul)
+    }
+    return li
+  }
+  function rendreAvis(anime) {
+    if (!triListe) return
+    const n = niveauEffectif()
+    presse(triTerrain, F.terrain); presse(triNiveau, F.niveau)
+    if (triNiveau) triNiveau.textContent = TX(`${A}.monNiveau.${n}`)
+    triNote?.querySelectorAll('[data-note]').forEach((b) => presse(b, b.dataset.note === F.note))
+    triThemes?.querySelectorAll('[data-theme]').forEach((b) => presse(b, b.dataset.theme === F.theme))
+    if (triOrdre && triOrdre.value !== F.ordre) triOrdre.value = F.ordre
+    const res = trier(AVIS, F, n)
+    const glisse = anime && !reduit && !epuree
+    const avant = new Map()
+    if (glisse) triListe.querySelectorAll('.avis').forEach((li) => avant.set(li.dataset.k, li.getBoundingClientRect().top))
+    triListe.replaceChildren(...res.map(carteAvis))
+    triVide.hidden = res.length > 0
+    const compte = remplir(TX(`${A}.compte`), { n: res.length, total: AVIS.length, o: TX(`${A}.ordres.${F.ordre}`).toLowerCase() })
+    if (triCompte.textContent !== compte) triCompte.textContent = compte
+    if (!glisse) return
+    const cartes = [...triListe.children]
+    cartes.forEach((li) => {
+      const y0 = avant.get(li.dataset.k)
+      if (y0 === undefined) { li.classList.add('avis--entre'); return }
+      const dy = y0 - li.getBoundingClientRect().top
+      if (Math.abs(dy) < 1) return
+      li.style.transition = 'none'
+      li.style.transform = `translateY(${dy}px)`
+    })
+    void triListe.offsetHeight   // pose l'écart, puis le ressort ramène chaque carte
+    cartes.forEach((li) => { if (li.style.transform) { li.style.transition = ''; li.style.transform = '' } })
+  }
+  triNote?.addEventListener('click', (e) => { const b = e.target.closest?.('[data-note]'); if (b) { F.note = b.dataset.note; rendreAvis(true) } })
+  triTerrain?.addEventListener('click', () => { F.terrain = !F.terrain; rendreAvis(true) })
+  triNiveau?.addEventListener('click', () => { F.niveau = !F.niveau; rendreAvis(true) })
+  triThemes?.addEventListener('click', (e) => { const b = e.target.closest?.('[data-theme]'); if (b) { F.theme = F.theme === b.dataset.theme ? null : b.dataset.theme; rendreAvis(true) } })
+  triOrdre?.addEventListener('change', () => { F.ordre = triOrdre.value; rendreAvis(true) })
+  document.getElementById('tri-reinit')?.addEventListener('click', () => {
+    Object.assign(F, { note: 'tout', terrain: false, niveau: false, theme: null })
+    rendreAvis(true)
+    triNote?.querySelector('[data-note="tout"]')?.focus()
+  })
+  document.addEventListener('aube:langue', () => { appliquerNiveau(false); rendreThemes(); rendreAvis(false) })
 
   /* coloris : délégation (la fiche est re-rendue à chaque bascule produit) */
   root.addEventListener('click', (e) => {
@@ -476,9 +676,9 @@ demarrerPage(() => {
     }
   })
   affiche('chaussettes')
-  requestAnimationFrame(() => seg.classList.add('pret'))   // pas d'animation du pouce au chargement
-  addEventListener('resize', placerPouce)
-  document.fonts?.ready?.then(placerPouce)
+  requestAnimationFrame(() => { seg.classList.add('pret'); nivSeg?.classList.add('pret') })   // pas d'animation des pouces au chargement
+  addEventListener('resize', () => { placerPouce(); placerPouceNiveau() })
+  document.fonts?.ready?.then(() => { placerPouce(); placerPouceNiveau() })
   charger().then((d) => {
     if (d === PRODUITS || JSON.stringify(d) === JSON.stringify(PRODUITS)) return
     PRODUITS = d

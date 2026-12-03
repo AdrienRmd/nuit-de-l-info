@@ -19,7 +19,8 @@
     "test:csp": "node test-csp.mjs",
     "banc": "./banc.sh",
     "test:cameleon": "node test-cameleon.mjs",
-    "test:cyber": "node test-cyber.mjs"
+    "test:cyber": "node test-cyber.mjs",
+    "test:cameleon-n4": "node test-cameleon-n4.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
