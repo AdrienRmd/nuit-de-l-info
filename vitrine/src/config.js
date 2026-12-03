@@ -1113,7 +1113,7 @@ export const CONFIG = {
         { id: 'securite', titre: 'Sécurité du service', texte: 'Deux cookies techniques, strictement nécessaires et donc exemptés de consentement : « aube_jeu » (partie en cours, chronomètre tenu par le serveur) et « aube_joueur » (connexion à l\'Espace), HttpOnly, limités au dossier api/, 24 heures. Anti-force-brute : une empreinte SHA-256 de l\'adresse IP et du pseudo, gardée 60 secondes. Journaux du serveur web (adresse IP, page demandée, date, navigateur) : 14 jours, pour la sécurité seulement (intérêt légitime, art. 6.1.f) ; ils ne servent PAS à la mesure d\'audience.' },
         { id: 'audience', titre: 'Mesure d\'audience', texte: 'Compteur maison, sur notre serveur, soumis à VOTRE choix : tant que vous n\'avez pas cliqué « Accepter » dans le bandeau, aucune requête de mesure ne part. Si vous acceptez, chaque page vue ajoute 1 au total de cette page pour la journée. Rien d\'autre n\'est enregistré : ni IP, ni cookie, ni identifiant, ni navigateur, ni provenance. Impossible donc de reconnaître un visiteur. Ces totaux sont publics (page Statistiques) et gardés 13 mois. Votre choix est mémorisé 6 mois dans votre navigateur, puis redemandé ; vous le changez à tout moment avec le lien « Mesure d\'audience : votre choix » en bas de chaque page.', stats: 'Voir les statistiques' },
         { id: 'partage', titre: 'Boutons de partage', texte: 'Les boutons LinkedIn, Facebook et Bluesky sont de simples liens : aucun script ni bouton des réseaux n\'est chargé sur nos pages, donc aucun traceur. Le réseau choisi n\'est contacté que si vous cliquez ; sa propre politique s\'applique alors, dans un nouvel onglet.' },
-        { id: 'navigateur', titre: 'Dans votre navigateur', texte: 'Le site garde quelques réglages dans le stockage local de VOTRE navigateur, jamais envoyés au serveur : langue (aube.langue), choix de mesure d\'audience (aube.audience), progression de l\'escape game (aube_jeu_v2), pseudo affiché dans la barre (aube.joueur), mode traversée (aube.traversee), lecture épurée (aube.lecture-epuree), repli d\'animation (aube-fond-repli), meilleur score du Cyber Escape (aube.cyber.record), et une copie du site pour le hors-ligne (service worker). Vider les données du site dans votre navigateur efface tout.' },
+        { id: 'navigateur', titre: 'Dans votre navigateur', texte: 'Le site garde quelques réglages dans le stockage local de VOTRE navigateur, jamais envoyés au serveur : langue (aube.langue), choix de mesure d\'audience (aube.audience), progression de l\'escape game (aube_jeu_v2), pseudo affiché dans la barre (aube.joueur), mode traversée (aube.traversee), lecture épurée (aube.lecture-epuree), repli d\'animation (aube-fond-repli), meilleur score du Cyber Escape (aube.cyber.record), une curiosité que seuls certains trouvent (aube.faille), et une copie du site pour le hors-ligne (service worker). Vider les données du site dans votre navigateur efface tout.' },
         { id: 'destinataires', titre: 'Destinataires', texte: 'Aucun. Les données ne sont lues que par l\'équipe. Seul prestataire : l\'hébergeur OVH (sous-traitant, France). Aucun service de statistiques externe, aucun transfert hors de l\'Union européenne.' },
         { id: 'droits', titre: 'Vos droits', texte: 'Accès, rectification, effacement, limitation, opposition et portabilité (RGPD, art. 15 à 21), et retrait du consentement à tout moment. Le compte se supprime directement depuis l\'Espace ; pour le reste, écrivez au contact ci-dessus : réponse sous un mois. Vous pouvez aussi saisir la CNIL (cnil.fr).' },
         { id: 'credits', titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
@@ -1285,6 +1285,92 @@ export const CONFIG = {
      tableau = l'ordre de la visite. Une page absente du tableau (jury,
      mentions) est « hors parcours » et propose d'entrer en salle 1.
      ============================================================ */
+  /* ============================================================
+     LA FAILLE DU CURIEUX — ARG caché (src/lib/faille.js,
+     src/pages/interdite.js). Fausse faille SCÉNARISÉE : rien
+     d'exploitable, aucun secret réel. Chaîne :
+     console → code source (a-propos.html, César clé 16) → triple appui
+     sur le titre du registre (stats) → cartel en miroir → terminal de
+     maintenance → salle 8 (interdite.html). Solution : rapport ARG.
+     ============================================================ */
+  faille: {
+    console: {
+      titre: '⚠ AUBE · anomalie détectée',
+      lignes: [
+        'Contrôle d\'intégrité du musée : 7 salles déclarées, 8 portes mesurées.',
+        'Un conservateur a laissé une note là où les visiteurs ne lisent jamais : le code source de la salle des conservateurs.',
+        'Son chiffre est ancien, celui de César. Sa clé : l\'heure où tout a commencé.'
+      ],
+      fin: 'Si vous lisez ceci, vous êtes déjà de l\'autre côté de la vitrine.'
+    },
+    rumeur: 'Certains visiteurs jurent qu\'une huitième salle reste fermée. Les développeurs, dit-on, savent où regarder.',
+    cartel: {
+      surtitre: 'Cartel n° 8 · Réserve',
+      titre: 'La salle qui n\'est jamais comptée.',
+      texte: 'Elle n\'apparaît dans aucun registre. Le mot qui l\'ouvre est gravé ici en miroir, tel qu\'on le lit depuis l\'autre côté de la porte.',
+      inscription: 'ARORUA',
+      ouvrir: 'Console de maintenance',
+      fermer: 'Fermer'
+    },
+    terminal: {
+      titre: 'maintenance · aube-2046',
+      accueil: [
+        'AUBE maintenance v0.46 · accès restreint',
+        'Porte 8 : verrouillée.',
+        'Saisir le mot de passe (aide : « aide »).'
+      ],
+      invite: 'mot de passe',
+      libelle: 'Mot de passe de maintenance',
+      aide: 'Indice : le mot est sur le cartel. Il faut le lire comme la porte le lit.',
+      refus: 'Accès refusé.',
+      essai: 'essai',
+      ok: 'Accès accordé. Porte 8 : déverrouillée.',
+      entrer: 'Entrer dans la salle interdite',
+      fermer: 'Fermer la console',
+      quitter: 'Session fermée.'
+    },
+    salle: {
+      titreOnglet: 'Salle interdite · AUBE',
+      kicker: 'Salle 8 / 7 · Salle interdite',
+      titre: 'La Faille',
+      chapo: 'Vous n\'étiez pas censé·e arriver ici. C\'est précisément pour cela que cette salle existe.',
+      fermee: {
+        kicker: 'Salle 8 · Fermée',
+        titre: 'Cette porte est fermée.',
+        texte: 'Aucune clé ne se devine ici. Les curieux savent par où commencer : là où le musée parle à ceux qui l\'écoutent de près.',
+        retour: 'Retour au hall'
+      },
+      oeuvre: {
+        alt: 'La Faille : une ligne de lumière fend un mur sombre de haut en bas.',
+        titre: 'La Faille',
+        annee: '2046',
+        auteur: 'Auteur inconnu, collection du musée AUBE',
+        technique: 'Lumière, mur qui devait rester entier.',
+        texte: 'En 2046, le musée ne montre pas seulement ce qui a réussi. Il garde aussi ce qui a failli céder. Chaque faille trouvée à temps par quelqu\'un de curieux est devenue une réussite : celle-ci leur est dédiée.'
+      },
+      lettre: {
+        surtitre: 'Message du retourneur de futur',
+        lignes: [
+          'À toi qui as cherché,',
+          'je vous ai renvoyés de 2046 avec une seule consigne : transmettre. Les sept salles transmettent ce que l\'Humanité a réussi. Celle-ci transmet comment elle y est arrivée.',
+          'En 2046, celles et ceux qui ont trouvé les failles avant les autres n\'étaient pas les plus forts. C\'étaient ceux qui lisaient le code source par plaisir, qui cliquaient trois fois là où il ne fallait pas, et qui le disaient ensuite à qui pouvait réparer.',
+          'Continue.'
+        ],
+        signature: 'Le retourneur de futur · 2046 → 2026'
+      },
+      sincerite: 'Aucune vraie faille ici : ce parcours est une mise en scène. Rien n\'a été forcé, aucun secret n\'a été exposé. Si un jour vous en trouvez une vraie, quelque part : signalez-la, discrètement, à qui peut la corriger.',
+      badge: {
+        surtitre: 'Badge',
+        nom: 'Curieux·se',
+        depuis: 'Entré·e dans la salle interdite le',
+        note: 'Gardé dans ce navigateur seulement (aube.faille), jamais envoyé.',
+        oublier: 'Refermer la salle et tout oublier',
+        oublie: 'La salle est refermée. Le parcours peut recommencer.'
+      },
+      retour: 'Retour au hall'
+    }
+  },
+
   visite: {
     label: 'Visite guidée',
     labelFin: 'Suite de la visite',
@@ -1372,6 +1458,83 @@ export const CONFIG = {
           { chiffre: '0', unite: 'tonnes of CO₂ over the Strait', titre: 'The electric Strait', texte: 'Memory from 2046: between Calais and Dover, shuttles and ferries run on electricity, every twenty minutes.' },
           { chiffre: '40th', unite: 'edition', titre: 'The museum opens for real', texte: 'Memory from 2046: for the fortieth Nuit de l\'Info, the museum of Humanity\'s achievements opens its doors. It starts here, tonight.' }
         ]
+      },
+      faille: {
+        console: {
+          titre: '⚠ AUBE · anomaly detected',
+          lignes: [
+            'Museum integrity check: 7 rooms declared, 8 doors measured.',
+            'A curator left a note where visitors never read: the source code of the curators\' room.',
+            'The cipher is old, Caesar\'s. The key: the hour when it all began.'
+          ],
+          fin: 'If you are reading this, you are already on the other side of the glass.'
+        },
+        rumeur: 'Some visitors swear an eighth room stays closed. Developers, they say, know where to look.',
+        cartel: {
+          surtitre: 'Label no. 8 · Storeroom',
+          titre: 'The room that is never counted.',
+          texte: 'It appears in no register. The word that opens it is engraved here in mirror image, as it reads from the other side of the door.',
+          inscription: 'ARORUA',
+          ouvrir: 'Maintenance console',
+          fermer: 'Close'
+        },
+        terminal: {
+          titre: 'maintenance · aube-2046',
+          accueil: [
+            'AUBE maintenance v0.46 · restricted access',
+            'Door 8: locked.',
+            'Enter the password (hint: “help”).'
+          ],
+          invite: 'password',
+          libelle: 'Maintenance password',
+          aide: 'Hint: the word is on the label. Read it the way the door reads it.',
+          refus: 'Access denied.',
+          essai: 'attempt',
+          ok: 'Access granted. Door 8: unlocked.',
+          entrer: 'Enter the forbidden room',
+          fermer: 'Close the console',
+          quitter: 'Session closed.'
+        },
+        salle: {
+          titreOnglet: 'Forbidden room · AUBE',
+          kicker: 'Room 8 / 7 · Forbidden room',
+          titre: 'The Rift',
+          chapo: 'You were not supposed to get here. That is exactly why this room exists.',
+          fermee: {
+            kicker: 'Room 8 · Closed',
+            titre: 'This door is closed.',
+            texte: 'No key can be guessed here. The curious know where to start: where the museum speaks to those who listen closely.',
+            retour: 'Back to the hall'
+          },
+          oeuvre: {
+            alt: 'The Rift: a line of light splits a dark wall from top to bottom.',
+            titre: 'The Rift',
+            annee: '2046',
+            auteur: 'Unknown artist, AUBE museum collection',
+            technique: 'Light, a wall that was meant to stay whole.',
+            texte: 'In 2046, the museum does not only show what succeeded. It also keeps what nearly gave way. Every flaw found in time by someone curious became an achievement: this piece is dedicated to them.'
+          },
+          lettre: {
+            surtitre: 'Message from the future-returner',
+            lignes: [
+              'To you, who went looking,',
+              'I sent you back from 2046 with a single instruction: pass it on. The seven rooms pass on what Humanity achieved. This one passes on how it got there.',
+              'In 2046, the people who found the flaws before anyone else were not the strongest. They were the ones who read source code for fun, who clicked three times where they should not have, and who then told someone who could fix it.',
+              'Keep going.'
+            ],
+            signature: 'The future-returner · 2046 → 2026'
+          },
+          sincerite: 'No real flaw here: this trail is staged. Nothing was forced, no secret was exposed. If one day you find a real one, somewhere: report it, quietly, to someone who can fix it.',
+          badge: {
+            surtitre: 'Badge',
+            nom: 'Curious one',
+            depuis: 'Entered the forbidden room on',
+            note: 'Kept in this browser only (aube.faille), never sent.',
+            oublier: 'Close the room and forget everything',
+            oublie: 'The room is closed. The trail can start again.'
+          },
+          retour: 'Back to the hall'
+        }
       },
       visite: {
         label: 'Guided tour',
@@ -2212,7 +2375,7 @@ export const CONFIG = {
             { titre: 'Keeping the service secure', texte: 'Two technical cookies, strictly necessary and therefore exempt from consent: "aube_jeu" (game in progress, clock kept by the server) and "aube_joueur" (Account sign-in), HttpOnly, limited to the api/ folder, 24 hours. Brute-force protection: a SHA-256 fingerprint of the IP address and nickname, kept for 60 seconds. Web server logs (IP address, page requested, date, browser): 14 days, for security only (legitimate interest, art. 6.1.f); they are NOT used for audience measurement.' },
             { titre: 'Audience measurement', texte: 'A home-made counter on our server, subject to YOUR choice: until you click "Accept" in the banner, no measurement request is sent. If you accept, each page view adds 1 to that page\'s total for the day. Nothing else is recorded: no IP, no cookie, no identifier, no browser, no referrer. So no visitor can be recognised. These totals are public (Statistics page) and kept for 13 months. Your choice is remembered for 6 months in your browser, then asked again; change it at any time with the "Audience measurement: your choice" link at the bottom of every page.', stats: 'See the statistics' },
             { titre: 'Share buttons', texte: 'The LinkedIn, Facebook and Bluesky buttons are plain links: no network script or widget is loaded on our pages, so no tracker. The chosen network is only contacted if you click; its own policy then applies, in a new tab.' },
-            { titre: 'In your browser', texte: 'The site keeps a few settings in YOUR browser\'s local storage, never sent to the server: language (aube.langue), audience choice (aube.audience), escape game progress (aube_jeu_v2), nickname shown in the bar (aube.joueur), crossing mode (aube.traversee), plain reading (aube.lecture-epuree), animation fallback (aube-fond-repli), Cyber Escape best score (aube.cyber.record), and a copy of the site for offline use (service worker). Clearing the site\'s data in your browser erases everything.' },
+            { titre: 'In your browser', texte: 'The site keeps a few settings in YOUR browser\'s local storage, never sent to the server: language (aube.langue), audience choice (aube.audience), escape game progress (aube_jeu_v2), nickname shown in the bar (aube.joueur), crossing mode (aube.traversee), plain reading (aube.lecture-epuree), animation fallback (aube-fond-repli), Cyber Escape best score (aube.cyber.record), a curiosity only some will find (aube.faille), and a copy of the site for offline use (service worker). Clearing the site\'s data in your browser erases everything.' },
             { titre: 'Recipients', texte: 'None. Data is only read by the team. Sole provider: the host OVH (processor, France). No external analytics service, no transfer outside the European Union.' },
             { titre: 'Your rights', texte: 'Access, rectification, erasure, restriction, objection and portability (GDPR art. 15 to 21), and withdrawal of consent at any time. Your account can be deleted directly from the Account area; for anything else, write to the contact above: answer within one month. You can also complain to the CNIL (cnil.fr).' },
             { titre: 'Credits', texte: 'Product data: Decathlon Digital, "Chameleon product description" challenge. Event: La Nuit de l\'Info (nuitdelinfo.com). Typefaces: Fraunces and Space Grotesk (SIL Open Font License), served locally.' },
