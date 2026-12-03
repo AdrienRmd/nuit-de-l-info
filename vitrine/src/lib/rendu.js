@@ -260,7 +260,8 @@ function rendreFragments(html, cfg) {
   return annoter(html)
     .replace(/<!--aube:entete:([a-z]+)-->/g, (_, cle) => entete(cfg, cle))
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
-    .replace(/<!--aube:visite:([a-z]+)-->/g, (_, cle) => visite(cfg, cle))
+    .replace(/<!--aube:visite:([a-z]+)-->/g, (_, cle) => cartel(cfg, cle) + visite(cfg, cle))
+    .replace(/<!--aube:musee-hall-->/g, () => hall(cfg))
     .replace(/<!--aube:visite-fin:([a-z]+)-->/g, (_, cle) => visite(cfg, cle, true))
     .replace(/<!--aube:partage:([a-z]+)-->/g, (_, cle) => partage(cfg, cle))
     .replace(/<!--aube:faits-->/g, () => faits(cfg))
@@ -274,4 +275,162 @@ function rendreFragments(html, cfg) {
       if (v == null) throw new Error(`[aube] clé de config absente : ${chemin}`)
       return t(String(v))
     })
+}
+
+/* ============================================================
+   MUSÉE — signalétique (CONFIG.musee), rendue AU BUILD, data-t → FR | EN.
+   • cartel(cfg, CLE) : cartel de salle devant <!--aube:visite:CLE-->
+     (numéro, pictogramme, titre, période, nature, notice, plan « vous
+     êtes ici », exposition éphémère dont l'état vit dans lib/musee.js).
+   • hall(cfg) : <!--aube:musee-hall--> (accueil) : enseigne, récit du
+     retour, grande horloge 2006 → 2046, pièces de collection, plan.
+   Pictogrammes : SVG au trait (currentColor), zéro fichier.
+   ============================================================ */
+const PICTOS = {
+  ...ICONES,
+  accueil: '<path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10.5v7.5M9.5 10.5v7.5M14.5 10.5v7.5M18.5 10.5v7.5M3.5 19.5h17"/>',
+  traversee: '<path d="M3.5 15.5h17l-2.4 4H5.9z"/><path d="M6.5 15.5V11h8l3 4.5M9.5 11V7.5h3.5V11"/>',
+  stats: '<path d="M5 19.5v-6M10 19.5V8.5M15 19.5v-9M19.5 19.5V5"/>',
+  jury: '<circle cx="12" cy="9.5" r="5"/><path d="M9.2 13.8 8 20l4-2 4 2-1.2-6.2"/>',
+  mentions: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6"/>'
+}
+function picto(cle, classe = 'mu-picto') {
+  const d = PICTOS[cle]
+  return d ? `<svg class="${classe}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` : ''
+}
+const deux = (n) => String(n).padStart(2, '0')
+const NATURES = ['reel', 'futur', 'tout', 'nuit', 'retour', 'fiction']
+const nature = (m, n) => NATURES.includes(n)
+  ? `<span class="mu-nature mu-nature--${n}" data-t="musee.natures.${n}">${t(m.natures[n])}</span>` : ''
+
+/* plan « vous êtes ici » : hall + salles de la visite (simples liens) */
+function planMusee(cfg, cle) {
+  const m = cfg.musee
+  const salles = (cfg.visite && cfg.visite.salles) || []
+  const items = [{ cle: 'accueil', href: cfg.site.accueil, court: 'H', chemin: 'musee.libelles.hall', nom: m.libelles.hall }]
+    .concat(salles.map((s, k) => ({ cle: s.cle, href: s.href, court: String(k + 1), chemin: `visite.salles.${k}.nom`, nom: s.nom })))
+  const li = items.map((it) => {
+    const ici = it.cle === cle
+    return `<li><a class="mu-plan-pt${ici ? ' mu-plan-pt--ici' : ''}" href="${esc(it.href)}"${ici ? ' aria-current="location"' : ''} title="${esc(typo(it.nom))}" data-ta-title="${it.chemin}"><span aria-hidden="true">${it.court}</span><span class="sr" data-t="${it.chemin}">${t(it.nom)}</span></a></li>`
+  }).join('')
+  return `<nav class="mu-plan" aria-label="${esc(typo(m.libelles.plan))}" data-ta-aria-label="musee.libelles.plan"><ol>${li}</ol></nav>`
+}
+
+function ephemere(m) {
+  return `<p class="mu-ephemere" data-mu-ephemere><span class="mu-ephemere-pastille" aria-hidden="true"></span><span class="mu-ephemere-titre" data-t="musee.ephemere.titre">${t(m.ephemere.titre)}</span><span class="mu-ephemere-etat" data-mu-etat>${t(m.ephemere.quand)}</span></p>`
+}
+
+export function cartel(cfg, cle) {
+  const m = cfg.musee
+  const c = m && m.cartels && m.cartels[cle]
+  if (!c) return ''
+  const salles = (cfg.visite && cfg.visite.salles) || []
+  const i = salles.findIndex((s) => s.cle === cle)
+  const k = (x) => `musee.cartels.${cle}.${x}`
+  const numero = i >= 0
+    ? `<span class="mu-cartel-salle" data-t="musee.libelles.salle">${t(m.libelles.salle)}</span><span class="mu-cartel-n">${deux(i + 1)}</span>`
+    : `<span class="mu-cartel-salle">&nbsp;</span><span class="mu-cartel-n mu-cartel-n--mot" data-t="${k('numero')}">${t(c.numero || '')}</span>`
+  return `<aside class="mu-cartel" aria-label="${esc(typo(m.libelles.cartel))}" data-ta-aria-label="musee.libelles.cartel" data-nature="${esc(c.nature)}">
+  <div class="mu-cartel-num">${picto(cle)}<p class="mu-cartel-id">${numero}</p></div>
+  <div class="mu-cartel-corps">
+    <p class="mu-cartel-titre" data-t="${k('titre')}">${t(c.titre)}</p>
+    <p class="mu-cartel-meta"><span class="mu-periode" translate="no">${t(c.periode)}</span>${nature(m, c.nature)}</p>
+    <p class="mu-cartel-notice" data-t="${k('notice')}">${t(c.notice)}</p>
+  </div>
+  <div class="mu-cartel-cote">
+    ${planMusee(cfg, cle)}
+    ${ephemere(m)}
+  </div>
+</aside>`
+}
+
+export function hall(cfg) {
+  const m = cfg.musee
+  if (!m || !m.hall) return ''
+  const h = m.hall
+  const MIN = 2006, MAX = 2046
+  const pos = (a) => ((a - MIN) / (MAX - MIN)).toFixed(4)
+  const pieces = m.pieces || []
+  const p0 = Math.max(0, pieces.findIndex((p) => p.annee === 2026))
+  const kp = (i, x) => `musee.pieces.${i}.${x}`
+  const recit = h.recit.paragraphes.map((p, i) => `<p class="revele" data-t="musee.hall.recit.paragraphes.${i}">${t(p)}</p>`).join('\n        ')
+  const points = pieces.map((p, i) => `<span class="mu-frise-pt mu-frise-pt--${esc(p.nature)}" style="--x:${pos(p.annee)}" data-i="${i}"></span>`).join('')
+  const reperes = [2006, 2016, 2026, 2036, 2046].map((a) => `<span class="mu-frise-repere${a === 2026 ? ' mu-frise-repere--auj' : ''}" style="--x:${pos(a)}">${a}</span>`).join('')
+  const cartes = pieces.map((p, i) => `<li class="mu-piece revele" data-annee="${Number(p.annee)}" data-nature="${esc(p.nature)}" data-i="${i}">
+          <article class="mu-piece-in" tabindex="0" aria-labelledby="mu-piece-${i}">
+            <p class="mu-piece-tete"><span class="mu-piece-annee">${Number(p.annee)}</span>${p.nature === 'fiction' ? nature(m, 'fiction') : nature(m, p.nature)}</p>
+            <p class="mu-piece-chiffre"><span data-t="${kp(i, 'chiffre')}">${t(p.chiffre)}</span> <span class="mu-piece-unite" data-t="${kp(i, 'unite')}">${t(p.unite)}</span></p>
+            <h3 class="mu-piece-titre" id="mu-piece-${i}" data-t="${kp(i, 'titre')}">${t(p.titre)}</h3>
+            <p class="mu-piece-texte" data-t="${kp(i, 'texte')}">${t(p.texte)}</p>
+            ${p.source ? `<p class="mu-piece-source"><span data-t="musee.hall.collections.source">${t(h.collections.source)}</span> · <span data-t="${kp(i, 'source')}">${t(p.source)}</span></p>` : ''}
+          </article>
+        </li>`).join('\n        ')
+  const salles = (cfg.visite && cfg.visite.salles) || []
+  const plan = salles.map((s, i) => {
+    const c = (m.cartels && m.cartels[s.cle]) || {}
+    return `<li class="revele"><a class="mu-salle" href="${esc(s.href)}">
+            <span class="mu-salle-n">${deux(i + 1)}</span>${picto(s.cle)}
+            <span class="mu-salle-nom" data-t="visite.salles.${i}.nom">${t(s.nom)}</span>
+            <span class="mu-salle-meta"><span class="mu-periode" translate="no">${t(c.periode || '')}</span>${nature(m, c.nature)}</span>
+            <span class="mu-salle-fleche" aria-hidden="true">→</span>
+          </a></li>`
+  }).join('\n          ')
+  const p = pieces[p0] || { annee: 2026, titre: '', nature: 'nuit' }
+  return `<section class="mu-hall" id="mu-hall" data-ton="clair" aria-label="${esc(typo(h.label))}" data-ta-aria-label="musee.hall.label">
+  <div class="mu-hall-in">
+    ${cartel(cfg, 'accueil')}
+    <header class="mu-enseigne">
+      <p class="mu-enseigne-sur kicker" data-t="musee.hall.enseigne.sur">${t(h.enseigne.sur)}</p>
+      <h2 class="mu-enseigne-nom" data-t="musee.hall.enseigne.nom">${t(h.enseigne.nom)}</h2>
+      <p class="mu-enseigne-dates" translate="no"><span>2006</span><span class="mu-enseigne-trait" aria-hidden="true"></span><span>2046</span></p>
+      <p class="mu-enseigne-ouverture" data-t="musee.hall.enseigne.ouverture">${t(h.enseigne.ouverture)}</p>
+    </header>
+
+    <div class="mu-recit">
+      <p class="kicker mu-recit-kicker" data-t="musee.hall.recit.kicker">${t(h.recit.kicker)}</p>
+      <blockquote class="mu-recit-texte">
+        ${recit}
+      </blockquote>
+      <p class="mu-recit-signature revele" data-t="musee.hall.recit.signature">${t(h.recit.signature)}</p>
+    </div>
+
+    <div class="mu-galerie">
+      <div class="mu-horloge" id="mu-horloge" data-futur="false">
+        <p class="kicker" data-t="musee.hall.horloge.kicker">${t(h.horloge.kicker)}</p>
+        <p class="mu-horloge-titre" data-t="musee.hall.horloge.titre">${t(h.horloge.titre)}</p>
+        <p class="mu-annee" id="mu-annee" aria-hidden="true">2026</p>
+        <div class="mu-frise" id="mu-frise">
+          <div class="mu-frise-piste"><span class="mu-frise-rempli" id="mu-frise-rempli"></span></div>
+          ${points}
+          ${reperes}
+          <div class="mu-poignee" id="mu-poignee" role="slider" tabindex="0" aria-valuemin="${MIN}" aria-valuemax="${MAX}" aria-valuenow="2026" aria-valuetext="${esc(typo(h.horloge.valeur.replace('{annee}', '2026').replace('{titre}', p.titre)))}" aria-label="${esc(typo(h.horloge.label))}" data-ta-aria-label="musee.hall.horloge.label"><span class="mu-poignee-in"></span></div>
+        </div>
+        <p class="mu-frise-legende"><span class="mu-leg mu-leg--reel" data-t="musee.hall.horloge.reel">${t(h.horloge.reel)}</span><span class="mu-leg mu-leg--futur" data-t="musee.hall.horloge.futur">${t(h.horloge.futur)}</span></p>
+        <div class="mu-legende" id="mu-legende" data-nature="${esc(p.nature)}">
+          <p class="mu-legende-tete"><span class="mu-legende-annee" id="mu-legende-annee">${Number(p.annee)}</span><span class="mu-nature mu-nature--${esc(p.nature)}" id="mu-legende-nature" data-t="musee.natures.${esc(p.nature)}">${t(m.natures[p.nature])}</span></p>
+          <p class="mu-legende-titre" id="mu-legende-titre" data-t="musee.pieces.${p0}.titre">${t(p.titre)}</p>
+        </div>
+        <p class="mu-horloge-aide" data-t="musee.hall.horloge.aide">${t(h.horloge.aide)}</p>
+      </div>
+
+      <div class="mu-collections">
+        <p class="kicker" data-t="musee.hall.collections.kicker">${t(h.collections.kicker)}</p>
+        <h3 class="mu-collections-titre" data-t="musee.hall.collections.titre">${t(h.collections.titre)}</h3>
+        <p class="mu-collections-intro" data-t="musee.hall.collections.intro">${t(h.collections.intro)}</p>
+        <ol class="mu-pieces" id="mu-pieces">
+        ${cartes}
+        </ol>
+      </div>
+    </div>
+
+    <nav class="mu-plan-hall" aria-label="${esc(typo(h.plan.kicker))}" data-ta-aria-label="musee.hall.plan.kicker">
+      <p class="kicker" data-t="musee.hall.plan.kicker">${t(h.plan.kicker)}</p>
+      <h3 class="mu-plan-titre" data-t="musee.hall.plan.titre">${t(h.plan.titre)}</h3>
+      <p class="mu-plan-ici"><span class="mu-plan-ici-pt" aria-hidden="true"></span><span data-t="musee.hall.plan.ici">${t(h.plan.ici)}</span></p>
+      <ol class="mu-salles">
+          ${plan}
+      </ol>
+    </nav>
+  </div>
+</section>`
 }

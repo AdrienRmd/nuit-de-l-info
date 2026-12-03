@@ -19,6 +19,8 @@ import { initTraversee } from './lib/traversee.js'
 import { initLangue, texte } from './lib/langue.js'
 import { initBarreJoueur } from './lib/joueur.js'
 import { initAudience } from './lib/audience.js'
+import { initMusee } from './lib/musee.js'
+import './styles/musee.css'   // signalétique du musée (cartels, hall, transitions de salle)
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // seuil de la barre d'onglets basse (même valeur que site.css)
@@ -193,6 +195,7 @@ export function initCommun() {
   initTraversee()   // service worker + mode traversée (défi Getlink), toutes pages
   initBarreJoueur() // espace joueur : pseudo dans la barre si connecté
   initAudience()    // bandeau de mesure d'audience (consentement) + compteur maison si « oui »
+  initMusee()       // musée : exposition éphémère (état), grande horloge de l'accueil
   // filet : si un script échoue, rien ne doit rester invisible
   setTimeout(() => document.querySelectorAll('.revele:not(.dedans)').forEach((e) => e.classList.add('dedans')), 2500)
 }

@@ -1032,6 +1032,107 @@ export const CONFIG = {
   },
 
   /* ============================================================
+     MUSÉE — identité signalétique (lane museepro, 03/12 22h10).
+     • cartels : un cartel de salle par page (lib/rendu.js → cartel,
+       rendu AU BUILD devant <!--aube:visite:CLE-->) : numéro, titre,
+       période, nature (passé réel / futur imaginé / cette nuit),
+       pictogramme, plan « vous êtes ici », exposition éphémère.
+     • hall : la grande galerie de l'accueil (<!--aube:musee-hall-->) :
+       enseigne, récit du retour de 2046, grande horloge 2006 → 2046
+       (lib/musee.js, ressorts rAF interruptibles), pièces de collection.
+     • pièces : nature 'reel' = fait vérifié (source donnée) ;
+       'fiction' = souvenir de 2046, IMAGINÉ, toujours signalé ; 'nuit' = ce soir.
+     ============================================================ */
+  musee: {
+    libelles: {
+      cartel: 'Cartel de la salle',
+      salle: 'Salle',
+      plan: 'Plan du musée, vous êtes ici',
+      hall: 'Hall',
+      ici: 'Vous êtes ici'
+    },
+    natures: {
+      reel: 'Passé réel',
+      futur: 'Futur imaginé',
+      tout: 'Passé réel et futur imaginé',
+      nuit: 'Cette nuit',
+      retour: 'Le voyage du retour',
+      fiction: 'Souvenir de 2046 · fiction'
+    },
+    ephemere: {
+      titre: 'Exposition éphémère',
+      quand: '03/12 · 16h39 → 08h01 · une nuit seulement',
+      etats: {
+        avant: 'Ouverture ce soir à 16h39, une nuit seulement',
+        pendant: 'Ouvert maintenant · fermeture à 08h01',
+        apres: 'Exposition terminée · merci de votre visite'
+      }
+    },
+    cartels: {
+      accueil: { numero: 'Hall', titre: 'La grande galerie', periode: '2006 → 2046', nature: 'tout', notice: 'Quarante ans de réussites de l\'Humanité, racontés par celles et ceux qui en reviennent.' },
+      traversee: { titre: 'La Traversée', periode: '2046 → 2026', nature: 'retour', notice: 'Le trajet du retour, à bord du Shuttle : le musée reste ouvert même sans réseau.' },
+      jeu: { titre: 'Salle des énigmes', periode: '2006 → 2026', nature: 'reel', notice: 'Une association reprend la main sur son serveur : six verrous, une nuit.' },
+      cyber: { titre: 'Salle Cyber Escape', periode: '2016 → 2026', nature: 'reel', notice: 'Les bons réflexes numériques, à éprouver soi-même.' },
+      quiz: { titre: 'Salle interactive', periode: '2006 → 2046', nature: 'tout', notice: 'Mettez vos souvenirs du futur à l\'épreuve.' },
+      boutique: { titre: 'Boutique du musée', periode: '2026', nature: 'nuit', notice: 'Les objets du quotidien, vus par celles et ceux qui s\'en servent.' },
+      equipe: { titre: 'Les conservateurs', periode: '2026', nature: 'nuit', notice: 'Celles et ceux qui ont rapporté ces souvenirs de 2046.' },
+      stats: { titre: 'Fréquentation du musée', periode: '2026', nature: 'nuit', notice: 'Le registre des entrées, sans rien savoir de vous.' },
+      jury: { numero: 'Réserve', titre: 'Le bureau du jury', periode: '2026', nature: 'nuit', notice: 'Les coulisses du musée, ouvertes au jury.' },
+      mentions: { numero: 'Accueil', titre: 'Règlement du musée', periode: '2026', nature: 'nuit', notice: 'Mentions légales et confidentialité : ce que le musée garde, et ce qu\'il ne garde pas.' }
+    },
+    hall: {
+      label: 'La grande galerie du musée',
+      enseigne: {
+        sur: 'Entrée libre · ouvert à toutes et tous',
+        nom: 'Musée des réussites de l\'Humanité',
+        ouverture: 'Ouverture exceptionnelle le 3 décembre 2026'
+      },
+      recit: {
+        kicker: 'Le récit du retour',
+        paragraphes: [
+          'Nous avons tapé n\'importe quoi dans le prompt d\'une obscure IA. Et nous voilà en 2046.',
+          'Là-bas, malgré des années parfois terribles, l\'Humanité a trouvé comment vivre et se développer intelligemment. Nous avons vu ses inventions, ses découvertes, ses aventures collectives.',
+          'Le voyage a été court. Retour en 2026, à quelques minutes de la vingtième Nuit de l\'Info, et nos souvenirs du futur s\'effacent déjà. Alors nous avons ouvert ce musée : pour transmettre ce que nous avons vu, et vous donner envie de le construire.'
+        ],
+        signature: 'Les conservateurs, revenus de 2046'
+      },
+      horloge: {
+        kicker: 'La grande horloge',
+        titre: 'Quarante ans, une seule frise.',
+        aide: 'Faites glisser le curseur, utilisez les flèches du clavier, ou faites défiler les pièces : l\'horloge vous suit.',
+        label: 'Année sur la frise du musée',
+        reel: 'Passé réel',
+        futur: 'Futur imaginé',
+        valeur: '{annee} : {titre}'
+      },
+      collections: {
+        kicker: 'Collections permanentes',
+        titre: 'Pièces de collection',
+        intro: 'Côté passé, des faits vérifiés, sources à l\'appui. Côté futur, des souvenirs de 2046 : de la fiction, toujours signalée comme telle.',
+        source: 'Source'
+      },
+      plan: {
+        kicker: 'Plan du musée',
+        titre: 'Sept salles, dans l\'ordre ou au hasard.',
+        ici: 'Vous êtes ici : le hall'
+      }
+    },
+    pieces: [
+      { annee: 2012, nature: 'reel', chiffre: '48', unite: 'ans d\'attente', titre: 'Le boson de Higgs', texte: 'Le 4 juillet 2012, le CERN annonce l\'observation de la particule prédite en 1964. Des milliers de chercheuses et de chercheurs, un anneau de 27 km.', source: 'CERN, 2012' },
+      { annee: 2015, nature: 'reel', chiffre: '196', unite: 'Parties', titre: 'L\'accord de Paris', texte: 'Adopté à la COP21 le 12 décembre 2015 : contenir le réchauffement nettement en dessous de 2 °C. Le monde entier signe le même texte.', source: 'CCNUCC, 2015' },
+      { annee: 2016, nature: 'reel', chiffre: '1,3', unite: 'milliard d\'années-lumière', titre: 'Les ondes gravitationnelles', texte: 'Annoncée en février 2016 : la fusion de deux trous noirs, prédite par Einstein un siècle plus tôt, enfin captée par les détecteurs LIGO.', source: 'LIGO / Virgo, 2016' },
+      { annee: 2020, nature: 'reel', chiffre: '11', unite: 'mois', titre: 'Les vaccins à ARN messager', texte: 'Génome du virus publié en janvier 2020, premiers vaccins autorisés en décembre. Trente ans de recherche fondamentale, mobilisés en une année.', source: 'OMS, 2020' },
+      { annee: 2021, nature: 'reel', chiffre: '−85 %', unite: 'coût du solaire, 2010 → 2020', titre: 'L\'électricité solaire', texte: 'En dix ans, le coût de l\'électricité photovoltaïque s\'effondre : elle devient l\'une des moins chères jamais produites.', source: 'IRENA, 2021' },
+      { annee: 2022, nature: 'reel', chiffre: '6,5', unite: 'm de miroir', titre: 'Le télescope James Webb', texte: 'Premières images publiées le 12 juillet 2022 : des galaxies nées peu après le Big Bang, vues depuis 1,5 million de km de la Terre.', source: 'NASA / ESA, 2022' },
+      { annee: 2024, nature: 'reel', chiffre: '200', unite: 'millions de protéines', titre: 'Le repliement des protéines', texte: 'AlphaFold prédit la forme de presque toutes les protéines connues ; ses auteurs reçoivent le prix Nobel de chimie 2024.', source: 'Nobel Prize, 2024' },
+      { annee: 2026, nature: 'nuit', chiffre: '20e', unite: 'édition', titre: 'La Nuit de l\'Info', texte: 'Ce soir, de 16h39 à 08h01, des milliers d\'étudiantes et d\'étudiants codent jusqu\'à l\'aube. L\'exposition éphémère, c\'est elle.', source: 'Nuit de l\'Info, 2026' },
+      { annee: 2034, nature: 'fiction', chiffre: '95 %', unite: 'du lithium récupéré', titre: 'La batterie circulaire', texte: 'Souvenir de 2046 : les batteries ne se jettent plus, elles se démontent. Presque tout le lithium repart dans une nouvelle vie.', source: '' },
+      { annee: 2039, nature: 'fiction', chiffre: '0', unite: 'tonne de CO₂ sur le Détroit', titre: 'Le Détroit électrique', texte: 'Souvenir de 2046 : entre Calais et Douvres, navettes et ferries roulent et naviguent à l\'électricité, toutes les vingt minutes.', source: '' },
+      { annee: 2046, nature: 'fiction', chiffre: '40e', unite: 'édition', titre: 'Le musée ouvre en vrai', texte: 'Souvenir de 2046 : pour la quarantième Nuit de l\'Info, le musée des réussites de l\'Humanité ouvre ses portes. Il commence ici, cette nuit.', source: '' }
+    ]
+  },
+
+  /* ============================================================
      VISITE GUIDÉE — fil des salles du musée (lib/rendu.js → visite,
      rendu AU BUILD dans l'en-tête et en fin de page de chaque salle :
      <!--aube:visite:CLE--> et <!--aube:visite-fin:CLE-->). L'ordre du
@@ -1062,6 +1163,69 @@ export const CONFIG = {
      ci-dessus ; une clé absente reste en français. */
   i18n: {
     en: {
+      musee: {
+        libelles: { cartel: 'Room label', salle: 'Room', plan: 'Museum map, you are here', hall: 'Hall', ici: 'You are here' },
+        natures: { reel: 'Real past', futur: 'Imagined future', tout: 'Real past and imagined future', nuit: 'Tonight', retour: 'The journey back', fiction: 'Memory from 2046 · fiction' },
+        ephemere: {
+          titre: 'Temporary exhibition',
+          quand: '12/03 · 4:39 pm → 8:01 am · one night only',
+          etats: { avant: 'Opens tonight at 4:39 pm, one night only', pendant: 'Open now · closes at 8:01 am', apres: 'Exhibition over · thank you for visiting' }
+        },
+        cartels: {
+          accueil: { numero: 'Hall', titre: 'The great gallery', notice: 'Forty years of Humanity\'s achievements, told by those who came back.' },
+          traversee: { titre: 'The Crossing', notice: 'The journey back, aboard the Shuttle: the museum stays open even offline.' },
+          jeu: { titre: 'Puzzle Room', notice: 'A nonprofit takes back control of its server: six locks, one night.' },
+          cyber: { titre: 'Cyber Escape Room', notice: 'Good digital habits, to test for yourself.' },
+          quiz: { titre: 'Interactive Room', notice: 'Put your memories of the future to the test.' },
+          boutique: { titre: 'Museum Shop', notice: 'Everyday objects, seen by the people who use them.' },
+          equipe: { titre: 'The curators', notice: 'The people who brought these memories back from 2046.' },
+          stats: { titre: 'Museum attendance', notice: 'The visitors\' register, without knowing anything about you.' },
+          jury: { numero: 'Archive', titre: 'The judges\' office', notice: 'Behind the scenes of the museum, open to the judges.' },
+          mentions: { numero: 'Desk', titre: 'Museum rules', notice: 'Legal notice and privacy: what the museum keeps, and what it doesn\'t.' }
+        },
+        hall: {
+          label: 'The museum\'s great gallery',
+          enseigne: { sur: 'Free entry · open to everyone', nom: 'Museum of Humanity\'s Achievements', ouverture: 'Exceptional opening on 3 December 2026' },
+          recit: {
+            kicker: 'The story of the return',
+            paragraphes: [
+              'We typed something random into the prompt of an obscure AI. And there we were, in 2046.',
+              'Over there, despite some terrible years, Humanity had found a way to live and grow wisely. We saw its inventions, its discoveries, its shared adventures.',
+              'The trip was short. Back in 2026, minutes before the twentieth Nuit de l\'Info, our memories of the future are already fading. So we opened this museum: to pass on what we saw, and make you want to build it.'
+            ],
+            signature: 'The curators, back from 2046'
+          },
+          horloge: {
+            kicker: 'The great clock',
+            titre: 'Forty years, one timeline.',
+            aide: 'Drag the handle, use the arrow keys, or scroll through the pieces: the clock follows you.',
+            label: 'Year on the museum timeline',
+            reel: 'Real past',
+            futur: 'Imagined future',
+            valeur: '{annee}: {titre}'
+          },
+          collections: {
+            kicker: 'Permanent collections',
+            titre: 'Collection pieces',
+            intro: 'On the past side, checked facts, with sources. On the future side, memories from 2046: fiction, always labelled as such.',
+            source: 'Source'
+          },
+          plan: { kicker: 'Museum map', titre: 'Seven rooms, in order or at random.', ici: 'You are here: the hall' }
+        },
+        pieces: [
+          { chiffre: '48', unite: 'years of waiting', titre: 'The Higgs boson', texte: 'On 4 July 2012, CERN announces the observation of the particle predicted in 1964. Thousands of researchers, a 27 km ring.' },
+          { chiffre: '196', unite: 'Parties', titre: 'The Paris Agreement', source: 'UNFCCC, 2015', texte: 'Adopted at COP21 on 12 December 2015: keep warming well below 2 °C. The whole world signs the same text.' },
+          { chiffre: '1.3', unite: 'billion light-years', titre: 'Gravitational waves', texte: 'Announced in February 2016: two black holes merging, predicted by Einstein a century earlier, finally picked up by the LIGO detectors.' },
+          { chiffre: '11', unite: 'months', titre: 'mRNA vaccines', source: 'WHO, 2020', texte: 'Virus genome published in January 2020, first vaccines authorised in December. Thirty years of basic research, put to work in a single year.' },
+          { chiffre: '−85%', unite: 'solar cost, 2010 → 2020', titre: 'Solar power', texte: 'In ten years, the cost of solar electricity collapses: it becomes one of the cheapest ever produced.' },
+          { chiffre: '6.5', unite: 'm mirror', titre: 'The James Webb telescope', texte: 'First images released on 12 July 2022: galaxies born shortly after the Big Bang, seen from 1.5 million km away from Earth.' },
+          { chiffre: '200', unite: 'million proteins', titre: 'Protein folding', texte: 'AlphaFold predicts the shape of almost every known protein; its authors win the 2024 Nobel Prize in Chemistry.' },
+          { chiffre: '20th', unite: 'edition', titre: 'The Nuit de l\'Info', texte: 'Tonight, from 4:39 pm to 8:01 am, thousands of students code until dawn. The temporary exhibition is this very night.' },
+          { chiffre: '95%', unite: 'of lithium recovered', titre: 'The circular battery', texte: 'Memory from 2046: batteries are no longer thrown away, they are taken apart. Almost all the lithium goes on to a new life.' },
+          { chiffre: '0', unite: 'tonnes of CO₂ over the Strait', titre: 'The electric Strait', texte: 'Memory from 2046: between Calais and Dover, shuttles and ferries run on electricity, every twenty minutes.' },
+          { chiffre: '40th', unite: 'edition', titre: 'The museum opens for real', texte: 'Memory from 2046: for the fortieth Nuit de l\'Info, the museum of Humanity\'s achievements opens its doors. It starts here, tonight.' }
+        ]
+      },
       visite: {
         label: 'Guided tour',
         labelFin: 'Next on the tour',
