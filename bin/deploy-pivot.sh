@@ -9,25 +9,44 @@ PROD=/var/www/html/ndi2026
 TS=$(TZ=Europe/Paris date '+%Y%m%d-%H%M%S')
 BAK=~/backups/ndi2026-$TS.tar.gz
 mkdir -p ~/backups
+# journal persistant (L6 : tout échec est fail-closed ET journalisé)
+LOG=~/backups/deploy-pivot.log
+exec > >(tee -a "$LOG") 2>&1
+echo "=== $TS deploy-pivot.sh ${*:-} (HEAD $(git rev-parse --short HEAD 2>/dev/null)) ==="
 
-fail(){ echo "DÉPLOIEMENT KO : $1 — ROLLBACK" >&2; sudo rm -rf "$PROD" && sudo tar -xzf "$BAK" -C /var/www/html && sudo chown -R www-data:www-data "$PROD" || echo "rollback manuel : $BAK" >&2; exit 1; }
+# abandon AVANT rsync : la prod n'a pas été touchée, pas de rollback
+abandon(){ echo "DÉPLOIEMENT ABANDONNÉ : $1 — prod intacte" >&2; echo "=== $TS ABANDON : $1 ==="; exit 1; }
+fail(){ echo "DÉPLOIEMENT KO : $1 — ROLLBACK" >&2; echo "=== $TS ROLLBACK : $1 ==="; sudo rm -rf "$PROD" && sudo tar -xzf "$BAK" -C /var/www/html && sudo chown -R www-data:www-data "$PROD" || echo "rollback manuel : $BAK" >&2; exit 1; }
 
 # 1) backup complet de la prod actuelle
-sudo tar -czf "$BAK" -C "$PROD/.." ndi2026 || fail "backup impossible"
+sudo tar -czf "$BAK" -C "$PROD/.." ndi2026 || abandon "backup impossible"
 echo "backup : $BAK"
 
 # 2) build frais (sauf --no-build)
 if [ "${1:-}" != "--no-build" ]; then
-  ( cd vitrine && npm run build >/tmp/ndi-build.log 2>&1 ) || { cat /tmp/ndi-build.log; fail "npm run build"; }
+  ( cd vitrine && npm run build >/tmp/ndi-build.log 2>&1 ) || { cat /tmp/ndi-build.log; abandon "npm run build"; }
   grep -qi 'warning' /tmp/ndi-build.log && echo "⚠ build avec warning (non bloquant)"
 fi
-[ -f vitrine/dist/index.html ] && [ -f vitrine/dist/jeu.html ] || fail "dist incomplet"
+[ -f vitrine/dist/index.html ] && [ -f vitrine/dist/jeu.html ] || abandon "dist incomplet"
 
 # version du cache SW actuellement en prod (Getlink) : comparée après rsync
 SWV_RE="const VERSION = '[0-9a-f]\{12\}'"
 SWV_OLD=$(sudo grep -o "$SWV_RE" "$PROD/sw.js" 2>/dev/null | head -1)
 SWV_NEW=$(grep -o "$SWV_RE" vitrine/dist/sw.js | head -1)
-[ -n "$SWV_NEW" ] || fail "dist/sw.js sans « const VERSION = '<12 hex>' »"
+[ -n "$SWV_NEW" ] || abandon "dist/sw.js sans « const VERSION = '<12 hex>' »"
+
+# 2b) gates navigateur sur le dist FRAIS (Playwright, bancs locaux) — échec = abandon, prod intacte
+#   robustesse : vite preview :8097 (boutique corrompue, quiz tardif, pagehide) ; i18n : banc php :8094 (FR↔EN)
+gate(){ # gate <script npm> <port>
+  if ss -ltnH "sport = :$2" | grep -q .; then abandon "gate $1 : port $2 déjà occupé (serveur orphelin ? ss -ltnp | grep $2)"; fi
+  echo "gate $1 (:$2)…"
+  ( cd vitrine && timeout 300 npm run --silent "$1" >"/tmp/ndi-gate-$1.log" 2>&1 ) \
+    || { tail -40 "/tmp/ndi-gate-$1.log"; abandon "gate $1 (npm run $1) en échec"; }
+  echo "gate $1 : $(grep -E 'tests OK|tout est vert' "/tmp/ndi-gate-$1.log" | tail -1)"
+  rm -f "/tmp/ndi-gate-$1.log"
+}
+gate test:robustesse 8097
+gate test:i18n 8094
 
 # 3) backend (SANS data/ de prod) puis front dist
 sudo rsync -a --delete site/api/  "$PROD/api/"
@@ -113,9 +132,16 @@ else echo "sw.js : cache renouvelé ${SWV_OLD#*= } → ${SWV#*= }"; fi
 for p in connexion.html espace.html; do
   curl -sf -A "$UA" -H 'Accept: text/html' "$U/$p" | grep -q 'joueur.*\.css\|joueur-' || fail "$p absente ou sans styles"
 done
+# garde-fou RewriteRule .htaccess : connexion/espace rendus en texte par cli.php pour curl (rubrique joueurs)
+for p in connexion.html espace.html; do
+  T=$(curl -s -A curl "$U/$p")
+  grep -qiF '<html' <<<"$T" && fail "curl $p rend du HTML (RewriteRule cli.php ?)"
+  grep -qF 'Créer un compte' <<<"$T" || fail "curl $p sans « Créer un compte »"
+done
 curl -s "$U/api/joueur.php" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["ok"] and d["connecte"] is False and [n["seuil"] for n in d["niveaux"]]==[0,100,250,500,900,1400]' || fail "api/joueur.php etat (JSON)"
 curl -s -o /dev/null -w '%{http_code}' "$U/data/.joueurs.json" | grep -q 403 || fail ".joueurs.json accessible"
 CODE=$(curl -s -o /tmp/ndi-j.json -w '%{http_code}' -X POST "$U/api/joueur.php" -H 'Content-Type: application/json' -d "{\"action\":\"connexion\",\"pseudo\":\"smoke-$TS\",\"mdp\":\"pas-le-bon\"}")
 [ "$CODE" = 401 ] && grep -q '"ok":false' /tmp/ndi-j.json || fail "api/joueur.php connexion ($CODE)"
 rm -f /tmp/ndi-sw.js /tmp/ndi-j.json /tmp/ndi-v.json /tmp/ndi-smoke.html /tmp/ndi-build.log
 echo "SMOKE OK — v2 en ligne : $U ($(TZ=Europe/Paris date '+%H:%M'))"
+echo "=== $TS OK ==="
