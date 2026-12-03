@@ -1,0 +1,173 @@
+/* ============================================================
+   SECTION 2 — Bandeau typographique géant (N&B brumeux)
+   Couleurs : uniquement --nuit-pur / --brume-claire / --gris-*
+   (+ dérivés color-mix). Polices : --font-display / --font-sans.
+   ============================================================ */
+
+.hero--marquee.mq {
+  /* ciel : noir pur en haut, très légère lueur à l'horizon */
+  background:
+    radial-gradient(120% 60% at 50% 62%, color-mix(in srgb, var(--gris-moyen) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--nuit-pur) 0%, color-mix(in srgb, var(--gris-moyen) 14%, var(--nuit-pur)) 58%, var(--nuit-pur) 100%);
+  color: var(--brume-claire);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  min-width: 0;
+}
+
+/* ---------- paysage ---------- */
+.mq-scene {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.mq-couche {
+  position: absolute; top: 0; left: 0;
+  width: 200%;           /* 2 périodes : translateX(-50 %) = 1 période */
+  height: 100%;
+  will-change: transform; /* couches composées par le GPU : seul transform bouge */
+}
+.mq-colline path { stroke: none; }
+/* Perspective atmosphérique : loin = plus clair (plus d'air devant), près = plus noir */
+.mq-colline--1 path { fill: color-mix(in srgb, var(--gris-pale) 30%, var(--nuit-pur)); }
+.mq-colline--2 path { fill: color-mix(in srgb, var(--gris-pale) 20%, var(--nuit-pur)); }
+.mq-colline--3 path { fill: color-mix(in srgb, var(--gris-pale) 10%, var(--nuit-pur)); }
+.mq-colline--4 path { fill: color-mix(in srgb, var(--gris-pale) 3%, var(--nuit-pur)); }
+
+.mq-brume { image-rendering: auto; opacity: 0.9; }
+.mq-brume--devant { opacity: 0.75; }
+
+/* voile bas : le premier plan se fond dans le noir (bord de scène doux, pas de filet) */
+.mq-scene::after {
+  content: "";
+  position: absolute; inset: auto 0 0 0; height: 28%;
+  background: linear-gradient(180deg, transparent, var(--nuit-pur));
+}
+
+/* ---------- bandeau ---------- */
+.mq-titre-lecteur {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.mq-zone {
+  position: relative; z-index: 1;
+  width: 100%; min-width: 0;
+  display: grid; gap: clamp(0.25rem, 1.5vw, 1rem);
+  touch-action: pan-y;   /* le scroll vertical reste au navigateur, l'horizontal est à nous */
+  user-select: none; -webkit-user-select: none;
+  cursor: grab;
+}
+.mq.mq--glisse .mq-zone { cursor: grabbing; }
+.mq-bande { overflow: hidden; min-width: 0; }
+.mq-piste {
+  display: flex; width: max-content;
+  will-change: transform;
+}
+.mq-copie { display: flex; flex: none; }
+.mq-unite { display: inline-flex; align-items: center; flex: none; white-space: nowrap; }
+
+.mq-mot {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(4.5rem, 18vw, 20rem);
+  font-optical-sizing: auto;   /* Fraunces a un axe opsz : dessin « affiche » en grand */
+  line-height: 0.92;           /* interlignage serré pour l'énorme */
+  letter-spacing: -0.035em;    /* tracking NÉGATIF : les lettres s'écartent visuellement en grandissant */
+  color: var(--brume-claire);
+  /* légère séparation du décor sans halo visible */
+  text-shadow: 0 0.02em 0.25em color-mix(in srgb, var(--nuit-pur) 55%, transparent);
+}
+.mq-sep {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1.5rem, 5vw, 5.5rem);
+  color: var(--gris-pale);
+  padding-inline: 0.55em;
+  transform: translateY(-0.08em);
+}
+
+/* Retour au pointer-down : le bandeau est « retenu » (le JS ramène la
+   vitesse à 0) et s'éclaircit très légèrement — réponse immédiate. */
+.mq .mq-mot { transition: opacity var(--t-rapide) var(--ease-out); }
+.mq.mq--appui .mq-mot { opacity: 0.86; }
+.mq.mq--glisse .mq-mot { opacity: 1; }
+
+/* ---------- coins techniques ---------- */
+.mq-coin {
+  position: absolute; z-index: 2;
+  max-width: 44%; min-width: 0; overflow-wrap: break-word;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* police système, 0 dépendance */
+  font-size: 0.6875rem;          /* 11 px */
+  line-height: 1.4;
+  letter-spacing: 0.12em;        /* tracking POSITIF : petit texte = plus d'air pour rester lisible */
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--gris-moyen);      /* ≈ 6:1 sur --nuit-pur : AA */
+  pointer-events: none;
+}
+.mq-coin--hg { top: clamp(1rem, 3vw, 2rem); left: clamp(1rem, 3vw, 2rem); }
+.mq-coin--hd { top: clamp(1rem, 3vw, 2rem); right: clamp(2.5rem, 5vw, 4rem); text-align: right; } /* dégage la nav à points */
+.mq-coin--bg { bottom: clamp(1rem, 3vw, 2rem); left: clamp(1rem, 3vw, 2rem); }
+.mq-coin--bd { bottom: clamp(1rem, 3vw, 2rem); right: clamp(2.5rem, 5vw, 4rem); text-align: right; }
+
+/* ---------- bouton pause : matériau translucide (skill §12) ---------- */
+.mq-pause {
+  position: absolute; z-index: 3;
+  left: 50%; bottom: clamp(1rem, 3vw, 2rem);
+  width: 44px; height: 44px;     /* cible tactile ≥ 44 px */
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--brume-claire) 22%, transparent); /* arête claire = lumière sur le matériau */
+  background: color-mix(in srgb, var(--nuit-pur) 45%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  color: var(--brume-claire);
+  cursor: pointer;
+  display: grid; place-items: center;
+  /* apparition : matière qui arrive (flou + échelle), pas un simple fondu */
+  opacity: 0;
+  transform: translateX(-50%) scale(0.9);
+  transition: opacity 420ms var(--ease-out), transform 320ms var(--ease-spring), background var(--t-rapide) var(--ease-out);
+}
+.mq-pause.dedans { opacity: 1; transform: translateX(-50%) scale(1); }
+.mq-pause:hover { background: color-mix(in srgb, var(--nuit-pur) 25%, transparent); }
+/* état pressé posé au pointer-down (classe JS) + :active en secours */
+.mq-pause.dedans.presse,
+.mq-pause.dedans:active { transform: translateX(-50%) scale(0.94); transition-duration: 100ms; }
+
+/* icône : deux barres (pause) ↔ triangle (lecture), dessinées en CSS */
+.mq-pause-icone {
+  width: 12px; height: 14px;
+  border-left: 4px solid currentColor;
+  border-right: 4px solid currentColor;
+}
+.mq--pause .mq-pause-icone {
+  width: 0; height: 0;
+  border-right: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 12px solid currentColor;
+  margin-left: 3px;
+}
+
+/* ---------- mobile (≈ 390 px) ---------- */
+@media (max-width: 640px) {
+  .mq-coin { font-size: 0.625rem; letter-spacing: 0.1em; max-width: 42%; }
+  .mq-sep { padding-inline: 0.4em; }
+}
+
+/* ---------- accessibilité ---------- */
+.mq--reduit .mq-zone { cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .mq-couche, .mq-piste { will-change: auto; }
+  .mq-pause { transition: opacity 200ms ease; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mq-pause { background: var(--nuit-pur); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .mq-coin { color: var(--gris-pale); }
+  .mq-mot { text-shadow: none; }
+  .mq-pause { background: var(--nuit-pur); border-color: var(--brume-claire); }
+}

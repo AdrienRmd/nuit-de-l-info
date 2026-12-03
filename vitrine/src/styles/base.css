@@ -1,0 +1,105 @@
+/* ============================================================
+   BASE — reset, polices, shell des sections, curseur,
+   navigation par points, voile glitch. Une feuille PAR SECTION
+   existe à côté (hero-galerie.css, etc.).
+   ============================================================ */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/public/fonts/fraunces-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/public/fonts/spacegrotesk-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: auto; /* Lenis gère le défilement */ }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font: 100%/1.6 var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+::selection { background: rgba(42, 195, 222, 0.3); }
+
+/* chaque hero = un écran plein */
+.hero {
+  position: relative;
+  min-height: 100vh;     /* min, pas height : le contenu peut déborder (mobile, zoom texte) */
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* révélations génériques (avec filet de secours : sans .js ou
+   sans main.js exécuté, les éléments restent visibles) */
+html.js .apparait { opacity: 0; transform: translateY(18px); }
+html.js .apparait.dedans {
+  opacity: 1; transform: none;
+  transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-spring);
+}
+
+/* ---------- curseur personnalisé ---------- */
+.curseur { position: fixed; inset: 0; pointer-events: none; z-index: 900; display: none; }
+html.curseur-actif .curseur { display: block; }
+.curseur-point {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); transform: translate(-50%, -50%);
+}
+.curseur-anneau {
+  position: absolute; width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid rgba(42, 195, 222, 0.7);
+  transform: translate(-50%, -50%);
+  transition: width var(--t-ui) var(--ease-spring), height var(--t-ui) var(--ease-spring),
+              border-color var(--t-ui) var(--ease-out);
+}
+.curseur.sur-lien .curseur-anneau { width: 52px; height: 52px; border-color: var(--warn); }
+/* mix-blend pour rester lisible clair/sombre */
+.curseur-point, .curseur-anneau { mix-blend-mode: difference; }
+
+/* ---------- navigation par points ---------- */
+.points {
+  position: fixed; right: 22px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 14px; z-index: 800;
+}
+.points button {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid var(--muted); background: transparent;
+  cursor: pointer; padding: 0;
+  transition: background var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out), transform var(--t-rapide) var(--ease-out);
+}
+.points button:hover { transform: scale(1.2); border-color: var(--text); }
+.points button.actif { background: var(--accent); border-color: var(--accent); }
+.points button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* accessible au lecteur d'écran */
+@media (max-width: 640px) { .points { right: 10px; gap: 10px; } }
+
+/* ---------- voile glitch RVB (transition entre sections) ---------- */
+.glitch-voile {
+  position: fixed; inset: 0; z-index: 950; pointer-events: none;
+  opacity: 0; visibility: hidden;
+}
+.glitch-voile.actif { visibility: visible; }
+.glitch-canal { position: absolute; inset: 0; }
+.canal-rouge { background: rgba(247, 118, 142, 0.14); mix-blend-mode: screen; }
+.canal-vert  { background: rgba(158, 206, 106, 0.12); mix-blend-mode: screen; }
+.canal-bleu  { background: rgba(42, 195, 222, 0.16); mix-blend-mode: screen; }
+
+/* ---------- accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js .apparait { opacity: 1; transform: none; }
+  .curseur { display: none !important; }
+  html.curseur-actif .curseur { display: none !important; }
+}
+@media (prefers-contrast: more) {
+  .points button { border-color: var(--text); }
+}

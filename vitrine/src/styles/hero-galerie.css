@@ -1,0 +1,249 @@
+/* ============================================================
+   SECTION 1 — GALERIE COURBÉE
+   Couleurs : UNIQUEMENT les variables de variables.css
+   (+ mélanges color-mix / transparences de ces variables).
+   ============================================================ */
+
+.hero--galerie {
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  padding-block: clamp(4.5rem, 10vh, 7rem) clamp(1.5rem, 4vh, 3rem);
+}
+
+/* ---------- en-tête texte ---------- */
+.galerie-entete {
+  position: relative;
+  z-index: 2;                       /* au-dessus des cartes de bord qui débordent */
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Tracking par taille (skill §15) : petit texte → espacement positif,
+   très grand → négatif, courant → ~0. Leading inverse à la taille. */
+.galerie-kicker {
+  font: 500 0.75rem/1.4 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 1rem;
+}
+
+.galerie-titre {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7.2vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.galerie-accroche {
+  margin: 1.1rem auto 0;
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.55;
+  letter-spacing: -0.003em;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.galerie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* Décalage des apparitions (cascade douce) */
+html.js .galerie-titre.apparait.dedans    { transition-delay: 60ms; }
+html.js .galerie-accroche.apparait.dedans { transition-delay: 120ms; }
+html.js .galerie-actions.apparait.dedans  { transition-delay: 180ms; }
+
+/* ---------- boutons ---------- */
+.galerie-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;                  /* cible tactile confortable */
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font: 500 0.95rem/1 var(--font-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;        /* pas de délai double-tap */
+  transition: transform var(--t-ui) var(--ease-spring),
+              background-color var(--t-ui) var(--ease-out),
+              box-shadow var(--t-ui) var(--ease-out);
+}
+/* Press state AU POINTER-DOWN (:active), instantané, puis retour en spring */
+.galerie-btn:active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+
+.galerie-btn--plein {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--paper) 18%, transparent) inset,
+              0 8px 24px -12px color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.galerie-btn--plein:hover { background: color-mix(in srgb, var(--ink) 88%, var(--accent2)); }
+
+/* Matériau (skill §12) : verre léger sur un élément interactif,
+   liseré clair en haut = la lumière qui accroche la matière. */
+.galerie-btn--verre {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid var(--paper-line);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--paper) 90%, transparent) inset;
+}
+.galerie-btn--verre:hover { background: color-mix(in srgb, var(--paper-2) 80%, transparent); }
+
+.galerie-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- scène 3D ---------- */
+.galerie-scene {
+  position: relative;
+  z-index: 1;
+  height: clamp(300px, 56vh, 640px);
+  margin-top: clamp(1rem, 3vh, 2.5rem);
+  /* perspective = distance œil ↔ écran (calculée en JS : 0,9 × rayon) */
+  perspective: var(--perspective, 900px);
+  perspective-origin: 50% 50%;
+  cursor: grab;
+  touch-action: pan-y;               /* vertical = page, horizontal = galerie */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.galerie-scene.glisse { cursor: grabbing; }
+
+.galerie-anneau {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--t-ui) var(--ease-spring);
+}
+/* Saisie : tout l'anneau « s'enfonce » très légèrement sous le doigt */
+.galerie-scene.presse .galerie-anneau {
+  transform: scale(0.985);
+  transition-duration: 120ms;
+}
+
+.galerie-carte {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--carte-l, 240px);
+  height: var(--carte-h, 320px);
+  border-radius: clamp(12px, 1.4vw, 20px);
+  overflow: hidden;
+  background: var(--bg-deep);
+  backface-visibility: hidden;
+  /* ombre de contact discrète : la carte « flotte » sur le papier */
+  box-shadow: 0 24px 48px -28px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+/* Visuel généré : ciel (dégradé nuit → violet → or), soleil
+   (radial or), horizon (bande sombre). Les --ciel / --or /
+   --soleil-y sont posés par carte dans le JS (progression de l'aube). */
+.galerie-visuel {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% var(--soleil-y, 80%),
+      var(--warn) 0 7%,
+      color-mix(in srgb, var(--warn) 45%, transparent) 12%,
+      transparent 38%),
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--bg-deep), var(--accent2) var(--ciel, 10%)) 0%,
+      color-mix(in oklab, var(--bg), var(--warn) var(--or, 20%)) 72%,
+      var(--bg-deep) 72.4%,
+      var(--bg) 100%);
+}
+/* reflet de l'horizon : fines lignes horizontales (bruit graphique) */
+.galerie-visuel::after {
+  content: "";
+  position: absolute;
+  inset: 72% 0 0;
+  background: repeating-linear-gradient(180deg,
+    color-mix(in srgb, var(--warn) 22%, transparent) 0 1px,
+    transparent 1px 7px);
+  opacity: 0.6;
+}
+
+/* Voile d'éclaircissement au survol (opacité = propriété composée,
+   moins coûteux qu'un filter sur un élément 3D) */
+.galerie-carte::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity var(--t-ui) var(--ease-out);
+  pointer-events: none;
+}
+.galerie-carte.survol::after { opacity: 0.14; }
+
+.galerie-legende {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  color: var(--paper);
+  /* dégradé de bord : lisibilité sans cadre dur (skill §12) */
+  background: linear-gradient(0deg, color-mix(in srgb, var(--bg-deep) 72%, transparent), transparent);
+  min-width: 0;
+}
+.galerie-num {
+  font: 500 0.68rem/1 var(--font-sans);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.galerie-nom {
+  font: 400 clamp(1.05rem, 1.6vw, 1.5rem)/1 var(--font-display);
+  letter-spacing: -0.015em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- mobile (390 px) ---------- */
+@media (max-width: 640px) {
+  .hero--galerie { padding-block: 4rem 1.5rem; }
+  .galerie-scene { height: clamp(260px, 48vh, 420px); }
+  .galerie-legende { padding: 0.6rem 0.7rem; }
+  .galerie-num { display: none; }
+}
+
+/* ---------- préférences d'accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .galerie-scene { cursor: default; }
+  .galerie-anneau,
+  .galerie-scene.presse .galerie-anneau { transform: none; transition: none; }
+  .galerie-btn { transition: background-color 200ms ease; }
+  .galerie-btn:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .galerie-btn--verre { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .galerie-accroche, .galerie-kicker { color: var(--ink); }
+  .galerie-btn--verre { background: var(--paper); border-color: var(--ink); }
+}

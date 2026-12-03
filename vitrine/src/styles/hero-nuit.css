@@ -1,0 +1,218 @@
+/* ============================================================
+   SECTION 5 — Scène nocturne (styles)
+   Couleurs : uniquement les variables de variables.css
+   (+ dérivés color-mix). Typo : tracking/leading par taille.
+   ============================================================ */
+
+.hero--nuit {
+  background: var(--bg-deep);
+  color: var(--text);
+  isolation: isolate;          /* crée un contexte d'empilement propre */
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+/* ---------- canvas 3D plein cadre ---------- */
+.nuit-scene { position: absolute; inset: 0; z-index: -2; }
+.nuit-scene canvas { width: 100%; height: 100%; }
+
+/* Repli sans WebGL : un ciel en dégradé, la section reste belle */
+.nuit--sans-webgl .nuit-scene {
+  background:
+    radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--text) 22%, transparent) 0 2.5rem, transparent 9rem),
+    radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--warn) 14%, transparent), transparent 60%),
+    linear-gradient(var(--bg-deep), var(--bg));
+}
+
+/* Voile de lisibilité : assombrit le bas (mot géant) et la gauche
+   (poème) sans mettre de bloc opaque — « scroll edge effect ». */
+.nuit-voile {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--bg-deep) 88%, transparent) 0%, transparent 48%),
+    linear-gradient(to right, color-mix(in srgb, var(--bg-deep) 60%, transparent) 0%, transparent 42%);
+}
+
+/* ---------- contenu ---------- */
+.nuit-contenu {
+  min-width: 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(5rem, 14vh, 9rem) clamp(1.25rem, 5vw, 4rem) clamp(1rem, 3vh, 2rem);
+}
+
+/* Petit texte = tracking POSITIF (lisibilité), majuscules espacées */
+.nuit-poeme {
+  max-width: 22rem;
+  font: 500 0.75rem/1.9 var(--font-sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow-wrap: break-word;
+  text-shadow: 0 1px 12px var(--bg-deep);   /* vibrancy : lisible sur la scène mouvante */
+}
+
+/* Mot géant : la taille s'adapte au NOMBRE de lettres (config.mot).
+   Une lettre display fait ≈ 0,72 em de large ; pour que n lettres
+   tiennent dans ~92 vw : n × 0,72 × taille ≤ 92 vw
+   ⇒ taille ≤ 128 vw / n. Plafonné à 15 rem sur grand écran. */
+.nuit-mot {
+  --nb-lettres: 8;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-optical-sizing: auto;
+  font-size: min(15rem, calc(128vw / var(--nb-lettres)));
+  line-height: 0.82;               /* leading serré pour le très grand */
+  letter-spacing: -0.045em;        /* tracking NÉGATIF pour le très grand */
+  white-space: nowrap;
+  color: var(--text);
+  display: flex;
+  align-self: stretch;
+  justify-content: center;
+  text-shadow: 0 0 40px color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+/* ---------- lettres + glitch ---------- */
+.nuit-lettre {
+  position: relative;
+  display: inline-block;
+  opacity: 0;                       /* cachées tant que .revele n'est pas posée */
+}
+/* ::before/::after = deux « canaux » colorés (cyan, rose) qui se
+   décalent pendant le glitch, comme une séparation RVB. */
+.nuit-lettre::before,
+.nuit-lettre::after {
+  content: attr(data-l);
+  position: absolute; inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.nuit-lettre::before { color: var(--accent); }
+.nuit-lettre::after  { color: var(--ko); }
+
+/* Délai en cascade : lettre i démarre à i × 75 ms (stagger) */
+.nuit-mot.revele .nuit-lettre {
+  animation: nuit-glitch 820ms steps(1, end) both;
+  animation-delay: calc(var(--i) * 75ms);
+}
+.nuit-mot.revele .nuit-lettre::before {
+  animation: nuit-canal-a 820ms steps(1, end) both;
+  animation-delay: calc(var(--i) * 75ms);
+}
+.nuit-mot.revele .nuit-lettre::after {
+  animation: nuit-canal-b 820ms steps(1, end) both;
+  animation-delay: calc(var(--i) * 75ms);
+}
+
+/* clip-path: inset(haut droite bas gauche) découpe une bande
+   horizontale de la lettre ; en changeant la bande par paliers
+   (steps), la lettre « se recompose » tranche par tranche. */
+@keyframes nuit-glitch {
+  0%   { opacity: 0; clip-path: inset(45% 0 40% 0); transform: translateX(-0.05em); }
+  12%  { opacity: 1; clip-path: inset(8% 0 72% 0);  transform: translateX(0.04em); }
+  26%  { clip-path: inset(62% 0 6% 0);  transform: translateX(-0.03em); }
+  40%  { clip-path: inset(20% 0 30% 0); transform: translateX(0.02em); }
+  55%  { clip-path: inset(0 0 52% 0);   transform: translateX(-0.012em); }
+  70%  { clip-path: inset(0);           transform: translateX(0.006em); }
+  100% { opacity: 1; clip-path: inset(0); transform: none; }
+}
+@keyframes nuit-canal-a {
+  0%, 100% { opacity: 0; transform: none; }
+  12% { opacity: 0.8; transform: translateX(-0.06em); clip-path: inset(10% 0 60% 0); }
+  40% { opacity: 0.6; transform: translateX(0.04em);  clip-path: inset(55% 0 15% 0); }
+  70% { opacity: 0; }
+}
+@keyframes nuit-canal-b {
+  0%, 100% { opacity: 0; transform: none; }
+  26% { opacity: 0.7; transform: translateX(0.06em);  clip-path: inset(40% 0 35% 0); }
+  55% { opacity: 0.5; transform: translateX(-0.03em); clip-path: inset(5% 0 75% 0); }
+  70% { opacity: 0; }
+}
+
+/* ---------- barre de navigation : matériau translucide ---------- */
+.nuit-nav {
+  min-width: 0;
+  margin: 0 clamp(0.75rem, 4vw, 3rem) clamp(0.75rem, 3vh, 1.75rem);
+  justify-self: center;
+  max-width: calc(100% - 1.5rem);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-deep) 52%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  /* liseré haut plus clair = la lumière accroche le bord du matériau */
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+  border-top-color: color-mix(in srgb, var(--text) 18%, transparent);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--bg-deep) 70%, transparent);
+}
+.nuit-nav ul {
+  list-style: none;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+}
+.nuit-nav-lien {
+  display: block;
+  padding: 0.6rem 1.05rem;
+  min-height: 44px;                 /* cible tactile ≥ 44 px */
+  border-radius: 999px;
+  font: 500 0.8125rem/1.6 var(--font-sans);
+  letter-spacing: 0.02em;           /* petit texte : léger tracking positif */
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;       /* supprime le délai de double-tap */
+  transition:
+    background-color var(--t-ui) var(--ease-out),
+    color var(--t-ui) var(--ease-out),
+    transform var(--t-ui) var(--ease-spring);
+}
+@media (hover: hover) {
+  .nuit-nav-lien:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+}
+.nuit-nav-lien[aria-current] {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+/* Press state : réponse IMMÉDIATE au pointer-down (.presse posée
+   en JS), transition courte à l'appui, ressort au relâchement. */
+.nuit-nav-lien.presse,
+.nuit-nav-lien:active {
+  transform: scale(0.96);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  transition-duration: 100ms;
+}
+
+/* ---------- mobile (390 px) ---------- */
+@media (max-width: 640px) {
+  .nuit-poeme { font-size: 0.6875rem; letter-spacing: 0.18em; max-width: 17rem; }
+  .nuit-nav-lien { padding: 0.55rem 0.75rem; font-size: 0.75rem; letter-spacing: 0.03em; }
+  .nuit-nav { border-radius: 1.5rem; }
+}
+
+/* ---------- accessibilité ---------- */
+/* Mouvement réduit : plus de glitch ni de décalage, un simple fondu */
+.nuit--reduit .nuit-mot.revele .nuit-lettre {
+  animation: nuit-fondu 480ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+.nuit--reduit .nuit-lettre::before,
+.nuit--reduit .nuit-lettre::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nuit-mot.revele .nuit-lettre { animation: nuit-fondu 480ms var(--ease-out) both; animation-delay: calc(var(--i) * 40ms); }
+  .nuit-lettre::before, .nuit-lettre::after { display: none; }
+  .nuit-nav-lien { transition: background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out); }
+  .nuit-nav-lien.presse, .nuit-nav-lien:active { transform: none; }
+}
+@keyframes nuit-fondu { from { opacity: 0; } to { opacity: 1; } }
+
+/* Transparence réduite : matériau plein, sans flou */
+@media (prefers-reduced-transparency: reduce) {
+  .nuit-nav { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Contraste renforcé : fond quasi plein + bordure nette */
+@media (prefers-contrast: more) {
+  .nuit-nav { background: var(--bg-deep); border-color: var(--text); }
+  .nuit-poeme { color: var(--text); }
+}
+/* Sans JS : le mot reste lisible */
+html:not(.js) .nuit-lettre { opacity: 1; }
