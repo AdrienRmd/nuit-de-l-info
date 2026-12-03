@@ -32,7 +32,7 @@ function verifierOgImage(ctx) {
 
 /* Plugin maison : service worker (défi Getlink). Après l'écriture du dist,
    src/sw/sw.js devient dist/sw.js avec :
-   • la liste de pré-cache (pages HTML + assets JS/CSS/polices du build) ;
+   • la liste de pré-cache (pages HTML + assets JS/CSS/polices du build + visuels produits/*.webp) ;
    • une VERSION de cache = empreinte (sha256) du modèle + de ces fichiers :
      chaque build qui change quoi que ce soit change la version → l'ancien
      cache est purgé à l'activation. Build identique → même version. */
@@ -55,7 +55,7 @@ function aubeServiceWorker() {
       const JV = "const VERSION = '__AUBE_VERSION__'", JP = 'const PRECACHE = __AUBE_PRECACHE__'
       if (!modele.includes(JV) || !modele.includes(JP)) this.error(`sw.js : lignes « ${JV} » / « ${JP} » absentes du modèle`)
       const fichiers = lister(outDir)
-        .filter((f) => /^[^/]+\.html$/.test(f) || /^assets\/[^/]+\.(js|css|woff2)$/.test(f))
+        .filter((f) => /^[^/]+\.html$/.test(f) || /^assets\/[^/]+\.(js|css|woff2)$/.test(f) || /^produits\/[^/]+\.webp$/.test(f))
         .sort()
       if (!fichiers.includes('index.html')) this.error('sw.js : dist/index.html absent')
       const h = createHash('sha256').update(modele)
