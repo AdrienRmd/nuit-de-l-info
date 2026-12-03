@@ -460,6 +460,13 @@ demarrerPage((CONFIG) => {
     save()
   }
 
+  /* Espace joueur : XP créditée par le serveur (verrou.php → lib/joueur.php)
+     si un compte est connecté ; null sinon. */
+  function xpTexte(xp) {
+    if (!xp) return ''
+    return xp.gagne ? ` +${xp.gagne} XP sur votre espace (niveau ${xp.niveau}).` : ' Partie comptée sur votre espace (XP déjà créditée il y a moins de 10 min).'
+  }
+
   /* Inscription du score : le SERVEUR calcule le temps (action « fin »). */
   function envoyerFin(p) {
     return api({ action: 'fin', pseudo: p }).then((r) => {
@@ -473,7 +480,8 @@ demarrerPage((CONFIG) => {
         el.saveBtn.textContent = M.enregistre
         setSaveMsg(typo(r.data.meilleur
           ? `Score officiel : ${fmt(r.data.time)}${r.data.rang ? ' · rang ' + r.data.rang : ''}.`
-          : `Votre meilleur temps sous ce pseudo reste au tableau (${fmt(r.data.time)} ne le bat pas).`))
+          : `Votre meilleur temps sous ce pseudo reste au tableau (${fmt(r.data.time)} ne le bat pas).`)
+          + xpTexte(r.data.xp))
         refreshShared()
       } else if (r.status === 409 && /déjà/.test(r.data.error || '')) {
         state.saved = true

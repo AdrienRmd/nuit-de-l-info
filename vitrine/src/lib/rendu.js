@@ -10,8 +10,12 @@ const t = (s) => esc(typo(s))
 export function entete(cfg, cle) {
   const s = cfg.site
   // data-t : textes ré-appliqués au runtime (contenu à chaud, bascule EN de la traversée)
-  const liens = s.nav.map((l, i) =>
-    `<li><a href="${esc(l.href)}"${l.cle === cle ? ' aria-current="page"' : ''} data-t="site.nav.${i}.libelle">${t(l.libelle)}</a></li>`).join('')
+  // compte : le libellé vit dans un <span data-t> pour que le pseudo (posé par
+  // src/lib/joueur.js) survive aux ré-applications de textes (contenu, bascule EN)
+  const courant = (l) => l.cle === cle || (l.compte && cle === 'connexion')
+  const liens = s.nav.map((l, i) => l.compte
+    ? `<li><a class="barre-compte" href="${esc(l.href)}"${courant(l) ? ' aria-current="page"' : ''} data-compte><span class="barre-compte-libelle" data-t="site.nav.${i}.libelle">${t(l.libelle)}</span><span class="barre-compte-pseudo" data-joueur-pseudo hidden></span></a></li>`
+    : `<li><a href="${esc(l.href)}"${courant(l) ? ' aria-current="page"' : ''} data-t="site.nav.${i}.libelle">${t(l.libelle)}</a></li>`).join('')
   return `<header class="barre" id="barre">
   <div class="barre-in">
     <a class="barre-marque" href="${esc(s.accueil)}"${cle === 'accueil' ? ' aria-current="page"' : ''}>${t(s.marque)}</a>
@@ -75,6 +79,15 @@ export function horsLigne(cfg) {
     `<li data-t="pages.traversee.horsLigne.${i}">${t(h)}</li>`).join('\n')
 }
 
+/* Espace joueur : barème d'XP affiché sur connexion.html (les valeurs
+   réelles sont celles du serveur, lib/joueur.php ; ce texte les décrit). */
+export function gains(cfg) {
+  return (cfg.pages.connexion.gains || []).map((g, i) => `<li class="cx-gain">
+          <span class="cx-gain-v">${t(g.valeur)}<span class="cx-gain-u"> XP</span></span>
+          <span class="cx-gain-t" data-t="pages.connexion.gains.${i}.texte">${t(g.texte)}</span>
+        </li>`).join('\n')
+}
+
 /* Remplace dans une page HTML :
    <!--aube:entete:CLE-->  <!--aube:pied-->  <!--aube:faits-->  <!--aube:mentions-->
    {{chemin.dans.config}}  (texte échappé + typo) */
@@ -122,6 +135,7 @@ function rendreFragments(html, cfg) {
     .replace(/<!--aube:mentions-->/g, () => mentions(cfg))
     .replace(/<!--aube:etapes-->/g, () => etapes(cfg))
     .replace(/<!--aube:horsligne-->/g, () => horsLigne(cfg))
+    .replace(/<!--aube:gains-->/g, () => gains(cfg))
     .replace(/\{\{([a-zA-Z0-9_.]+)\}\}/g, (m, chemin) => {
       const v = lire(cfg, chemin)
       if (v == null) throw new Error(`[aube] clé de config absente : ${chemin}`)

@@ -112,6 +112,9 @@ body[data-page="quiz"] .tete-titre { font-size: clamp(2.4rem, 4.6vw, 4.25rem); l
 .quiz-score-sur { font-size: 0.32em; letter-spacing: -0.02em; color: var(--ink-soft); margin-left: 0.1em; }
 .quiz-fin-titre { font: 400 clamp(1.8rem, 3.6vw, 2.8rem)/1.05 var(--font-display); letter-spacing: -0.03em; }
 .quiz-fin-msg { margin-top: 0.75rem; color: var(--ink-soft); font-size: 1.0625rem; line-height: 1.6; max-width: 34rem; }
+/* espace joueur : XP créditée par le serveur (ou invitation à créer un compte) */
+.quiz-xp { margin-top: 1rem; font: 500 0.9375rem/1.5 var(--font-sans); color: var(--ink); max-width: 34rem; }
+.quiz-xp a { color: inherit; text-underline-offset: 3px; white-space: nowrap; }
 .quiz-fin-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 @media (max-width: 640px) {
   .quiz-fin { grid-template-columns: minmax(0, 1fr); }

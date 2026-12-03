@@ -40,7 +40,7 @@ console.log('1. service worker')
     return { noms, nom, cles }
   })
   ok(!!c.nom, `cache versionné présent (${c.nom})`)
-  ok(c.cles.filter((p) => p.endsWith('.html')).length === 8, `8 pages HTML pré-cachées (${c.cles.filter((p) => p.endsWith('.html')).length})`)
+  ok(c.cles.filter((p) => p.endsWith('.html')).length === 10, `10 pages HTML pré-cachées (${c.cles.filter((p) => p.endsWith('.html')).length})`)
   ok(c.cles.some((p) => p.endsWith('.woff2')), 'polices pré-cachées')
   ok(c.cles.some((p) => p.endsWith('/data/quiz.json')), 'data/quiz.json en cache')
   ok(!c.cles.some((p) => /\/(api|admin)\//.test(p)), 'aucune entrée api/ ni admin/')

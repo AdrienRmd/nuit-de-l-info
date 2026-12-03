@@ -39,12 +39,18 @@ const STORE_TEMPLATES = [
  * refusés par le vhost (<FilesMatch "^\.">) et par site/.htaccess (segment caché + règle explicite). */
 const STORE_FILENAMES = [
     'reponses'  => '.reponses.json',   // réponses / indices / explications des énigmes
-    'ratelimit' => '.ratelimit.json',  // compteur anti-force-brute de api/verrou.php
+    'ratelimit' => '.ratelimit.json',  // compteur anti-force-brute de api/verrou.php et api/joueur.php
+    'joueurs'   => '.joueurs.json',    // comptes de l'espace joueur (hachés bcrypt) : JAMAIS public
+];
+
+/* Plafonds spécifiques (les autres fichiers : STORE_MAX_BYTES). */
+const STORE_MAX_BYTES_PAR_FICHIER = [
+    'joueurs' => 4194304, // 4 Mio : ~1000 comptes avec historique
 ];
 
 function store_path(string $name): string
 {
-    if (!in_array($name, ['scores', 'ratelimit'], true) && !array_key_exists($name, STORE_EDITABLE)) {
+    if (!in_array($name, ['scores', 'ratelimit', 'joueurs'], true) && !array_key_exists($name, STORE_EDITABLE)) {
         throw new InvalidArgumentException('Fichier hors liste blanche');
     }
     return STORE_DATA_DIR . '/' . (STORE_FILENAMES[$name] ?? $name . '.json');
@@ -113,12 +119,32 @@ function store_backup(string $name): void
     }
 }
 
+/* Sauvegarde rotative pour les fichiers écrits souvent par le public (joueurs) :
+ * au plus UNE copie par heure (data/.bak/<nom>/AAAAMMJJ-HH.json = état avant la
+ * première écriture de l'heure) → nombre de copies borné (~16 pour la nuit).
+ * À appeler SOUS le verrou. */
+function store_backup_horaire(string $name): void
+{
+    $src = store_path($name);
+    if (!is_file($src)) {
+        return;
+    }
+    $dir = STORE_DATA_DIR . '/.bak/' . $name;
+    if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+        throw new RuntimeException('Création du dossier de sauvegarde impossible');
+    }
+    $dst = $dir . '/' . date('Ymd-H') . '.json';
+    if (!is_file($dst) && !copy($src, $dst)) {
+        throw new RuntimeException('Copie de sauvegarde impossible');
+    }
+}
+
 /* À appeler SOUS le verrou. tmp + rename = jamais de fichier à moitié écrit. */
 function store_write_atomic(string $name, $data): void
 {
     $path = store_path($name);
     $json = store_encode($data);
-    if (strlen($json) > STORE_MAX_BYTES) {
+    if (strlen($json) > (STORE_MAX_BYTES_PAR_FICHIER[$name] ?? STORE_MAX_BYTES)) {
         throw new RuntimeException('Contenu trop volumineux');
     }
     $tmp = tempnam(STORE_DATA_DIR, '.tmp-');

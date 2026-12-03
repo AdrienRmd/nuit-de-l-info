@@ -53,4 +53,13 @@ for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html
   curl -sf -A curl "$U/$p?html=1" | grep -q 'property="og:image" content="[^"]*og-image\.png' || fail "og:image absent de /$p"
 done
 curl -s -A Discordbot -H 'Accept: */*' "$U/" | grep -q 'og:image' || fail "robots de partage sans og:image"
+# espace joueur : pages, API d'état, fichier des comptes privé, échec de connexion générique
+for p in connexion.html espace.html; do
+  curl -sf -A "$UA" -H 'Accept: text/html' "$U/$p" | grep -q 'joueur.*\.css\|joueur-' || fail "$p absente ou sans styles"
+done
+curl -s "$U/api/joueur.php" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["ok"] and d["connecte"] is False and [n["seuil"] for n in d["niveaux"]]==[0,100,250,500,900,1400]' || fail "api/joueur.php etat (JSON)"
+curl -s -o /dev/null -w '%{http_code}' "$U/data/.joueurs.json" | grep -q 403 || fail ".joueurs.json accessible"
+CODE=$(curl -s -o /tmp/ndi-j.json -w '%{http_code}' -X POST "$U/api/joueur.php" -H 'Content-Type: application/json' -d "{\"action\":\"connexion\",\"pseudo\":\"smoke-$TS\",\"mdp\":\"pas-le-bon\"}")
+[ "$CODE" = 401 ] && grep -q '"ok":false' /tmp/ndi-j.json || fail "api/joueur.php connexion ($CODE)"
+rm -f /tmp/ndi-j.json /tmp/ndi-v.json /tmp/ndi-smoke.html /tmp/ndi-build.log
 echo "SMOKE OK — v2 en ligne : $U ($(TZ=Europe/Paris date '+%H:%M'))"

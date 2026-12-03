@@ -14,6 +14,7 @@ import { CONFIG } from './config.js'
 import { typo, lire } from './lib/typo.js'
 import { monterFonds } from './lib/fond-anime.js'
 import { initTraversee } from './lib/traversee.js'
+import { initBarreJoueur } from './lib/joueur.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -194,6 +195,7 @@ export function initCommun() {
   initNav()
   observerRevelations()
   initTraversee()   // service worker + mode traversée (défi Getlink), toutes pages
+  initBarreJoueur() // espace joueur : pseudo dans la barre si connecté
   // filet : si un script échoue, rien ne doit rester invisible
   setTimeout(() => document.querySelectorAll('.revele:not(.dedans)').forEach((e) => e.classList.add('dedans')), 2500)
 }
