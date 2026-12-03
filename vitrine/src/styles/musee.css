@@ -1,0 +1,601 @@
+/* ============================================================
+   MUSÉE — identité signalétique (lane museepro, 03/12).
+   Cartels de salle, plan « vous êtes ici », exposition éphémère,
+   grande galerie de l'accueil (enseigne, récit, grande horloge,
+   pièces de collection, plan) et transitions entre salles.
+   • Palette : STRICTEMENT variables.css (dérivés rgba / color-mix).
+   • Mouvement (skill apple-design) : ressorts CSS natifs (linear()
+     échantillonné d'un ressort critique / 0,8), transform + opacity
+     seulement, appui instantané au pointer-down, reduced-motion →
+     fondus courts ou rien ; reduced-transparency → matériaux pleins.
+   • Importé par src/commun.js (toutes pages) : aucun .html touché.
+   ============================================================ */
+:root {
+  /* ressort critique (amortissement 1, réponse ≈ durée/1,15) : aucun rebond */
+  --mu-ressort: linear(0, 0.0372, 0.1226, 0.2287, 0.3389, 0.444, 0.5391, 0.6223, 0.6934, 0.7531, 0.8024, 0.8428, 0.8756, 0.9019, 0.923, 0.9397, 0.9529, 0.9634, 0.9716, 0.978, 0.983, 0.9869, 0.9899, 0.9922, 1);
+  /* ressort 0,8 : léger dépassement — réservé à ce qui « arrive » (repère vous-êtes-ici) */
+  --mu-rebond: linear(0, 0.0386, 0.131, 0.2502, 0.3773, 0.5003, 0.6119, 0.7086, 0.7891, 0.8539, 0.9044, 0.9424, 0.97, 0.9891, 1.0018, 1.0094, 1.0135, 1.0151, 1.0149, 1.0138, 1.0121, 1.0102, 1.0083, 1.0065, 1);
+  --mu-filet: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+/* ---------- natures (passé réel / futur imaginé / cette nuit) ---------- */
+.mu-nature {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font: 500 0.6875rem/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.mu-nature::before {
+  content: "";
+  flex: none;
+  width: 0.55em; height: 0.55em;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.mu-nature--futur::before, .mu-nature--fiction::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent2); }
+.mu-nature--fiction { color: color-mix(in srgb, var(--accent2) 62%, var(--ink)); }
+.mu-nature--tout::before { background: linear-gradient(90deg, var(--ink) 50%, var(--accent2) 50%); }
+.mu-nature--nuit::before { background: var(--warn); }
+.mu-nature--retour::before { background: var(--accent); }
+
+/* ============================================================
+   CARTEL DE SALLE (en-tête de chaque page)
+   ============================================================ */
+.mu-cartel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.25rem clamp(1.25rem, 3vw, 2.75rem);
+  align-items: start;
+  min-width: 0;
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+  padding: 1.1rem 0 1.25rem;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--paper-line);
+  color: var(--ink);
+  view-transition-name: mu-cartel;   /* le cartel « glisse » d'une salle à l'autre */
+}
+.mu-cartel-num {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+.mu-picto {
+  flex: none;
+  width: 2.25rem; height: 2.25rem;
+  padding: 0.45rem;
+  border: 1px solid var(--paper-line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+}
+.mu-cartel-id {
+  display: grid;
+  margin: 0;
+  line-height: 1;
+}
+.mu-cartel-salle {
+  font: 500 0.6875rem/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.mu-cartel-n {
+  font: 300 clamp(2.25rem, 4vw, 3.25rem)/0.95 var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.03em;
+  margin-top: 0.15rem;
+}
+.mu-cartel-n--mot { font-size: clamp(1.5rem, 2.4vw, 2rem); font-style: italic; }
+.mu-cartel-corps { min-width: 0; }
+.mu-cartel-titre {
+  margin: 0;
+  font: 400 clamp(1.2rem, 1.7vw, 1.5rem)/1.2 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+  overflow-wrap: break-word;
+}
+.mu-cartel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 0.4rem 0 0;
+}
+.mu-periode {
+  font: 500 0.75rem/1.3 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.mu-cartel-notice {
+  margin: 0.55rem 0 0;
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.mu-cartel-cote {
+  display: grid;
+  justify-items: end;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* plan « vous êtes ici » : un point par salle, la salle courante marquée */
+.mu-plan ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mu-plan-pt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.9rem; height: 1.9rem;
+  border-radius: 50%;
+  font: 500 0.6875rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--paper-line);
+  transition: transform 380ms var(--mu-ressort), background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out);
+}
+/* cible tactile ≥ 44 px sans grossir le point (hit padding) */
+.mu-plan-pt::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+.mu-plan-pt:hover { color: var(--ink); border-color: var(--ink); transform: translateY(-2px); }
+.mu-plan-pt:active, .mu-plan-pt.est-presse { transform: scale(0.92); transition-duration: 100ms; }
+.mu-plan-pt:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.mu-plan-pt--ici {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+html.js .mu-plan-pt--ici { animation: mu-ici 640ms var(--mu-rebond) 260ms both; }
+.mu-plan-pt--ici::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid var(--warn);
+  opacity: 0;
+}
+html.js .mu-plan-pt--ici::before { animation: mu-ici-anneau 1100ms var(--ease-out) 420ms both; }
+@keyframes mu-ici { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mu-ici-anneau { 0% { opacity: 0.9; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* exposition éphémère : la Nuit elle-même (état posé par lib/musee.js) */
+.mu-ephemere {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
+  max-width: 30rem;
+  font: 500 0.6875rem/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.mu-ephemere-titre { color: var(--ink); }
+.mu-ephemere-etat { font-variant-numeric: tabular-nums; }
+.mu-ephemere-pastille {
+  width: 0.5rem; height: 0.5rem;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent);
+  transition: background-color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+}
+.mu-ephemere[data-etat="pendant"] .mu-ephemere-pastille { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 26%, transparent); }
+.mu-ephemere[data-etat="apres"] .mu-ephemere-pastille { background: var(--ink-soft); box-shadow: none; }
+
+@media (max-width: 760px) {
+  .mu-cartel { grid-template-columns: auto minmax(0, 1fr); }
+  .mu-cartel-cote { grid-column: 1 / -1; justify-items: start; }
+  .mu-ephemere { justify-content: flex-start; text-align: left; }
+  .mu-plan-pt { width: 2rem; height: 2rem; }
+  /* pages : le cartel reste compact, le titre de la salle garde le premier écran */
+  .tete .mu-cartel-notice { display: none; }
+  .tete .mu-cartel { padding-block: 0.85rem 1rem; gap: 0.85rem 1rem; }
+}
+
+/* ============================================================
+   GRANDE GALERIE (accueil)
+   ============================================================ */
+.mu-hall {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  min-width: 0;
+}
+.mu-hall-in {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(4rem, 12vh, 8rem) clamp(1.25rem, 5vw, 4.5rem) clamp(4rem, 10vh, 7rem);
+  min-width: 0;
+}
+.mu-hall .kicker { color: var(--ink-soft); }
+
+/* enseigne d'accueil : grande, sobre, centrée */
+.mu-enseigne {
+  text-align: center;
+  padding-block: clamp(2.5rem, 9vh, 6rem) clamp(2.5rem, 8vh, 5rem);
+}
+.mu-enseigne-nom {
+  margin: 1.1rem auto 0;
+  max-width: 16ch;
+  font: 300 clamp(2.5rem, 7.2vw, 6.5rem)/0.98 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.mu-enseigne-dates {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.75rem 0 0;
+  font: 500 0.875rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.mu-enseigne-trait {
+  width: clamp(4rem, 16vw, 11rem);
+  height: 1px;
+  background: linear-gradient(90deg, var(--ink) 50%, var(--accent2) 50%);
+  transform-origin: left;
+}
+html.js .mu-hall:not(.mu-vu) .mu-enseigne-trait { transform: scaleX(0); }
+html.js .mu-hall.mu-vu .mu-enseigne-trait { animation: mu-trait 1100ms var(--mu-ressort) 200ms both; }
+@keyframes mu-trait { from { transform: scaleX(0); } to { transform: none; } }
+.mu-enseigne-ouverture {
+  margin: 1.25rem 0 0;
+  font: italic 400 clamp(1rem, 1.4vw, 1.2rem)/1.4 var(--font-display);
+  color: var(--ink-soft);
+}
+
+/* récit du retour : une colonne de lecture, sérif, beaucoup d'air */
+.mu-recit {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding-block: clamp(2rem, 7vh, 4.5rem);
+  border-top: 1px solid var(--paper-line);
+}
+.mu-recit-texte { margin: 1.5rem 0 0; padding: 0; border: 0; }
+.mu-recit-texte p {
+  margin: 0 0 1.15em;
+  font: 400 clamp(1.15rem, 1.6vw, 1.4rem)/1.6 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+.mu-recit-texte p:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  font-size: 3.4em;
+  line-height: 0.82;
+  font-weight: 300;
+}
+.mu-recit-signature {
+  margin: 0;
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.mu-recit-signature::before { content: "— "; }
+
+/* galerie : horloge collante à gauche, pièces qui défilent à droite */
+.mu-galerie {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding-top: clamp(2.5rem, 8vh, 5rem);
+  border-top: 1px solid var(--paper-line);
+}
+.mu-horloge {
+  position: sticky;
+  top: calc(var(--barre-h) + 1.5rem);
+  min-width: 0;
+}
+.mu-horloge-titre {
+  margin: 0.6rem 0 0;
+  font: 400 clamp(1.4rem, 2.2vw, 1.9rem)/1.15 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.mu-annee {
+  margin: clamp(1rem, 3vh, 2rem) 0 0;
+  font: 300 clamp(4.5rem, 11vw, 9.5rem)/0.9 var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  transition: color 600ms var(--ease-out);
+}
+.mu-horloge[data-futur="true"] .mu-annee { color: color-mix(in srgb, var(--accent2) 70%, var(--ink)); }
+
+.mu-frise {
+  position: relative;
+  height: 4.25rem;
+  margin-top: 0.75rem;
+  touch-action: pan-y;          /* le geste horizontal est à nous, le vertical défile */
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mu-frise-piste {
+  position: absolute;
+  left: 0; right: 0; top: 1.4rem;
+  height: 2px;
+  border-radius: 2px;
+  /* 2006 → 2026 plein (réel), 2026 → 2046 pointillé (imaginé) */
+  background:
+    linear-gradient(90deg, var(--paper-line) 50%, transparent 50%) 0 0 / 50% 100% no-repeat,
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent2) 55%, transparent) 0 6px, transparent 6px 11px) 100% 0 / 50% 100% no-repeat;
+  overflow: hidden;
+}
+.mu-frise-rempli {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--ink) 50%, var(--accent2) 50%);
+  clip-path: inset(0 50% 0 0);   /* sans JS : rempli jusqu'à 2026 */
+}
+.mu-frise-pt {
+  position: absolute;
+  top: calc(1.4rem + 1px);
+  left: calc(var(--x) * 100%);
+  width: 7px; height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  pointer-events: none;
+}
+.mu-frise-pt--fiction { box-shadow: inset 0 0 0 1.5px var(--accent2); }
+.mu-frise-pt--nuit { background: var(--warn); box-shadow: none; }
+.mu-frise-repere {
+  position: absolute;
+  top: 2.4rem;
+  left: calc(var(--x) * 100%);
+  transform: translateX(-50%);
+  font: 500 0.6875rem/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.mu-frise-repere:first-of-type { transform: none; }
+.mu-frise-repere:last-of-type { transform: translateX(-100%); }
+.mu-frise-repere--auj { color: var(--ink); }
+.mu-poignee {
+  position: absolute;
+  left: 0; top: calc(1.4rem + 1px);
+  width: 0; height: 0;
+  outline: none;
+  will-change: transform;
+  transform: translateX(0);
+}
+/* sans JS : la poignée sur 2026 (milieu) */
+html:not(.js) .mu-poignee { left: 50%; }
+.mu-poignee-in {
+  position: absolute;
+  left: -11px; top: -11px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink), 0 2px 8px color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: transform 300ms var(--mu-ressort), box-shadow var(--t-ui) var(--ease-out);
+  cursor: grab;
+}
+/* cible tactile 44 px autour de la poignée */
+.mu-poignee-in::after { content: ""; position: absolute; inset: -11px; border-radius: 50%; }
+.mu-horloge[data-futur="true"] .mu-poignee-in { box-shadow: inset 0 0 0 2px var(--accent2), 0 2px 8px color-mix(in srgb, var(--accent2) 22%, transparent); }
+.mu-frise:hover .mu-poignee-in { transform: scale(1.08); }
+.mu-horloge--prise .mu-poignee-in { transform: scale(1.18); transition-duration: 100ms; cursor: grabbing; }
+.mu-poignee:focus-visible .mu-poignee-in { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
+
+.mu-frise-legende {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+.mu-leg { font: 500 0.6875rem/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.mu-leg--futur { color: color-mix(in srgb, var(--accent2) 62%, var(--ink)); }
+
+.mu-legende {
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border-left: 2px solid var(--ink);
+  background: color-mix(in srgb, var(--paper-2) 70%, transparent);
+  border-radius: 0 10px 10px 0;
+  min-height: 5.4rem;
+}
+.mu-legende[data-nature="fiction"] { border-left-color: var(--accent2); }
+.mu-legende[data-nature="nuit"] { border-left-color: var(--warn); }
+.mu-legende-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin: 0; }
+.mu-legende-annee { font: 500 0.8125rem/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.mu-legende-titre {
+  margin: 0.45rem 0 0;
+  font: 400 clamp(1.1rem, 1.5vw, 1.3rem)/1.25 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.mu-legende--change .mu-legende-tete, .mu-legende--change .mu-legende-titre { animation: mu-legende 360ms var(--mu-ressort) both; }
+.mu-legende--change .mu-legende-titre { animation-delay: 40ms; }
+@keyframes mu-legende { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.mu-horloge-aide { margin: 1rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-soft); max-width: 36ch; }
+
+/* pièces de collection : des cartels d'objets */
+.mu-collections { min-width: 0; }
+.mu-collections-titre {
+  margin: 0.6rem 0 0;
+  font: 300 clamp(2rem, 4vw, 3.4rem)/1 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+}
+.mu-collections-intro { margin: 1rem 0 0; max-width: 46ch; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.mu-pieces {
+  display: grid;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0 0 18vh;     /* la dernière pièce peut atteindre le centre de l'écran */
+  list-style: none;
+}
+.mu-piece-in {
+  display: block;
+  padding: clamp(1.2rem, 2.4vw, 1.75rem);
+  border: 1px solid var(--paper-line);
+  border-radius: 14px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: transform 420ms var(--mu-ressort), border-color var(--t-ui) var(--ease-out), box-shadow 420ms var(--ease-out), background-color var(--t-ui) var(--ease-out);
+}
+.mu-piece-in:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
+.mu-piece-in:active { transform: scale(0.99); transition-duration: 100ms; }
+.mu-piece-in:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.mu-piece--active .mu-piece-in { border-color: var(--ink); background: color-mix(in srgb, var(--paper-2) 45%, var(--paper)); }
+.mu-piece[data-nature="fiction"] .mu-piece-in { border-style: dashed; border-color: color-mix(in srgb, var(--accent2) 50%, var(--paper-line)); }
+.mu-piece[data-nature="fiction"].mu-piece--active .mu-piece-in { border-color: var(--accent2); }
+.mu-piece-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin: 0; }
+.mu-piece-annee { font: 500 0.8125rem/1 var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+.mu-piece-chiffre {
+  margin: 1rem 0 0;
+  font: 300 clamp(2.4rem, 4.6vw, 3.6rem)/1 var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+}
+.mu-piece-unite { font: 400 0.9375rem/1.3 var(--font-sans); letter-spacing: 0; color: var(--ink-soft); }
+.mu-piece-titre {
+  margin: 0.75rem 0 0;
+  font: 400 clamp(1.2rem, 1.7vw, 1.45rem)/1.2 var(--font-display);
+  letter-spacing: -0.012em;
+}
+.mu-piece-texte { margin: 0.5rem 0 0; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.mu-piece-source { margin: 0.9rem 0 0; font: 500 0.6875rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* plan du musée */
+.mu-plan-hall {
+  margin-top: clamp(2.5rem, 8vh, 5rem);
+  padding-top: clamp(2rem, 6vh, 3.5rem);
+  border-top: 1px solid var(--paper-line);
+}
+.mu-plan-titre {
+  margin: 0.6rem 0 0;
+  font: 300 clamp(2rem, 4vw, 3.4rem)/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.mu-plan-ici {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  font: 500 0.75rem/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.mu-plan-ici-pt { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 45%, transparent); }
+.mu-salles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.mu-salle {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "n p nom f" "n p meta f";
+  align-items: center;
+  gap: 0.2rem 0.9rem;
+  min-height: 5.5rem;
+  padding: 1rem 0.25rem;
+  border-bottom: 1px solid var(--paper-line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.mu-salle-n { grid-area: n; font: 300 1.9rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.03em; }
+.mu-salle .mu-picto { grid-area: p; width: 2rem; height: 2rem; padding: 0.38rem; transition: transform 420ms var(--mu-ressort), background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out); }
+.mu-salle-nom { grid-area: nom; font: 400 1.15rem/1.2 var(--font-display); letter-spacing: -0.01em; min-width: 0; overflow-wrap: break-word; }
+.mu-salle-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0.25rem 0.8rem; align-items: center; min-width: 0; }
+.mu-salle-fleche { grid-area: f; font: 400 1.25rem/1 var(--font-display); transition: transform 420ms var(--mu-ressort); }
+.mu-salle:hover .mu-salle-fleche { transform: translateX(5px); }
+.mu-salle:hover .mu-picto { background: var(--ink); color: var(--paper); transform: rotate(-6deg); }
+.mu-salle:active .mu-salle-fleche { transform: translateX(2px); transition-duration: 100ms; }
+.mu-salle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+@media (min-width: 761px) {
+  .mu-salles li:nth-child(odd) .mu-salle { padding-right: 1.5rem; }
+}
+
+/* mobile : horloge compacte collée sous la barre, pièces dessous */
+@media (max-width: 760px) {
+  .mu-galerie { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .mu-horloge {
+    top: var(--barre-h);
+    z-index: 2;
+    margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
+    padding: 0.75rem clamp(1.25rem, 5vw, 4.5rem) 0.5rem;
+    /* matériau : papier translucide, le contenu défile dessous */
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid var(--mu-filet);
+  }
+  .mu-horloge > .kicker, .mu-horloge-titre, .mu-horloge-aide, .mu-frise-legende { display: none; }
+  .mu-annee { margin: 0; font-size: clamp(3rem, 15vw, 4.25rem); }
+  .mu-frise { height: 3.4rem; margin-top: 0.25rem; }
+  .mu-legende { margin-top: 0; min-height: 0; padding: 0.5rem 0.75rem; }
+  .mu-legende-titre { font-size: 1rem; margin-top: 0.25rem; }
+  .mu-pieces { padding-bottom: 8vh; }
+  .mu-salle { min-height: 4.75rem; }
+}
+
+/* ============================================================
+   TRANSITIONS ENTRE SALLES (View Transitions inter-documents,
+   natif ; navigateurs sans support : navigation normale).
+   Le cartel se transforme d'une salle à l'autre ; la barre reste
+   en place ; la page se croise en fondu avec un léger recul.
+   ============================================================ */
+@view-transition { navigation: auto; }
+#barre { view-transition-name: mu-barre; }
+::view-transition-group(mu-cartel) { animation-duration: 560ms; animation-timing-function: var(--mu-ressort); }
+::view-transition-old(root) { animation: 220ms var(--ease-out) both mu-vt-sortie; }
+::view-transition-new(root) { animation: 520ms var(--mu-ressort) 60ms both mu-vt-entree; }
+@keyframes mu-vt-sortie { to { opacity: 0; transform: scale(0.985); } }
+@keyframes mu-vt-entree { from { opacity: 0; transform: translateY(14px); } }
+
+/* ============================================================
+   ACCESSIBILITÉ DU MOUVEMENT ET DES MATÉRIAUX
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  html.js .mu-plan-pt--ici, html.js .mu-plan-pt--ici::before,
+  html.js .mu-hall.mu-vu .mu-enseigne-trait,
+  html.js .mu-hall:not(.mu-vu) .mu-enseigne-trait,
+  .mu-legende--change .mu-legende-tete, .mu-legende--change .mu-legende-titre { animation: none; }
+  .mu-plan-pt, .mu-piece-in, .mu-salle .mu-picto, .mu-salle-fleche, .mu-poignee-in, .mu-annee { transition: none; }
+  .mu-plan-pt:hover, .mu-piece-in:hover, .mu-piece-in:active,
+  .mu-salle:hover .mu-salle-fleche, .mu-salle:hover .mu-picto,
+  .mu-frise:hover .mu-poignee-in, .mu-horloge--prise .mu-poignee-in { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mu-horloge { background: var(--paper) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .mu-legende, .mu-picto { background: var(--paper-2); }
+}
+@media (prefers-contrast: more) {
+  .mu-cartel, .mu-piece-in, .mu-salle { border-color: var(--ink); }
+  .mu-nature, .mu-cartel-notice, .mu-piece-texte, .mu-leg { color: var(--ink); }
+}
