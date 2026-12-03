@@ -252,8 +252,10 @@ function initHorloge() {
     const a = Number(carte.dataset.annee)
     if (!Number.isFinite(a) || prise) return
     if (explicite) interrompre()
-    else if (voyage) return     // pendant le voyage, le défilement ne fait que viser le retour
-    aller(a, { reponse: 0.6 })
+    else if (voyage === 1) return   // aller : le défilement ne fait que viser le retour (carteCentre)
+    // retour en vol : on réoriente le même ressort (vitesse conservée) vers la
+    // pièce au centre, sinon l'horloge finirait sur une année périmée
+    aller(a, { reponse: voyage === 2 ? 1.6 : 0.6 })
   }
   if ('IntersectionObserver' in window && cartes.length) {
     const io = new IntersectionObserver((entrees) => {
