@@ -1,0 +1,24 @@
+# BACKLOG — boucle Claude (auto-alimenté, coché = fait+déployé)
+
+## Règles pour les missions
+- Une seule case à la fois (la boucle prend la première non cochée).
+- En fin de mission : ajouter au MAXIMUM 3 nouvelles cases sobres et réellement utiles (jamais de refonte, jamais hors charte AGENTS.md).
+- Les tâches humaines (inscriptions, nom d'équipe, contenu réel) sont INTERDITES ici : elles vont dans « Réservé humain ».
+
+## À faire
+- [ ] **Audit code complet** — lecture de tout `vitrine/src/**` + `site/{api,lib}/*.php` + `js` porté : bugs, doublons, trous (validation, XSS, fuites), dette. Écrire `~/rapports/<ts>_claude_audit-code.md` puis ajouter les correctifs trouvés comme nouvelles cases SOUPESSEMENT.
+- [ ] **Méta og: + og-image** — balises og:title/description/image sur les 6 pages (config.js → plugin rendu), og-image générée en code (SVG/canvas → PNG data-URI ou /assets, 1200×630, palette charte, zéro ressource externe).
+- [ ] **Brume : couture bas de hero + grain** — corriger la couture visible en bas du hero (masque dégradé) et affiner le grain (moins de taches floues, « écran sale ») ; GARDER l'animation (directive utilisateur : fond animé) mais intensité réduite sur les pages modules.
+- [ ] **Mobile : nav points masquée + topbar « L'équipe » coupé** — masquer la navigation par points sous 640px ; éviter la coupure du dernier item de la barre (masque de défilement propre).
+- [ ] **FPS adaptatif du fond animé** — mesurer le framerate ; si < 40 fps soutenu → basculer automatiquement sur le repli prêt (20 Hz ou 2 nappes) ; reduced-motion déjà OK.
+- [ ] **Page jury (squelette)** — `jury.html` dans le projet Vite : un bloc par défi « comment tester en 30 s » (escape : réponses jamais côté client/temps serveur ; curl : commande à copier ; Caméléon : lien ; Getlink : bouton traversée), style v2 sobre, lien discret dans le pied de page.
+- [ ] **Getlink v1** — service worker : cache pages+polices, network-first sur `data/*.json`, JAMAIS `api/` ni `admin/`, version de cache incrémentée par le build ; bouton « Mode traversée » (simulation coupure réseau, 5 événements, tremblement off en reduced-motion) sur une page ou section dédiée.
+- [ ] **Ménage prod v1** — vérifier les dépendances de admin (css/style.css ?), puis proposer la liste EXACTE des fichiers v1 morts à retirer de /var/www (la boucle exécutera via un ticket dédié, pas cette case).
+- [ ] **Robustesse runtime front (audit 08h59)** — `main.js` pagehide : ne rien détruire si `e.persisted` (retour arrière bfcache = sections 3D mortes) ; `cursor.js` : stopper la boucle rAF à convergence, relancer au pointermove ; `boutique.js` : défauts si avis/images/note absents + href produit limité à `^https?://` ; `quiz.js:215` : ne remplacer les questions que si `i===0 && !locked`. Rapport `~/rapports/20261203-0859_claude_audit-code.md`.
+- [ ] **En-têtes sécurité pages publiques (ticket ops, site/.htaccess)** — ajouter X-Frame-Options SAMEORIGIN, Referrer-Policy same-origin, CSP prudente (default-src 'self' ; img-src 'self' data: contents.mediadecathlon.com ; style-src 'self' 'unsafe-inline' ; script-src 'self') ; vérifier les 6 pages + admin + console sans violation avant déploiement.
+- [ ] **Images produits locales** — copier les 2×N images Decathlon utilisées (boutique) dans `vitrine/public/produits/` (WebP ≤ 80 Ko) et pointer l'embarqué dessus ; charte « zéro externe » + prérequis Getlink hors ligne (repli : URL distante si le local manque).
+
+## Réservé humain (bloquant, ne PAS faire)
+- Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)
+- Nom d'équipe + e-mail de contact + membres → `data/equipe.json` via admin (page L'équipe vide aujourd'hui)
+- Pitch : qui filme, créneau 04h-05h
