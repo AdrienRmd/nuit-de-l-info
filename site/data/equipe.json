@@ -1,40 +1,84 @@
 {
- "nom": "",
- "membres": [],
+ "nom": "AEIC",
+ "membres": [
+  {
+   "prenom": "Thibault Frappart",
+   "ligne": "Team lead",
+   "lead": true,
+   "en": {
+    "ligne": "Team lead"
+   }
+  },
+  {
+   "prenom": "Ella Mahieu",
+   "ligne": "Membre AEIC",
+   "en": {
+    "ligne": "AEIC member"
+   }
+  },
+  {
+   "prenom": "Adrien Remond",
+   "ligne": "Membre AEIC",
+   "en": {
+    "ligne": "AEIC member"
+   }
+  },
+  {
+   "prenom": "Florian Senicourt",
+   "ligne": "Membre AEIC",
+   "en": {
+    "ligne": "AEIC member"
+   }
+  }
+ ],
  "journal": [
   {
-   "heure": "23h35",
-   "texte": "Recherche : les 33 défis 2026 passés en revue, un par un.",
+   "heure": "16h39",
+   "texte": "Coup d'envoi officiel. Le sujet tombe, les 33 défis avec.",
    "en": {
-    "texte": "Research: all 33 challenges of 2026 reviewed, one by one."
+    "texte": "Official kick-off. The brief drops, along with all 33 challenges."
    }
   },
   {
-   "heure": "00h05",
-   "texte": "Le socle est en ligne. Reste à lui donner une voix.",
+   "heure": "16h41",
+   "texte": "Les attendus des défis sont enfin publiés. On relit tout, un par un.",
    "en": {
-    "texte": "The foundation is live. Now to give it a voice."
+    "texte": "The challenge criteria are finally published. We read every one of them."
    }
   },
   {
-   "heure": "01h05",
-   "texte": "Première relecture franche : le site parlait comme un dossier. On a coupé.",
+   "heure": "17h19",
+   "texte": "Caméléon : un guide des tailles sur les fiches chaussette et vélo.",
    "en": {
-    "texte": "First honest review: the site read like a report. We cut."
+    "texte": "Chameleon: a size guide on the sock and bike product pages."
    }
   },
   {
-   "heure": "01h30",
-   "texte": "Un back-office et une version terminal pour curl. Le contenu ne dépend plus du code.",
+   "heure": "19h10",
+   "texte": "Cinq défis choisis, livrés et en ligne.",
    "en": {
-    "texte": "An admin back office and a terminal version for curl. Content no longer depends on the code."
+    "texte": "Five challenges chosen, delivered and live."
    }
   },
   {
-   "heure": "01h55",
-   "texte": "Les réponses de l'escape déménagent côté serveur. Rien ne se valide dans le navigateur.",
+   "heure": "19h50",
+   "texte": "Sujet national : le musée des réussites de l'Humanité ouvre ses salles.",
    "en": {
-    "texte": "The escape game answers move server-side. Nothing is checked in the browser."
+    "texte": "National brief: the museum of humanity's achievements opens its rooms."
+   }
+  },
+  {
+   "heure": "21h55",
+   "texte": "La page de l'association AEIC rejoint le musée.",
+   "en": {
+    "texte": "The AEIC society page joins the museum."
+   }
+  },
+  {
+   "heure": "22h46",
+   "texte": "Le dossier de rendu pour le jury est écrit.",
+   "en": {
+    "texte": "The submission notes for the judges are written."
    }
   }
  ],
