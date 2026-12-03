@@ -9,6 +9,7 @@
      appui instantané au pointer-down (.est-presse).
  • Service worker + « Mode traversée » (lib/traversee.js).
  • Langue FR | EN : bascule de la barre (lib/langue.js), choix gardé localement.
+ • Mesure d'audience : bandeau Accepter/Refuser + compteur maison (lib/audience.js).
    Zéro dépendance.
    ============================================================ */
 import { CONFIG } from './config.js'
@@ -17,6 +18,7 @@ import { monterFonds } from './lib/fond-anime.js'
 import { initTraversee } from './lib/traversee.js'
 import { initLangue, texte } from './lib/langue.js'
 import { initBarreJoueur } from './lib/joueur.js'
+import { initAudience } from './lib/audience.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // seuil de la barre d'onglets basse (même valeur que site.css)
@@ -190,6 +192,7 @@ export function initCommun() {
   observerRevelations()
   initTraversee()   // service worker + mode traversée (défi Getlink), toutes pages
   initBarreJoueur() // espace joueur : pseudo dans la barre si connecté
+  initAudience()    // bandeau de mesure d'audience (consentement) + compteur maison si « oui »
   // filet : si un script échoue, rien ne doit rester invisible
   setTimeout(() => document.querySelectorAll('.revele:not(.dedans)').forEach((e) => e.classList.add('dedans')), 2500)
 }

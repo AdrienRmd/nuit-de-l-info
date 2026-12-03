@@ -70,6 +70,8 @@ export function pied(cfg) {
       <li><a href="${esc(p.mentions.href)}" data-t="site.pied.mentions.libelle">${t(p.mentions.libelle)}</a></li>
       ${p.jury ? `<li><a href="${esc(p.jury.href)}" data-t="site.pied.jury.libelle">${t(p.jury.libelle)}</a></li>` : ''}
       ${p.traversee ? `<li><a href="${esc(p.traversee.href)}" data-t="site.pied.traversee.libelle">${t(p.traversee.libelle)}</a></li>` : ''}
+      ${p.stats ? `<li><a href="${esc(p.stats.href)}" data-t="site.pied.stats.libelle">${t(p.stats.libelle)}</a></li>` : ''}
+      ${p.audience ? `<li><button type="button" class="pied-bouton" id="aud-gerer" aria-controls="aud-bandeau" data-t="site.pied.audience.libelle">${t(p.audience.libelle)}</button></li>` : ''}
     </ul>
   </div>
 </footer>`
@@ -82,11 +84,39 @@ export function faits(cfg) {
     </li>`).join('\n')
 }
 
+/* Mentions légales + politique de confidentialité. data-t → bascule FR | EN
+   (le texte vit dans un <span data-t> : le contact posé par equipe.js survit). */
 export function mentions(cfg) {
-  return (cfg.pages.mentions.sections || []).map((m) => `<section class="ml-bloc revele">
-      <h2>${t(m.titre)}</h2>
-      <p>${t(m.texte)}${m.contact ? ` <span class="ml-contact" hidden>${t(m.contact)}<span data-equipe-contact></span></span>` : ''}</p>
+  const k = (i, c) => `pages.mentions.sections.${i}.${c}`
+  const stats = cfg.site.pied.stats
+  return (cfg.pages.mentions.sections || []).map((m, i) => `<section class="ml-bloc revele"${m.id ? ` id="${esc(m.id)}"` : ''}>
+      <h2 data-t="${k(i, 'titre')}">${t(m.titre)}</h2>
+      <p><span data-t="${k(i, 'texte')}">${t(m.texte)}</span>${m.contact ? ` <span class="ml-contact" hidden><span data-t="${k(i, 'contact')}">${t(m.contact)}</span><span data-equipe-contact></span></span>` : ''}${m.stats && stats ? ` <a href="${esc(stats.href)}" data-t="${k(i, 'stats')}">${t(m.stats)}</a>` : ''}</p>
     </section>`).join('\n')
+}
+
+/* Partage : liens sortants SIMPLES (aucun script, aucun widget, aucune requête
+   vers un réseau avant le clic). URL absolue de la page (og.urlBase).
+   <!--aube:partage:CLE--> ; CLE = page (accueil → racine du site). */
+export function partage(cfg, cle) {
+  const p = cfg.site.partage
+  const og = cfg.meta && cfg.meta.og
+  if (!p || !og) return ''
+  const fichier = cle === 'accueil' ? '' : `${cle}.html`
+  const url = encodeURIComponent(og.urlBase + fichier)
+  const titre = cle === 'accueil' ? cfg.meta.titre : (cfg.pages[cle] && cfg.pages[cle].titreOnglet) || cfg.meta.titre
+  const texte = encodeURIComponent(titre)
+  const liens = p.reseaux.map((r) => {
+    const href = r.url.replace('{url}', url).replace('{texte}', texte)
+    return `<li><a class="btn btn--trait-clair btn--petit partage-lien" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="sr" data-t="site.partage.sur">${t(p.sur)}</span> ${esc(r.nom)} <span class="sr" data-t="site.partage.nouvelOnglet">${t(p.nouvelOnglet)}</span><span class="partage-fleche" aria-hidden="true">↗</span></a></li>`
+  }).join('')
+  return `<aside class="partage" data-ton="sombre" aria-labelledby="partage-titre">
+  <div class="partage-in">
+    <h2 class="kicker partage-titre" id="partage-titre" data-t="site.partage.titre">${t(p.titre)}</h2>
+    <ul class="partage-liste">${liens}</ul>
+    <p class="partage-note" data-t="site.partage.note">${t(p.note)}</p>
+  </div>
+</aside>`
 }
 
 /* Mode traversée : les 5 événements (boutons « aller à ») et ce qui marche
@@ -158,6 +188,7 @@ function rendreFragments(html, cfg) {
   return html
     .replace(/<!--aube:entete:([a-z]+)-->/g, (_, cle) => entete(cfg, cle))
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
+    .replace(/<!--aube:partage:([a-z]+)-->/g, (_, cle) => partage(cfg, cle))
     .replace(/<!--aube:faits-->/g, () => faits(cfg))
     .replace(/<!--aube:mentions-->/g, () => mentions(cfg))
     .replace(/<!--aube:etapes-->/g, () => etapes(cfg))
