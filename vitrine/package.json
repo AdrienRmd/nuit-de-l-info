@@ -16,6 +16,7 @@
     "test:i18n": "node test-i18n-js.mjs",
     "test:3d": "node test-3d.mjs",
     "test:nav": "node test-nav-mobile.mjs",
+    "test:csp": "node test-csp.mjs",
     "banc": "./banc.sh"
   },
   "devDependencies": {
