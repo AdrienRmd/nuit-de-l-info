@@ -96,6 +96,30 @@ export function mentions(cfg) {
     </section>`).join('\n')
 }
 
+/* Partage : liens sortants SIMPLES (aucun script, aucun widget, aucune requête
+   vers un réseau avant le clic). URL absolue de la page (og.urlBase).
+   <!--aube:partage:CLE--> ; CLE = page (accueil → racine du site). */
+export function partage(cfg, cle) {
+  const p = cfg.site.partage
+  const og = cfg.meta && cfg.meta.og
+  if (!p || !og) return ''
+  const fichier = cle === 'accueil' ? '' : `${cle}.html`
+  const url = encodeURIComponent(og.urlBase + fichier)
+  const titre = cle === 'accueil' ? cfg.meta.titre : (cfg.pages[cle] && cfg.pages[cle].titreOnglet) || cfg.meta.titre
+  const texte = encodeURIComponent(titre)
+  const liens = p.reseaux.map((r) => {
+    const href = r.url.replace('{url}', url).replace('{texte}', texte)
+    return `<li><a class="btn btn--trait-clair btn--petit partage-lien" href="${esc(href)}" target="_blank" rel="noopener noreferrer"><span class="sr" data-t="site.partage.sur">${t(p.sur)}</span> ${esc(r.nom)} <span class="sr" data-t="site.partage.nouvelOnglet">${t(p.nouvelOnglet)}</span><span class="partage-fleche" aria-hidden="true">↗</span></a></li>`
+  }).join('')
+  return `<aside class="partage" data-ton="sombre" aria-labelledby="partage-titre">
+  <div class="partage-in">
+    <h2 class="kicker partage-titre" id="partage-titre" data-t="site.partage.titre">${t(p.titre)}</h2>
+    <ul class="partage-liste">${liens}</ul>
+    <p class="partage-note" data-t="site.partage.note">${t(p.note)}</p>
+  </div>
+</aside>`
+}
+
 /* Mode traversée : les 5 événements (boutons « aller à ») et ce qui marche
    hors ligne. data-t → bascule EN au runtime (lib/traversee.js). */
 export function etapes(cfg) {
@@ -238,6 +262,7 @@ function rendreFragments(html, cfg) {
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
     .replace(/<!--aube:visite:([a-z]+)-->/g, (_, cle) => visite(cfg, cle))
     .replace(/<!--aube:visite-fin:([a-z]+)-->/g, (_, cle) => visite(cfg, cle, true))
+    .replace(/<!--aube:partage:([a-z]+)-->/g, (_, cle) => partage(cfg, cle))
     .replace(/<!--aube:faits-->/g, () => faits(cfg))
     .replace(/<!--aube:mentions-->/g, () => mentions(cfg))
     .replace(/<!--aube:etapes-->/g, () => etapes(cfg))
