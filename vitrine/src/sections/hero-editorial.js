@@ -96,12 +96,13 @@ export function initEditorial(section, ctx) {
   const racine = el('div', 'ed')
 
   const tete = el('header', 'ed-tete')
-  if (cfg.surtitre) tete.appendChild(el('p', 'ed-surtitre', cfg.surtitre))
+  if (cfg.surtitre) tete.appendChild(el('p', 'ed-surtitre', cfg.surtitre)).dataset.t = 'editorial.surtitre'   // data-t : bascule FR | EN
   const titre = el('h2', 'ed-titre')
   const interieurs = [] // les spans qui glissent
-  lignes.forEach((texte) => {
+  lignes.forEach((texte, n) => {
     const masque = el('span', 'ed-ligne')        // overflow:hidden = la fenêtre
     const interieur = el('span', 'ed-ligne-in', texte) // ce qui glisse dedans
+    interieur.dataset.t = `editorial.titreLignes.${n}`
     masque.appendChild(interieur)
     titre.appendChild(masque)
     interieurs.push(interieur)
@@ -134,20 +135,20 @@ export function initEditorial(section, ctx) {
   ligneNombre.appendChild(nombre)
   if (chiffre.suffixe) ligneNombre.appendChild(el('span', 'ed-chiffre-suffixe', chiffre.suffixe))
   plaque.appendChild(ligneNombre)
-  if (chiffre.libelle) plaque.appendChild(el('p', 'ed-chiffre-libelle', chiffre.libelle))
+  if (chiffre.libelle) plaque.appendChild(el('p', 'ed-chiffre-libelle', chiffre.libelle)).dataset.t = 'editorial.chiffre.libelle'
   plaque.appendChild(el('span', 'ed-sr', [valeurFinale + (chiffre.suffixe || ''), chiffre.libelle].filter(Boolean).join(' ')))
   scene.appendChild(plaque)
 
   // colonne droite : texte + bouton pilule
   const corps = el('div', 'ed-corps')
-  if (cfg.texte) corps.appendChild(el('p', 'ed-texte', cfg.texte))
+  if (cfg.texte) corps.appendChild(el('p', 'ed-texte', cfg.texte)).dataset.t = 'editorial.texte'
   let bouton = null
   if (cfg.bouton) {
     // lien si la config fournit une cible, sinon vrai <button>
     bouton = cfg.lienBouton ? el('a', 'ed-bouton') : el('button', 'ed-bouton')
     if (cfg.lienBouton) bouton.href = cfg.lienBouton
     else bouton.type = 'button'
-    bouton.appendChild(el('span', 'ed-bouton-texte', cfg.bouton))
+    bouton.appendChild(el('span', 'ed-bouton-texte', cfg.bouton)).dataset.t = 'editorial.bouton'
     const fleche = el('span', 'ed-bouton-fleche')
     fleche.setAttribute('aria-hidden', 'true')
     fleche.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'

@@ -36,7 +36,7 @@
   margin: 0 auto;
   padding: 0 clamp(1.25rem, 4vw, 3rem);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: clamp(1rem, 3vw, 2.5rem);
   min-width: 0;
@@ -90,18 +90,69 @@
 .barre:not(.barre--sombre) .cd { color: var(--ink); }
 [data-phase="apres"] .cd-statut { color: inherit; }
 
+/* ---------- bascule FR | EN (lib/langue.js) ----------
+   Contrôle segmenté sobre : rail discret, pouce plein sous le choix,
+   qui glisse en ressort critique (pas de rebond : simple choix).
+   Cibles 44×44 ; le rail visuel est plus fin que la zone de frappe. */
+.langue {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+}
+.langue::before {              /* rail */
+  content: '';
+  position: absolute;
+  inset: 8px 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  z-index: -2;
+}
+.langue-pouce {
+  position: absolute;
+  top: 10px; bottom: 10px;
+  left: 4px;
+  width: 36px;
+  border-radius: 999px;
+  background: var(--ink);
+  z-index: -1;
+  transform: translateX(0);
+}
+.barre--sombre .langue-pouce { background: var(--text); }
+.langue[data-langue="en"] .langue-pouce { transform: translateX(44px); }
+.langue.pret .langue-pouce { transition: transform 380ms var(--ease-spring), background-color var(--t-ui) var(--ease-out); }
+.langue-choix {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, currentColor 62%, transparent);
+  font: 600 0.75rem/1 var(--font-sans);
+  letter-spacing: 0.06em;      /* petites capitales : approche positive */
+  cursor: pointer;
+  border-radius: 999px;
+  transition: color var(--t-rapide) var(--ease-out), transform 100ms ease-out;
+}
+.langue-choix:hover { color: inherit; }
+.langue-choix[aria-pressed="true"] { color: var(--paper); }
+.barre--sombre .langue-choix[aria-pressed="true"] { color: var(--bg-deep); }
+.langue-choix:active, .langue-choix.est-presse { transform: scale(0.94); }
+.langue-choix:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
 /* mobile : marque + temps sur la 1re ligne, nav défilante dessous
    (indice de défilement : fondu au bord droit, masque alpha) */
 @media (max-width: 760px) {
   :root { --barre-h: 88px; }
   .barre-in {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: 46px 42px;
+    column-gap: 0.75rem;
     row-gap: 0;
     padding: 0 1rem;
   }
   .barre-marque { grid-row: 1; grid-column: 1; }
   .barre-temps { grid-row: 1; grid-column: 2; justify-self: end; }
+  .langue { grid-row: 1; grid-column: 3; }
   .barre-nav { grid-row: 2; grid-column: 1 / -1; justify-self: stretch; margin: 0 -1rem; }
   /* Masque de défilement : fondu uniquement du côté où du contenu
      reste caché (classes posées par commun.js). Sans JS : fondu droit
@@ -218,6 +269,8 @@ html.js .revele.dedans {
   .btn, .btn-fleche, .barre, .barre-nav a { transition: background-color var(--t-ui) ease, color var(--t-ui) ease, opacity var(--t-ui) ease; }
   .btn:active, .btn.est-presse { transform: none; opacity: 0.85; }
   .btn:hover .btn-fleche { transform: none; }
+  .langue.pret .langue-pouce { transition: background-color var(--t-ui) ease; }
+  .langue-choix:active, .langue-choix.est-presse { transform: none; opacity: 0.85; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .barre { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }

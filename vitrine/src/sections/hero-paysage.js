@@ -290,6 +290,7 @@ export function initPaysage(el, ctx) {
     texte = document.createElement('p')
     texte.className = 'paysage-texte apparait'
     texte.textContent = cfg.texte
+    texte.dataset.t = 'paysage.texte'   // bascule FR | EN (lib/langue.js)
     surcouche.appendChild(texte)
   }
 

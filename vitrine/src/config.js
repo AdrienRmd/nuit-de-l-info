@@ -149,6 +149,12 @@ export const CONFIG = {
       mentions: { libelle: 'Mentions légales', href: './mentions-legales.html' },
       jury: { libelle: 'Espace jury', href: './jury.html' },
       traversee: { libelle: 'Mode traversée', href: './traversee.html' }
+    },
+    // bascule FR | EN de la barre (lib/langue.js) ; choix gardé dans le navigateur
+    langue: {
+      libelle: 'Langue du site',
+      codes: { fr: 'FR', en: 'EN' },
+      noms: { fr: 'FR, français', en: 'EN, English' }
     }
   },
 
@@ -207,6 +213,12 @@ export const CONFIG = {
         penalite: ' + {n} min d\'indices',
         score: ' · score {t}',
         officiel: ', mesuré par le serveur',
+        // inscription du score + XP (espace joueur) ; {t} = temps, {n} = rang / XP
+        scoreOfficiel: 'Score officiel : {t}{rang}.',
+        rang: ' · rang {n}',
+        meilleurReste: 'Votre meilleur temps sous ce pseudo reste au tableau ({t} ne le bat pas).',
+        xpGagne: ' +{n} XP sur votre espace (niveau {niveau}).',
+        xpDeja: ' Partie comptée sur votre espace (XP déjà créditée il y a moins de 10 min).',
         estimation: ', estimation',
         colRang: 'Rang',
         colPseudo: 'Pseudo',
@@ -227,6 +239,17 @@ export const CONFIG = {
       versJeu: 'Poursuivre avec l\'escape game',
       exact: 'Exact',   // pastille de l'explication (data-verdict)
       non: 'Non',
+      // XP (espace joueur) : le serveur corrige et crédite ; {n} = gain
+      xp: {
+        invite: 'Avec un compte, ces bonnes réponses rapportent de l\'XP.',
+        creer: 'Créer un compte',
+        gagne: '+{n} XP · {total} XP au total, niveau {niveau}.',
+        rien: 'Pas de nouvelle XP : ces questions étaient déjà acquises.',
+        voir: 'Voir mon espace',
+        expiree: 'Session expirée : reconnectez-vous pour garder vos points.',
+        seConnecter: 'Se connecter',
+        horsLigne: 'Hors ligne : ces points ne sont pas comptés.'
+      },
       // verdicts selon le ratio de bonnes réponses (premier seuil atteint)
       verdicts: [
         { min: 1, titre: 'Sans faute.', texte: 'Vous pourriez l\'écrire, ce quiz. L\'escape game vous attend.' },
@@ -419,7 +442,7 @@ export const CONFIG = {
       sections: [
         { titre: 'Éditeur', texte: 'Application réalisée pendant la Nuit de l\'Info 2026 par une équipe d\'étudiants de l\'IUT du Littoral Côte d\'Opale (Calais), encadrés par l\'établissement.', contact: 'Contact de l\'équipe : ' },
         { titre: 'Hébergement', texte: 'Serveur privé de l\'équipe. Le code source est public sur GitHub.' },
-        { titre: 'Données personnelles', texte: 'Aucun cookie de mesure d\'audience, aucun traceur tiers, aucune ressource externe au chargement (polices et images servies par nos soins, sauf les visuels produits fournis par Decathlon pour son défi). L\'escape game garde dans votre navigateur (localStorage) votre progression, vos indices et le pseudo que vous saisissez. Le tableau des scores partagé ne conserve que ce pseudo et le temps de jeu ; suppression sur simple demande au contact de l\'équipe.' },
+        { titre: 'Données personnelles', texte: 'Aucun cookie de mesure d\'audience, aucun traceur tiers, aucune ressource externe au chargement (polices et images servies par nos soins, visuels produits Decathlon compris ; l\'adresse d\'origine chez Decathlon ne sert qu\'en repli, si la copie locale manque). L\'escape game garde dans votre navigateur (localStorage) votre progression, vos indices et le pseudo que vous saisissez. Le tableau des scores partagé ne conserve que ce pseudo et le temps de jeu ; suppression sur simple demande au contact de l\'équipe.' },
         { titre: 'Crédits', texte: 'Données produits : Decathlon Digital, défi « La Description Produit Caméléon ». Événement : La Nuit de l\'Info (nuitdelinfo.com). Typographie : Fraunces et Space Grotesk (SIL Open Font License), servies localement.' },
         { titre: 'Transparence', texte: 'Le socle technique a été préparé avant la nuit avec l\'aide d\'assistants IA. Le sujet, les contenus et les choix de la nuit sont ceux de l\'équipe.' }
       ]
@@ -438,7 +461,7 @@ export const CONFIG = {
       { cle: 'remous', a: 5, titre: 'Remous sous la Manche', texte: 'L\'écran tremble un instant. Rien n\'est perdu.' },
       { cle: 'tunnel', a: 18, titre: 'Passage dans le tunnel', texte: 'L\'interface passe en sombre jusqu\'à l\'arrivée.' },
       { cle: 'anglais', a: 34, titre: 'Contrôle britannique', texte: 'L\'interface passe en anglais.' },
-      { cle: 'francais', a: 50, titre: 'Retour côté français', texte: 'Retour au français.' },
+      { cle: 'francais', a: 50, titre: 'Retour côté français', texte: 'Retour à la langue choisie.' },
       { cle: 'famille', a: 62, titre: 'Pause en famille', texte: 'Un quiz de deux minutes, jouable sans réseau.', lien: 'Lancer le quiz', href: './quiz.html' }
     ],
     bandeau: {
@@ -468,7 +491,27 @@ export const CONFIG = {
           mentions: { libelle: 'Legal notice' },
           jury: { libelle: 'For the judges' },
           traversee: { libelle: 'Crossing mode' }
-        }
+        },
+        langue: { libelle: 'Site language' }
+      },
+      // accueil (sections construites en JS : data-t posés par src/sections/*)
+      galerie: {
+        kicker: 'NUIT DE L\'INFO 2026 · CALAIS',
+        titre: 'We don\'t know the brief yet',
+        accroche: 'But we already know we\'ll hand it in at 8:01 am.',
+        boutons: [{ libelle: 'Try the quiz' }, { libelle: 'Play the escape game' }]
+      },
+      editorial: {
+        surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · THE TEAM',
+        titreLignes: ['ONE NIGHT,', 'ONE CHARITY,', 'ONE APP'],
+        texte: 'At 4:39 pm, a charity hands us a real problem. We have 15 h 22 to give it back a tool that works.',
+        bouton: 'Take the quiz',
+        chiffre: { libelle: 'between the brief (4:39 pm) and code freeze (8:01 am)' }
+      },
+      paysage: { texte: 'In 2025, 6,177 students did the same, in 79 hubs.' },
+      nuit: {
+        texteGauche: 'HANDED IN AT 8:01 AM. SLEEP CAN WAIT.',
+        navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }]
       },
       pages: {
         traversee: {
@@ -498,6 +541,9 @@ export const CONFIG = {
           note: 'The simulation cuts the network in this browser only. The admin area and the API are never cached.'
         },
         jeu: {
+          titreOnglet: 'Escape game · AUBE',
+          regles: 'Answers ignore case and accents. Each hint adds 2 minutes to the clock. Progress stays in this browser; the answers themselves never leave the server.',
+          vide: 'Pick a lock. They open in any order you like.',
           kicker: 'Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: '11:41 pm. The charity\'s server is down. Six locks. You have the night.',
           lancer: 'Start the mission', enCours: 'Mission under way', indice: 'Hint', inscrire: 'Add to the board',
           msg: {
@@ -515,12 +561,23 @@ export const CONFIG = {
             motIntrus: 'The intruder left a note: “next time, change the admin password.”',
             victoire: 'All six locks fell in {t}.', temps: 'Time {t}', penalite: ' + {n} min of hints', score: ' · score {t}',
             officiel: ', measured by the server', estimation: ', estimate',
-            colRang: 'Rank', colPseudo: 'Name', colScore: 'Score', local: 'local', refusInscription: 'Entry rejected.'
+            colRang: 'Rank', colPseudo: 'Name', colScore: 'Score', local: 'local', refusInscription: 'Entry rejected.',
+            scoreOfficiel: 'Official score: {t}{rang}.', rang: ' · rank {n}',
+            meilleurReste: 'Your best time under this name stays on the board ({t} does not beat it).',
+            xpGagne: ' +{n} XP on your account (level {niveau}).',
+            xpDeja: ' Game counted on your account (XP already credited less than 10 min ago).'
           }
         },
         quiz: {
+          titreOnglet: 'Quiz · AUBE',
           kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.',
-          suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No',
+          suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No', versJeu: 'Carry on with the escape game',
+          xp: {
+            invite: 'With an account, these right answers earn XP.', creer: 'Create an account',
+            gagne: '+{n} XP · {total} XP in total, level {niveau}.', rien: 'No new XP: you had already got these questions.',
+            voir: 'See my account', expiree: 'Session expired: sign in again to keep your points.', seConnecter: 'Sign in',
+            horsLigne: 'Offline: these points are not counted.'
+          },
           verdicts: [
             { titre: 'Flawless.', texte: 'You could have written this quiz. The escape game awaits.' },
             { titre: 'Almost.', texte: 'Read the explanation for the one that tripped you up, then move on to the escape game.' },
@@ -529,26 +586,53 @@ export const CONFIG = {
             { titre: 'It\'s a start.', texte: 'That\'s normal, it\'s what it\'s for. Try again after reading the explanations.' }
           ]
         },
-        boutique: { kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.',
+        boutique: { titreOnglet: 'Chameleon · AUBE', signauxKicker: 'Under the hood', signauxTitre: 'How the page picks its skin',
+          signauxTexte: 'The engine reads the product\'s Decathlon data (benefits, features, skill level, weight, text length) and derives a complexity score. Above 12 out of 20, the page turns into a spec sheet.',
+          kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.',
           vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' } },
-        equipe: { kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
-        jury: { kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
+        equipe: { titreOnglet: 'The team · AUBE', titre: 'The team', journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
+          kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
+        connexion: {
+          titreOnglet: 'Sign in · AUBE', kicker: 'Player account', titre: 'Your night, counted in points.',
+          chapo: 'An account keeps your progress: every escape game you finish and every right quiz answer moves you up, from nightfall to sunrise.',
+          donnees: 'What we keep: your name, your password in hashed form (unreadable, even to us), your email if you give it, and your points. Nothing else, and you can delete it all from your account.',
+          gainsKicker: 'How you score',
+          gains: [{ texte: 'per escape game finished' }, { texte: 'if your time makes the top 10' }, { texte: 'per right quiz answer, once per question' }]
+        },
+        espace: { titreOnglet: 'Your account · AUBE', kicker: 'Player account', chapo: 'Your progress, checked by the server: the browser sends your answers, never your points.' },
+        jury: { titreOnglet: 'For the judges · AUBE', kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
           getlink: {
             kicker: 'Offline crossing · Getlink',
             titre: 'The network drops. The site carries on.',
             texte: 'Tap “Crossing mode”: the network is cut for 90 seconds and five tunnel events follow one another, the site stays readable. Second test: cut the network on the escape game and submit an answer, it is kept and sent once the network is back.',
             bouton: 'Crossing mode',
             lien: 'Try it on the escape game'
+          },
+          cameleon: {
+            kicker: 'Chameleon description · Decathlon Digital', titre: 'A page that changes skin with the product.',
+            texte: 'Switch from socks to the gravel bike: the page turns into a spec sheet, and the deciding score is shown at the bottom.',
+            lien: 'Open the chameleon page'
+          },
+          curl: {
+            kicker: 'Curl it', titre: 'The whole site reads in a terminal.',
+            texte: 'Same content, same data as the browser version, in 80 columns.',
+            res1: 'The contents page as text, boxes included.', res2: 'The quiz, playable as text.'
+          },
+          escape: {
+            kicker: 'Cyber Escape · Aman Technologies', titre: 'The answers are never in the browser.',
+            texte: 'The server refuses the answers file, and the clock runs server-side: a hand-crafted score is rejected.',
+            res1: '403: file refused.', res2: '410: scores go through the server, which measures the time.',
+            lien: 'Open the escape game'
           }
         },
-        mentions: { kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.' }
+        mentions: { titreOnglet: 'Legal notice · AUBE', kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.' }
       },
       traversee: {
         evenements: [
           { titre: 'Choppy waters under the Channel', texte: 'The screen shakes for a moment. Nothing is lost.' },
           { titre: 'Into the tunnel', texte: 'The interface goes dark until arrival.' },
           { titre: 'British border control', texte: 'The interface switches to English.' },
-          { titre: 'Back on the French side', texte: 'Back to French.' },
+          { titre: 'Back on the French side', texte: 'Back to your chosen language.' },
           { titre: 'Family break', texte: 'A two-minute quiz that works without a network.', lien: 'Start the quiz' }
         ],
         bandeau: {

@@ -8,12 +8,14 @@
    • Révélations .revele (opacité + translation, ressort CSS),
      appui instantané au pointer-down (.est-presse).
  • Service worker + « Mode traversée » (lib/traversee.js).
+ • Langue FR | EN : bascule de la barre (lib/langue.js), choix gardé localement.
    Zéro dépendance.
    ============================================================ */
 import { CONFIG } from './config.js'
 import { typo, lire } from './lib/typo.js'
 import { monterFonds } from './lib/fond-anime.js'
 import { initTraversee } from './lib/traversee.js'
+import { initLangue, texte } from './lib/langue.js'
 import { initBarreJoueur } from './lib/joueur.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -80,7 +82,7 @@ function initCompteARebours() {
     const p = now < DEBUT ? 'avant' : now < FIN ? 'pendant' : 'apres'
     if (p !== phase) {
       phase = p
-      if (statut) statut.textContent = typo(CONFIG.site.statut[p])
+      if (statut) statut.textContent = texte(`site.statut.${p}`)   // langue courante (FR | EN)
       if (box) box.hidden = p === 'apres'
       document.documentElement.dataset.phase = p
     }
@@ -143,7 +145,7 @@ export function observerRevelations(racine = document) {
 
 /* ---------- appui instantané (skill §1 : retour au pointer-down) ---------- */
 function initAppui() {
-  const CIBLES = '.btn, .verrou, .quiz-opt, .seg-option'
+  const CIBLES = '.btn, .verrou, .quiz-opt, .seg-option, .langue-choix'
   const relacher = () => document.querySelectorAll('.est-presse').forEach((n) => n.classList.remove('est-presse'))
   document.addEventListener('pointerdown', (e) => {
     const c = e.target.closest(CIBLES)
@@ -190,6 +192,7 @@ export function initCommun() {
   if (fait) return
   fait = true
   initCompteARebours()
+  initLangue()       // FR | EN choisi par le visiteur (avant la traversée, qui peut imposer EN)
   initTonBarre()
   initAppui()
   initNav()
