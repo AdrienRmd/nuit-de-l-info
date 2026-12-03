@@ -8,7 +8,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "og": "node og-image.mjs"
+    "og": "node og-image.mjs",
+    "test": "node test-joueur.mjs",
+    "test:traversee": "node test-traversee.mjs",
+    "banc": "./banc.sh"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

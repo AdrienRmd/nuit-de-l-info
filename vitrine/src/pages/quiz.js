@@ -5,6 +5,7 @@
    ============================================================ */
 import { demarrerPage, reduit } from '../commun.js'
 import { typo } from '../lib/typo.js'
+import { api, indice, suivreEtat } from '../lib/joueur.js'
 
 /* Données embarquées = REPLI (réseau coupé, data/quiz.json invalide). */
 const EMBARQUE = [
@@ -78,6 +79,7 @@ demarrerPage((CONFIG) => {
   const P = CONFIG.pages.quiz
   let QUESTIONS = EMBARQUE
   let i = 0, score = 0, locked = false
+  let reponses = []   // indices choisis : envoyés au serveur (qui corrige) si un joueur est connecté
   const $ = (id) => document.getElementById(id)
   const els = {
     bar: $('q-bar'), q: $('q-question'), opts: $('q-options'), expl: $('q-expl'), next: $('q-next'),
@@ -127,6 +129,7 @@ demarrerPage((CONFIG) => {
     locked = true
     const item = QUESTIONS[i]
     const bon = idx === item.a
+    reponses[i] = idx
     if (bon) { score++; btn.classList.add('ok') }
     else { btn.classList.add('ko'); els.opts.children[item.a].classList.add('ok') }
     Array.prototype.forEach.call(els.opts.children, (b) => { b.disabled = true; if (b !== btn && !b.classList.contains('ok')) b.classList.add('eteint') })
@@ -154,11 +157,45 @@ demarrerPage((CONFIG) => {
     els.doneMsg.textContent = typo(v.texte)
     if (els.compteur) els.compteur.textContent = `${pad(n)} / ${pad(n)}`
     if (!reduit) { els.done.classList.remove('entre'); void els.done.offsetWidth; els.done.classList.add('entre') }
+    crediter()
+  }
+
+  /* Espace joueur : le SERVEUR corrige les réponses (data/quiz.json) et
+     crédite l'XP ; le navigateur n'annonce jamais de points. */
+  const xpEl = $('quiz-xp')
+  function direXp(texte, lien) {
+    if (!xpEl) return
+    xpEl.textContent = typo(texte)
+    if (lien) {
+      const a = document.createElement('a')
+      a.href = lien.href
+      a.textContent = typo(lien.texte)
+      xpEl.append(' ', a)
+    }
+    xpEl.hidden = !texte
+  }
+  function crediter() {
+    if (!xpEl) return
+    direXp('')
+    if (!indice()) { direXp('Avec un compte, ces bonnes réponses rapportent de l\'XP.', { href: './connexion.html?retour=quiz', texte: 'Créer un compte' }); return }
+    if (reponses.length !== QUESTIONS.length) return
+    api({ action: 'quiz', reponses }).then(({ status, data }) => {
+      if (data && 'connecte' in data) suivreEtat(data)
+      if (status === 200 && data.quiz) {
+        const q = data.quiz, j = data.joueur
+        const gain = q.gagne ? `+${q.gagne} XP` : 'Pas de nouvelle XP : ces questions étaient déjà acquises.'
+        direXp(q.gagne ? `${gain} · ${j.xp} XP au total, niveau ${j.niveau.nom}.` : gain, { href: './espace.html', texte: 'Voir mon espace' })
+      } else if (status === 401) {
+        direXp('Session expirée : reconnectez-vous pour garder vos points.', { href: './connexion.html?retour=quiz', texte: 'Se connecter' })
+      } else if (data && data.error) {
+        direXp(data.error)
+      }
+    }).catch(() => direXp('Hors ligne : ces points ne sont pas comptés.'))
   }
 
   els.next.addEventListener('click', () => { i++; if (i < QUESTIONS.length) show(); else finish(); els.q.focus?.() })
   els.restart.addEventListener('click', () => {
-    i = 0; score = 0
+    i = 0; score = 0; reponses = []
     els.done.hidden = true
     els.root.hidden = false
     show()

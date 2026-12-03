@@ -16,7 +16,7 @@
  * (meilleur temps) ; HEAD sans corps. Écriture des scores via lib/store.php (flock + rename). */
 
 declare(strict_types=1);
-require __DIR__ . '/../lib/store.php';
+require __DIR__ . '/../lib/joueur.php';   // inclut lib/store.php ; crédit d'XP de l'espace joueur
 
 const PENALITE_S = 120;         // 2 min par indice
 const PLANCHER_S = 60;          // temps minimal crédible pour 6 verrous
@@ -326,11 +326,22 @@ try {
                         break;
                     }
                 }
-                return ['meilleur' => $meilleur, 'rang' => $rang, 'scores' => $rows];
+                // place que CE temps occupe au tableau (bonus XP top 10), même s'il ne bat pas le record du pseudo
+                $position = 1 + count(array_filter($rows, fn($r) => $r['time'] < $ms));
+                return ['meilleur' => $meilleur, 'rang' => $rang, 'position' => $position, 'scores' => $rows];
             });
             $j['fini'] = true;
             $_SESSION['jeu'] = $j;
-            out(201, ['ok' => true, 'time' => $ms, 'penalite' => PENALITE_S * $j['indices'], 'meilleur' => $res['meilleur'], 'rang' => $res['rang'], 'scores' => array_slice($res['scores'], 0, 10)]);
+            // Espace joueur : la session aube_jeu est fermée AVANT de lire aube_joueur (une seule
+            // session PHP active à la fois). XP calculée ici, jamais envoyée par le client.
+            session_write_close();
+            $xp = null;
+            try {
+                $xp = joueur_crediter_jeu($ms, $res['position']);
+            } catch (Throwable $e) {
+                error_log('verrou.php: crédit XP : ' . $e->getMessage());   // le score, lui, est inscrit
+            }
+            out(201, ['ok' => true, 'time' => $ms, 'penalite' => PENALITE_S * $j['indices'], 'meilleur' => $res['meilleur'], 'rang' => $res['rang'], 'scores' => array_slice($res['scores'], 0, 10), 'xp' => $xp]);
 
         default:
             out(400, ['ok' => false, 'error' => 'Action inconnue']);

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.connexion.titreOnglet}}</title>
+  <meta name="description" content="Espace joueur AUBE : créez un compte, gagnez de l'XP à l'escape game et au quiz, montez de la nuit jusqu'au lever du soleil.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/joueur.css">
+</head>
+<body data-page="connexion">
+<!--aube:entete:connexion-->
+
+<main>
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.connexion.kicker">{{pages.connexion.kicker}}</span></p>
+      <h1 class="tete-titre" data-t="pages.connexion.titre">{{pages.connexion.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.connexion.chapo">{{pages.connexion.chapo}}</p>
+    </div>
+  </header>
+
+  <section class="bloc cadre cx" aria-labelledby="cx-titre">
+    <div class="cx-carte revele">
+      <h2 class="sr" id="cx-titre">{{pages.connexion.modes.connexion}} / {{pages.connexion.modes.inscription}}</h2>
+      <div class="cx-bascule" role="group" aria-label="{{pages.connexion.bascule}}" data-cx-bascule>
+        <span class="cx-pouce" aria-hidden="true"></span>
+        <button type="button" class="cx-mode" data-mode="connexion" aria-pressed="true">{{pages.connexion.modes.connexion}}</button>
+        <button type="button" class="cx-mode" data-mode="inscription" aria-pressed="false">{{pages.connexion.modes.inscription}}</button>
+      </div>
+
+      <form class="cx-form" id="cx-form" novalidate data-mode="connexion">
+        <div class="cx-champ" data-champ="pseudo">
+          <label for="cx-pseudo">{{pages.connexion.champs.pseudo}}</label>
+          <input class="cx-input" id="cx-pseudo" name="pseudo" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="30" required aria-describedby="cx-pseudo-aide">
+          <p class="cx-aide" id="cx-pseudo-aide" data-aide="{{pages.connexion.aides.pseudo}}">{{pages.connexion.aides.pseudo}}</p>
+        </div>
+        <div class="cx-champ" data-champ="mdp">
+          <label for="cx-mdp">{{pages.connexion.champs.mdp}}</label>
+          <div class="cx-mdp">
+            <input class="cx-input" id="cx-mdp" name="mdp" type="password" autocomplete="current-password" maxlength="72" required aria-describedby="cx-mdp-aide">
+            <button type="button" class="cx-voir" id="cx-voir" aria-controls="cx-mdp" aria-pressed="false">{{pages.connexion.champs.voir}}</button>
+          </div>
+          <p class="cx-aide" id="cx-mdp-aide" data-aide="{{pages.connexion.aides.mdp}}">{{pages.connexion.aides.mdp}}</p>
+        </div>
+        <div class="cx-depli"><div class="cx-champ" data-champ="email">
+          <label for="cx-email">{{pages.connexion.champs.email}}</label>
+          <input class="cx-input" id="cx-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" aria-describedby="cx-email-aide">
+          <p class="cx-aide" id="cx-email-aide" data-aide="{{pages.connexion.aides.email}}">{{pages.connexion.aides.email}}</p>
+        </div></div>
+        <p class="cx-retour" id="cx-retour" role="status" aria-live="polite"></p>
+        <button class="btn cx-envoyer" id="cx-envoyer" type="submit">{{pages.connexion.envoyer.connexion}}</button>
+      </form>
+    </div>
+
+    <aside class="cx-cote revele" aria-labelledby="cx-gains-titre">
+      <p class="kicker" id="cx-gains-titre" data-t="pages.connexion.gainsKicker">{{pages.connexion.gainsKicker}}</p>
+      <ul class="cx-gains">
+        <!--aube:gains-->
+      </ul>
+      <p class="note cx-donnees" data-t="pages.connexion.donnees">{{pages.connexion.donnees}}</p>
+    </aside>
+  </section>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/connexion.js"></script>
+</body>
+</html>

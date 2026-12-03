@@ -8,3 +8,4 @@ vitrine/dbg.mjs
 node_modules/
 *.log
 RAPPORT-admin.md
+site/data/.joueurs.json

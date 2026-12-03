@@ -7,7 +7,7 @@
  * 80 colonnes, UTF-8, cadres en caractères de dessin de boîtes. */
 
 declare(strict_types=1);
-require __DIR__ . '/lib/store.php';
+require __DIR__ . '/lib/joueur.php';   // inclut lib/store.php
 
 header('Content-Type: text/plain; charset=utf-8');
 header('Vary: User-Agent, Accept');
@@ -161,10 +161,11 @@ $pages = [
     'equipe'   => "L'équipe, la cause et le journal de nuit",
     'defis'    => 'Les défis relevés',
     'produits' => 'La boutique (fiches produits)',
+    'joueurs'  => "L'espace joueur : comptes, XP et niveaux",
 ];
 $page = (string)($_GET['page'] ?? 'accueil');
 // Alias = noms des pages HTML (la réécriture de .htaccess passe page=quiz|jeu|boutique|a-propos).
-$page = ['' => 'accueil', 'index' => 'accueil', 'boutique' => 'produits', 'a-propos' => 'equipe'][$page] ?? $page;
+$page = ['' => 'accueil', 'index' => 'accueil', 'boutique' => 'produits', 'a-propos' => 'equipe', 'espace' => 'joueurs', 'connexion' => 'joueurs'][$page] ?? $page;
 if (!isset($pages[$page])) {
     http_response_code(404);
 }
@@ -375,6 +376,41 @@ switch ($page) {
             $out .= box(clean($p['label'] ?? $p['id'] ?? ''), $lines);
         }
         $out .= "\n  Fiche complète et description adaptée à votre profil (navigateur) :\n  " . $url . "boutique.html\n";
+        break;
+
+    case 'joueurs':
+        $out .= heading('🌅 ' . $pages['joueurs']);
+        $out .= para("Chaque compte gagne de l'XP vérifiée par le serveur : " . XP_JEU . " XP par escape game terminé (+" . XP_JEU_TOP10 . " si le temps entre dans le top 10), " . XP_QUIZ . " XP par bonne réponse au quiz (une fois par question). Le navigateur n'annonce jamais ses points : il envoie ses réponses, le serveur corrige et crédite.");
+        $lines = [''];
+        foreach (joueur_niveaux() as $n) {
+            $lines[] = sprintf('  %d  %s%s XP', $n['n'], pad($n['nom'], 12), str_pad((string)$n['seuil'], 6, ' ', STR_PAD_LEFT));
+        }
+        $lines[] = '';
+        $out .= box('Niveaux, de la nuit au lever du soleil', $lines);
+        try {
+            $comptes = joueur_lire();
+        } catch (Throwable $e) {
+            $comptes = null;
+        }
+        $lines = [''];
+        if ($comptes === null) {
+            $lines[] = 'Classement momentanément indisponible.';
+        } elseif (!$comptes) {
+            $lines[] = 'Aucun compte pour l\'instant. Le premier arrivé prend la tête.';
+        } else {
+            usort($comptes, fn($a, $b) => [$b['xp'], $a['cree']] <=> [$a['xp'], $b['cree']]);
+            $lines[] = sprintf('Comptes : %d  ·  XP cumulée : %d', count($comptes), array_sum(array_column($comptes, 'xp')));
+            $lines[] = '';
+            $lines[] = pad('  #', 6) . pad('Pseudo', 30) . pad('XP', 8) . pad('Niveau', 10) . 'Parties';
+            $lines[] = '  ' . str_repeat('─', IN - 4);
+            foreach (array_slice($comptes, 0, 15) as $k => $c) {
+                $lines[] = pad(sprintf('  %2d', $k + 1), 6) . pad(clean($c['pseudo']), 30) . pad((string)$c['xp'], 8)
+                    . pad(joueur_niveau($c['xp'])['nom'], 10) . ($c['parties'] + $c['quiz_parties']);
+            }
+        }
+        $lines[] = '';
+        $out .= "\n" . box('🏆 Classement XP', $lines);
+        $out .= "  Créer un compte : " . $url . "connexion.html (dans un navigateur)\n";
         break;
 
     case 'accueil':

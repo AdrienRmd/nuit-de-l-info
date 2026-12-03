@@ -130,7 +130,9 @@ export const CONFIG = {
       { cle: 'jeu', libelle: 'Escape game', href: './jeu.html' },
       { cle: 'quiz', libelle: 'Quiz', href: './quiz.html' },
       { cle: 'boutique', libelle: 'Caméléon', href: './boutique.html' },
-      { cle: 'equipe', libelle: 'L\'équipe', href: './a-propos.html' }
+      { cle: 'equipe', libelle: 'L\'équipe', href: './a-propos.html' },
+      // compte : true → affiche le pseudo à la place du libellé une fois connecté (src/lib/joueur.js)
+      { cle: 'espace', libelle: 'Espace', href: './espace.html', compte: true }
     ],
     // compte à rebours (#countdown / #cd-* / #topbar-status)
     debut: '2026-12-03T16:39:00+01:00',
@@ -294,6 +296,81 @@ export const CONFIG = {
         lien: 'Tester sur l\'escape game'
       }
     },
+    /* Espace joueur (connexion.html + espace.html). L'XP est calculée par
+       le serveur (site/api/joueur.php, site/lib/joueur.php) : ici, seulement
+       les textes. Noms et seuils des niveaux : servis par l'API. */
+    connexion: {
+      titreOnglet: 'Connexion · AUBE',
+      kicker: 'Espace joueur',
+      titre: 'Votre nuit, comptée en points.',
+      chapo: 'Un compte garde votre progression : chaque escape game terminé et chaque bonne réponse au quiz vous fait monter, de la nuit jusqu\'au lever du soleil.',
+      modes: { connexion: 'Connexion', inscription: 'Inscription' },
+      bascule: 'Mode du formulaire',
+      champs: {
+        pseudo: 'Pseudo',
+        mdp: 'Mot de passe',
+        email: 'E-mail (facultatif)',
+        voir: 'Afficher',
+        cacher: 'Masquer'
+      },
+      aides: {
+        pseudo: '3 à 30 caractères : lettres, chiffres, espace . _ -',
+        mdp: '10 caractères au moins. Une phrase courte suffit.',
+        email: 'Seulement pour vous recontacter si vous le souhaitez.'
+      },
+      erreurs: {
+        pseudo: 'Le pseudo doit faire 3 à 30 caractères (lettres, chiffres, espace . _ -).',
+        mdp: 'Le mot de passe doit faire au moins 10 caractères.',
+        email: 'Cette adresse ne semble pas valide.',
+        requis: 'Renseignez ce champ.',
+        reseau: 'Le serveur ne répond pas. Vérifiez la connexion, puis réessayez.'
+      },
+      envoyer: { connexion: 'Se connecter', inscription: 'Créer mon compte' },
+      attente: 'Un instant…',
+      gains: [
+        { valeur: '+300', texte: 'par escape game terminé' },
+        { valeur: '+200', texte: 'si votre temps entre dans le top 10' },
+        { valeur: '+20', texte: 'par bonne réponse au quiz, une fois par question' }
+      ],
+      gainsKicker: 'Comment on gagne',
+      donnees: 'Ce que nous gardons : votre pseudo, votre mot de passe sous forme hachée (illisible, même pour nous), votre e-mail si vous le donnez, et vos points. Rien d\'autre, et vous pouvez tout supprimer depuis votre espace.'
+    },
+    espace: {
+      titreOnglet: 'Votre espace · AUBE',
+      kicker: 'Espace joueur',
+      titre: 'Bonjour.',
+      bonjour: 'Bonjour, {pseudo}.',
+      chapo: 'Votre progression, vérifiée par le serveur : le navigateur envoie vos réponses, jamais vos points.',
+      chargement: 'Chargement de votre espace…',
+      redirection: 'Vous n\'êtes pas connecté. Direction la page de connexion…',
+      versConnexion: 'Se connecter',
+      horsLigne: 'Hors ligne : votre espace s\'affichera au retour du réseau.',
+      erreur: 'Votre espace est momentanément indisponible. Réessayez dans un instant.',
+      profil: { rang: 'Rang', classement: 'Classement', depuis: 'Membre depuis', sur: 'sur' },
+      xp: { kicker: 'Progression', niveau: 'Niveau', encore: 'Encore {n} XP avant {nom}.', max: 'Niveau maximal : le soleil est levé.', barre: 'Progression vers le niveau suivant' },
+      paliers: 'Les six niveaux',
+      stats: {
+        kicker: 'Vos chiffres',
+        parties: 'Parties jouées',
+        partiesDetail: 'escape game et quiz',
+        temps: 'Meilleur temps',
+        tempsDetail: 'escape game, pénalités comprises',
+        quiz: 'Meilleur quiz',
+        quizDetail: 'bonnes réponses',
+        acquises: 'Questions acquises',
+        acquisesDetail: 'chacune rapporte une fois',
+        aucun: '—'
+      },
+      historique: { kicker: 'Récemment', titre: 'Dernières activités', vide: 'Rien encore. Lancez une partie : elle apparaîtra ici.' },
+      actions: { jeu: 'Jouer à l\'escape game', quiz: 'Faire le quiz', deconnexion: 'Se déconnecter' },
+      suppression: {
+        resume: 'Supprimer mon compte',
+        texte: 'Le compte, l\'e-mail et les points sont effacés tout de suite. Les scores déjà inscrits au tableau de l\'escape game restent, sous le pseudo choisi en fin de partie.',
+        mdp: 'Mot de passe pour confirmer',
+        bouton: 'Supprimer définitivement',
+        ok: 'Compte supprimé.'
+      }
+    },
     traversee: {
       titreOnglet: 'Mode traversée · AUBE',
       kicker: 'Défi Getlink · Traversée sous la Manche',
@@ -368,7 +445,7 @@ export const CONFIG = {
   i18n: {
     en: {
       site: {
-        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }],
+        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Account' }],
         statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
         pied: {
           signature: 'Made in Calais, IUT du Littoral Côte d\'Opale.',

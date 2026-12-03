@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.espace.titreOnglet}}</title>
+  <meta name="description" content="Votre espace joueur AUBE : niveau, XP, meilleurs temps et activité récente, vérifiés par le serveur.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/joueur.css">
+</head>
+<body data-page="espace">
+<!--aube:entete:espace-->
+
+<main class="es" id="es" data-etat="chargement" aria-busy="true">
+  <header class="tete cadre" data-fond="papier">
+    <div class="tete-grille">
+      <p class="kicker"><span data-t="pages.espace.kicker">{{pages.espace.kicker}}</span><span class="es-classement" id="es-classement" aria-hidden="true"></span></p>
+      <h1 class="tete-titre" id="es-titre">{{pages.espace.titre}}</h1>
+      <p class="tete-chapo" data-t="pages.espace.chapo">{{pages.espace.chapo}}</p>
+    </div>
+  </header>
+
+  <p class="cadre es-statut" id="es-statut" role="status" aria-live="polite">{{pages.espace.chargement}}</p>
+
+  <div class="es-contenu" id="es-contenu" hidden>
+    <section class="bloc cadre es-haut" aria-label="{{pages.espace.xp.kicker}}">
+      <!-- carte profil : matière sombre (Tokyo Night), le rang en or -->
+      <article class="es-profil" data-ton="sombre">
+        <div class="es-avatar" aria-hidden="true"><span id="es-initiale"></span></div>
+        <div class="es-profil-texte">
+          <p class="es-pseudo" id="es-pseudo"></p>
+          <dl class="es-meta">
+            <div><dt>{{pages.espace.profil.rang}}</dt><dd id="es-rang"></dd></div>
+            <div><dt>{{pages.espace.profil.classement}}</dt><dd id="es-place"></dd></div>
+            <div><dt>{{pages.espace.profil.depuis}}</dt><dd id="es-depuis"></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <!-- progression : XP, niveau, barre à ressort, paliers -->
+      <article class="es-xp">
+        <p class="kicker">{{pages.espace.xp.kicker}}</p>
+        <p class="es-xp-total"><span id="es-xp">0</span> <span class="es-xp-unite">XP</span></p>
+        <p class="es-niveau"><span class="es-niveau-n" id="es-niveau-n"></span> <span id="es-niveau-nom"></span></p>
+        <div class="es-barre" role="progressbar" id="es-barre" aria-label="{{pages.espace.xp.barre}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="es-barre-remplie" id="es-barre-remplie"></div>
+        </div>
+        <p class="es-suivant" id="es-suivant"></p>
+        <ol class="es-paliers" id="es-paliers" aria-label="{{pages.espace.paliers}}"></ol>
+      </article>
+    </section>
+
+    <section class="bloc cadre" aria-labelledby="es-stats-titre">
+      <p class="kicker es-sec-kicker" id="es-stats-titre">{{pages.espace.stats.kicker}}</p>
+      <ul class="es-stats">
+        <li class="es-stat"><p class="es-stat-v" id="es-s-parties"></p><p class="es-stat-l">{{pages.espace.stats.parties}}</p><p class="es-stat-d">{{pages.espace.stats.partiesDetail}}</p></li>
+        <li class="es-stat"><p class="es-stat-v" id="es-s-temps"></p><p class="es-stat-l">{{pages.espace.stats.temps}}</p><p class="es-stat-d">{{pages.espace.stats.tempsDetail}}</p></li>
+        <li class="es-stat"><p class="es-stat-v" id="es-s-quiz"></p><p class="es-stat-l">{{pages.espace.stats.quiz}}</p><p class="es-stat-d">{{pages.espace.stats.quizDetail}}</p></li>
+        <li class="es-stat"><p class="es-stat-v" id="es-s-acquises"></p><p class="es-stat-l">{{pages.espace.stats.acquises}}</p><p class="es-stat-d">{{pages.espace.stats.acquisesDetail}}</p></li>
+      </ul>
+    </section>
+
+    <section class="bloc cadre es-bas" aria-labelledby="es-histo-titre">
+      <div class="es-histo-bloc">
+        <p class="kicker es-sec-kicker">{{pages.espace.historique.kicker}}</p>
+        <h2 class="es-h2" id="es-histo-titre">{{pages.espace.historique.titre}}</h2>
+        <ol class="es-histo" id="es-histo"></ol>
+        <p class="note es-histo-vide" id="es-histo-vide" hidden>{{pages.espace.historique.vide}}</p>
+      </div>
+      <div class="es-actions">
+        <a class="btn" href="./jeu.html">{{pages.espace.actions.jeu}} <span class="btn-fleche" aria-hidden="true">→</span></a>
+        <a class="btn btn--trait" href="./quiz.html">{{pages.espace.actions.quiz}}</a>
+        <button class="btn btn--trait btn--petit" type="button" id="es-deconnexion">{{pages.espace.actions.deconnexion}}</button>
+        <details class="es-suppr">
+          <summary>{{pages.espace.suppression.resume}}</summary>
+          <form class="es-suppr-form" id="es-suppr" novalidate>
+            <p class="note">{{pages.espace.suppression.texte}}</p>
+            <label class="es-suppr-l" for="es-suppr-mdp">{{pages.espace.suppression.mdp}}</label>
+            <input class="cx-input" id="es-suppr-mdp" type="password" autocomplete="current-password" maxlength="72" required>
+            <p class="cx-retour" id="es-suppr-retour" role="status" aria-live="polite"></p>
+            <button class="btn btn--petit es-suppr-btn" type="submit">{{pages.espace.suppression.bouton}}</button>
+          </form>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/espace.js"></script>
+</body>
+</html>
