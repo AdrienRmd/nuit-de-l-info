@@ -10,12 +10,14 @@ const t = (s) => esc(typo(s))
 export function entete(cfg, cle) {
   const s = cfg.site
   // data-t : textes ré-appliqués au runtime (contenu à chaud, bascule EN de la traversée)
+  // libellés dans un <span data-t> : la ré-application des textes (contenu
+  // à chaud, FR | EN) ne doit pas effacer l'icône de la barre d'onglets mobile.
   // compte : le libellé vit dans un <span data-t> pour que le pseudo (posé par
   // src/lib/joueur.js) survive aux ré-applications de textes (contenu, bascule EN)
   const courant = (l) => l.cle === cle || (l.compte && cle === 'connexion')
   const liens = s.nav.map((l, i) => l.compte
-    ? `<li><a class="barre-compte" href="${esc(l.href)}"${courant(l) ? ' aria-current="page"' : ''} data-compte><span class="barre-compte-libelle" data-t="site.nav.${i}.libelle">${t(l.libelle)}</span><span class="barre-compte-pseudo" data-joueur-pseudo hidden></span></a></li>`
-    : `<li><a href="${esc(l.href)}"${courant(l) ? ' aria-current="page"' : ''} data-t="site.nav.${i}.libelle">${t(l.libelle)}</a></li>`).join('')
+    ? `<li><a class="barre-compte" href="${esc(l.href)}"${courant(l) ? ' aria-current="page"' : ''} data-compte>${icone(l.cle)}<span class="barre-compte-libelle" data-t="site.nav.${i}.libelle">${t(l.libelle)}</span><span class="barre-compte-pseudo" data-joueur-pseudo hidden></span></a></li>`
+    : `<li><a href="${esc(l.href)}"${courant(l) ? ' aria-current="page"' : ''}>${icone(l.cle)}<span class="nav-lib" data-t="site.nav.${i}.libelle">${t(l.libelle)}</span></a></li>`).join('')
   return `<header class="barre" id="barre">
   <div class="barre-in">
     <a class="barre-marque" href="${esc(s.accueil)}"${cle === 'accueil' ? ' aria-current="page"' : ''}>${t(s.marque)}</a>
@@ -29,6 +31,21 @@ export function entete(cfg, cle) {
 </header>`
 }
 const INSEC = '\u00A0'
+
+/* Icônes de la barre d'onglets MOBILE (site.css, ≤ 760 px ; masquées sur
+   desktop). SVG en ligne au trait (currentColor) : zéro fichier, zéro
+   requête, le pré-cache du service worker est inchangé. Clé inconnue → rien. */
+const ICONES = {
+  jeu: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/>',
+  quiz: '<path d="M12 4.5a7.5 7.5 0 1 1-4.1 13.8L4.5 19.5l1.2-3.3A7.5 7.5 0 0 1 12 4.5z"/><path d="M10 10.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.3M12 16.1h.01"/>',
+  boutique: '<path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+  equipe: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8M15.5 5.8a3 3 0 0 1 0 5.6M17 14.6c1.8.6 3 2.1 3.5 4.4"/>',
+  espace: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="2.8"/><path d="M6.7 18.2c1.2-2 3-3 5.3-3s4.1 1 5.3 3"/>'
+}
+function icone(cle) {
+  const d = ICONES[cle]
+  return d ? `<svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` : ''
+}
 
 /* Bascule FR | EN (lib/langue.js) : deux boutons aria-pressed dans un
    groupe nommé ; le pouce glisse sous le choix (ressort CSS). Chaque

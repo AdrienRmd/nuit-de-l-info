@@ -15,6 +15,7 @@
     "test:images": "node test-images-produits.mjs",
     "test:i18n": "node test-i18n-js.mjs",
     "test:3d": "node test-3d.mjs",
+    "test:nav": "node test-nav-mobile.mjs",
     "banc": "./banc.sh"
   },
   "devDependencies": {

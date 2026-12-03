@@ -19,6 +19,8 @@ import { initLangue, texte } from './lib/langue.js'
 import { initBarreJoueur } from './lib/joueur.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// seuil de la barre d'onglets basse (même valeur que site.css)
+const ONGLETS = window.matchMedia('(max-width: 760px)')
 
 function estObjet(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) }
 function fusionProfonde(cible, source) {
@@ -111,6 +113,7 @@ let verifierTon = () => {}
 function initTonBarre() {
   const barre = document.getElementById('barre')
   if (!barre) return
+  const nav = barre.querySelector('.barre-nav')
   let attente = false
   const calculer = () => {
     attente = false
@@ -119,6 +122,15 @@ function initTonBarre() {
     const dessous = pile.find((n) => !barre.contains(n))
     const ton = dessous && dessous.closest('[data-ton]')
     barre.classList.toggle('barre--sombre', !!ton && ton.dataset.ton === 'sombre')
+    // mobile : la nav est une capsule fixée en BAS (site.css) → son propre ton,
+    // lu sur ce qui passe sous elle (même principe que la barre du haut)
+    if (nav && ONGLETS.matches) {
+      const r = nav.getBoundingClientRect()
+      const pileBas = document.elementsFromPoint(innerWidth / 2, Math.max(0, Math.min(r.top + r.height / 2, innerHeight - 1)))
+      const sous = pileBas.find((n) => !barre.contains(n))
+      const tonBas = sous && sous.closest('[data-ton]')
+      nav.classList.toggle('barre-nav--sombre', !!tonBas && tonBas.dataset.ton === 'sombre')
+    } else if (nav) nav.classList.remove('barre-nav--sombre')
   }
   verifierTon = () => { if (!attente) { attente = true; requestAnimationFrame(calculer) } }
   addEventListener('scroll', verifierTon, { passive: true })
@@ -145,7 +157,7 @@ export function observerRevelations(racine = document) {
 
 /* ---------- appui instantané (skill §1 : retour au pointer-down) ---------- */
 function initAppui() {
-  const CIBLES = '.btn, .verrou, .quiz-opt, .seg-option, .langue-choix'
+  const CIBLES = '.btn, .verrou, .quiz-opt, .seg-option, .langue-choix, .barre-nav a'
   const relacher = () => document.querySelectorAll('.est-presse').forEach((n) => n.classList.remove('est-presse'))
   document.addEventListener('pointerdown', (e) => {
     const c = e.target.closest(CIBLES)
@@ -155,36 +167,15 @@ function initAppui() {
   document.addEventListener('pointerout', (e) => { if (e.target.closest && e.target.closest('.est-presse') && !e.relatedTarget?.closest?.('.est-presse')) relacher() }, { passive: true })
 }
 
-/* ---------- nav : la page courante visible sur mobile ---------- */
+/* ---------- nav ----------
+   Mobile (≤ 760 px, même seuil que site.css) : barre d'onglets fixée en
+   bas, tout tient, rien à faire défiler. Desktop étroit : la liste peut
+   déborder → la page courante est amenée dans la vue. */
 function initNav() {
+  if (ONGLETS.matches) return
   const actif = document.querySelector('.barre-nav [aria-current="page"]')
-  if (actif && actif.scrollIntoView) {
-    const ul = actif.closest('ul')
-    if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = actif.offsetLeft - 16
-  }
-  // masque de défilement : fondu seulement du côté où il reste du contenu
-  // (sinon le dernier item, « L'équipe », reste coupé même en fin de course)
-  const ul = document.querySelector('.barre-nav ul')
-  if (!ul) return
-  let rafId = 0
-  const bords = () => {
-    rafId = 0
-    const max = ul.scrollWidth - ul.clientWidth
-    ul.classList.toggle('a-gauche', max > 1 && ul.scrollLeft > 1)
-    ul.classList.toggle('a-droite', max > 1 && ul.scrollLeft < max - 1)
-    ul.classList.add('bords-calcules')
-  }
-  const planifier = () => { if (!rafId) rafId = requestAnimationFrame(bords) }
-  ul.addEventListener('scroll', planifier, { passive: true })
-  window.addEventListener('resize', planifier, { passive: true })
-  // la largeur du contenu change au chargement des polices : recalcul
-  if (window.ResizeObserver) {
-    const ro = new ResizeObserver(planifier)
-    ro.observe(ul)
-    for (const li of ul.children) ro.observe(li)
-  }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(planifier)
-  bords()
+  const ul = actif && actif.closest('ul')
+  if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollLeft = actif.offsetLeft - 16
 }
 
 let fait = false

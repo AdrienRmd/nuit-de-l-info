@@ -5,10 +5,6 @@
    Couleurs : UNIQUEMENT variables.css (+ dérivés color-mix).
    ============================================================ */
 
-/* longueurs animables du masque de défilement (nav mobile) */
-@property --fondu-g { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --fondu-d { syntax: '<length>'; inherits: false; initial-value: 0px; }
-
 /* ---------- barre du haut ----------
    Matériau (skill §12) : couche translucide, le contenu défile
    dessous. Claire sur papier ; sombre au-dessus d'une section
@@ -139,36 +135,147 @@
 .langue-choix:active, .langue-choix.est-presse { transform: scale(0.94); }
 .langue-choix:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 
-/* mobile : marque + temps sur la 1re ligne, nav défilante dessous
-   (indice de défilement : fondu au bord droit, masque alpha) */
+/* icônes de la barre d'onglets : mobile seulement (desktop inchangé) */
+.nav-ico { display: none; }
+
+/* ---------- mobile : barre d'onglets basse (≤ 760 px) ----------
+   En haut : une seule ligne (marque = Accueil · compte à rebours · FR | EN).
+   En bas : la nav devient une barre d'onglets flottante type iOS —
+   capsule de matériau translucide (skill §12 : le contenu défile
+   dessous, plus épaisse qu'une puce : flou fort + ombre portée),
+   5 destinations toujours visibles, cibles ≥ 44 px, sous le pouce.
+   Onglet courant : pastille + pleine encre (aria-current inchangé).
+   Ton clair/sombre calculé sur ce qui passe SOUS la capsule (commun.js).
+   NB : backdrop-filter crée un bloc conteneur pour les descendants
+   fixes ; sur mobile le matériau de .barre passe donc sur ::before
+   pour que la nav (enfant) puisse se fixer en bas de la fenêtre. */
 @media (max-width: 760px) {
-  :root { --barre-h: 88px; }
+  :root {
+    --barre-h: 56px;
+    --onglets-h: 62px;
+    --onglets-marge: max(0.625rem, env(safe-area-inset-bottom));
+    /* hauteur à réserver en bas de page pour que rien ne reste dessous */
+    --onglets-reserve: calc(var(--onglets-h) + var(--onglets-marge) + 0.75rem);
+  }
+  .barre, .barre--sombre {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .barre::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--paper) 76%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+    transition: background-color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+  }
+  .barre--sombre::before {
+    background: color-mix(in srgb, var(--bg-deep) 72%, transparent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+  }
   .barre-in {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-rows: 46px 42px;
     column-gap: 0.75rem;
-    row-gap: 0;
-    padding: 0 1rem;
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
   }
-  .barre-marque { grid-row: 1; grid-column: 1; }
-  .barre-temps { grid-row: 1; grid-column: 2; justify-self: end; }
-  .langue { grid-row: 1; grid-column: 3; }
-  .barre-nav { grid-row: 2; grid-column: 1 / -1; justify-self: stretch; margin: 0 -1rem; }
-  /* Masque de défilement : fondu uniquement du côté où du contenu
-     reste caché (classes posées par commun.js). Sans JS : fondu droit
-     par défaut. En fin de course, plus de fondu → « L'équipe » entier. */
+  .barre-temps { justify-self: end; min-width: 0; }
+
+  .barre-nav {
+    position: fixed;
+    z-index: 1;
+    justify-self: stretch;   /* centre (desktop) → capsule en ajustement serré sinon */
+    left: max(0.625rem, env(safe-area-inset-left));
+    right: max(0.625rem, env(safe-area-inset-right));
+    bottom: var(--onglets-marge);
+    margin: 0 auto;
+    max-width: 30rem;
+    color: var(--ink);
+    border-radius: calc(var(--onglets-h) / 2);
+    background: color-mix(in srgb, var(--paper) 74%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--paper) 70%, transparent),   /* arête qui accroche la lumière */
+      0 0 0 0.5px color-mix(in srgb, var(--ink) 10%, transparent),
+      0 12px 32px -10px color-mix(in srgb, var(--bg-deep) 38%, transparent);
+    transition: background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+  }
+  .barre-nav.barre-nav--sombre {
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent),
+      0 0 0 0.5px color-mix(in srgb, var(--text) 10%, transparent),
+      0 12px 32px -10px color-mix(in srgb, var(--bg-deep) 70%, transparent);
+  }
+  /* largeurs à la mesure des libellés (flex-basis auto) puis le reste
+     partagé : « Escape game » entier, « Quiz » ne prend pas plus qu'il faut */
   .barre-nav ul {
-    --fondu-g: 0px;
-    --fondu-d: 2.5rem;
-    padding: 0 1rem 6px;
-    -webkit-mask-image: linear-gradient(to right, transparent, black var(--fondu-g), black calc(100% - var(--fondu-d)), transparent);
-    mask-image: linear-gradient(to right, transparent, black var(--fondu-g), black calc(100% - var(--fondu-d)), transparent);
-    transition: --fondu-g var(--t-ui) var(--ease-out), --fondu-d var(--t-ui) var(--ease-out);
+    display: flex;
+    gap: 0;
+    height: var(--onglets-h);
+    padding: 4px;
+    overflow: visible;
   }
-  .barre-nav ul.bords-calcules { --fondu-d: 0px; }
-  .barre-nav ul.a-gauche { --fondu-g: 2rem; }
-  .barre-nav ul.a-droite { --fondu-d: 2.5rem; }
-  .barre-nav a { padding: 0.55rem 0.75rem; }
+  .barre-nav li { flex: 1 1 auto; min-width: 0; display: flex; }
+  .barre-nav a,
+  .barre-nav .barre-compte {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    display: flex !important;          /* joueur.css force inline-flex sur .barre-compte */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    max-width: none;
+    padding: 4px 3px;
+    border-radius: calc((var(--onglets-h) - 8px) / 2);
+    font: 600 0.6875rem/1.15 var(--font-sans);   /* 11 px : approche positive (petite taille) */
+    letter-spacing: 0.005em;
+    text-align: center;
+    color: color-mix(in srgb, currentColor 60%, transparent);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: color var(--t-rapide) var(--ease-out), background-color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+  }
+  .barre-nav .nav-ico { display: block; flex: 0 0 auto; width: 24px; height: 24px; }
+  .barre-nav .nav-lib,
+  .barre-nav .barre-compte-libelle,
+  .barre-nav .barre-compte-pseudo {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .barre-nav .barre-compte-libelle[hidden], .barre-nav .barre-compte-pseudo[hidden] { display: none; }
+  /* connecté : la pastille du joueur se pose en badge sur l'icône */
+  .barre-nav .barre-compte.est-connecte::before { position: absolute; top: 7px; left: calc(50% + 6px); }
+  .barre-nav a:hover { color: inherit; }
+  .barre-nav a[aria-current="page"] {
+    color: inherit;
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+  .barre-nav a[aria-current="page"] .nav-ico { stroke-width: 2; }
+  /* retour au pointer-down (skill §1), relâché par ressort */
+  .barre-nav a:active, .barre-nav a.est-presse {
+    transform: scale(0.92);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    transition: transform 100ms ease-out, background-color 100ms ease-out;
+  }
+  .barre-nav a[aria-current="page"]:active, .barre-nav a[aria-current="page"].est-presse { background: color-mix(in srgb, currentColor 14%, transparent); }
+  .barre-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* rien ne reste sous la capsule : le pied (présent sur toutes les pages)
+     réserve sa hauteur ; le bandeau de la traversée flotte au-dessus. */
+  .pied > .pied-in { padding-bottom: calc(clamp(2.5rem, 7vh, 4.5rem) + var(--onglets-reserve)); }
 }
 @media (max-width: 380px) { .cd-statut { display: none; } }
 
@@ -265,16 +372,29 @@ html.js .revele.dedans {
 /* ---------- accessibilité ---------- */
 @media (prefers-reduced-motion: reduce) {
   html.js .revele { opacity: 1; transform: none; }
-  .barre-nav ul { transition: none; }
   .btn, .btn-fleche, .barre, .barre-nav a { transition: background-color var(--t-ui) ease, color var(--t-ui) ease, opacity var(--t-ui) ease; }
   .btn:active, .btn.est-presse { transform: none; opacity: 0.85; }
   .btn:hover .btn-fleche { transform: none; }
   .langue.pret .langue-pouce { transition: background-color var(--t-ui) ease; }
   .langue-choix:active, .langue-choix.est-presse { transform: none; opacity: 0.85; }
+  .barre-nav a:active, .barre-nav a.est-presse { transform: none; opacity: 0.85; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .barre { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .barre--sombre { background: var(--bg-deep); }
+}
+@media (max-width: 760px) and (prefers-reduced-transparency: reduce) {
+  .barre::before, .barre-nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
+  .barre--sombre::before, .barre-nav.barre-nav--sombre { background: var(--bg-deep); }
+}
+@media (max-width: 760px) and (prefers-contrast: more) {
+  .barre::before, .barre-nav { background: var(--paper); }
+  .barre::before { box-shadow: 0 1px 0 var(--ink); }
+  .barre-nav { box-shadow: 0 0 0 1px var(--ink); }
+  .barre--sombre::before, .barre-nav.barre-nav--sombre { background: var(--bg-deep); }
+  .barre--sombre::before { box-shadow: 0 1px 0 var(--text); }
+  .barre-nav.barre-nav--sombre { box-shadow: 0 0 0 1px var(--text); }
+  .barre-nav a { color: inherit; }
 }
 @media (prefers-contrast: more) {
   .barre { background: var(--paper); box-shadow: 0 1px 0 var(--ink); }
