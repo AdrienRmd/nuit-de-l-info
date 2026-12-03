@@ -2,8 +2,12 @@
    PRODUIT 3D — visionneuse interactive de la page caméléon.
    Chargé en import DYNAMIQUE par pages/boutique.js (chunk three
    partagé), seulement quand la fiche entre dans le viewport.
-   • Modèles procéduraux : chaussette (balayage d'anneaux lisse le long
-     d'une courbe, tricot sheen) et vélo gravel low-poly (tubes, roues, cintre).
+   • Modèles procéduraux, UN PAR PRODUIT (jamais deux fiches sur le même rendu) :
+     chaussette RS 100 (mi-haute) et RS 500 (tennis haute : bandeau, rayures,
+     bande de cheville, médio-pied, aération) — balayage d'anneaux lisse le long
+     d'une courbe, tricot sheen ; vélos gravel low-poly Apex (1×12, 45C à crampons,
+     hydraulique, 2 bidons) et Discover (1×8, 38C, éclairage, sonnette, inserts) ;
+     roller junior Swerve (coque ajustable, manchette, platine, 4 roues 72 mm).
      Zéro fichier, zéro requête.
    • Couleurs : variables Tokyo Night de variables.css lues au
      runtime (getComputedStyle) — aucune teinte hors palette.
@@ -18,14 +22,14 @@
    • Coloris : vue.teindre(hex) recolore le modèle monté (corps = hex
      produit Decathlon, détails dérivés). Transition par ressort critique
      depuis la teinte AFFICHÉE (interruptible) ; immédiate en reduced-motion.
-     Modèle sans teinte (vélo) : sélection acceptée, rendu inchangé.
+     Vélo : le coloris teint le cadre ; roller : la coque (manchette en contraste).
    ============================================================ */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Color, Vector3, Box3, Sphere,
   MeshStandardMaterial, LineBasicMaterial, LineSegments, BufferGeometry, Float32BufferAttribute,
   CylinderGeometry, TorusGeometry, SphereGeometry, BoxGeometry, TubeGeometry, CatmullRomCurve3,
   DirectionalLight, AmbientLight, SRGBColorSpace, MeshPhysicalMaterial, MeshBasicMaterial, PlaneGeometry,
-  CanvasTexture, BackSide, ACESFilmicToneMapping, NoToneMapping
+  CanvasTexture, BackSide, DoubleSide, ACESFilmicToneMapping, NoToneMapping
 } from 'three'
 
 let renderer = null   // unique pour la page
@@ -38,7 +42,7 @@ function palette() {
   return {
     ink: c('--ink', '#191d29'), inkSoft: c('--ink-soft', '#4a5164'),
     paper: c('--paper', '#f4f1ea'), paper2: c('--paper-2', '#eae5d9'), line: c('--paper-line', '#d5cebd'),
-    accent: c('--accent', '#2ac3de'), warn: c('--warn', '#e0af68'),
+    accent: c('--accent', '#2ac3de'), warn: c('--warn', '#e0af68'), ko: c('--ko', '#f7768e'),
     gris: c('--gris-moyen', '#8d8d8a'), grisPale: c('--gris-pale', '#c9c9c5'), deep: c('--bg-deep', '#080b14')
   }
 }
@@ -71,27 +75,56 @@ function profil(cles, t) {           // interpolation douce entre points clés [
   return cles[cles.length - 1][1]
 }
 const cloche = (t, c, l) => Math.exp(-((t - c) ** 2) / l)
-function chaussette(P) {
-  // jambe inclinée ≈ 10° vers l'avant, pied court qui descend vers la pointe (ratio calé sur la photo produit)
-  const courbe = new CatmullRomCurve3([
-    v3(0.115, 0.95), v3(0.07, 0.68), v3(0.02, 0.42), v3(0.005, 0.23), v3(0.12, 0.035), v3(0.33, -0.03), v3(0.47, -0.075), v3(0.59, -0.11)
-  ])
-  const N = 90, M = 40, Z = v3(0, 0, 1), ARRIERE = v3(-1, -0.45).normalize()
-  // repères en longueur d'arc : jambe depuis l'ouverture (tj), pied en fraction talon → pointe (tp)
-  const LONG = courbe.getLengths(700), S = LONG[700], S_COIN = LONG[400], F = S - S_COIN   // coin = 5e des 8 points (u = 4/7)
-  const tj = (s) => s / S, tp = (f) => (S_COIN + f * F) / S
-  const T_TALON = tj(0.854), T_REVERS = tj(0.137), L_TALON = 0.0117 / (S * S)
+const rampe = (t, a, b) => lisse(Math.min(1, Math.max(0, (t - a) / (b - a))))
+const bande = (t, a, b, f) => rampe(t, a - f, a + f) * (1 - rampe(t, b - f, b + f))   // 1 dans [a, b], bords fondus sur ±f
+
+/* ombre de contact : dégradé radial encre posé sous l'objet (hors boîte de cadrage) */
+function ombreContact(P, objet, w, h, x = 0) {
+  const boite = new Box3().setFromObject(objet)
+  const tx = document.createElement('canvas'); tx.width = tx.height = 128
+  const cx = tx.getContext('2d'), rad = cx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  const encre = (a) => P.ink.getStyle().replace('rgb(', 'rgba(').replace(')', `,${a})`)
+  rad.addColorStop(0, encre(0.22)); rad.addColorStop(0.55, encre(0.08)); rad.addColorStop(1, encre(0))
+  cx.fillStyle = rad; cx.fillRect(0, 0, 128, 128)
+  const texture = new CanvasTexture(tx); texture.colorSpace = SRGBColorSpace
+  const ombre = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }))
+  ombre.rotation.x = -Math.PI / 2
+  ombre.position.set(x, boite.min.y - 0.015, 0)
+  return ombre
+}
+
+/* gabarits chaussette : RS 100 (mi-haute, revers à côtes verticales fines) et
+   RS 500 (tennis haute : tige allongée, bandeau élastique à côtes HORIZONTALES,
+   deux rayures de tennis, bande renforcée de cheville, serrage médio-pied,
+   zone d'aération ajourée sur le cou-de-pied, bouclette plus dense) */
+const RS100 = { nom: 'chaussette-rs100', tige: 0, cotes: 20, profondeur: 0.03, anneaux: 90 }
+const RS500 = { nom: 'chaussette-rs500', tige: 0.25, cotes: 12, profondeur: 0.042, anneaux: 128,
+  bandeau: 0.15, rayures: [[0.2, 0.235], [0.27, 0.305]], cheville: [0.55, 0.72], medio: [0.4, 0.55], aeration: [0.3, 0.72], lisiere: 0.017 }
+
+function chaussette(P, o = RS100) {
+  // jambe inclinée ≈ 10° vers l'avant, pied court qui descend vers la pointe (ratio calé sur la photo produit) ;
+  // tige haute (RS 500) : un point de plus dans l'axe de la jambe
+  const pts = [v3(0.115, 0.95), v3(0.07, 0.68), v3(0.02, 0.42), v3(0.005, 0.23), v3(0.12, 0.035), v3(0.33, -0.03), v3(0.47, -0.075), v3(0.59, -0.11)]
+  if (o.tige) pts.unshift(v3(0.115 + 0.167 * o.tige, 0.95 + o.tige))
+  const courbe = new CatmullRomCurve3(pts)
+  const N = o.anneaux, M = 40, Z = v3(0, 0, 1), ARRIERE = v3(-1, -0.45).normalize()
+  // repères en longueur d'arc : jambe depuis l'ouverture du gabarit RS 100 (tj, décalé de la tige ajoutée E),
+  // écarts (dj), pied en fraction talon → pointe (tp)
+  const D = 120 * (pts.length - 1), LONG = courbe.getLengths(D), S = LONG[D]
+  const E = o.tige ? LONG[120] : 0, S_COIN = LONG[120 * (pts.length - 4)], F = S - S_COIN   // coin = 4e point avant la fin
+  const dj = (s) => s / S, tj = (s) => (E + s) / S, tp = (f) => (S_COIN + f * F) / S
+  const T_TALON = tj(0.854), T_REVERS = dj(0.137), L_TALON = 0.0117 / (S * S)
   // mollet → cheville → talon → voûte → avant-pied ; la pointe se ferme en ellipse (23 % finaux du pied)
   const T_POINTE = tp(0.77)
-  const RAYON = [[0, 0.16], [tj(0.29), 0.16], [tj(0.649), 0.125], [tj(0.871), 0.15], [tp(0.22), 0.145], [tp(0.59), 0.15], [T_POINTE, 0.125]]
+  const RAYON = [[0, o.tige ? 0.158 : 0.16], [tj(0.29), 0.16], [tj(0.649), 0.125], [tj(0.871), 0.15], [tp(0.22), 0.145], [tp(0.59), 0.15], [T_POINTE, 0.125]]
   const rayon = (t) => {
     let r = profil(RAYON, t)
     if (t > T_POINTE) r *= Math.sqrt(Math.max(0, 1 - ((t - T_POINTE) / (1 - T_POINTE)) ** 2))
     return r
   }
-  const rampe = (t, a, b) => lisse(Math.min(1, Math.max(0, (t - a) / (b - a))))
   const pied = (t) => rampe(t, tj(0.905), tp(0.29))   // fondu jambe ronde → pied (talon gardé rond)
-  const pos = [], col = [], idx = [], poids = []
+  // poids par sommet : renfort (corps éclairci/assombri) et contraste (rayures, médio-pied, aération)
+  const pos = [], idx = [], wR = [], wC = []
   const av = new Vector3(), p = new Vector3(), q = new Vector3(), d = new Vector3()
   for (let i = 0; i <= N; i++) {
     const t = i / N
@@ -99,23 +132,32 @@ function chaussette(P) {
     // repère sur une corde ±δ (tangente lissée) : au coude serré, les anneaux pivotent progressivement → pas d'arête au cou-de-pied
     courbe.getPointAt(Math.min(1, t + 0.035), q).sub(courbe.getPointAt(Math.max(0, t - 0.035), d))
     av.crossVectors(Z, q).normalize()
-    p.addScaledVector(ARRIERE, 0.085 * cloche(t, T_TALON - tj(0.017), L_TALON))   // bosse de talon : arrière-bas, hors de l'axe
-    const r0 = Math.max(rayon(t), 0.003), f = pied(t)
+    p.addScaledVector(ARRIERE, 0.085 * cloche(t, T_TALON - dj(0.017), L_TALON))   // bosse de talon : arrière-bas, hors de l'axe
+    let r0 = Math.max(rayon(t), 0.003)
+    const f = pied(t)
     // section : semelle plate / cou-de-pied bombé, aplati vers la pointe
     const dessus = 1 - f * (1 - (0.88 - 0.2 * rampe(t, tp(0.36), tp(0.863))))
     const dessous = 1 - f * 0.45
-    // côtes verticales : marquées au revers, franches sur la jambe, estompées sur le pied
-    const bord = rampe(T_REVERS + tj(0.0205) - t, 0, tj(0.041))   // revers : transition sur 2 anneaux
-    const cote = 0.05 * bord + (1 - bord) * (0.03 * (1 - f) + 0.008 * f)
-    const revers = 1 + 0.04 * bord
-    // renfort talon / pointe : poids par anneau (teinte dérivée du corps, cf. teindre)
-    poids.push(Math.max(cloche(t, T_TALON + tj(0.017), L_TALON * 0.75), rampe(t, tp(0.68), tp(0.817))))
+    // RS 100 : revers à côtes verticales marquées ; RS 500 : bandeau élastique à côtes horizontales (anneau sur deux)
+    const bord = o.bandeau ? 0 : rampe(T_REVERS + dj(0.0205) - t, 0, dj(0.041))
+    const bandeau = o.bandeau ? 1 - rampe(t, dj(o.bandeau) - dj(0.01), dj(o.bandeau) + dj(0.01)) : 0
+    const chev = o.cheville ? bande(t, tj(o.cheville[0]), tj(o.cheville[1]), dj(0.02)) : 0
+    const medio = o.medio ? bande(t, tp(o.medio[0]), tp(o.medio[1]), dj(0.015)) : 0
+    const cote = (0.05 * bord + (1 - bord) * (o.profondeur * (1 - f) + 0.008 * f)) * (1 - bandeau) * (1 - chev)
+    const horiz = 1 + (i % 2 ? 1 : -1) * (0.022 * bandeau + 0.014 * chev)
+    r0 *= (1 + 0.04 * bord) * (1 + 0.03 * bandeau + 0.02 * chev) * (1 - 0.035 * medio) * horiz
+    const renfort = Math.max(cloche(t, T_TALON + dj(0.017), L_TALON * 0.75), rampe(t, tp(0.68), tp(0.817)), chev)
+    const rayure = o.rayures ? Math.max(...o.rayures.map(([a, b]) => bande(t, dj(a), dj(b), dj(0.004)))) : 0
+    const aer = o.aeration ? bande(t, tp(o.aeration[0]), tp(o.aeration[1]), dj(0.01)) : 0
     for (let j = 0; j < M; j++) {
       const ang = (j / M) * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang)
-      const r = r0 * revers * (1 + cote * Math.cos(ang * 20))
+      const r = r0 * (1 + cote * Math.cos(ang * o.cotes))
       q.copy(p).addScaledVector(av, c * r * (c >= 0 ? dessus : dessous)).addScaledVector(Z, s * r)
       pos.push(q.x, q.y, q.z)
-      col.push(0, 0, 0)
+      // plante renforcée (RS 500) : moitié semelle du pied ; aération : damier ajouré sur le dessus
+      const plante = o.tige && c < -0.2 ? f * 0.85 : 0
+      wR.push(Math.max(renfort, plante))
+      wC.push(Math.max(rayure, 0.75 * medio, aer * (c > 0.35 && (i + j) % 2 ? 0.55 : 0)))
     }
   }
   for (let i = 0; i < N; i++) {
@@ -126,53 +168,43 @@ function chaussette(P) {
   }
   const g = new BufferGeometry()
   g.setAttribute('position', new Float32BufferAttribute(pos, 3))
-  g.setAttribute('color', new Float32BufferAttribute(col, 3))
+  g.setAttribute('color', new Float32BufferAttribute(new Float32Array(pos.length), 3))
   g.setIndex(idx)
   g.computeVertexNormals()
-  // tricot : sheen (duvet sur les bords), aucune brillance
+  // tricot : sheen (duvet sur les bords), aucune brillance ; bouclette intégrale (RS 500) = duvet plus rugueux
   const tricot = new MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0,
-    sheen: 1, sheenColor: P.inkSoft, sheenRoughness: 0.8 })
+    sheen: 1, sheenColor: P.inkSoft, sheenRoughness: o.tige ? 0.95 : 0.8 })
   const corps = new Mesh(g, tricot)
   const interieur = new Mesh(g, new MeshStandardMaterial({ color: P.deep, roughness: 1, side: BackSide }))
-  /* teinte : corps = coloris ; renfort talon/pointe = corps éclairci (foncé) ou
-     assombri (clair) ; sheen = duvet plus clair sur foncé, atténué sur clair ;
-     intérieur = corps plongé dans l'ombre (bleu nuit) */
-  const attr = g.getAttribute('color'), renfort = new Color(), rang = new Color(), sh = { h: 0, s: 0, l: 0 }
+  /* teinte : corps = coloris ; renfort = corps éclairci (foncé) ou assombri (clair) ;
+     contraste (rayures, médio-pied, aération) = écart franc de luminance, même teinte ;
+     sheen = duvet plus clair sur foncé, atténué sur clair ; intérieur = corps plongé dans l'ombre */
+  const attr = g.getAttribute('color'), renfort = new Color(), contraste = new Color(), rang = new Color(), sh = { h: 0, s: 0, l: 0 }
   function teindre(c) {
     const l = c.getHSL(sh).l, clair = l > 0.5
     renfort.copy(c).offsetHSL(0, 0, clair ? -0.07 : 0.05)
-    for (let i = 0; i <= N; i++) {
-      rang.copy(c).lerp(renfort, poids[i])
-      for (let j = 0; j < M; j++) attr.setXYZ(i * M + j, rang.r, rang.g, rang.b)
+    contraste.copy(c).offsetHSL(0, 0, clair ? -0.32 : 0.34)
+    for (let v = 0; v < wR.length; v++) {
+      rang.copy(c).lerp(renfort, wR[v]).lerp(contraste, wC[v])
+      attr.setXYZ(v, rang.r, rang.g, rang.b)
     }
     attr.needsUpdate = true
     for (const m of [tricot, maille]) { m.sheenColor.copy(c).offsetHSL(0, 0, clair ? -0.25 : 0.2); m.sheen = clair ? 0.5 : 1 }
     maille.color.copy(c).lerp(renfort, 0.5)
     interieur.material.color.copy(P.deep).lerp(c, 0.18)
   }
-  // lisière du revers : fine épaisseur de maille, alignée sur l'ouverture
-  const r0 = rayon(0) * 1.04
+  // lisière de l'ouverture : fine épaisseur de maille (plus épaisse sur le bandeau RS 500)
   const maille = tricot.clone(); maille.vertexColors = false   // tore sans couleurs de sommets : teinte portée par le matériau
-  const lisiere = new Mesh(new TorusGeometry(r0, 0.012, 8, 40), maille)
+  const lisiere = new Mesh(new TorusGeometry(rayon(0) * (o.bandeau ? 1.07 : 1.04), o.lisiere || 0.012, 8, 40), maille)
   lisiere.position.copy(courbe.getPointAt(0))
   lisiere.quaternion.setFromUnitVectors(Z, courbe.getTangentAt(0))
   const grp = new Group()
   grp.add(corps, interieur, lisiere)
-  // ombre de contact : dégradé radial encre sous la semelle (hors boîte de cadrage)
-  const boite = new Box3().setFromObject(grp)
-  const tx = document.createElement('canvas'); tx.width = tx.height = 128
-  const cx = tx.getContext('2d'), rad = cx.createRadialGradient(64, 64, 0, 64, 64, 64)
-  const encre = (a) => P.ink.getStyle().replace('rgb(', 'rgba(').replace(')', `,${a})`)
-  rad.addColorStop(0, encre(0.22)); rad.addColorStop(0.55, encre(0.08)); rad.addColorStop(1, encre(0))
-  cx.fillStyle = rad; cx.fillRect(0, 0, 128, 128)
-  const texture = new CanvasTexture(tx); texture.colorSpace = SRGBColorSpace
-  const ombre = new Mesh(new PlaneGeometry(1.25, 0.5), new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }))
-  ombre.rotation.x = -Math.PI / 2
-  ombre.position.set(0.4, boite.min.y - 0.015, 0)
-  return { objet: grp, ombre, teindre, lacet: 0.45, tangage: 0.1, cadrage: 1.03, rendu: { tonal: true, key: 3, contreJour: 1.2 } }
+  const ombre = ombreContact(P, grp, 1.25, 0.5, 0.4)
+  return { nom: o.nom, objet: grp, ombre, teindre, lacet: 0.45, tangage: 0.1, cadrage: o.tige ? 0.98 : 1.03, rendu: { tonal: true, key: 3, contreJour: 1.2 } }
 }
 
-/* ---------- VÉLO GRAVEL : cadre papier, périphériques encre ---------- */
+/* ---------- VÉLOS GRAVEL : cadre au coloris, périphériques encre ---------- */
 function tube(a, b, r, m, seg = 7) {
   const d = new Vector3().subVectors(b, a)
   const o = new Mesh(new CylinderGeometry(r, r, d.length(), seg, 1), m)
@@ -180,13 +212,14 @@ function tube(a, b, r, m, seg = 7) {
   o.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize())
   return o
 }
-function roue(P, M, x) {
+/* roue : pneu (section selon la monte), jante, moyeu, rayons, disque 160 ; crampons en option */
+function roue(M, x, o) {
   const g = new Group()
-  const pneu = new Mesh(new TorusGeometry(0.335, 0.034, 6, 36), M.pneu)
+  const pneu = new Mesh(new TorusGeometry(0.335, o.pneu, 6, 36), M.pneu)
   const jante = new Mesh(new TorusGeometry(0.298, 0.012, 4, 36), M.jante)
   const moyeu = new Mesh(new CylinderGeometry(0.022, 0.022, 0.1, 8), M.jante)
   moyeu.rotation.x = Math.PI / 2
-  const rayons = [], n = 20
+  const rayons = [], n = o.rayons
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2, z = i % 2 ? 0.04 : -0.04
     rayons.push(0, 0, z, Math.cos(a) * 0.29, Math.sin(a) * 0.29, 0)
@@ -196,27 +229,52 @@ function roue(P, M, x) {
   const disque = new Mesh(new CylinderGeometry(0.08, 0.08, 0.004, 16), M.jante)
   disque.rotation.x = Math.PI / 2; disque.position.z = -0.055
   g.add(pneu, jante, moyeu, new LineSegments(rg, M.rayon), disque)
+  if (o.crampons) {   // pneus 45C à crampons (Touareg) : blocs en couronne, alternés de part et d'autre
+    for (let i = 0; i < o.crampons; i++) {
+      const a = (i / o.crampons) * Math.PI * 2, b = new Mesh(new BoxGeometry(0.022, 0.014, 0.026), M.pneu)
+      b.position.set(Math.cos(a) * (0.335 + o.pneu * 0.92), Math.sin(a) * (0.335 + o.pneu * 0.92), (i % 2 ? 1 : -1) * o.pneu * 0.45)
+      b.rotation.z = a
+      g.add(b)
+    }
+  }
   g.position.x = x
   return g
 }
-function velo(P) {
+/* gabarits : APEX (beige, SRAM Apex 1×12, plateau 40, cassette 11–44, pneus 45C à crampons,
+   freins hydrauliques, deux porte-bidons) et DISCOVER (vert, Microshift 1×8, plateau 38,
+   cassette 12–42, pneus 38C lisses, freins à câble, éclairage avant/arrière, sonnette,
+   pédales plates, inserts de fourche ×3, un porte-bidon, douille plus haute) */
+const APEX = { nom: 'velo-apex', plateau: 0.088, pignons: 12, cassette: [0.078, 0.022], chape: 0.11, pneu: 0.04, crampons: 44, rayons: 24,
+  bidons: 2, hydraulique: true, teteH: 0.47, potence: 0.5, flare: 1.2, pedales: [0.06, 0.012, 0.07] }
+const DISCOVER = { nom: 'velo-discover', plateau: 0.083, pignons: 8, cassette: [0.074, 0.025], chape: 0.075, pneu: 0.031, crampons: 0, rayons: 32,
+  bidons: 1, hydraulique: false, teteH: 0.5, potence: 0.535, flare: 1.08, pedales: [0.095, 0.02, 0.1], eclairage: true, sonnette: true, inserts: 3 }
+
+function velo(P, o = APEX) {
   const M = {
     cadre: mat(P.paper, { roughness: 0.45 }), encre: mat(P.ink, { roughness: 0.6 }),
     pneu: mat(P.ink, { roughness: 0.95 }), jante: mat(P.gris, { roughness: 0.4, metalness: 0.3 }),
     metal: mat(P.grisPale, { roughness: 0.35, metalness: 0.5 }),
-    rayon: new LineBasicMaterial({ color: P.grisPale, transparent: true, opacity: 0.55 })
+    rayon: new LineBasicMaterial({ color: P.grisPale, transparent: true, opacity: 0.55 }),
+    gaine: mat(o.hydraulique ? P.ink : P.gris, { roughness: 0.7 })
   }
   const g = new Group()
   const AR = v3(-0.51, 0), AV = v3(0.51, 0), PED = v3(-0.07, -0.07)
-  const SEL = v3(-0.2, 0.46), TETE_H = v3(0.35, 0.47), TETE_B = v3(0.39, 0.32)
-  g.add(roue(P, M, AR.x), roue(P, M, AV.x))
+  const SEL = v3(-0.2, 0.46), TETE_H = v3(0.35, o.teteH), TETE_B = v3(0.39, 0.32)
+  g.add(roue(M, AR.x, o), roue(M, AV.x, o))
   // cadre (diamant) — bases et haubans doublés de part et d'autre de la roue
   g.add(tube(PED, SEL, 0.02, M.cadre), tube(SEL, TETE_H, 0.019, M.cadre), tube(PED, TETE_B, 0.026, M.cadre),
     tube(TETE_B, TETE_H, 0.024, M.cadre))
   for (const z of [-0.05, 0.05]) {
+    const fourreau = [v3(TETE_B.x, TETE_B.y, z * 0.4), v3(AV.x, AV.y, z)]
     g.add(tube(v3(PED.x, PED.y, z * 0.5), v3(AR.x, AR.y, z), 0.012, M.cadre),
       tube(v3(SEL.x + 0.01, SEL.y - 0.02, z * 0.3), v3(AR.x, AR.y, z), 0.01, M.cadre),
-      tube(v3(TETE_B.x, TETE_B.y, z * 0.4), v3(AV.x, AV.y, z), 0.013, M.encre))          // fourche carbone
+      tube(...fourreau, 0.013, M.encre))          // fourche carbone
+    for (let k = 0; k < (o.inserts || 0); k++) {   // inserts « cargo » : 3 bossages par fourreau
+      const b = new Mesh(new CylinderGeometry(0.009, 0.009, 0.02, 6), M.metal)
+      b.position.lerpVectors(fourreau[0], fourreau[1], 0.3 + k * 0.17); b.position.z += Math.sign(z) * 0.016
+      b.rotation.x = Math.PI / 2
+      g.add(b)
+    }
   }
   // tige de selle + selle
   const haut = v3(-0.26, 0.63)
@@ -224,38 +282,162 @@ function velo(P) {
   const selle = new Mesh(new SphereGeometry(0.1, 8, 4), M.encre)
   selle.scale.set(1.3, 0.22, 0.42); selle.position.set(-0.27, 0.655, 0)
   g.add(selle)
-  // potence + cintre gravel (drops évasés)
-  const potence = v3(0.44, 0.5)
-  g.add(tube(TETE_H, potence, 0.014, M.encre), tube(v3(0.44, 0.5, -0.2), v3(0.44, 0.5, 0.2), 0.012, M.encre))
+  // potence + cintre gravel (drops évasés : flare propre au modèle)
+  const potence = v3(0.44, o.potence)
+  g.add(tube(TETE_H, potence, 0.014, M.encre), tube(v3(0.44, o.potence, -0.2), v3(0.44, o.potence, 0.2), 0.012, M.encre))
+  const y = o.potence
   for (const s of [-1, 1]) {
-    const z = 0.2 * s
-    const drop = new CatmullRomCurve3([v3(0.44, 0.5, z), v3(0.52, 0.49, z * 1.05), v3(0.54, 0.41, z * 1.12), v3(0.48, 0.36, z * 1.18), v3(0.42, 0.37, z * 1.2)])
+    const z = 0.2 * s, fl = o.flare
+    const drop = new CatmullRomCurve3([v3(0.44, y, z), v3(0.52, y - 0.01, z * (1 + (fl - 1) * 0.25)), v3(0.54, y - 0.09, z * (1 + (fl - 1) * 0.6)), v3(0.48, y - 0.14, z * fl * 0.98), v3(0.42, y - 0.13, z * fl)])
     g.add(new Mesh(new TubeGeometry(drop, 10, 0.012, 5), M.encre))
-    const cocotte = new Mesh(new BoxGeometry(0.06, 0.035, 0.03), M.encre)
-    cocotte.position.set(0.525, 0.505, z * 1.05)
+    const cocotte = new Mesh(new BoxGeometry(o.hydraulique ? 0.07 : 0.055, o.hydraulique ? 0.045 : 0.032, 0.03), M.encre)   // cocottes hydrauliques plus hautes
+    cocotte.position.set(0.525, y + 0.005, z * (1 + (fl - 1) * 0.25))
     g.add(cocotte)
   }
-  // pédalier mono-plateau, manivelles, pédales ; cassette
-  const plateau = new Mesh(new TorusGeometry(0.085, 0.008, 4, 24), M.metal)
+  // pédalier mono-plateau (dents selon le modèle), manivelles, pédales
+  const plateau = new Mesh(new TorusGeometry(o.plateau, 0.008, 4, 24), M.metal)
   plateau.position.set(PED.x, PED.y, 0.07)
   g.add(plateau)
   for (const [s, z] of [[1, 0.085], [-1, -0.085]]) {
     const bout = v3(PED.x + 0.15 * s * Math.cos(0.9), PED.y - 0.15 * s * Math.sin(0.9), z)
     g.add(tube(v3(PED.x, PED.y, z), bout, 0.011, M.encre))
-    const pedale = new Mesh(new BoxGeometry(0.07, 0.015, 0.08), M.encre)
-    pedale.position.copy(bout).add(v3(0, 0, 0.045 * s))
+    const pedale = new Mesh(new BoxGeometry(...o.pedales), M.encre)
+    pedale.position.copy(bout).add(v3(0, 0, (o.pedales[2] / 2 + 0.01) * s))
     g.add(pedale)
   }
-  const cassette = new Mesh(new CylinderGeometry(0.045, 0.06, 0.04, 12), M.metal)
-  cassette.rotation.x = Math.PI / 2; cassette.position.set(AR.x, AR.y, 0.05)
-  g.add(cassette)
+  // cassette : un disque par pignon (12 serrés / 8 espacés), du plus grand au plus petit
+  const [rMax, rMin] = o.cassette, ep = 0.042 / o.pignons
+  for (let k = 0; k < o.pignons; k++) {
+    const r = rMax - (rMax - rMin) * (k / (o.pignons - 1))
+    const pignon = new Mesh(new CylinderGeometry(r, r, ep * 0.55, 18), M.metal)
+    pignon.rotation.x = Math.PI / 2; pignon.position.set(AR.x, AR.y, 0.03 + k * ep)
+    g.add(pignon)
+  }
+  // dérailleur arrière : chape longue (Apex, 44 dents) ou courte (Acolyte), deux galets
+  const chape = new Mesh(new BoxGeometry(0.028, o.chape, 0.01), M.encre)
+  chape.position.set(AR.x + 0.02, AR.y - 0.05 - o.chape / 2, 0.075); chape.rotation.z = 0.25
+  g.add(chape)
+  for (const k of [0, 1]) {
+    const galet = new Mesh(new CylinderGeometry(0.014, 0.014, 0.012, 10), M.metal)
+    galet.rotation.x = Math.PI / 2; galet.position.set(AR.x + 0.02 + 0.25 * o.chape * (k ? -0.1 : 0.1), AR.y - 0.05 - (k ? o.chape * 0.9 : 0.01), 0.08)
+    g.add(galet)
+  }
   // chaîne : deux brins entre plateau et cassette
-  g.add(tube(v3(PED.x, PED.y + 0.085, 0.07), v3(AR.x, AR.y + 0.05, 0.06), 0.004, M.jante, 4),
-    tube(v3(PED.x, PED.y - 0.085, 0.07), v3(AR.x, AR.y - 0.05, 0.06), 0.004, M.jante, 4))
-  return { objet: g, lacet: -0.55, tangage: 0.16, cadrage: 0.78 }
+  g.add(tube(v3(PED.x, PED.y + o.plateau, 0.07), v3(AR.x, AR.y + rMax * 0.7, 0.06), 0.004, M.jante, 4),
+    tube(v3(PED.x, PED.y - o.plateau, 0.07), v3(AR.x + 0.02, AR.y - 0.05 - o.chape, 0.07), 0.004, M.jante, 4))
+  // étriers de frein + gaine (durite hydraulique encre / câble gris) le long du diagonal
+  for (const x of [AR.x, AV.x]) {
+    const etrier = new Mesh(new BoxGeometry(0.05, 0.035, 0.03), M.encre)
+    etrier.position.set(x + (x < 0 ? 0.04 : 0.05), 0.07, -0.06)
+    g.add(etrier)
+  }
+  g.add(new Mesh(new TubeGeometry(new CatmullRomCurve3([v3(0.52, y + 0.02, -0.21), v3(0.46, y + 0.04, -0.1), TETE_H.clone().setZ(-0.03),
+    v3(0.1, 0.15, -0.035), PED.clone().setZ(-0.04), v3(-0.3, -0.02, -0.06), v3(AR.x + 0.04, 0.07, -0.06)]), 30, o.hydraulique ? 0.006 : 0.004, 4), M.gaine))
+  // porte-bidons + bidons (diagonal ; Apex : aussi sur le tube de selle)
+  const bidon = (a, b, n) => {
+    const d = new Vector3().subVectors(b, a).normalize(), c = new Vector3().lerpVectors(a, b, 0.5).addScaledVector(n, 0.05)
+    const corps = new Mesh(new CylinderGeometry(0.034, 0.034, 0.17, 12), M.encre)
+    corps.position.copy(c); corps.quaternion.setFromUnitVectors(v3(0, 1, 0), d)
+    const cage = new Mesh(new CylinderGeometry(0.037, 0.037, 0.12, 12, 1, true), M.metal)
+    cage.position.copy(c); cage.quaternion.copy(corps.quaternion)
+    g.add(corps, cage)
+  }
+  bidon(v3(0.0, 0.03), v3(0.25, 0.22), v3(-0.6, 0.8).normalize())
+  if (o.bidons > 1) bidon(v3(-0.1, 0.06), v3(-0.17, 0.33), v3(0.97, 0.24).normalize())
+  if (o.eclairage) {   // éclairage fourni : phare (papier lumineux) au cintre, feu arrière (rouge palette) sous la selle
+    const phare = new Mesh(new BoxGeometry(0.045, 0.03, 0.035), new MeshStandardMaterial({ color: P.paper, emissive: P.paper, emissiveIntensity: 0.9 }))
+    phare.position.set(0.47, y - 0.03, 0)
+    const feu = new Mesh(new BoxGeometry(0.02, 0.045, 0.03), new MeshStandardMaterial({ color: P.ko, emissive: P.ko, emissiveIntensity: 0.8 }))
+    feu.position.set(-0.235, 0.56, 0)
+    g.add(phare, feu)
+  }
+  if (o.sonnette) {
+    const sonnette = new Mesh(new SphereGeometry(0.022, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.metal)
+    sonnette.position.set(0.44, y + 0.012, 0.09)
+    g.add(sonnette)
+  }
+  const teindre = (c) => { M.cadre.color.copy(c) }
+  return { nom: o.nom, objet: g, teindre, lacet: -0.55, tangage: 0.16, cadrage: 0.78 }
 }
 
-const MODELES = { chaussettes: chaussette, velo, rs500: chaussette, grlvl: velo }   // même gabarit par famille ; roller : photo seule
+/* ---------- ROLLER JUNIOR (Swerve) : coque ajustable, manchette, platine alu, 4 roues 72 mm ----------
+   x = longueur (pointe vers +x), y = haut, z = largeur. Échelle : roue Ø 72 mm ≈ 0,24. */
+function roller(P) {
+  const M = {
+    coque: mat(P.paper, { roughness: 0.38, flatShading: false }), embout: mat(P.paper2, { roughness: 0.45, flatShading: false }),
+    manchette: mat(P.ink, { roughness: 0.42, flatShading: false }), chausson: mat(P.ink, { roughness: 0.95, flatShading: false }), detail: mat(P.ink, { roughness: 0.55 }), lacet: mat(P.grisPale, { roughness: 0.9 }),
+    platine: mat(P.grisPale, { roughness: 0.3, metalness: 0.65 }), roue: mat(P.inkSoft, { roughness: 0.7 }),
+    moyeu: mat(P.paper2, { roughness: 0.4, metalness: 0.2 }), axe: mat(P.gris, { roughness: 0.3, metalness: 0.7 })
+  }
+  const g = new Group()
+  const ell = (rx, ry, rz, x, y, m, z = 0) => {
+    const s = new Mesh(new SphereGeometry(1, 28, 18), m); s.scale.set(rx, ry, rz); s.position.set(x, y, z); return s
+  }
+  // 4 roues 72 mm : bandage polyuréthane arrondi (tore) + moyeu + axe
+  const XS = [-0.36, -0.12, 0.12, 0.36], YR = 0.12
+  for (const x of XS) {
+    const bandage = new Mesh(new TorusGeometry(0.092, 0.03, 10, 30), M.roue); bandage.position.set(x, YR, 0)
+    const moyeu = new Mesh(new CylinderGeometry(0.064, 0.064, 0.05, 20), M.moyeu); moyeu.rotation.x = Math.PI / 2; moyeu.position.set(x, YR, 0)
+    const axe = new Mesh(new CylinderGeometry(0.014, 0.014, 0.12, 8), M.axe); axe.rotation.x = Math.PI / 2; axe.position.set(x, YR, 0)
+    g.add(bandage, moyeu, axe)
+  }
+  // platine aluminium : deux flasques + deux ponts de fixation sous la semelle
+  for (const z of [-0.045, 0.045]) {
+    const flasque = new Mesh(new BoxGeometry(0.94, 0.07, 0.01), M.platine); flasque.position.set(0, 0.205, z)
+    g.add(flasque)
+  }
+  for (const x of [-0.28, 0.3]) { const pont = new Mesh(new BoxGeometry(0.1, 0.07, 0.09), M.platine); pont.position.set(x, 0.27, 0); g.add(pont) }
+  // frein talon : support + patin caoutchouc derrière la dernière roue
+  g.add(tube(v3(-0.46, 0.2), v3(-0.56, 0.13), 0.02, M.detail))
+  const patin = new Mesh(new CylinderGeometry(0.05, 0.062, 0.08, 14), M.detail); patin.position.set(-0.58, 0.085, 0); patin.rotation.z = -0.5
+  g.add(patin)
+  // semelle + coque basse (pied) + embout coulissant (réglage 4 pointures : jonction visible) + talon
+  const semelle = new Mesh(new BoxGeometry(0.84, 0.035, 0.19), M.detail); semelle.position.set(0.02, 0.315, 0)
+  g.add(semelle,
+    ell(0.34, 0.15, 0.13, -0.02, 0.4, M.coque),          // coque
+    ell(0.17, 0.115, 0.122, 0.3, 0.385, M.embout),        // embout ajustable (pointe)
+    ell(0.17, 0.22, 0.14, -0.2, 0.47, M.coque))           // contrefort de talon
+  for (const k of [0, 1, 2, 3]) {   // graduations du réglage : 4 crans le long de la jonction
+    const cran = new Mesh(new BoxGeometry(0.008, 0.03, 0.01), M.detail); cran.position.set(0.17 + k * 0.025, 0.47, 0.11)
+    g.add(cran)
+  }
+  // tige (chausson) + manchette articulée inclinée vers l'avant
+  const tige = new Mesh(new CylinderGeometry(0.135, 0.15, 0.36, 24), M.chausson); tige.position.set(-0.15, 0.66, 0); tige.rotation.z = -0.14
+  const manchette = new Mesh(new CylinderGeometry(0.162, 0.158, 0.2, 26, 1, true), M.manchette); manchette.material.side = DoubleSide
+  manchette.position.set(-0.13, 0.74, 0); manchette.rotation.z = -0.16
+  const col = new Mesh(new TorusGeometry(0.138, 0.028, 8, 26), M.chausson); col.position.set(-0.11, 0.85, 0); col.rotation.set(Math.PI / 2, 0.16, 0)
+  const rivet = (z) => { const r = new Mesh(new CylinderGeometry(0.025, 0.025, 0.02, 12), M.axe); r.rotation.x = Math.PI / 2; r.position.set(-0.17, 0.62, z); return r }
+  g.add(tige, manchette, col, rivet(0.16), rivet(-0.16))
+  // boucle micrométrique sur la manchette + sangle (power strap) à 45° sur le cou-de-pied
+  const boucle = new Mesh(new BoxGeometry(0.05, 0.03, 0.05), M.axe); boucle.position.set(0.04, 0.78, 0.05); boucle.rotation.z = -0.16
+  const sangle = new Mesh(new TorusGeometry(0.148, 0.013, 4, 24, Math.PI), M.detail)
+  sangle.position.set(-0.02, 0.52, 0); sangle.rotation.set(0, 0, -Math.PI / 4)
+  g.add(boucle, sangle)
+  // laçage du coup-de-pied : 4 passants
+  for (let k = 0; k < 4; k++) {
+    const l = new Mesh(new BoxGeometry(0.014, 0.01, 0.15), M.lacet); l.position.set(0.06 + k * 0.055, 0.545 - k * 0.025, 0)
+    g.add(l)
+  }
+  /* teinte : coque = coloris ; embout = coque décalée en luminance ; manchette = contraste
+     (coque claire → encre, « blanc et noir » ; coque foncée → coque éclaircie) ; moyeux = coque fondue au papier */
+  const sh = { h: 0, s: 0, l: 0 }
+  function teindre(c) {
+    const clair = c.getHSL(sh).l > 0.5
+    M.coque.color.copy(c)
+    M.embout.color.copy(c).offsetHSL(0, 0, clair ? -0.1 : 0.08)
+    M.manchette.color.copy(clair ? P.ink : c.clone().offsetHSL(0, 0, 0.18))
+    M.moyeu.color.copy(c).lerp(P.paper2, 0.4)
+  }
+  const ombre = ombreContact(P, g, 1.5, 0.45, 0)
+  return { nom: 'roller-swerve', objet: g, ombre, teindre, lacet: -0.6, tangage: 0.14, cadrage: 0.92, rendu: { tonal: true, key: 2.8, contreJour: 1 } }
+}
+
+/* un modèle DISTINCT par produit (jamais deux fiches sur le même gabarit) */
+const MODELES = {
+  chaussettes: (P) => chaussette(P, RS100), rs500: (P) => chaussette(P, RS500),
+  velo: (P) => velo(P, APEX), grlvl: (P) => velo(P, DISCOVER), roller
+}
+export const MODELES_IDS = Object.keys(MODELES)
 
 /* ---------- vue ---------- */
 export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = () => {}, surEchec = () => {} } = {}) {
@@ -277,7 +459,12 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
   const P = palette()
   const scene = new Scene()
   const camera = new PerspectiveCamera(28, 1, 0.05, 20)
-  const { objet, ombre, teindre: teindreModele, lacet: lacet0, tangage: tangage0, cadrage, rendu = {} } = MODELES[id](P)
+  const { nom, objet, ombre, teindre: teindreModele, lacet: lacet0, tangage: tangage0, cadrage, rendu = {} } = MODELES[id](P)
+  // sondes de test (non stylées) : gabarit monté + empreinte géométrique (maillages:sommets)
+  let nMaillages = 0, nSommets = 0
+  objet.traverse((x) => { if (x.geometry) { nMaillages++; nSommets += x.geometry.getAttribute('position').count } })
+  cadre.dataset.modele = nom
+  cadre.dataset.empreinte = `${nMaillages}:${nSommets}`
   // coloris : teinte affichée → cible (ressort) ; défaut = encre (rendu historique)
   const tAff = (teindreModele && (lisible(teinte, P) || P.ink.clone())) || null, tCible = tAff?.clone()
   if (tAff) { teindreModele(tAff); cadre.dataset.teinte = tAff.getHexString() }
