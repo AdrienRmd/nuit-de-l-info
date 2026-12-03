@@ -1,0 +1,97 @@
+/* ============================================================
+   L'ASSOCIATION — page de lecture (même grammaire que l'équipe) :
+   activités en rangées éditoriales à filets, section sombre pour
+   l'outil maison, contact en liste de définitions.
+   Palette : variables.css uniquement. IDs #asso-*.
+   ============================================================ */
+
+/* ce qu'on y fait : 2 colonnes de rangées, titre Fraunces + texte */
+.asso-activites {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  border-top: 1px solid var(--paper-line);
+}
+.asso-activite {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1.5rem, 4vh, 2.25rem) 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+.asso-activite-titre {
+  font: 400 clamp(1.4rem, 2.4vw, 2rem)/1.1 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.asso-activite-texte {
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: 32rem;
+  text-wrap: pretty;
+}
+@media (max-width: 760px) {
+  .asso-activites { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* lien vers l'équipe */
+.asso-actions { grid-column: 4 / -1; margin-top: 0.75rem; }
+@media (max-width: 760px) { .asso-actions { grid-column: 1 / -1; } }
+
+/* outil maison : une fenêtre (trois pastilles) suggérée, rien de plus */
+.asso-outil { display: grid; gap: 1.25rem; justify-items: start; }
+.asso-outil .kicker { padding-bottom: 1rem; border-bottom: 1px solid var(--border); justify-self: stretch; }
+.asso-fenetre { display: flex; gap: 0.5rem; }
+.asso-fenetre span { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--ko); }
+.asso-fenetre span:nth-child(2) { background: var(--warn); }
+.asso-fenetre span:nth-child(3) { background: var(--ok); }
+.asso-outil-titre {
+  font: 400 clamp(2.2rem, 6vw, 5rem)/1 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: var(--text);
+  max-width: 16ch;
+}
+.asso-outil-texte {
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  line-height: 1.6;
+  max-width: 40rem;
+  text-wrap: pretty;
+}
+
+/* contact : liste de définitions à filets (champs à compléter en commentaire) */
+.asso-contact { border-top: 1px solid var(--paper-line); }
+.asso-contact-ligne {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2.5vw, 2rem);
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+.asso-contact dt {
+  grid-column: 1 / span 3;
+  font: 500 0.75rem/1.6 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-top: 0.3rem;
+}
+.asso-contact dd {
+  grid-column: 4 / -1;
+  font: 400 clamp(1.1rem, 1.6vw, 1.4rem)/1.45 var(--font-display);
+  letter-spacing: -0.012em;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.asso-contact a { color: inherit; text-underline-offset: 0.2em; }
+.asso-attente { margin-top: 1.25rem; }
+@media (max-width: 640px) {
+  .asso-contact dt, .asso-contact dd { grid-column: 1 / -1; }
+}
+

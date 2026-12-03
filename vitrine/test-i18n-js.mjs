@@ -186,7 +186,7 @@ try {
 
   console.log('bascule FR | EN : toutes les pages')
   {
-    const PAGES = ['index', 'jeu', 'quiz', 'boutique', 'a-propos', 'mentions-legales', 'jury', 'traversee', 'connexion', 'espace', 'cyber']
+    const PAGES = ['index', 'jeu', 'quiz', 'boutique', 'a-propos', 'asso', 'mentions-legales', 'jury', 'traversee', 'connexion', 'espace', 'cyber']
     const { ctx, p, erreurs } = await page('index.html')
     for (const nom of PAGES) {
       await p.goto(BASE + nom + '.html?nosw=1', { waitUntil: 'load' })

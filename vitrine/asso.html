@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{pages.asso.titreOnglet}}</title>
+  <meta name="description" content="{{pages.asso.description}}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/src/styles/variables.css">
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/site.css">
+  <link rel="stylesheet" href="/src/styles/pages.css">
+  <link rel="stylesheet" href="/src/styles/asso.css">
+</head>
+<body data-page="asso">
+<!--aube:entete:asso-->
+
+<main>
+  <header class="tete cadre" data-fond="papier" id="asso-tete">
+    <div class="tete-grille">
+      <!--aube:visite:asso-->
+      <p class="kicker"><span>{{pages.asso.kicker}}</span></p>
+      <h1 class="tete-titre">{{pages.asso.titre}}</h1>
+      <p class="tete-chapo">{{pages.asso.chapo}}</p>
+    </div>
+  </header>
+
+  <section class="bloc cadre" id="asso-qui" aria-labelledby="asso-qui-titre">
+    <div class="bloc-tete">
+      <p class="kicker">{{pages.asso.quiKicker}}</p>
+      <h2 class="bloc-titre" id="asso-qui-titre">{{pages.asso.quiTitre}}</h2>
+      <p class="bloc-texte">{{pages.asso.quiTexte}}</p>
+    </div>
+  </section>
+
+  <section class="bloc cadre" id="asso-activites" aria-labelledby="asso-activites-titre">
+    <div class="bloc-tete">
+      <p class="kicker">{{pages.asso.activitesKicker}}</p>
+      <h2 class="bloc-titre" id="asso-activites-titre">{{pages.asso.activitesTitre}}</h2>
+    </div>
+    <ul class="asso-activites">
+      <li class="asso-activite revele"><h3 class="asso-activite-titre">{{pages.asso.activites.0.titre}}</h3><p class="asso-activite-texte">{{pages.asso.activites.0.texte}}</p></li>
+      <li class="asso-activite revele"><h3 class="asso-activite-titre">{{pages.asso.activites.1.titre}}</h3><p class="asso-activite-texte">{{pages.asso.activites.1.texte}}</p></li>
+      <li class="asso-activite revele"><h3 class="asso-activite-titre">{{pages.asso.activites.2.titre}}</h3><p class="asso-activite-texte">{{pages.asso.activites.2.texte}}</p></li>
+      <li class="asso-activite revele"><h3 class="asso-activite-titre">{{pages.asso.activites.3.titre}}</h3><p class="asso-activite-texte">{{pages.asso.activites.3.texte}}</p></li>
+    </ul>
+  </section>
+
+  <section class="bloc cadre" id="asso-lien" aria-labelledby="asso-lien-titre">
+    <div class="bloc-tete">
+      <p class="kicker">{{pages.asso.lienKicker}}</p>
+      <h2 class="bloc-titre" id="asso-lien-titre">{{pages.asso.lienTitre}}</h2>
+      <p class="bloc-texte">{{pages.asso.lienTexte}}</p>
+      <p class="asso-actions"><a class="btn btn--trait" href="./a-propos.html"><span>{{pages.asso.lienBouton}}</span> <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="bloc sombre" data-ton="sombre" id="asso-outil" aria-labelledby="asso-outil-titre">
+    <div class="cadre asso-outil">
+      <div class="asso-fenetre" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="kicker">{{pages.asso.outilKicker}}</p>
+      <h2 class="asso-outil-titre" id="asso-outil-titre">{{pages.asso.outilTitre}}</h2>
+      <p class="asso-outil-texte">{{pages.asso.outilTexte}}</p>
+      <p class="note">{{pages.asso.outilNote}}</p>
+    </div>
+  </section>
+
+  <section class="bloc cadre" id="asso-contact" aria-labelledby="asso-contact-titre">
+    <div class="bloc-tete">
+      <p class="kicker">{{pages.asso.contactKicker}}</p>
+      <h2 class="bloc-titre" id="asso-contact-titre">{{pages.asso.contactTitre}}</h2>
+    </div>
+    <dl class="asso-contact">
+      <div class="asso-contact-ligne"><dt>{{pages.asso.contactLieuLibelle}}</dt><dd>{{pages.asso.contactLieu}}</dd></div>
+      <!-- À COMPLÉTER par l'association — ne rien inventer. Décommenter et remplir :
+      <div class="asso-contact-ligne" id="asso-email"><dt>E-mail</dt><dd><a href="mailto:"></a></dd></div>
+      <div class="asso-contact-ligne" id="asso-telephone"><dt>Téléphone</dt><dd><a href="tel:"></a></dd></div>
+      <div class="asso-contact-ligne" id="asso-reseaux"><dt>Réseaux</dt><dd><a href="" rel="noopener"></a></dd></div>
+      (puis retirer le paragraphe d'attente ci-dessous)
+      -->
+    </dl>
+    <p class="note asso-attente" id="asso-attente">{{pages.asso.contactAttente}}</p>
+  </section>
+  <!--aube:visite-fin:asso-->
+</main>
+
+<!--aube:pied-->
+<script type="module" src="/src/pages/asso.js"></script>
+</body>
+</html>

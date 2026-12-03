@@ -3,7 +3,7 @@
 // Tap RÉEL (écran tactile émulé) sur chaque onglet depuis chaque page.
 import { chromium } from 'playwright'
 const BASE = process.argv[2] || 'http://127.0.0.1:8099/ndi2026/'
-const PAGES = ['', 'jeu.html', 'quiz.html', 'boutique.html', 'a-propos.html', 'connexion.html', 'espace.html', 'mentions-legales.html', 'jury.html', 'traversee.html', 'cyber.html']
+const PAGES = ['', 'jeu.html', 'quiz.html', 'boutique.html', 'a-propos.html', 'asso.html', 'connexion.html', 'espace.html', 'mentions-legales.html', 'jury.html', 'traversee.html', 'cyber.html']
 let ko = 0, n = 0
 const ok = (c, m) => { n++; console.log((c ? '  OK ' : '  KO ') + m); if (!c) ko++ }
 const browser = await chromium.launch()
