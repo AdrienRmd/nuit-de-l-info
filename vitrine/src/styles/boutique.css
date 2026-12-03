@@ -490,3 +490,140 @@
 :root[data-lecture="epuree"] #produit-root .prod-fonction { padding-block: 1.5rem; }
 :root[data-lecture="epuree"] #produit-root :is(.specs th, .specs td) { padding-block: 1rem; }
 :root[data-lecture="epuree"] #produit-root .guide { padding: 1.5rem; }
+
+/* ---------- Caméléon N4 : lecture adaptée au niveau ----------
+   Bascule d'en-tête = même segment que le choix produit (pouce à ressort).
+   Dans la fiche, les deux registres sont posés, un seul visible : la bascule
+   ne re-rend rien. Débutant = phrases courtes à puces ; expert = liste de
+   données (dl) dense, chiffres tabulaires. */
+.seg--niveau .seg-option { padding: 0.35rem 1.15rem; }
+@media (max-width: 480px) { .seg--niveau .seg-option { justify-content: center; padding-inline: 0.7rem; } }
+
+.niv {
+  margin-top: 1.5rem;
+  max-width: 38rem;
+  padding: 1.1rem 1.25rem 1rem;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+}
+.prod--tech .niv { border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+.niv-registre:not([hidden]) { animation: niv-arrive 380ms var(--ease-spring); }
+@keyframes niv-arrive { from { opacity: 0; transform: translateY(6px); } }
+.niv-titre { font: 600 1.0625rem/1.3 var(--font-sans); letter-spacing: -0.01em; margin-bottom: 0.7rem; }
+.prod--tech .niv-titre { font: 500 0.8125rem/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.niv-points { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.niv-points li { position: relative; padding-left: 1.35rem; line-height: 1.5; overflow-wrap: break-word; }
+.niv-points li::before {
+  content: ""; position: absolute; left: 0.2rem; top: 0.62em;
+  width: 0.45rem; height: 0.45rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--warn) 70%, var(--ink));
+}
+.prod--tech .niv-points li::before { background: var(--accent); }
+.niv-specs { margin: 0; display: grid; }
+.niv-ligne { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 0.25rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--paper-line); }
+.niv-ligne:first-child { border-top: 0; padding-top: 0; }
+.niv-specs dt { font-weight: 500; font-size: 0.9375rem; line-height: 1.45; }
+.niv-specs dd { margin: 0; font: 400 0.8125rem/1.55 var(--font-mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+.prod--tech .niv-ligne { border-top-color: var(--border); }
+.prod--tech .niv-specs dt { color: var(--text); }
+.prod--tech .niv-specs dd { color: var(--muted); }
+.niv-conseil, .niv-note {
+  margin-top: 0.9rem; padding-left: 0.8rem;
+  border-left: 2px solid color-mix(in srgb, var(--warn) 70%, var(--ink));
+  font-size: 0.9375rem; line-height: 1.55; color: var(--ink-soft); overflow-wrap: break-word;
+}
+.prod--tech .niv-note, .prod--tech .niv-conseil { border-left-color: var(--accent); color: var(--muted); }
+.niv-source { margin-top: 0.9rem; font: 400 0.75rem/1.45 var(--font-mono); letter-spacing: 0.02em; color: var(--ink-soft); overflow-wrap: break-word; }
+.prod--tech .niv-source { color: var(--muted); }
+@media (max-width: 480px) {
+  .niv { padding: 1rem; }
+  .niv-ligne { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Caméléon N4 : tri intelligent des avis ----------
+   Puces-bascules (aria-pressed) cumulables, ordre en <select> natif (≥ 16 px).
+   Les cartes se ré-ordonnent en glissant (FLIP JS : transition de transform
+   lancée depuis la position affichée, donc reprenable en plein vol). */
+.tri { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.1rem 2rem; }
+.tri-groupe { display: grid; gap: 0.45rem; min-width: 0; }
+.tri-groupe[hidden] { display: none; }
+.tri-libelle { font: 500 0.6875rem/1.4 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.tri-puces { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tri-puce {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 44px; min-width: 44px; padding: 0 1rem;
+  border: 1px solid var(--paper-line); border-radius: 999px;
+  background: transparent; color: var(--ink-soft);
+  font: 500 0.9375rem/1.1 var(--font-sans);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background-color var(--t-rapide) var(--ease-out), color var(--t-rapide) var(--ease-out), border-color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+}
+.tri-puce:hover { border-color: var(--ink-soft); color: var(--ink); }
+.tri-puce[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tri-puce:active { transform: scale(0.97); transition: transform 100ms ease-out; }
+.tri-puce:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tri-n { font: 500 0.75rem/1 var(--font-mono); opacity: 0.7; font-variant-numeric: tabular-nums; }
+.tri-select {
+  min-height: 44px; max-width: 100%;
+  padding: 0 0.9rem;
+  border: 1px solid var(--paper-line); border-radius: 12px;
+  background: var(--paper); color: var(--ink);
+  font: 500 1rem/1.2 var(--font-sans);   /* ≥ 16 px : pas de zoom iOS (L11) */
+  cursor: pointer;
+}
+.tri-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tri-compte { margin-top: clamp(1.75rem, 4vh, 2.5rem); font: 500 0.75rem/1.4 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-soft); }
+.tri-liste { list-style: none; padding: 0; margin-top: 0.9rem; display: grid; gap: 0.9rem; max-width: 52rem; }
+.avis {
+  min-width: 0;
+  padding: 1.15rem 1.35rem 1.2rem;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--paper-2) 55%, var(--paper));
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+  transition: transform 460ms var(--ease-spring);
+}
+.avis--entre { animation: avis-arrive 360ms var(--ease-spring); }
+@keyframes avis-arrive { from { opacity: 0; transform: translateY(8px) scale(0.99); } }
+.avis-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.avis-etoiles { display: inline-flex; gap: 0.1rem; font-size: 1rem; line-height: 1; color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
+.avis-etoile-vide { color: var(--paper-line); }
+.avis-qui { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; min-width: 0; }
+.avis-qui strong { font-weight: 600; }
+.avis-meta { font-size: 0.875rem; color: var(--ink-soft); }
+.avis-score { margin-left: auto; padding: 0.3rem 0.6rem; border-radius: 999px; background: var(--paper-2); font: 500 0.75rem/1.2 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.avis-texte { margin-top: 0.65rem; max-width: 44rem; line-height: 1.6; overflow-wrap: break-word; }
+.avis-raisons { list-style: none; padding: 0; margin-top: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.avis-raisons li {
+  padding: 0.3rem 0.6rem; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+  font: 500 0.6875rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft);
+}
+.avis-raisons li[data-raison="terrain"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 60%, var(--ink)); color: var(--ink); }
+.avis-raisons li[data-raison="niveau"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent2) 60%, var(--ink)); color: var(--ink); }
+.tri-vide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1rem; color: var(--ink-soft); }
+.tri-vide[hidden] { display: none; }
+.tri-demo { margin-top: 1.75rem; }
+@media (max-width: 480px) {
+  .tri { gap: 1rem; }
+  .tri-ordre, .tri-select { width: 100%; }
+  .avis { padding: 1rem; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .niv-registre:not([hidden]) { animation: niv-fondu 160ms linear; }
+  .avis { transition: none; }
+  .avis--entre { animation: niv-fondu 160ms linear; }
+  .tri-puce, .tri-puce:active { transform: none; transition: background-color 120ms linear, color 120ms linear; }
+}
+@keyframes niv-fondu { from { opacity: 0; } }
+@media (prefers-contrast: more) {
+  .niv, .prod--tech .niv, .avis { box-shadow: inset 0 0 0 1px currentColor; }
+  .niv-specs dd, .niv-conseil, .niv-note, .niv-source, .avis-meta, .avis-raisons li, .tri-libelle, .tri-compte { color: inherit; }
+  .tri-puce { border-color: currentColor; color: inherit; }
+}
+/* lecture épurée (N3) étendue aux blocs N4 : encre pleine, corps 18 px, immobile */
+:root[data-lecture="epuree"] #tri-bloc { --ink-soft: var(--ink); --paper-line: color-mix(in srgb, var(--ink) 40%, var(--paper)); }
+:root[data-lecture="epuree"] #tri-bloc :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+:root[data-lecture="epuree"] #tri-bloc .avis-texte { font-size: 1.125rem; line-height: 1.7; }
+:root[data-lecture="epuree"] #produit-root :is(.niv-specs dt, .niv-specs dd) { font-size: max(1.0625rem, 1em); line-height: 1.6; font-family: var(--font-sans); }
+:root[data-lecture="epuree"] #produit-root .niv { padding: 1.5rem; }
