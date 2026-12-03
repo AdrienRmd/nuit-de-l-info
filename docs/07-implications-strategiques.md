@@ -65,3 +65,38 @@
 - La ou les intégrations de défis (max 5) comme modules
 - Coordonnées de l'équipe correctes sur le dépôt (remise des lots)
 - ⚠️ Vérifier aussi les modalités de dépôt précises (plateforme nuitdelinfo.com, ouverture 16h39)
+
+---
+
+## Plan de la journée du 03/12 (verdict R3 du mentor — rapports-claude/R3-verdict.md)
+
+### 11h00 (au réveil) — vérifs humaines BLOQUANTES
+- Inscription équipe hub IUT LCO + QUI est le chef (seul à inscrire aux défis) + comptes activés + Discord officiel
+- Nom d'équipe + e-mail de contact (→ data/equipe.json via admin, mentions légales, v2)
+- ✅ déjà fait cette nuit : plancher verrou corrigé, score de test supprimé, nav mobile corrigée
+
+### 11h30-12h15 — préparation cadrage
+- Fiche d'extraction du sujet (modèle docs/08-sujet-2026.md) + grille de choix des défis pré-notée (5 retenus + 5 réserves)
+- Pause repas à 12h15
+
+### 12h45-14h45 — Getlink « Traversée sous la Manche » (défi de notre hub)
+- Service worker : cache pages+polices, **network-first sur data/*.json**, JAMAIS api/ ni admin/, version de cache incrémentée par deploy.sh
+- Bouton « Mode traversée » (simulation coupure), 5 événements (tremblement off en reduced-motion, tunnel sombre, EN/FR, activité famille = quiz)
+- File d'attente escape hors ligne : DÉJÀ FAITE (R2)
+
+### 14h45-15h45 — page jury + pitch
+- jury.html (footer) : un bloc par défi « comment tester en 30 s » (escape : réponses jamais côté client, temps serveur, rate-limit ; curl : commande à copier ; Getlink : bouton traversée ; Caméléon : lien)
+- Storyboard pitch 6×30s, qui filme, créneau 04h-05h, musique libre en local
+
+### 15h45-16h30 — marge + répétition, tag PRE-SUJET, Discord ouvert
+
+### Plan de nuit ajusté (R3 §4)
+- 16h39 : lecture groupe + fiche remplie EN DIRECT + rescrape-defis.sh en parallèle
+- 17h15 : décision « le sujet demande-t-il une gestion asso ? » (→ entité admin supplémentaire ou rien)
+- 17h40-18h10 : remplir content/vitrine.json + data/cause.json + data/quiz.json via l'ADMIN (le site parle du sujet à 18h10)
+- Rôles par FICHIER : contenu=admin seul (0 commit) · dev sujet=nouvelles pages site/ · dev défis=Getlink+curl (chaque nouvelle page → RewriteRule + rendu texte cli.php) · ops=seul à lancer deploy.sh
+- Chaque bilan (00h30, 05h00) : bin/pull-data.sh (le contenu admin vit en prod, pas en git)
+- 05h-07h : test escape sur téléphone en 4G (SameSite=Strict+Secure), test curl depuis un autre réseau, page jury remplie, purge scores de test
+- 07h00 : pull-data → commit → deploy (gardes) → tag FIGEAGE → dépôt nuitdelinfo.com → **plus AUCUNE écriture admin après 07h30**
+
+### Si le temps manque, couper dans l'ordre : pitch → squelette jury → Getlink réduit. JAMAIS les vérifs équipe (1) ni la fiche extraction (3).

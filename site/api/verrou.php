@@ -293,10 +293,11 @@ try {
             if ($pseudo === null) {
                 out(422, ['ok' => false, 'error' => 'Pseudo invalide (1-20 caractères : lettres, chiffres, espace . _ -)']);
             }
-            $secondes = (($j['termine'] ?? time()) - $j['debut']) + PENALITE_S * $j['indices'];
-            if ($secondes < PLANCHER_S) {
+            $reel = ($j['termine'] ?? time()) - $j['debut'];
+            if ($reel < PLANCHER_S) {
                 out(422, ['ok' => false, 'error' => 'Temps non crédible (moins de ' . PLANCHER_S . ' s) : score refusé']);
             }
+            $secondes = $reel + PENALITE_S * $j['indices'];
             $ms = $secondes * 1000;
             $res = store_locked(function () use ($pseudo, $ms) {
                 [$rows] = store_read('scores');
