@@ -29,9 +29,15 @@ const mobile = window.matchMedia('(pointer: coarse)').matches || innerWidth < 72
    Calibrées au PIRE CAS (texture à 100 % sur toutes les nappes + grain) :
    papier → --ink-soft ≥ 4,76:1 ; sombre → --muted ≥ 4,73:1 (WCAG AA). */
 const TONS = {
-  papier: { voile: '--paper-line', ombre: '--ink-soft', a1: 0.4, a2: 0.55, ombreA: 0.05 },
-  sombre: { voile: '--border', ombre: '--accent2', a1: 0.25, a2: 0.32, ombreA: 0.025 }
+  papier: { voile: '--paper-line', ombre: '--ink-soft', a1: 0.4, a2: 0.55, ombreA: 0.035, grain: 9 },
+  sombre: { voile: '--border', ombre: '--accent2', a1: 0.25, a2: 0.32, ombreA: 0.02, grain: 6 }
 }
+/* Fondu du bas : la brume (et le voile du grain) s'efface de FONDU_DEBUT
+   à 100 % de la hauteur selon une courbe « smoothstep » (pente nulle aux
+   deux bouts). Un fondu LINÉAIRE casse la pente au bord bas : l'œil y lit
+   une arête (bande de Mach) → c'était la « couture » du bas des en-têtes. */
+const FONDU_DEBUT = 0.5
+const FONDU_PAS = 10
 
 /* ---------- outils ---------- */
 function lireRgb(nom) {
@@ -42,6 +48,8 @@ function lireRgb(nom) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 const lisse = (t) => t * t * (3 - 2 * t)
+/* arrêts du fondu bas : [position 0..1 dans la hauteur, opacité 0..1] */
+const ARRETS_FONDU = Array.from({ length: FONDU_PAS + 1 }, (_, k) => [FONDU_DEBUT + (1 - FONDU_DEBUT) * (k / FONDU_PAS), lisse(k / FONDU_PAS)])
 const borner = (x, a, b) => Math.min(b, Math.max(a, x))
 const mod = (a, n) => ((a % n) + n) % n
 
@@ -81,7 +89,8 @@ function texture(rgb, graine) {
         amp *= 0.5
       }
       // contraste : on creuse des trous → nappes séparées, pas un voile uniforme
-      const n = lisse(borner((s / tot - 0.34) / 0.5, 0, 1))
+      // (pente adoucie : bords de volutes plus fondus, moins de « taches »)
+      const n = lisse(borner((s / tot - 0.3) / 0.62, 0, 1))
       const i = (y * T + x) * 4
       px[i] = rgb[0]; px[i + 1] = rgb[1]; px[i + 2] = rgb[2]; px[i + 3] = Math.round(255 * n)
     }
@@ -104,23 +113,30 @@ function texturesPour(ton) {
    Il est posé en ARRIÈRE-PLAN CSS du canvas lui-même (même calque,
    sous la brume) : pas de calque ni de mix-blend-mode en plus — ces
    deux-là divisaient la cadence par 3 en composition logicielle. */
+/* Grain FIN : 1 point = 1 pixel PHYSIQUE (tuile générée à la densité de
+   l'écran, affichée à 96 px CSS). Une tuile 96 px agrandie ×2/×3 sur
+   mobile donnait des grumeaux flous (« écran sale »). Distribution
+   centrée (somme de 2 tirages) : moins de points saillants isolés. */
 const grains = {}
-function grainPour(ton) {
-  if (grains[ton]) return grains[ton]
+function grainPour(ton, intensite) {
+  const dpr = Math.min(3, Math.max(1, Math.round(window.devicePixelRatio || 1)))
+  const amp = Math.max(3, Math.round(TONS[ton].grain * Math.max(0.6, intensite)))  // alpha max /255
+  const cle = `${ton}:${amp}:${dpr}`
+  if (grains[cle]) return grains[cle]
+  const T = 96 * dpr
   const g = document.createElement('canvas')
-  g.width = g.height = 96
+  g.width = g.height = T
   const c = g.getContext('2d')
-  const img = c.createImageData(96, 96)
+  const img = c.createImageData(T, T)
   const [r, v, b] = lireRgb(ton === 'sombre' ? '--text' : '--ink')
-  const amp = ton === 'sombre' ? 8 : 12   // alpha max /255 → grain à peine perceptible
   let a = 0x2f6b1d
+  const tirer = () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return (a >>> 24) / 255 }
   for (let i = 0; i < img.data.length; i += 4) {
-    a = (Math.imul(a, 1664525) + 1013904223) >>> 0
     img.data[i] = r; img.data[i + 1] = v; img.data[i + 2] = b
-    img.data[i + 3] = Math.round(((a >>> 24) / 255) * amp)
+    img.data[i + 3] = Math.round(((tirer() + tirer()) / 2) * amp)
   }
   c.putImageData(img, 0, 0)
-  return (grains[ton] = `url(${g.toDataURL()})`)
+  return (grains[cle] = `url(${g.toDataURL()})`)
 }
 
 /* ---------- boucle unique ---------- */
@@ -175,15 +191,17 @@ function tuile(img, w, h) {
   return t
 }
 
-function creerFond(hote, ton) {
+function creerFond(hote, ton, intensite = 1) {
   const cle = ton in TONS ? ton : 'papier'
   const recette = TONS[cle]
+  // intensité (0..1) : 1 = hero d'accueil ; pages modules plus discrètes
+  const k = borner(Number(hote.dataset.fondIntensite) || intensite, 0.1, 1)
   const tex = texturesPour(cle)
   const toile = document.createElement('canvas')
   toile.className = 'fond-anime'
   toile.setAttribute('aria-hidden', 'true')
   toile.dataset.etat = reduit ? 'statique' : 'pause'
-  toile.style.setProperty('--fond-grain', grainPour(cle))
+  toile.style.setProperty('--fond-grain', grainPour(cle, k))
   hote.classList.add('a-fond', `a-fond--${cle}`)
   hote.prepend(toile)
   const c = toile.getContext('2d')
@@ -195,9 +213,9 @@ function creerFond(hote, ton) {
 
   // échelle (×texture), vitesse x/y (px/s), parallaxe, opacité
   const PLANS = [
-    { img: tex.voile, e: mobile ? 2.6 : 4.2, vx: -9, vy: 0, par: 0.15, a: recette.a1 },
-    { img: tex.voile, e: mobile ? 1.9 : 2.8, vx: 16, vy: 2, par: 0.25, a: recette.a2, respire: true },
-    { img: tex.ombre, e: mobile ? 3.2 : 5, vx: 6, vy: 0, par: 0.2, a: recette.ombreA }
+    { img: tex.voile, e: mobile ? 2.6 : 4.2, vx: -9, vy: 0, par: 0.15, a: recette.a1 * k },
+    { img: tex.voile, e: mobile ? 1.9 : 2.8, vx: 16, vy: 2, par: 0.25, a: recette.a2 * k, respire: true },
+    { img: tex.ombre, e: mobile ? 3.2 : 5, vx: 6, vy: 0, par: 0.2, a: recette.ombreA * k }
   ]
   const RES = 0.5    // px canvas par px CSS (brume floue : l'agrandissement CSS fait office de flou)
   const nappes = PLANS.map((p, i) => {
@@ -212,12 +230,13 @@ function creerFond(hote, ton) {
     if (toile.width !== W || toile.height !== H) { toile.width = W; toile.height = H; cumul = 1 }
     /* Fondus peints en « destination-out » (gomme) plutôt qu'en
        mask-image CSS (masque = calque supplémentaire à composer) :
-       • bas : la brume s'efface de 62 % à 100 % de la hauteur ;
+       • bas : la brume s'efface de 50 % à 100 % (courbe ARRETS_FONDU) ;
        • clairière : ellipse éclaircie à 65 % derrière le titre. */
     fondus = []
-    const bas = c.createLinearGradient(0, H * 0.62, 0, H)
-    bas.addColorStop(0, gomme(0)); bas.addColorStop(1, gomme(1))
-    fondus.push({ style: bas, m: [1, 0, 0, 1, 0, 0], r: [0, Math.floor(H * 0.62), W, H] })
+    const y0 = Math.floor(H * FONDU_DEBUT)
+    const bas = c.createLinearGradient(0, y0, 0, H)
+    for (const [pos, op] of ARRETS_FONDU) bas.addColorStop((pos - FONDU_DEBUT) / (1 - FONDU_DEBUT), gomme(op))
+    fondus.push({ style: bas, m: [1, 0, 0, 1, 0, 0], r: [0, y0, W, H - y0 + 1] })
     if (clairiere.length === 4 && clairiere.every(Number.isFinite)) {
       const [cx, cy, rx, ry] = clairiere
       const sx = (rx / 100) * W, sy = (ry / 100) * H
@@ -278,13 +297,14 @@ const fonds = []
 document.addEventListener('visibilitychange', () => fonds.forEach((f) => f.actualiser()))
 
 /* Monte un fond sur chaque [data-fond] de la racine (idempotent).
-   opts.ticker : ticker GSAP (vitrine) → la brume partage SA boucle. */
+   opts.ticker : ticker GSAP (vitrine) → la brume partage SA boucle.
+   opts.intensite : 0..1 (défaut 1) ; data-fond-intensite sur l'hôte prime. */
 export function monterFonds(racine = document, opts = {}) {
   if (opts.ticker && !ticker) { if (rafId) { cancelAnimationFrame(rafId); rafId = 0 } ticker = opts.ticker; if (actifs.size) demarrer() }
   const liste = racine.matches?.('[data-fond]') ? [racine] : [...racine.querySelectorAll('[data-fond]')]
   liste.forEach((el) => {
     if (el.dataset.fondMonte) return
     el.dataset.fondMonte = '1'
-    try { fonds.push(creerFond(el, el.dataset.fond)) } catch (e) { console.error('[aube] fond animé :', e) }
+    try { fonds.push(creerFond(el, el.dataset.fond, opts.intensite ?? 1)) } catch (e) { console.error('[aube] fond animé :', e) }
   })
 }

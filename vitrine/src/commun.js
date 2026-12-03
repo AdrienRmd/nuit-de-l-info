@@ -173,7 +173,7 @@ export function initCommun() {
 /* Point d'entrée des pages modules : barre + contenu, puis le module. */
 export function demarrerPage(init) {
   initCommun()
-  monterFonds()            // fonds animés des en-têtes [data-fond] (une boucle partagée)
+  monterFonds(document, { intensite: 0.55 })  // fonds animés des en-têtes [data-fond] (une boucle partagée), plus discrets que le hero
   // le module démarre tout de suite (textes déjà dans le HTML) ;
   // la surcharge éventuelle arrive en parallèle
   chargerContenu()

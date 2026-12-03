@@ -1,5 +1,5 @@
 /* ============================================================
-   FOND ANIMÉ — brume (canvas 1:1, 30 Hz) + grain statique.
+   FOND ANIMÉ — brume (canvas ½ résolution, 30 Hz) + grain statique.
    L'hôte devient un contexte d'empilement (isolation) : le canvas
    en z-index -1 se peint AU-DESSUS du fond de l'hôte mais SOUS
    tout son contenu, sans toucher aux z-index existants.
@@ -19,10 +19,25 @@
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  /* grain (var posée en JS) recouvert, en bas, par un dégradé vers la
-     couleur de l'hôte : il s'estompe avec la brume, sans arête visible */
+  /* grain (var posée en JS) recouvert, en bas, par un voile vers la
+     couleur de l'hôte. MÊME courbe que la brume (smoothstep, 50 → 100 %,
+     cf. ARRETS_FONDU dans fond-anime.js) : pente nulle au bord bas, donc
+     pas d'arête où le grain s'arrête (l'ancien fondu linéaire en dessinait une). */
   --fond-hote: var(--paper);
-  background-image: linear-gradient(to bottom, transparent 62%, var(--fond-hote)), var(--fond-grain, none);
+  background-image:
+    linear-gradient(to bottom,
+      transparent 50%,
+      color-mix(in srgb, var(--fond-hote) 2.8%, transparent) 55%,
+      color-mix(in srgb, var(--fond-hote) 10.4%, transparent) 60%,
+      color-mix(in srgb, var(--fond-hote) 21.6%, transparent) 65%,
+      color-mix(in srgb, var(--fond-hote) 35.2%, transparent) 70%,
+      color-mix(in srgb, var(--fond-hote) 50%, transparent) 75%,
+      color-mix(in srgb, var(--fond-hote) 64.8%, transparent) 80%,
+      color-mix(in srgb, var(--fond-hote) 78.4%, transparent) 85%,
+      color-mix(in srgb, var(--fond-hote) 89.6%, transparent) 90%,
+      color-mix(in srgb, var(--fond-hote) 97.2%, transparent) 95%,
+      var(--fond-hote) 100%),
+    var(--fond-grain, none);
   background-size: 100% 100%, 96px 96px;
   background-repeat: no-repeat, repeat;
   opacity: 0;
