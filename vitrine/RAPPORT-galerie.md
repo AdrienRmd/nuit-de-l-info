@@ -1,0 +1,11 @@
+# RAPPORT — galerie (SPEC S1)
+- **Fait** : `src/sections/hero-galerie.js` (`initGalerie`) + `src/styles/hero-galerie.css` ; `node --check` OK, 0 hex/rgba hors `:root`.
+- **Géométrie** : cylindre vu de l'intérieur, carte i → θ = i/nb·2π, `translate3d(R·sinφ, 0, −R·cosφ) rotateY(−φ)` ; perspective = 0,9·R → bords ≈1,7× plus grands que le centre ; largeur = 78 % de la corde 2R·sin(π/nb). Cartes au-delà de 82° masquées, fondu 62–82°.
+- **Mouvement** : boucle sur `gsap.ticker` (rAF unique), angle modulo 2π, retour vers la vitesse cible `v ← vC + (v−vC)·0,95^(dt/16,7)` (indépendant du fps) ; pausé hors écran (IntersectionObserver).
+- **Interaction** : glisser 1:1 (Pointer Events + capture, hystérésis 8 px, `touch-action: pan-y`), relais de vitesse du doigt au lâcher, `lenis.on('scroll')` → boost borné ; survol souris = voile clair + vitesse ×0,35 ; press states au pointer-down (boutons scale .96, scène .985).
+- **Choix design** : visuels générés = « aube » progressive (soleil qui monte, ciel qui s'éclaircit, via `color-mix` des variables) ; bouton plein encre + bouton verre (`backdrop-filter`) ; tracking par taille (kicker +0,16em, titre −0,035em).
+- **Config** : tout vient de `CONFIG.galerie` — `kicker/titre/accroche`, `boutons[{libelle, action:'#ancre'}]`, `nbCartes` (borné 3–30), `texteCartes` (recyclé si plus court que nbCartes), `vitesseBase` interprétée en **degrés/frame à 60 fps** (0,12 → 1 tour en 50 s).
+- **Reduced-motion** : arc statique, ni auto-défilement ni glisser ; scroll ancre immédiat ; aussi `prefers-reduced-transparency` / `prefers-contrast` gérés.
+- **Point ouvert 1** : `index.html` ne lie pas les CSS de section → le CSS est importé depuis le JS (`import '../styles/hero-galerie.css'`, natif Vite). À uniformiser par l'orchestrateur si un autre choix est fait.
+- **Point ouvert 2** : l'en-tête utilise `<h1>` (section 1 = haut de page) ; les numéros de carte « 01 / 14 » sont générés (pas du texte de config).
+- **Point ouvert 3** : non testé en navigateur (pas de build autorisé) — à vérifier visuellement à 390 px et 1440 px.
