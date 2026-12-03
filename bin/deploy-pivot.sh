@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# deploy-pivot.sh — déploiement du site AUBE v2 (vitrine dist + backend site/)
+# Usage : bin/deploy-pivot.sh [--no-build]
+# Garde-fous : backup tar horodaté AVANT tout ; build vérifié ; data/ de prod
+# JAMAIS écrasé ; smoke tests curl (L10) ; ROLLBACK AUTO si un test échoue.
+set -u
+cd "$(dirname "$0")/.."
+PROD=/var/www/html/ndi2026
+TS=$(TZ=Europe/Paris date '+%Y%m%d-%H%M%S')
+BAK=~/backups/ndi2026-$TS.tar.gz
+mkdir -p ~/backups
+
+fail(){ echo "DÉPLOIEMENT KO : $1 — ROLLBACK" >&2; sudo rm -rf "$PROD" && sudo tar -xzf "$BAK" -C /var/www/html && sudo chown -R www-data:www-data "$PROD" || echo "rollback manuel : $BAK" >&2; exit 1; }
+
+# 1) backup complet de la prod actuelle
+sudo tar -czf "$BAK" -C "$PROD/.." ndi2026 || fail "backup impossible"
+echo "backup : $BAK"
+
+# 2) build frais (sauf --no-build)
+if [ "${1:-}" != "--no-build" ]; then
+  ( cd vitrine && npm run build >/tmp/ndi-build.log 2>&1 ) || { cat /tmp/ndi-build.log; fail "npm run build"; }
+  grep -qi 'warning' /tmp/ndi-build.log && echo "⚠ build avec warning (non bloquant)"
+fi
+[ -f vitrine/dist/index.html ] && [ -f vitrine/dist/jeu.html ] || fail "dist incomplet"
+
+# 3) backend (SANS data/ de prod) puis front dist
+sudo rsync -a --delete site/api/  "$PROD/api/"
+sudo rsync -a --delete site/lib/  "$PROD/lib/"
+sudo rsync -a --delete site/admin/ "$PROD/admin/"
+sudo rsync -a site/cli.php site/.htaccess "$PROD/"
+sudo rsync -a vitrine/dist/ "$PROD/"   # SANS --delete : api/lib/admin/data/cli/.htaccess restent
+sudo rm -rf "$PROD/v2" "$PROD/verrou.php"   # vestiges v1/v2 (dans le backup)
+sudo chown -R www-data:www-data "$PROD"
+
+# 4) smoke tests (L10 : curl + grep du contenu attendu)
+U=https://aremond.ovh/ndi2026
+UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36'
+for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html; do
+  curl -sf -A "$UA" -H 'Accept: text/html' "$U/$p" -o /tmp/ndi-smoke.html || fail "page $p injoignable"
+done
+grep -qi 'fraunces\|AUBE' /tmp/ndi-smoke.html || fail "index ne rend pas la v2"
+curl -s -A "$UA" -H 'Accept: text/html' "$U/" | grep -q 'hero' || fail "index sans hero"
+CODE=$(curl -s -o /tmp/ndi-v.json -w '%{http_code}' -X POST "$U/api/verrou.php" -H 'Content-Type: application/json' -d '{"action":"start"}')
+[ "$CODE" = 200 ] && grep -q '"ok":true' /tmp/ndi-v.json || fail "verrou.php start ($CODE)"
+curl -s -o /dev/null -w '%{http_code}' "$U/data/.reponses.json" | grep -q 403 || fail ".reponses.json accessible"
+curl -s -o /dev/null "$U/admin/" -w '%{http_code}' | grep -q 401 || fail "admin sans 401"
+curl -s -A curl "$U/" | head -c 200 | grep -q '.' || fail "cli.php muet pour curl"
+echo "SMOKE OK — v2 en ligne : $U ($(TZ=Europe/Paris date '+%H:%M'))"
