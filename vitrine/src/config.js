@@ -692,15 +692,15 @@ export const CONFIG = {
       sourceHref: 'https://github.com/Weamix/nuit_info_2026_decathlon_smart_description'
     },
     equipe: {
-      titreOnglet: 'Les conservateurs · AUBE',
-      description: 'Les conservateurs du musée AUBE : l\'équipe de l\'IUT du Littoral Côte d\'Opale (Calais), revenue de 2046 pour la Nuit de l\'Info 2026.',
-      kicker: 'Les conservateurs · L\'équipe',
-      titre: 'L\'équipe',                // remplacé par data/equipe.json → nom
-      chapo: 'Ils ont vu 2046 et sont revenus le raconter : des étudiants de l\'IUT du Littoral Côte d\'Opale, à Calais, qui tiennent le musée le temps d\'une nuit.',
+      titreOnglet: 'Équipe AEIC · AUBE',
+      description: 'Les conservateurs du musée AUBE : l\'équipe AEIC de l\'IUT du Littoral Côte d\'Opale (Calais), revenue de 2046 pour la Nuit de l\'Info 2026.',
+      kicker: 'Les conservateurs · Équipe AEIC',
+      titre: 'Équipe AEIC',              // conservé si data/equipe.json → nom y figure déjà, sinon remplacé
+      chapo: 'Ils ont vu 2046 et sont revenus le raconter : quatre étudiants de l\'IUT du Littoral Côte d\'Opale, à Calais, qui tiennent le musée le temps d\'une nuit.',
       journalKicker: 'Journal de nuit',
       journalTitre: 'Ce qu\'on a vraiment fait, heure par heure.',
       ndiKicker: 'La Nuit de l\'Info',
-      assoLien: 'L\'équipe est membre de l\'AEIC',
+      assoLien: 'L\'association AEIC, derrière l\'équipe',
       faits: [
         { chiffre: '16h39', unite: '→ 08h01', texte: 'Du coucher au lever du soleil à Mulhouse, les 3 et 4 décembre. Vingtième édition depuis 2007.' },
         { chiffre: '6 177', unite: 'étudiants', texte: '903 équipes et 79 sites en 2025, tous sur le même sujet, révélé au coucher du soleil.' },
@@ -730,7 +730,7 @@ export const CONFIG = {
       ],
       lienKicker: 'L\'équipe de la Nuit',
       lienTitre: 'Les conservateurs du musée sont membres de l\'AEIC.',
-      lienTexte: 'L\'équipe qui tient AUBE cette nuit vient de l\'association : des membres de l\'AEIC, réunis pour la Nuit de l\'Info.',
+      lienTexte: 'L\'équipe AEIC qui tient AUBE cette nuit vient de l\'association : Thibault Frappart, Ella Mahieu, Adrien Remond et Florian Senicourt, réunis pour la Nuit de l\'Info.',
       lienBouton: 'Rencontrer l\'équipe',
       outilKicker: 'Notre outil maison',
       outilTitre: 'Un bureau, codé par nous.',
@@ -2042,15 +2042,15 @@ export const CONFIG = {
             }
           }
         },
-        equipe: { titreOnglet: 'The curators · AUBE', titre: 'The team',
-          description: 'The curators of the AUBE museum: the IUT du Littoral Côte d\'Opale team (Calais), back from 2046 for the Nuit de l\'Info 2026.',
+        equipe: { titreOnglet: 'Team AEIC · AUBE', titre: 'Team AEIC',
+          description: 'The curators of the AUBE museum: team AEIC from IUT du Littoral Côte d\'Opale (Calais), back from 2046 for the Nuit de l\'Info 2026.',
           faits: [
             { unite: '→ 8:01 am', texte: 'From sunset to sunrise in Mulhouse, on 3 and 4 December. Twentieth edition since 2007.' },
             { unite: 'students', texte: '903 teams and 79 sites in 2025, all on the same brief, revealed at sunset.' },
             { unite: 'in 2025', texte: 'The IUT team “Les guignols de l\'info” finished second in the “Clean up the web” challenge. We are aiming higher.' }
           ], journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
-          kicker: 'The curators · The team', chapo: 'They saw 2046 and came back to tell the tale: students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.',
-          assoLien: 'The team are members of AEIC' },
+          kicker: 'The curators · Team AEIC', chapo: 'They saw 2046 and came back to tell the tale: four students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.',
+          assoLien: 'AEIC, the society behind the team' },
         asso: {
           titreOnglet: 'The AEIC society · AUBE',
           description: 'AEIC, the Calais computing students\' society (IUT du Littoral Côte d\'Opale): cafeteria, events, student life. The curators of the AUBE museum are members.',
@@ -2070,7 +2070,7 @@ export const CONFIG = {
           ],
           lienKicker: 'The team of the Night',
           lienTitre: 'The curators of the museum are AEIC members.',
-          lienTexte: 'The team keeping AUBE tonight comes from the society: AEIC members, together for the Nuit de l\'Info.',
+          lienTexte: 'Team AEIC, keeping AUBE tonight, comes from the society: Thibault Frappart, Ella Mahieu, Adrien Remond and Florian Senicourt, together for the Nuit de l\'Info.',
           lienBouton: 'Meet the team',
           outilKicker: 'Our home-made tool',
           outilTitre: 'A desktop, coded by us.',

@@ -36,19 +36,31 @@ function rendreMembres(zone, membres) {
   zone.hidden = !vrais.length
   zone.textContent = ''
   vrais.forEach((m) => {
-    const li = el('li', 'membre revele')
-    li.append(el('span', 'membre-prenom', m.prenom))
+    const li = el('li', m.lead ? 'membre membre--lead revele' : 'membre revele')
+    const nom = el('span', 'membre-prenom', m.prenom)
+    nom.setAttribute('translate', 'no')   // nom propre : ni traduit ni compté au balayage EN
+    nom.lang = 'fr'
+    li.append(nom)
     if (m.ligne) li.append(el('span', 'membre-ligne', m.ligne))
     zone.appendChild(li)
   })
   observerRevelations(zone)
 }
 
+function appliquerNom(nom) {
+  if (!nom) return
+  document.querySelectorAll('[data-equipe-nom]').forEach((n) => {
+    if (n.textContent.includes(nom)) return   // titre de config déjà nominatif (« Équipe AEIC » / « Team AEIC ») : bascule FR | EN conservée
+    n.textContent = typo(nom); n.removeAttribute('data-t')
+  })
+}
+
 demarrerPage(() => {
+  appliquerNom(EQUIPE_JSON.nom)   // repli embarqué : le nom d'équipe même hors ligne
   const journal = document.querySelector('[data-equipe-journal]')
   // journal et membres : données brutes gardées, rendues dans la langue courante (bascule FR | EN)
   let brutJournal = JOURNAL_EMBARQUE
-  let brutMembres = null
+  let brutMembres = Array.isArray(EQUIPE_JSON.membres) ? EQUIPE_JSON.membres : null   // repli embarqué
   const rendreTout = () => {
     rendreJournal(journal, localiser(brutJournal))
     if (brutMembres) rendreMembres(document.querySelector('[data-equipe-membres]'), localiser(brutMembres))
@@ -61,7 +73,7 @@ demarrerPage(() => {
     .then((r) => (r.ok ? r.json() : null))
     .then((eq) => {
       if (!eq) return
-      if (eq.nom) document.querySelectorAll('[data-equipe-nom]').forEach((n) => { n.textContent = typo(eq.nom); n.removeAttribute('data-t') })
+      appliquerNom(eq.nom)
       brutMembres = Array.isArray(eq.membres) ? eq.membres : []
       if (Array.isArray(eq.journal) && eq.journal.some((j) => j && j.heure && j.texte)) brutJournal = eq.journal
       rendreTout()

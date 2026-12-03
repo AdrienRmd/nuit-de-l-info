@@ -3,19 +3,42 @@
    (heures mono à gauche, filets), faits en rangées éditoriales.
    ============================================================ */
 
-/* membres (data/equipe.json) : une ligne de prénoms, pas de cartes */
+/* membres (data/equipe.json) : rangées à filets, comme les activités de la page asso */
 .membres {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem clamp(2rem, 5vw, 4rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
   margin-top: clamp(2.5rem, 6vh, 4rem);
-  padding-top: 1.5rem;
   border-top: 1px solid var(--paper-line);
 }
-.membre { display: grid; gap: 0.25rem; min-width: 0; max-width: 18rem; }
-.membre-prenom { font: 400 clamp(1.5rem, 2.6vw, 2.2rem)/1.1 var(--font-display); letter-spacing: -0.025em; }
-.membre-ligne { color: var(--ink-soft); font-size: 0.9375rem; line-height: 1.5; }
+.membres[hidden] { display: none; }
+.membre {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1.25rem, 3.5vh, 2rem) 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+.membre-prenom {
+  font: 400 clamp(1.35rem, 2.2vw, 1.85rem)/1.1 var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.membre-ligne {
+  font: 500 0.75rem/1.6 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+/* team lead : un filet d'encre pleine au-dessus et le rôle à l'encre — le nom reste à égalité */
+.membre--lead { box-shadow: inset 0 2px 0 var(--ink); }
+.membre--lead .membre-ligne { color: var(--ink); }
+@media (max-width: 900px) { .membres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .membres { grid-template-columns: minmax(0, 1fr); } }
 
 /* journal de nuit */
 .journal { list-style: none; border-top: 1px solid var(--paper-line); }
