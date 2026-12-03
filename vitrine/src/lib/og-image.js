@@ -42,6 +42,15 @@ export function svgOg(cfg, pal, polices = {}) {
   const manque = req.filter((k) => !pal[k])
   if (manque.length) throw new Error(`[og] variables absentes de variables.css : ${manque.join(', ')}`)
   const t = (s) => esc(typo(s))
+  // champs optionnels (16h39) : vides → image identique au socle
+  const court = (s, n) => {
+    s = String(s || '').trim().replace(/\s+/g, ' ')
+    if (s.length <= n) return s
+    const c = s.slice(0, n - 1), i = c.lastIndexOf(' ')
+    return (i > n / 2 ? c.slice(0, i) : c).replace(/[\s·,;:–-]+$/, '') + '…'
+  }
+  const equipe = court(v.equipe, 24), sujet = court(v.sujet, 26)
+  const kicker = equipe ? `${v.sousTitre} · ${equipe}` : v.sousTitre
   const H = 468            // ligne d'horizon
   const sx = 905, sr = 132 // astre
   const ff = (nom, b64) => b64 ? `@font-face{font-family:"${nom}";src:url(data:font/woff2;base64,${b64}) format("woff2");}` : ''
@@ -71,9 +80,9 @@ export function svgOg(cfg, pal, polices = {}) {
 <rect x="${sx - sr * 0.36}" y="${H + 48}" width="${sr * 0.72}" height="3" rx="1.5"/>
 </g>
 <line x1="0" y1="${H}" x2="${OG_L}" y2="${H}" stroke="${pal.border}" stroke-width="2"/>
-<text class="s" x="96" y="176" font-size="24" font-weight="500" letter-spacing="5" fill="${pal.accent}">${t(v.sousTitre.toUpperCase())}</text>
+<text class="s" x="96" y="176" font-size="24" font-weight="500" letter-spacing="5" fill="${pal.accent}">${t(kicker.toUpperCase())}</text>
 <text class="d" x="88" y="356" font-size="196" font-weight="600" letter-spacing="-4" fill="${pal.text}">${t(v.marque)}</text>
 <text class="s" x="96" y="416" font-size="30" fill="${pal.muted}">${t(v.lieu)}</text>
-<text class="m" x="96" y="552" font-size="30" letter-spacing="1" fill="${pal.text}">${t(v.horaire)}</text>
+<text class="m" x="96" y="552" font-size="30" letter-spacing="1" fill="${pal.text}">${t(v.horaire)}${sujet ? `<tspan fill="${pal.muted}"> · </tspan><tspan fill="${pal.accent}">${t(sujet)}</tspan>` : ''}</text>
 </svg>`
 }
