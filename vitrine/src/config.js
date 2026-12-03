@@ -112,7 +112,8 @@ export const CONFIG = {
       { libelle: 'Escape game', action: './jeu.html' },
       { libelle: 'Quiz', action: './quiz.html' },
       { libelle: 'Caméléon', action: './boutique.html' },
-      { libelle: 'L\'équipe', action: './a-propos.html' }
+      { libelle: 'L\'équipe', action: './a-propos.html' },
+      { libelle: 'Cyber Escape', action: './cyber.html' }
     ]
   },
 
@@ -131,6 +132,7 @@ export const CONFIG = {
       { cle: 'quiz', libelle: 'Quiz', href: './quiz.html' },
       { cle: 'boutique', libelle: 'Caméléon', href: './boutique.html' },
       { cle: 'equipe', libelle: 'L\'équipe', href: './a-propos.html' },
+      { cle: 'cyber', libelle: 'Cyber Escape', href: './cyber.html' },
       // compte : true → affiche le pseudo à la place du libellé une fois connecté (src/lib/joueur.js)
       { cle: 'espace', libelle: 'Espace', href: './espace.html', compte: true }
     ],
@@ -483,6 +485,112 @@ export const CONFIG = {
       ],
       note: 'La simulation coupe le réseau dans ce navigateur seulement. L\'administration et l\'API ne sont jamais mises en cache.'
     },
+    /* Cyber Escape (défi Aman Technologies) : trois énigmes vérifiées dans
+       le navigateur (src/pages/cyber.js), distinctes du quiz et des six
+       verrous serveur de l'escape game. Les réponses attendues vivent dans
+       cyber.js ; ici, seulement les textes (FR, et i18n.en plus bas). */
+    cyber: {
+      titreOnglet: 'Cyber Escape · AUBE',
+      kicker: 'Cyber Escape · Aman Technologies',
+      titre: 'Cyber Escape',
+      chapo: '22h10, la veille de l\'intrusion. Le local de l\'asso est encore ouvert et trois failles attendent qu\'on les referme. Trois énigmes, dans l\'ordre.',
+      etat: { enigmes: 'Énigmes', indices: 'Indices', libelle: 'État du Cyber Escape' },
+      reinitialiser: 'Recommencer',
+      reinitConfirm: 'Effacer la progression du Cyber Escape ?',
+      listeTitre: 'Trois failles à refermer',
+      statut: { verrouillee: 'Verrouillée', ouverte: 'À résoudre', resolue: 'Résolue', revelee: 'Solution vue' },
+      verrouTexte: 'Résolvez l\'énigme précédente pour ouvrir celle-ci.',
+      repondre: 'Votre réponse',
+      valider: 'Valider',
+      indice: 'Indice',
+      indiceSuivant: 'Autre indice',
+      solution: 'Voir la solution',
+      indiceLibelle: 'Indice {n}',
+      solutionLibelle: 'Solution',
+      pourquoi: 'Pourquoi',
+      vide: 'Saisissez une réponse.',
+      exact: 'Exact. La faille est refermée.',
+      revelee: 'Solution affichée. La faille est refermée, mais elle compte dans le bilan.',
+      faux: 'Ce n\'est pas ça. Relisez l\'énoncé, ou prenez un indice.',
+      regles: 'Tout se joue dans ce navigateur : vos réponses sont vérifiées ici même et la progression est gardée le temps de la session (fermer l\'onglet l\'efface). Chaque énigme propose deux indices, puis la solution.',
+      fin: {
+        kicker: '3 / 3',
+        titre: 'Local sécurisé.',
+        texte: 'Phrase de passe solide, lien piégé démasqué, alarme reprise en main : l\'intrus de 23h41 trouvera porte close. Ou presque.',
+        parfait: 'Sans indice ni solution. Rien à redire.',
+        bilan: 'Indices utilisés : {n}. Solutions vues : {s}.',
+        versJeu: 'Affronter l\'intrusion : l\'escape game',
+        versQuiz: 'Faire le quiz'
+      },
+      e1: {
+        num: '01',
+        cat: 'Mot de passe',
+        titre: 'Le mot de passe du trésorier',
+        recit: 'Le trésorier change le mot de passe du compte bancaire de l\'asso. Quatre candidats à l\'écran. Un seul tiendrait face à un outil de cassage, qui essaie d\'abord les mots du contexte, les dates et les substitutions connues.',
+        question: 'Lequel garder ?',
+        options: [
+          { texte: 'Aube2026!', non: 'Nom de l\'asso, année, point d\'exclamation : c\'est exactement ce qu\'un attaquant essaie en premier.' },
+          { texte: 'P@ssw0rd!', non: 'Les substitutions @ pour a et 0 pour o sont connues de tous les outils : ce mot de passe figure dans toutes les listes de fuites.' },
+          { texte: 'Calais62100', non: 'Une ville et son code postal : deux informations publiques, devinables en lisant le site de l\'asso.' },
+          { texte: 'galet-violon-brume-tramway', non: '' }
+        ],
+        indices: [
+          'Un outil de cassage commence par ce qu\'il peut deviner : des mots du contexte (asso, ville, année) et des mots de passe déjà divulgués.',
+          'La longueur pèse plus que les symboles : quatre mots tirés au hasard battent huit caractères « compliqués ».'
+        ],
+        solution: 'galet-violon-brume-tramway',
+        explication: 'Quatre mots sans lien entre eux : 26 caractères qui ne doivent rien au contexte, aucun dictionnaire ciblé ne les propose. Les trois autres tombent en quelques secondes. Sur un compte bancaire, on ajoute la double authentification.'
+      },
+      e2: {
+        num: '02',
+        cat: 'Hameçonnage',
+        titre: 'Le mail de la trésorerie',
+        recit: 'Un message arrive sur la boîte de l\'asso : un don de 500 € serait bloqué, il faut confirmer les coordonnées bancaires avant minuit. Le bouton a l\'air officiel. Survolez-le, ou touchez-le : la barre d\'état affiche l\'adresse où il mène vraiment.',
+        mail: {
+          libelle: 'Message reçu',
+          de: 'De',
+          a: 'À',
+          objet: 'Objet',
+          deValeur: 'Trésorerie AUBE <tresorerie@aube-asso.fr>',
+          aValeur: 'contact@aube-asso.fr',
+          objetValeur: 'URGENT : don de 500 € bloqué, action requise avant minuit',
+          corps: 'Bonjour, un donateur a tenté de vous verser 500 €, mais le virement est suspendu. Confirmez vos coordonnées bancaires avant minuit, sans quoi le don sera annulé.',
+          bouton: 'Confirmer sur aube-asso.fr',
+          signature: 'Le service trésorerie',
+          barre: 'Le lien mène vers',
+          barreVide: 'Survolez ou touchez le bouton du message.'
+        },
+        question: 'À quel nom de domaine ce bouton mène-t-il vraiment ?',
+        placeholder: 'exemple.fr',
+        presque: 'Presque : c\'est l\'adresse complète. Le domaine qui compte se lit à la fin, juste avant le premier « / ».',
+        leurre: 'Non : c\'est ce que le bouton affiche, pas l\'endroit où il mène. Regardez la barre d\'état.',
+        indices: [
+          'Ne lisez pas le texte du bouton : lisez l\'adresse dans la barre d\'état, sous le message.',
+          'Un nom de domaine se lit de droite à gauche à partir du premier « / » : les deux derniers morceaux désignent le propriétaire.'
+        ],
+        explication: 'Dans aube-asso.fr.confirmation-don.co, « aube-asso.fr » n\'est qu\'un préfixe : le vrai propriétaire est confirmation-don.co, que n\'importe qui peut acheter. Et l\'urgence (« avant minuit ») sert à vous empêcher de vérifier. Réflexe : ne pas suivre le lien, retaper soi-même l\'adresse connue.'
+      },
+      e3: {
+        num: '03',
+        cat: 'Code d\'alarme',
+        titre: 'Le boîtier de l\'entrée',
+        recit: 'Dernier à partir, vous devez armer l\'alarme du local. Personne ne vous a donné le code. Sur le boîtier, trois touches sont plus usées que les autres. Sur le frigo, un post-it.',
+        postit: 'Code alarme : l\'année de notre toute première Nuit de l\'Info ensemble !',
+        clavier: 'Clavier du boîtier d\'alarme',
+        usee: 'touche usée',
+        effacer: 'Effacer',
+        question: 'Quel est le code à quatre chiffres ?',
+        horsTouches: 'Le boîtier bipe : ce code passe par des touches qui ne sont pas usées.',
+        bonnesTouches: 'Les bonnes touches, mais pas le bon code.',
+        longueur: 'Il faut exactement quatre chiffres.',
+        indices: [
+          'Trois touches usées pour un code à quatre chiffres : l\'un des chiffres revient deux fois.',
+          'Le post-it parle d\'une année qui s\'écrit avec 0, 2 et 6. C\'est celle de cette édition.'
+        ],
+        solution: '2026',
+        explication: 'Deux failles en une. Un code tiré d\'une information connue (une année, un anniversaire) se devine en quelques essais, et l\'usure du clavier réduit encore le champ : trois chiffres sur quatre positions, 36 combinaisons seulement. Réflexe : un code aléatoire, changé au départ de chaque bénévole, et un clavier nettoyé.'
+      }
+    },
     mentions: {
       titreOnglet: 'Mentions légales · AUBE',
       kicker: 'Mentions légales',
@@ -531,7 +639,7 @@ export const CONFIG = {
   i18n: {
     en: {
       site: {
-        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Account' }],
+        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Cyber Escape' }, { libelle: 'Account' }],
         statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
         pied: {
           signature: 'Made in Calais, IUT du Littoral Côte d\'Opale.',
@@ -560,7 +668,7 @@ export const CONFIG = {
       paysage: { texte: 'In 2025, 6,177 students did the same, in 79 hubs.' },
       nuit: {
         texteGauche: 'HANDED IN AT 8:01 AM. SLEEP CAN WAIT.',
-        navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }]
+        navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Cyber Escape' }]
       },
       pages: {
         traversee: {
@@ -712,6 +820,108 @@ export const CONFIG = {
             texte: 'The server refuses the answers file, and the clock runs server-side: a hand-crafted score is rejected.',
             res1: '403: file refused.', res2: '410: scores go through the server, which measures the time.',
             lien: 'Open the escape game'
+          }
+        },
+        cyber: {
+          titreOnglet: 'Cyber Escape · AUBE',
+          kicker: 'Cyber Escape · Aman Technologies',
+          titre: 'Cyber Escape',
+          chapo: '10:10 pm, the night before the break-in. The charity\'s office is still open and three security holes are waiting to be closed. Three puzzles, in order.',
+          etat: { enigmes: 'Puzzles', indices: 'Hints', libelle: 'Cyber Escape status' },
+          reinitialiser: 'Start over',
+          reinitConfirm: 'Erase your Cyber Escape progress?',
+          listeTitre: 'Three holes to close',
+          statut: { verrouillee: 'Locked', ouverte: 'To solve', resolue: 'Solved', revelee: 'Solution seen' },
+          verrouTexte: 'Solve the previous puzzle to open this one.',
+          repondre: 'Your answer',
+          valider: 'Check',
+          indice: 'Hint',
+          indiceSuivant: 'Another hint',
+          solution: 'Show the solution',
+          indiceLibelle: 'Hint {n}',
+          solutionLibelle: 'Solution',
+          pourquoi: 'Why',
+          vide: 'Type an answer.',
+          exact: 'Correct. That hole is closed.',
+          revelee: 'Solution shown. The hole is closed, but it counts in your tally.',
+          faux: 'Not quite. Reread the brief, or take a hint.',
+          regles: 'Everything happens in this browser: your answers are checked right here and progress is kept for the session (closing the tab erases it). Each puzzle offers two hints, then the solution.',
+          fin: {
+            kicker: '3 / 3',
+            titre: 'Office secured.',
+            texte: 'Strong passphrase, rigged link unmasked, alarm back under control: the 11:41 pm intruder will find the door shut. Almost.',
+            parfait: 'No hint, no solution. Nothing to add.',
+            bilan: 'Hints used: {n}. Solutions seen: {s}.',
+            versJeu: 'Face the break-in: the escape game',
+            versQuiz: 'Take the quiz'
+          },
+          e1: {
+            num: '01',
+            cat: 'Password',
+            titre: 'The treasurer\'s password',
+            recit: 'The treasurer is changing the password of the charity\'s bank account. Four candidates on screen. Only one would hold against a cracking tool, which first tries words from the context, dates and well-known substitutions.',
+            question: 'Which one to keep?',
+            options: [
+              { texte: 'Aube2026!', non: 'Charity name, year, exclamation mark: exactly what an attacker tries first.' },
+              { texte: 'P@ssw0rd!', non: 'Swapping a for @ and o for 0 is known to every tool: this password sits in every leak list.' },
+              { texte: 'Calais62100', non: 'A town and its postcode: two public facts, easy to guess from the charity\'s website.' },
+              { texte: 'galet-violon-brume-tramway', non: '' }
+            ],
+            indices: [
+              'A cracking tool starts with what it can guess: words from the context (charity, town, year) and passwords that have already leaked.',
+              'Length matters more than symbols: four random words beat eight “complicated” characters.'
+            ],
+            solution: 'galet-violon-brume-tramway',
+            explication: 'Four unrelated words: 26 characters that owe nothing to the context, so no targeted dictionary offers them. The other three fall in seconds. On a bank account, add two-factor authentication on top.'
+          },
+          e2: {
+            num: '02',
+            cat: 'Phishing',
+            titre: 'The treasury email',
+            recit: 'A message lands in the charity\'s inbox: a €500 donation is supposedly blocked, and the bank details must be confirmed before midnight. The button looks official. Hover it, or tap it: the status bar shows where it really leads.',
+            mail: {
+              libelle: 'Message received',
+              de: 'From',
+              a: 'To',
+              objet: 'Subject',
+              deValeur: 'AUBE Treasury <tresorerie@aube-asso.fr>',
+              aValeur: 'contact@aube-asso.fr',
+              objetValeur: 'URGENT: €500 donation blocked, action required before midnight',
+              corps: 'Hello, a donor tried to send you €500, but the transfer is on hold. Confirm your bank details before midnight, or the donation will be cancelled.',
+              bouton: 'Confirm on aube-asso.fr',
+              signature: 'The treasury team',
+              barre: 'This link goes to',
+              barreVide: 'Hover or tap the button in the message.'
+            },
+            question: 'Which domain name does this button really lead to?',
+            placeholder: 'example.com',
+            presque: 'Close: that is the full address. The domain that matters is read at the end, just before the first “/”.',
+            leurre: 'No: that is what the button says, not where it goes. Look at the status bar.',
+            indices: [
+              'Do not read the button text: read the address in the status bar, under the message.',
+              'A domain name is read right to left from the first “/”: the last two parts name the owner.'
+            ],
+            explication: 'In aube-asso.fr.confirmation-don.co, “aube-asso.fr” is only a prefix: the real owner is confirmation-don.co, which anyone can buy. And the urgency (“before midnight”) is there to stop you checking. Reflex: do not follow the link, type the address you know yourself.'
+          },
+          e3: {
+            num: '03',
+            cat: 'Alarm code',
+            titre: 'The keypad by the door',
+            recit: 'Last to leave, you have to arm the office alarm. Nobody gave you the code. On the keypad, three keys are more worn than the others. On the fridge, a sticky note.',
+            postit: 'Alarm code: the year of our very first Nuit de l\'Info together!',
+            clavier: 'Alarm keypad',
+            usee: 'worn key',
+            effacer: 'Clear',
+            question: 'What is the four-digit code?',
+            horsTouches: 'The keypad beeps: this code uses keys that are not worn.',
+            bonnesTouches: 'Right keys, wrong code.',
+            longueur: 'Exactly four digits are needed.',
+            indices: [
+              'Three worn keys for a four-digit code: one digit appears twice.',
+              'The sticky note means a year written with 0, 2 and 6. It is this edition\'s year.'
+            ],
+            solution: '2026',
+            explication: 'Two flaws in one. A code drawn from a known fact (a year, a birthday) is guessed in a few tries, and keypad wear narrows it further: three digits over four positions, only 36 combinations. Reflex: a random code, changed whenever a volunteer leaves, and a keypad wiped clean.'
           }
         },
         mentions: { titreOnglet: 'Legal notice · AUBE', kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.' }
