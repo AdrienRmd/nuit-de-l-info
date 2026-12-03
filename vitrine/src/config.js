@@ -290,7 +290,7 @@ export const CONFIG = {
       getlink: {
         kicker: 'Traversée hors ligne · Getlink',
         titre: 'Le réseau tombe, le site tient.',
-        texte: 'Dès aujourd\'hui : coupez le réseau sur l\'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.',
+        texte: 'Touchez « Mode traversée » : le réseau est coupé 90 secondes et cinq événements du tunnel s\'enchaînent, le site reste lisible. Second test : coupez le réseau sur l\'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.',
         bouton: 'Mode traversée',
         lien: 'Tester sur l\'escape game'
       }
@@ -486,7 +486,15 @@ export const CONFIG = {
         quiz: { kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.' },
         boutique: { kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.' },
         equipe: { kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
-        jury: { kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.' },
+        jury: { kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
+          getlink: {
+            kicker: 'Offline crossing · Getlink',
+            titre: 'The network drops. The site carries on.',
+            texte: 'Tap “Crossing mode”: the network is cut for 90 seconds and five tunnel events follow one another, the site stays readable. Second test: cut the network on the escape game and submit an answer, it is kept and sent once the network is back.',
+            bouton: 'Crossing mode',
+            lien: 'Try it on the escape game'
+          }
+        },
         mentions: { kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.' }
       },
       traversee: {
