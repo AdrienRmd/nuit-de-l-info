@@ -564,6 +564,53 @@ html:not(.js) .mu-poignee { left: 50%; }
 }
 
 /* ============================================================
+   VIE DE LA GALERIE (vague « animations »)
+   • révélation : chaque pièce arrive comme un carton qu'on redresse
+     (légère rotation X en perspective → à plat), en cascade quand
+     plusieurs arrivent ensemble (--revele-i posé par commun.js) ;
+   • focus clavier : la carte se soulève comme au survol ;
+   • fond : trame de points très pâle en parallaxe (défilement natif
+     animation-timeline: view() → fil compositeur, zéro JS ; navigateurs
+     sans support : trame fixe). Écrans larges seulement (couche légère).
+   ============================================================ */
+html.js .mu-piece.revele { transform: perspective(1100px) translateY(22px) rotateX(9deg); transform-origin: 50% 0; }
+html.js .mu-piece.revele.dedans {
+  transform: none;
+  transition: opacity 520ms var(--ease-out), transform 820ms var(--mu-ressort);
+  transition-delay: calc(var(--revele-i, 0) * 70ms);
+}
+.mu-piece-in:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
+
+@media (min-width: 761px) {
+  .mu-galerie { position: relative; isolation: isolate; }
+  .mu-galerie::before {
+    content: "";
+    position: absolute;
+    inset: -6% calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 9%, transparent) 0.9px, transparent 1.4px);
+    background-size: 26px 26px;
+  }
+  .mu-galerie::after {
+    content: "";
+    position: absolute;
+    inset: -6% calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(var(--paper), transparent 14%, transparent 86%, var(--paper));
+  }
+  @supports (animation-timeline: view()) {
+    .mu-galerie::before {
+      animation: mu-trame linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+@keyframes mu-trame { from { transform: translateY(-48px); } to { transform: translateY(48px); } }
+
+/* ============================================================
    TRANSITIONS ENTRE SALLES (View Transitions inter-documents,
    natif ; navigateurs sans support : navigation normale).
    Le cartel se transforme d'une salle à l'autre ; la barre reste
@@ -587,6 +634,9 @@ html:not(.js) .mu-poignee { left: 50%; }
   html.js .mu-hall:not(.mu-vu) .mu-enseigne-trait,
   .mu-legende--change .mu-legende-tete, .mu-legende--change .mu-legende-titre { animation: none; }
   .mu-plan-pt, .mu-piece-in, .mu-salle .mu-picto, .mu-salle-fleche, .mu-poignee-in, .mu-annee { transition: none; }
+  html.js .mu-piece.revele, html.js .mu-piece.revele.dedans { transform: none; transition: none; }
+  .mu-galerie::before { animation: none !important; }
+  .mu-piece-in:focus-visible { transform: none; }
   .mu-plan-pt:hover, .mu-piece-in:hover, .mu-piece-in:active,
   .mu-salle:hover .mu-salle-fleche, .mu-salle:hover .mu-picto,
   .mu-frise:hover .mu-poignee-in, .mu-horloge--prise .mu-poignee-in { transform: none; }
