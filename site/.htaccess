@@ -25,12 +25,16 @@ RewriteRule (^|/)\. - [F,L]
 #    restent servis tels quels (le fetch() du navigateur envoie Accept: */*).
 #    Condition : UA curl/Wget/HTTPie/xh OU un Accept qui ne contient pas text/html.
 #    ?html=1 force la version navigateur (utile pour tester avec curl).
+#    Robots d'aperçu de liens (Discord, Facebook, X, Slack, LinkedIn, WhatsApp, Telegram)
+#    envoient Accept: */* mais doivent recevoir le HTML pour lire les balises og:.
 RewriteCond %{QUERY_STRING} !(^|&)html=1(&|$)
+RewriteCond %{HTTP_USER_AGENT} !(facebookexternalhit|Twitterbot|Discordbot|Slackbot|LinkedInBot|WhatsApp|TelegramBot) [NC]
 RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
 RewriteCond %{HTTP_ACCEPT} !text/html
 RewriteRule ^(index\.html)?$ cli.php [L,QSA]
 
 RewriteCond %{QUERY_STRING} !(^|&)html=1(&|$)
+RewriteCond %{HTTP_USER_AGENT} !(facebookexternalhit|Twitterbot|Discordbot|Slackbot|LinkedInBot|WhatsApp|TelegramBot) [NC]
 RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
 RewriteCond %{HTTP_ACCEPT} !text/html
 RewriteRule ^(quiz|jeu|boutique|a-propos)\.html$ cli.php?page=$1 [L,QSA]
