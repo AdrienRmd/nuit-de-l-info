@@ -64,6 +64,18 @@ for a in $(grep -oh 'assets/[^"'"'"' )?]*' vitrine/dist/*.html | sort -u); do
   curl -s -o /dev/null -w '%{http_code}' "$U/$a" | grep -q 200 || fail "$a absent après purge"
 done
 curl -s -A curl "$U/" | head -c 200 | grep -q '.' || fail "cli.php muet pour curl"
+# en-têtes sécurité : XFO + Referrer + CSP, et chaque <script> inline du dist autorisé par son hash
+H=$(curl -sI -A "$UA" -H 'Accept: text/html' "$U/jeu.html" | tr -d '\r')
+grep -qi '^x-frame-options: SAMEORIGIN' <<<"$H" && grep -qi '^referrer-policy: same-origin' <<<"$H" || fail "X-Frame-Options/Referrer-Policy absents"
+CSP=$(grep -i '^content-security-policy:' <<<"$H") || fail "CSP absente"
+python3 - "$CSP" vitrine/dist/*.html <<'PY' || fail "script inline du dist non couvert par la CSP (recalculer le hash dans site/.htaccess)"
+import sys, re, hashlib, base64
+csp = sys.argv[1]
+for f in sys.argv[2:]:
+    for s in re.findall(r'<script>(.*?)</script>', open(f, encoding='utf-8').read(), re.S):
+        h = "'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'"
+        if h not in csp: print(f, h); sys.exit(1)
+PY
 # og: image de partage servie en PNG + balise og:image sur les 6 pages (?html=1 force le HTML)
 OG=$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$U/og-image.png")
 case "$OG" in "200 image/png "[1-9]*) ;; *) fail "og-image.png ($OG)";; esac

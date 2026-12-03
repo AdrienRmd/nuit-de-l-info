@@ -45,4 +45,14 @@ RewriteRule ^(quiz|jeu|boutique|a-propos|connexion|espace)\.html$ cli.php?page=$
   <FilesMatch "(\.html|^cli\.php)$">
     Header merge Vary "User-Agent, Accept"
   </FilesMatch>
+
+  # En-têtes de sécurité (pages publiques). « always » : aussi sur 4xx/5xx.
+  # admin/.htaccess les redéfinit (X-Frame-Options DENY) : le « set » enfant l'emporte.
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "same-origin"
+  # CSP : « setifempty » (table onsuccess) => une CSP émise par PHP (admin/index.php, plus
+  # stricte) n'est JAMAIS écrasée. Le hash sha256 autorise l'unique script inline des pages
+  # du dist : <script>document.documentElement.classList.add('js');</script> (anti-FOUC).
+  # Si ce snippet change, recalculer le hash (bin/deploy-pivot.sh le vérifie au déploiement).
+  Header setifempty Content-Security-Policy "default-src 'self'; img-src 'self' data: https://contents.mediadecathlon.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 </IfModule>

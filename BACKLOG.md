@@ -30,6 +30,7 @@
 - [ ] **Traversée lisible au curl (ticket backend site/)** — ajouter `traversee` (et `jury`) à la RewriteRule de `site/.htaccess` + un rendu texte dans `cli.php` (5 événements, ce qui marche hors ligne) ; aujourd'hui curl reçoit le HTML brut de ces deux pages.
 - [ ] **Anglais étendu aux libellés JS** — pendant « Contrôle britannique », les textes posés par JS (quiz : Suivant/verdicts ; jeu : messages `pages.jeu.msg`) restent en français : ajouter leurs clés à `CONFIG.i18n.en` et les lire via `texte()` de `lib/traversee.js` (écoute `aube:langue`).
 - [ ] **Gate test:robustesse avant déploiement** — dans `deploy-pivot.sh`, après `npm run build` et avant rsync : `cd vitrine && npm run test:robustesse` (vite preview :8097, 13 tests : boutique données corrompues, quiz tardif, pagehide persisted) ; échec → abandon sans toucher la prod.
+- [ ] **Test CSP navigateur rejouable** — `vitrine/test-csp.mjs` : Playwright sur le banc local (Apache + `site/.htaccess`), écoute `securitypolicyviolation` + erreurs console sur les 10 pages + admin (desktop/mobile) ; à lancer après tout ajout de script inline, d’image distante ou de `fetch` hors origine.
 
 ## Réservé humain (bloquant, ne PAS faire)
 - Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)
