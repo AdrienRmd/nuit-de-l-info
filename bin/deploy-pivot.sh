@@ -94,6 +94,12 @@ curl -s -o /dev/null -w '%{http_code}' "$U/data/.reponses.json" | grep -qx 403 |
 CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/api/score.php" -H 'Content-Type: application/json' -d '{"pseudo":"jury","time":1}')
 [ "$CODE" = 410 ] || fail "jury : POST api/score.php ≠ 410 ($CODE)"
 curl -s "$U/quiz.html" | grep -qi '<html' && fail "jury : curl quiz.html rend du HTML (cli.php attendu)"
+# garde-fou RewriteRule .htaccess : traversee/jury rendus en texte par cli.php pour curl
+for pc in 'traversee.html:Pause en famille' 'jury.html:reponses.json'; do
+  T=$(curl -s -A curl "$U/${pc%%:*}")
+  grep -qiF '<html' <<<"$T" && fail "curl ${pc%%:*} rend du HTML (RewriteRule cli.php ?)"
+  grep -qF "${pc#*:}" <<<"$T" || fail "curl ${pc%%:*} sans « ${pc#*:} »"
+done
 curl -s -A Discordbot -H 'Accept: */*' "$U/" | grep -q 'og:image' || fail "robots de partage sans og:image"
 # Getlink : sw.js servi en JavaScript, avec la VERSION du build (≠ backup sauf build identique → même empreinte)
 SWH=$(curl -s -o /tmp/ndi-sw.js -w '%{http_code} %{content_type}' "$U/sw.js")

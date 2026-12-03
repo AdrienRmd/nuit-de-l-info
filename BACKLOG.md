@@ -37,6 +37,7 @@
 - [ ] **Tests Playwright : preview orphelin** — `test-robustesse.mjs` lance `npx vite preview` puis `srv.kill()` ne tue que npx : le vite enfant survit sur 8097 (lock vite, port pris). Lancer `node_modules/.bin/vite` directement (fait dans `test-images-produits.mjs`) ; vérif `ss -ltn | grep 8097` vide après le test.
 - [ ] **Anglais : derniers textes JS en dur** — encore en français pendant « Contrôle britannique » : lignes XP du quiz (`crediter()` : « Avec un compte… », « Session expirée… », « Hors ligne… ») et du jeu (`xpTexte`, « Score officiel… / Votre meilleur temps… » dans `envoyerFin`) ; les passer en clés `pages.quiz.xp.*` / `pages.jeu.msg.*` + `i18n.en`, étendre `test-i18n-js.mjs`.
 - [ ] **Gate test:i18n avant déploiement** — dans `deploy-pivot.sh`, après build : `cd vitrine && npm run test:i18n` (banc php :8094, 20 tests quiz/jeu FR↔EN) ; échec → abandon sans toucher la prod.
+- [ ] **Smoke curl connexion/espace** — `connexion.html`/`espace.html` sont aussi réécrites vers `cli.php` (rubrique joueurs) : vérifier au curl « Créer un compte » et l'absence de `<html` dans `deploy-pivot.sh`, sinon rollback.
 
 ## Réservé humain (bloquant, ne PAS faire)
 - Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)
