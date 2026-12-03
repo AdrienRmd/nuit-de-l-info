@@ -5,6 +5,10 @@
    Couleurs : UNIQUEMENT variables.css (+ dérivés color-mix).
    ============================================================ */
 
+/* longueurs animables du masque de défilement (nav mobile) */
+@property --fondu-g { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fondu-d { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 /* ---------- barre du haut ----------
    Matériau (skill §12) : couche translucide, le contenu défile
    dessous. Claire sur papier ; sombre au-dessus d'une section
@@ -99,11 +103,20 @@
   .barre-marque { grid-row: 1; grid-column: 1; }
   .barre-temps { grid-row: 1; grid-column: 2; justify-self: end; }
   .barre-nav { grid-row: 2; grid-column: 1 / -1; justify-self: stretch; margin: 0 -1rem; }
+  /* Masque de défilement : fondu uniquement du côté où du contenu
+     reste caché (classes posées par commun.js). Sans JS : fondu droit
+     par défaut. En fin de course, plus de fondu → « L'équipe » entier. */
   .barre-nav ul {
+    --fondu-g: 0px;
+    --fondu-d: 2.5rem;
     padding: 0 1rem 6px;
-    -webkit-mask-image: linear-gradient(to right, black 82%, transparent);
-    mask-image: linear-gradient(to right, black 82%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black var(--fondu-g), black calc(100% - var(--fondu-d)), transparent);
+    mask-image: linear-gradient(to right, transparent, black var(--fondu-g), black calc(100% - var(--fondu-d)), transparent);
+    transition: --fondu-g var(--t-ui) var(--ease-out), --fondu-d var(--t-ui) var(--ease-out);
   }
+  .barre-nav ul.bords-calcules { --fondu-d: 0px; }
+  .barre-nav ul.a-gauche { --fondu-g: 2rem; }
+  .barre-nav ul.a-droite { --fondu-d: 2.5rem; }
   .barre-nav a { padding: 0.55rem 0.75rem; }
 }
 @media (max-width: 380px) { .cd-statut { display: none; } }
@@ -201,6 +214,7 @@ html.js .revele.dedans {
 /* ---------- accessibilité ---------- */
 @media (prefers-reduced-motion: reduce) {
   html.js .revele { opacity: 1; transform: none; }
+  .barre-nav ul { transition: none; }
   .btn, .btn-fleche, .barre, .barre-nav a { transition: background-color var(--t-ui) ease, color var(--t-ui) ease, opacity var(--t-ui) ease; }
   .btn:active, .btn.est-presse { transform: none; opacity: 0.85; }
   .btn:hover .btn-fleche { transform: none; }
