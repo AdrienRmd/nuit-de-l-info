@@ -23,6 +23,7 @@ const AUDIENCE_PAGES = [
     'quiz'      => 'Quiz',
     'boutique'  => 'Caméléon (boutique)',
     'equipe'    => 'L\'équipe',
+    'asso'      => 'L\'association (AEIC)',
     'mentions'  => 'Mentions légales et confidentialité',
     'jury'      => 'Espace jury',
     'traversee' => 'Mode traversée',

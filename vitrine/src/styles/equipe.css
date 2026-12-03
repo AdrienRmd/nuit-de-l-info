@@ -81,3 +81,6 @@
   .ml-bloc h2, .ml-bloc p { grid-column: 1 / -1; }
   .ml-bloc h2 { margin-bottom: 0.6rem; }
 }
+
+/* lien vers l'association (asso.html) : sous le chapo, discret */
+.equipe-asso { grid-column: 1 / -1; margin-top: clamp(1.5rem, 4vh, 2.5rem); }

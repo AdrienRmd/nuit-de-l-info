@@ -20,7 +20,7 @@ import { texte } from './langue.js'
 
 const CLE = 'aube.audience'
 const VALIDITE = 1000 * 60 * 60 * 24 * 182   // ≈ 6 mois
-const PAGES = ['accueil', 'jeu', 'quiz', 'boutique', 'equipe', 'mentions', 'jury', 'traversee', 'connexion', 'espace', 'stats']
+const PAGES = ['accueil', 'jeu', 'quiz', 'boutique', 'equipe', 'asso', 'mentions', 'jury', 'traversee', 'connexion', 'espace', 'stats']
 
 /* 'oui' | 'non' | null (pas de choix, ou choix expiré / illisible) */
 export function choixAudience() {
