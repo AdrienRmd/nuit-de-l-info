@@ -19,6 +19,7 @@ import { initTraversee } from './lib/traversee.js'
 import { initLangue, texte } from './lib/langue.js'
 import { initBarreJoueur } from './lib/joueur.js'
 import { initAudience } from './lib/audience.js'
+import { initFaille } from './lib/faille.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // seuil de la barre d'onglets basse (même valeur que site.css)
@@ -186,6 +187,7 @@ export function initCommun() {
   fait = true
   initCompteARebours()
   initLangue()       // FR | EN choisi par le visiteur (avant la traversée, qui peut imposer EN)
+  initFaille()      // « la faille du curieux » : message console + passages cachés (après la langue)
   initTonBarre()
   initAppui()
   initNav()
