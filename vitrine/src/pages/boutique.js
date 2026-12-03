@@ -65,8 +65,25 @@ const fleche = '<svg class="btn-fleche" width="14" height="14" viewBox="0 0 14 1
 const pastilles = (p) => (p.couleurs || []).map((c) =>
   // la teinte vient des données produit (Decathlon), pas de la palette du site
   `<span class="pastille" style="background:${esc(/^#[0-9a-f]{3,8}$/i.test(c.hex || '') ? c.hex : 'var(--muted)')}" title="${esc(c.label)}"><span class="sr">${esc(c.label)}</span></span>`).join('')
-const image = (url, alt, eager) =>
-  `<img src="${esc(url)}" alt="${esc(propre(alt))}" width="640" height="640" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+const image = (url, alt, eager) => (typeof url === 'string' && url
+  ? `<img src="${esc(url)}" alt="${esc(propre(alt || ''))}" width="640" height="640" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
+  : '')
+
+/* ---------- robustesse données admin (data/produits.json) ----------
+   avis / images / note peuvent manquer ou être mal typés : défauts sûrs.
+   Lien produit : uniquement http(s) (bloque javascript:, data:…). */
+const premiereImage = (p) => (Array.isArray(p.images) ? p.images.find((u) => typeof u === 'string' && u) : '') || ''
+const lienSur = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '')
+function avisHtml(p, T) {
+  const n = Number(p.note), a = Number(p.avis)
+  if (!Number.isFinite(n)) return ''
+  const compte = Number.isFinite(a) && a > 0 ? ` · ${Math.round(a).toLocaleString('fr-FR')} ${esc(typo(T.avis))}` : ''
+  return `<p class="prod-avis"><strong>${note(Math.min(5, Math.max(0, n)))}</strong>/5${compte}</p>`
+}
+const ctaHtml = (p, T, cls) => {
+  const u = lienSur(p.url)
+  return u ? `<p class="prod-cta"><a class="${cls}" href="${esc(u)}" rel="noopener">${esc(typo(T.cta))} ${fleche}</a></p>` : ''
+}
 
 /* ---------- peau CHALEUREUSE (produit simple) ---------- */
 function rendChaleureuse(p, T) {
@@ -75,16 +92,16 @@ function rendChaleureuse(p, T) {
   const entretien = (p.entretien || []).map((e) => `<li>${t(e)}</li>`).join('')
   return `<article class="prod prod--simple">
   <div class="cadre prod-une">
-    <figure class="prod-media">${image(p.images[0], p.label, true)}
+    <figure class="prod-media">${image(premiereImage(p), p.label, true)}
       <figcaption class="prod-sports">${(p.sports || []).map((x) => t(x)).join(' · ')}</figcaption></figure>
     <div class="prod-info">
       <p class="kicker">${t(marque(p.marque))} · ${t(p.categorie || '')}</p>
       <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
-      <p class="prod-avis"><strong>${note(p.note)}</strong>/5 · ${p.avis.toLocaleString('fr-FR')} ${esc(typo(T.avis))}</p>
+      ${avisHtml(p, T)}
       <p class="prod-accroche">${t(p.catchline)}</p>
       <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(T.pour))}</span> ${t(p.designedFor)}</p>
       <p class="prod-ligne prod-couleurs"><span class="prod-etiquette">${esc(typo(T.couleur))}</span> ${pastilles(p)}</p>
-      <p class="prod-cta"><a class="btn" href="${esc(p.url)}" rel="noopener">${esc(typo(T.cta))} ${fleche}</a></p>
+      ${ctaHtml(p, T, 'btn')}
     </div>
   </div>
   <div class="cadre prod-suite">
@@ -106,16 +123,16 @@ function rendTechnique(p, T) {
     `<div class="prod-fonction"><h4>${t(f.titre, { initiale: true })}</h4><p>${t(f.valeur)}</p></div>`).join('')
   return `<article class="prod prod--tech">
   <div class="cadre prod-une">
-    <figure class="prod-media">${image(p.images[0], p.label, true)}
+    <figure class="prod-media">${image(premiereImage(p), p.label, true)}
       <figcaption class="prod-badges"><span>Niveau ${t((p.niveau || [])[0] || '')}</span>${p.poids ? `<span>${t(p.poids)}</span>` : ''}</figcaption></figure>
     <div class="prod-info">
       <p class="kicker">${t(p.marque)} · ${t(p.categorie || '')}</p>
       <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
-      <p class="prod-avis"><strong>${note(p.note)}</strong>/5 · ${p.avis.toLocaleString('fr-FR')} ${esc(typo(T.avis))}</p>
+      ${avisHtml(p, T)}
       <p class="prod-accroche">${t(p.catchline)}</p>
       <table class="specs"><caption>${esc(typo(T.fiche))}</caption>${specs}</table>
       <p class="prod-ligne prod-couleurs"><span class="prod-etiquette">${esc(typo(T.couleur))}</span> ${pastilles(p)}</p>
-      <p class="prod-cta"><a class="btn btn--clair" href="${esc(p.url)}" rel="noopener">${esc(typo(T.cta))} ${fleche}</a></p>
+      ${ctaHtml(p, T, 'btn btn--clair')}
     </div>
   </div>
   <div class="cadre prod-suite">
@@ -202,7 +219,8 @@ demarrerPage((CONFIG) => {
   sw.velo.addEventListener('click', () => affiche('velo'))
   PRODUITS.forEach((prod) => {
     const v = document.getElementById('img-' + prod.id)
-    if (v && prod.images && prod.images[0]) { v.src = prod.images[0]; v.hidden = false }
+    const src = premiereImage(prod)
+    if (v && src) { v.src = src; v.hidden = false }
   })
   affiche('chaussettes')
   requestAnimationFrame(() => seg.classList.add('pret'))   // pas d'animation du pouce au chargement

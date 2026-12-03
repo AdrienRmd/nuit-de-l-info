@@ -18,22 +18,27 @@ export function initCurseur() {
   let x = innerWidth / 2, y = innerHeight / 2      // position anneau (lissée)
   let cibleX = x, cibleY = y                       // position pointeur (instantanée)
 
+  // l'anneau traîne avec un léger retard élastique (donne la « vie ») ;
+  // la boucle rAF s'arrête à convergence et repart au prochain pointermove
+  let raf = 0
+  function boucle() {
+    x += (cibleX - x) * 0.18
+    y += (cibleY - y) * 0.18
+    if (Math.abs(cibleX - x) < 0.1 && Math.abs(cibleY - y) < 0.1) { x = cibleX; y = cibleY; raf = 0 }
+    else raf = requestAnimationFrame(boucle)
+    anneau.style.left = x + 'px'
+    anneau.style.top = y + 'px'
+  }
+  const relancer = () => { if (!raf) raf = requestAnimationFrame(boucle) }
+
   // 1:1 : le point suit exactement le pointeur (réponse immédiate, skill §1)
   window.addEventListener('pointermove', (e) => {
     cibleX = e.clientX; cibleY = e.clientY
     point.style.left = cibleX + 'px'
     point.style.top = cibleY + 'px'
+    relancer()
   }, { passive: true })
-
-  // l'anneau traîne avec un léger retard élastique (donne la « vie »)
-  function boucle() {
-    x += (cibleX - x) * 0.18
-    y += (cibleY - y) * 0.18
-    anneau.style.left = x + 'px'
-    anneau.style.top = y + 'px'
-    requestAnimationFrame(boucle)
-  }
-  requestAnimationFrame(boucle)
+  relancer()
 
   // grossit sur les cliquables (délégation : marche pour tout le DOM, y compris construit plus tard)
   document.addEventListener('pointerover', (e) => {

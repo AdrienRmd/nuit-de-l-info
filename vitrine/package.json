@@ -11,6 +11,7 @@
     "og": "node og-image.mjs",
     "test": "node test-joueur.mjs",
     "test:traversee": "node test-traversee.mjs",
+    "test:robustesse": "node test-robustesse.mjs",
     "banc": "./banc.sh"
   },
   "devDependencies": {
