@@ -15,6 +15,10 @@
      mouvement, et jamais hors viewport ni onglet caché.
    • reduced-motion : pas de dérive, pas d'inertie, pas de lissage ;
      le drag (geste volontaire) reste actif.
+   • Coloris : vue.teindre(hex) recolore le modèle monté (corps = hex
+     produit Decathlon, détails dérivés). Transition par ressort critique
+     depuis la teinte AFFICHÉE (interruptible) ; immédiate en reduced-motion.
+     Modèle sans teinte (vélo) : sélection acceptée, rendu inchangé.
    ============================================================ */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, Color, Vector3, Box3, Sphere,
@@ -37,6 +41,18 @@ function palette() {
     accent: c('--accent', '#2ac3de'), warn: c('--warn', '#e0af68'),
     gris: c('--gris-moyen', '#8d8d8a'), grisPale: c('--gris-pale', '#c9c9c5'), deep: c('--bg-deep', '#080b14')
   }
+}
+/* coloris produit → teinte de corps lisible sur fond papier :
+   noir relevé au niveau de l'encre (garde le modelé), blanc plafonné (ne se fond pas dans le papier) */
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+const hsl = { h: 0, s: 0, l: 0 }
+function lisible(hex, P) {
+  if (typeof hex !== 'string' || !HEX.test(hex)) return null
+  const c = new Color(hex)
+  const l = c.getHSL(hsl).l, lEncre = P.ink.getHSL({ h: 0, s: 0, l: 0 }).l
+  if (l < lEncre) c.setHSL(hsl.h, hsl.s, lEncre)                              // noir → plancher à la luminance de l'encre, teinte du coloris
+  else if (l > 0.82) c.setHSL(hsl.h, hsl.s * 0.6, 0.82 + (l - 0.82) * 0.35)  // blanc → plafond (contour lisible), reflet froid adouci
+  return c
 }
 const mat = (color, o = {}) => new MeshStandardMaterial({ color, roughness: 0.82, metalness: 0, flatShading: true, ...o })
 
@@ -75,9 +91,8 @@ function chaussette(P) {
   }
   const rampe = (t, a, b) => lisse(Math.min(1, Math.max(0, (t - a) / (b - a))))
   const pied = (t) => rampe(t, tj(0.905), tp(0.29))   // fondu jambe ronde → pied (talon gardé rond)
-  const pos = [], col = [], idx = []
+  const pos = [], col = [], idx = [], poids = []
   const av = new Vector3(), p = new Vector3(), q = new Vector3(), d = new Vector3()
-  const renfort = new Color()
   for (let i = 0; i <= N; i++) {
     const t = i / N
     courbe.getPointAt(t, p)
@@ -93,14 +108,14 @@ function chaussette(P) {
     const bord = rampe(T_REVERS + tj(0.0205) - t, 0, tj(0.041))   // revers : transition sur 2 anneaux
     const cote = 0.05 * bord + (1 - bord) * (0.03 * (1 - f) + 0.008 * f)
     const revers = 1 + 0.04 * bord
-    // renfort talon / pointe : à peine suggéré (≤ 18 % vers encre douce)
-    renfort.copy(P.ink).lerp(P.inkSoft, 0.18 * Math.max(cloche(t, T_TALON + tj(0.017), L_TALON * 0.75), rampe(t, tp(0.68), tp(0.817))))
+    // renfort talon / pointe : poids par anneau (teinte dérivée du corps, cf. teindre)
+    poids.push(Math.max(cloche(t, T_TALON + tj(0.017), L_TALON * 0.75), rampe(t, tp(0.68), tp(0.817))))
     for (let j = 0; j < M; j++) {
       const ang = (j / M) * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang)
       const r = r0 * revers * (1 + cote * Math.cos(ang * 20))
       q.copy(p).addScaledVector(av, c * r * (c >= 0 ? dessus : dessous)).addScaledVector(Z, s * r)
       pos.push(q.x, q.y, q.z)
-      col.push(renfort.r, renfort.g, renfort.b)
+      col.push(0, 0, 0)
     }
   }
   for (let i = 0; i < N; i++) {
@@ -119,9 +134,26 @@ function chaussette(P) {
     sheen: 1, sheenColor: P.inkSoft, sheenRoughness: 0.8 })
   const corps = new Mesh(g, tricot)
   const interieur = new Mesh(g, new MeshStandardMaterial({ color: P.deep, roughness: 1, side: BackSide }))
+  /* teinte : corps = coloris ; renfort talon/pointe = corps éclairci (foncé) ou
+     assombri (clair) ; sheen = duvet plus clair sur foncé, atténué sur clair ;
+     intérieur = corps plongé dans l'ombre (bleu nuit) */
+  const attr = g.getAttribute('color'), renfort = new Color(), rang = new Color(), sh = { h: 0, s: 0, l: 0 }
+  function teindre(c) {
+    const l = c.getHSL(sh).l, clair = l > 0.5
+    renfort.copy(c).offsetHSL(0, 0, clair ? -0.07 : 0.05)
+    for (let i = 0; i <= N; i++) {
+      rang.copy(c).lerp(renfort, poids[i])
+      for (let j = 0; j < M; j++) attr.setXYZ(i * M + j, rang.r, rang.g, rang.b)
+    }
+    attr.needsUpdate = true
+    for (const m of [tricot, maille]) { m.sheenColor.copy(c).offsetHSL(0, 0, clair ? -0.25 : 0.2); m.sheen = clair ? 0.5 : 1 }
+    maille.color.copy(c).lerp(renfort, 0.5)
+    interieur.material.color.copy(P.deep).lerp(c, 0.18)
+  }
   // lisière du revers : fine épaisseur de maille, alignée sur l'ouverture
   const r0 = rayon(0) * 1.04
-  const lisiere = new Mesh(new TorusGeometry(r0, 0.012, 8, 40), tricot)
+  const maille = tricot.clone(); maille.vertexColors = false   // tore sans couleurs de sommets : teinte portée par le matériau
+  const lisiere = new Mesh(new TorusGeometry(r0, 0.012, 8, 40), maille)
   lisiere.position.copy(courbe.getPointAt(0))
   lisiere.quaternion.setFromUnitVectors(Z, courbe.getTangentAt(0))
   const grp = new Group()
@@ -137,7 +169,7 @@ function chaussette(P) {
   const ombre = new Mesh(new PlaneGeometry(1.25, 0.5), new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }))
   ombre.rotation.x = -Math.PI / 2
   ombre.position.set(0.4, boite.min.y - 0.015, 0)
-  return { objet: grp, ombre, lacet: 0.45, tangage: 0.1, cadrage: 1.03, rendu: { tonal: true, key: 3, contreJour: 1.2 } }
+  return { objet: grp, ombre, teindre, lacet: 0.45, tangage: 0.1, cadrage: 1.03, rendu: { tonal: true, key: 3, contreJour: 1.2 } }
 }
 
 /* ---------- VÉLO GRAVEL : cadre papier, périphériques encre ---------- */
@@ -226,7 +258,7 @@ function velo(P) {
 const MODELES = { chaussettes: chaussette, velo }
 
 /* ---------- vue ---------- */
-export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEchec = () => {} } = {}) {
+export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = () => {}, surEchec = () => {} } = {}) {
   if (!MODELES[id]) return null
   if (actif) actif.detruire()
   if (!renderer) {
@@ -245,7 +277,10 @@ export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEc
   const P = palette()
   const scene = new Scene()
   const camera = new PerspectiveCamera(28, 1, 0.05, 20)
-  const { objet, ombre, lacet: lacet0, tangage: tangage0, cadrage, rendu = {} } = MODELES[id](P)
+  const { objet, ombre, teindre: teindreModele, lacet: lacet0, tangage: tangage0, cadrage, rendu = {} } = MODELES[id](P)
+  // coloris : teinte affichée → cible (ressort) ; défaut = encre (rendu historique)
+  const tAff = (teindreModele && (lisible(teinte, P) || P.ink.clone())) || null, tCible = tAff?.clone()
+  if (tAff) { teindreModele(tAff); cadre.dataset.teinte = tAff.getHexString() }
   // renderer partagé : tone mapping propre à chaque modèle (le vélo garde son rendu linéaire)
   renderer.toneMapping = rendu.tonal ? ACESFilmicToneMapping : NoToneMapping
   const key = new DirectionalLight(P.paper, rendu.key || 2.4); key.position.set(2.2, 3, 2.6)     // key chaude
@@ -294,7 +329,7 @@ export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEc
     renderer.render(scene, camera)
     if (premier) { premier = false; canvas.style.opacity = '1'; surPret() }
   }
-  const enMouvement = () => glisse || Math.abs(vLacet) > 1e-4 || Math.abs(cLacet - lacet) > 1e-4 ||
+  const enMouvement = () => glisse || (tAff && !tAff.equals(tCible)) || Math.abs(vLacet) > 1e-4 || Math.abs(cLacet - lacet) > 1e-4 ||
     Math.abs(cTangage - tangage) > 1e-4 || Math.abs(cZoom - zoom) > 1e-4 || derive > 0
   function pas(t) {
     raf = 0
@@ -312,6 +347,12 @@ export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEc
     // ressort critique vers la cible (réponse ≈ 0,25 s) ; reduced-motion : immédiat
     const k = reduit || glisse ? 1 : 1 - Math.exp(-dt * 16)
     lacet += (cLacet - lacet) * k; tangage += (cTangage - tangage) * k; zoom += (cZoom - zoom) * k
+    if (tAff && !tAff.equals(tCible)) {   // coloris : même ressort critique, depuis la teinte affichée
+      const kt = reduit ? 1 : 1 - Math.exp(-dt * 12)
+      tAff.lerp(tCible, kt)
+      if (Math.abs(tAff.r - tCible.r) + Math.abs(tAff.g - tCible.g) + Math.abs(tAff.b - tCible.b) < 1e-3) tAff.copy(tCible)
+      teindreModele(tAff)
+    }
     dessiner()
     if (enMouvement()) planifier()
     else dernier = 0
@@ -408,6 +449,17 @@ export function monterVue(cadre, id, { reduit = false, surPret = () => {}, surEc
 
   const vue = {
     echec: surEchec,
+    /* recolore le modèle monté ; renvoie false si le modèle n'a pas de teinte
+       (vélo, coloris unique) ou si le hex est invalide */
+    teindre(hex) {
+      const c = !detruit && tAff && lisible(hex, P)
+      if (!c) return false
+      tCible.copy(c)
+      cadre.dataset.teinte = c.getHexString()   // teinte cible (sonde de test, non stylée)
+      if (reduit) { tAff.copy(c); teindreModele(tAff); if (visible) dessiner() }
+      else planifier()
+      return true
+    },
     detruire() {
       if (detruit) return
       detruit = true

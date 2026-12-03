@@ -69,9 +69,21 @@ const t = (s, o) => esc(propre(s, o))
 const marque = (s) => (s && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s || '')
 const note = (n) => String(Math.round(n * 10) / 10).replace('.', ',')
 const fleche = '<svg class="btn-fleche" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-const pastilles = (p) => (p.couleurs || []).map((c) =>
-  // la teinte vient des données produit (Decathlon), pas de la palette du site
-  `<span class="pastille" style="background:${esc(/^#[0-9a-f]{3,8}$/i.test(c.hex || '') ? c.hex : 'var(--muted)')}" title="${esc(c.label)}"><span class="sr">${esc(c.label)}</span></span>`).join('')
+/* coloris : boutons-bascules (aria-pressed), 1er actif par défaut ; un clic
+   recolore le modèle 3D (vue.teindre). La teinte vient des données produit
+   (Decathlon), pas de la palette du site. Libellé du coloris choisi annoncé
+   (aria-live poli) et affiché à côté de l'étiquette. */
+const hexSur = (h) => (typeof h === 'string' && /^#[0-9a-f]{3,8}$/i.test(h) ? h : '')
+const coloris = (p) => (Array.isArray(p.couleurs) ? p.couleurs : []).filter((c) => c && typeof c === 'object')
+function couleursHtml(p, etiquette) {
+  const cs = coloris(p)
+  const boutons = cs.map((c, i) =>
+    `<button type="button" class="pastille" aria-pressed="${i === 0}" data-teinte="${esc(hexSur(c.hex))}" data-label="${esc(propre(c.label || ''))}" title="${esc(propre(c.label || ''))}">` +
+    `<span class="pastille-disque" style="background:${esc(hexSur(c.hex) || 'var(--muted)')}" aria-hidden="true"></span><span class="sr">${esc(propre(c.label || ''))}</span></button>`).join('')
+  const choisi = cs[0] ? esc(propre(cs[0].label || '')) : ''
+  return `<div class="prod-ligne prod-couleurs" role="group" aria-label="${esc(typo(etiquette))}">` +
+    `<span class="prod-etiquette">${esc(typo(etiquette))} <span class="prod-teinte" aria-live="polite">${choisi}</span></span>${boutons}</div>`
+}
 /* visuel local (public/produits/) si connu ; data-distant = repli si le fichier manque */
 const distant = (url, loc) => (loc !== url ? ` data-distant="${esc(url)}"` : '')
 const image = (url, alt, eager) => {
@@ -120,7 +132,7 @@ function rendChaleureuse(p, T) {
       ${avisHtml(p, T)}
       <p class="prod-accroche">${t(p.catchline)}</p>
       <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(T.pour))}</span> ${t(p.designedFor)}</p>
-      <p class="prod-ligne prod-couleurs"><span class="prod-etiquette">${esc(typo(T.couleur))}</span> ${pastilles(p)}</p>
+      ${couleursHtml(p, T.couleur)}
       ${ctaHtml(p, T, 'btn')}
     </div>
   </div>
@@ -151,7 +163,7 @@ function rendTechnique(p, T) {
       ${avisHtml(p, T)}
       <p class="prod-accroche">${t(p.catchline)}</p>
       <table class="specs"><caption>${esc(typo(T.fiche))}</caption>${specs}</table>
-      <p class="prod-ligne prod-couleurs"><span class="prod-etiquette">${esc(typo(T.couleur))}</span> ${pastilles(p)}</p>
+      ${couleursHtml(p, T.couleur)}
       ${ctaHtml(p, T, 'btn btn--clair')}
     </div>
   </div>
@@ -202,7 +214,7 @@ demarrerPage((CONFIG) => {
   const seg = sw.chaussettes.parentElement
   document.addEventListener('error', repliDistant, true)   // visuels : local, sinon distant
   const pouce = seg.querySelector('.seg-pouce')
-  let vue3d = null, guet3d = null
+  let vue3d = null, guet3d = null, teinte = null   // teinte = hex du coloris choisi (fiche courante)
   const V = P.vue3d || {}
 
   /* entoure la photo d'un cadre ; au 1er passage dans le viewport, monte le
@@ -240,7 +252,7 @@ demarrerPage((CONFIG) => {
       charger3d().then((m) => {
         if (courant !== id || !cadre.isConnected) return
         vue3d = m.monterVue(cadre, id, {
-          reduit,
+          reduit, teinte,
           surPret: () => { cadre.classList.add('vue3d-pret'); bascule.hidden = false },
           surEchec: () => { cadre.classList.remove('vue3d-pret'); bascule.hidden = true; vue3d = null }
         })
@@ -269,6 +281,7 @@ demarrerPage((CONFIG) => {
     const pose = () => {
       if (vue3d) { vue3d.detruire(); vue3d = null }
       root.innerHTML = html
+      teinte = root.querySelector('.pastille')?.dataset.teinte || null
       brancher3d(id)
       root.dataset.peau = tech ? 'tech' : 'simple'
       root.dataset.ton = tech ? 'sombre' : 'clair'
@@ -284,6 +297,17 @@ demarrerPage((CONFIG) => {
     signaux.innerHTML = rendSignaux(s, P)
   }
 
+  /* coloris : délégation (la fiche est re-rendue à chaque bascule produit) */
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest?.('.pastille')
+    if (!b || !root.contains(b)) return
+    const groupe = b.closest('.prod-couleurs')
+    groupe.querySelectorAll('.pastille').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+    const lib = groupe.querySelector('.prod-teinte')
+    if (lib && lib.textContent !== b.dataset.label) lib.textContent = b.dataset.label || ''
+    teinte = b.dataset.teinte || null
+    if (teinte) vue3d?.teindre?.(teinte)
+  })
   sw.chaussettes.addEventListener('click', () => affiche('chaussettes'))
   sw.velo.addEventListener('click', () => affiche('velo'))
   PRODUITS.forEach((prod) => {
