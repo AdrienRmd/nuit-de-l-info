@@ -143,7 +143,10 @@ function lancer() {
 chargerContenu().then(lancer)
 
 /* ---------- nettoyage global ---------- */
-window.addEventListener('pagehide', () => {
+window.addEventListener('pagehide', (e) => {
+  // e.persisted : la page part en bfcache et peut revenir (retour arrière) ;
+  // détruire ici laisserait des sections 3D mortes au retour.
+  if (e.persisted) return
   ctx.sections.forEach((m) => m && m.destroy && m.destroy())
   lenis.destroy()
 })

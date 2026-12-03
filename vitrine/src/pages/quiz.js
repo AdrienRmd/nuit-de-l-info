@@ -79,6 +79,7 @@ demarrerPage((CONFIG) => {
   const P = CONFIG.pages.quiz
   let QUESTIONS = EMBARQUE
   let i = 0, score = 0, locked = false
+  let enAttente = null   // questions serveur arrivées en cours de partie : appliquées au « Recommencer »
   let reponses = []   // indices choisis : envoyés au serveur (qui corrige) si un joueur est connecté
   const $ = (id) => document.getElementById(id)
   const els = {
@@ -196,6 +197,7 @@ demarrerPage((CONFIG) => {
   els.next.addEventListener('click', () => { i++; if (i < QUESTIONS.length) show(); else finish(); els.q.focus?.() })
   els.restart.addEventListener('click', () => {
     i = 0; score = 0; reponses = []
+    if (enAttente) { QUESTIONS = enAttente; enAttente = null }
     els.done.hidden = true
     els.root.hidden = false
     show()
@@ -204,8 +206,8 @@ demarrerPage((CONFIG) => {
   show()   // premier rendu immédiat (embarqué), puis data/quiz.json s'il diffère
   charger().then((q) => {
     if (q === EMBARQUE || JSON.stringify(q) === JSON.stringify(QUESTIONS)) return
-    if (i > 0 || locked) { QUESTIONS = q; return }   // partie entamée : on ne réécrit pas sous les yeux
-    QUESTIONS = q
-    show()
+    // partie entamée (i>0 ou réponse verrouillée) : on ne touche à rien,
+    // sinon index/score/réponses pointeraient vers d'autres questions
+    if (i === 0 && !locked) { QUESTIONS = q; show() } else enAttente = q
   })
 })
