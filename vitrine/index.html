@@ -18,7 +18,7 @@
   <div class="curseur" id="curseur" aria-hidden="true"><span class="curseur-point"></span><span class="curseur-anneau"></span></div>
 
   <!-- navigation par points (1→5) -->
-  <nav class="points" id="points" aria-label="Sections du vitrine">
+  <nav class="points" id="points" aria-label="{{accueil.pointsLabel}}">
     <!-- construit par main.js depuis CONFIG -->
   </nav>
 
@@ -32,11 +32,11 @@
   <main id="vitrine">
 
     <!-- Chaque section construit son DOM depuis src/config.js (souplesse) -->
-    <section class="hero hero--galerie" id="hero-1" data-ton="clair" data-hero="galerie" aria-label="Section 1 — galerie courbée"></section>
-    <section class="hero hero--marquee" id="hero-2" data-ton="sombre" data-hero="marquee" aria-label="Section 2 — bandeau typographique"></section>
-    <section class="hero hero--editorial" id="hero-3" data-ton="clair" data-hero="editorial" aria-label="Section 3 — éditorial"></section>
-    <section class="hero hero--paysage" id="hero-4" data-ton="sombre" data-hero="paysage" aria-label="Section 4 — paysage 3D brumeux"></section>
-    <section class="hero hero--nuit" id="hero-5" data-ton="sombre" data-hero="nuit" aria-label="Section 5 — scène nocturne"></section>
+    <section class="hero hero--galerie" id="hero-1" data-ton="clair" data-hero="galerie" aria-label="{{accueil.sections.0}}"></section>
+    <section class="hero hero--marquee" id="hero-2" data-ton="sombre" data-hero="marquee" aria-label="{{accueil.sections.1}}"></section>
+    <section class="hero hero--editorial" id="hero-3" data-ton="clair" data-hero="editorial" aria-label="{{accueil.sections.2}}"></section>
+    <section class="hero hero--paysage" id="hero-4" data-ton="sombre" data-hero="paysage" aria-label="{{accueil.sections.3}}"></section>
+    <section class="hero hero--nuit" id="hero-5" data-ton="sombre" data-hero="nuit" aria-label="{{accueil.sections.4}}"></section>
 
   </main>
 

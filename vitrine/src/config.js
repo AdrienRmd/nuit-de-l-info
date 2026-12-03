@@ -116,6 +116,14 @@ export const CONFIG = {
     ]
   },
 
+  /* ---------- Accueil : libellés d'accessibilité (nav par points, sections) ---------- */
+  accueil: {
+    pointsLabel: 'Sections du vitrine',
+    sections: ['Section 1 — galerie courbée', 'Section 2 — bandeau typographique', 'Section 3 — éditorial', 'Section 4 — paysage 3D brumeux', 'Section 5 — scène nocturne'],
+    points: ['Aller à la section 1 — galerie', 'Aller à la section 2 — bandeau', 'Aller à la section 3 — éditorial', 'Aller à la section 4 — paysage', 'Aller à la section 5 — nuit'],
+    indisponible: 'Section momentanément indisponible.'
+  },
+
   /* ============================================================
      SITE — chrome commun à toutes les pages (barre du haut, pied).
      Rendu AU BUILD par le plugin de vite.config.js (premier écran
@@ -125,6 +133,7 @@ export const CONFIG = {
     marque: 'AUBE',
     accueil: './index.html',
     navLabel: 'Pages du site',
+    compteDe: 'Espace de {pseudo}',   // aria-label / title du lien compte une fois connecté (lib/joueur.js)
     // cle = identifiant de page (aria-current) ; mêmes libellés que nuit.navigation
     nav: [
       { cle: 'jeu', libelle: 'Escape game', href: './jeu.html' },
@@ -166,10 +175,11 @@ export const CONFIG = {
   pages: {
     jeu: {
       titreOnglet: 'Escape game · AUBE',
+      description: 'Escape game de cybersécurité : six verrous, une intrusion, une nuit. Défi Cyber Escape Challenge, Nuit de l\'Info 2026.',
       kicker: 'Défi Cyber Escape · Aman Technologies',
       titre: 'Opération Aube Rouge',
       chapo: '23h41. Le serveur de l\'asso ne répond plus. Six verrous. Vous avez la nuit.',
-      etat: { verrous: 'Verrous', chrono: 'Chrono', indices: 'Indices' },
+      etat: { libelle: 'État de la partie', verrous: 'Verrous', chrono: 'Chrono', indices: 'Indices' },
       lancer: 'Lancer la mission',
       enCours: 'Mission en cours',
       reinitialiser: 'Réinitialiser',
@@ -230,9 +240,11 @@ export const CONFIG = {
     },
     quiz: {
       titreOnglet: 'Quiz · AUBE',
+      description: 'Le quiz AUBE : deux minutes, chaque réponse expliquée. Nuit de l\'Info 2026.',
       kicker: 'Le quiz',
       titre: 'Deux minutes, et chaque réponse expliquée.',
       chapo: 'Même les bonnes. Surtout les bonnes, en fait : c\'est là qu\'on apprend pourquoi.',
+      progression: 'Progression du quiz',
       suivant: 'Suivant',
       resultat: 'Voir le résultat',
       rejouer: 'Rejouer',
@@ -261,6 +273,7 @@ export const CONFIG = {
     },
     boutique: {
       titreOnglet: 'Caméléon · AUBE',
+      description: 'Défi Decathlon Digital : une page produit qui se métamorphose selon l\'article, chaussettes ou vélo gravel.',
       kicker: 'Défi Decathlon Digital',
       titre: 'La page produit caméléon',
       chapo: 'Des chaussettes et un vélo gravel ne se vendent pas avec la même page. Changez de produit : la page change avec.',
@@ -268,8 +281,9 @@ export const CONFIG = {
       produits: { chaussettes: 'Chaussettes RS 100', velo: 'Vélo gravel Van Rysel' },
       peaux: { chaleureuse: 'chaleureuse', technique: 'technique' },
       simple: { avis: 'avis de sportifs contents', pour: 'Pensées pour', couleur: 'Ta couleur', cta: 'Voir chez Decathlon', aime: 'Ce qu\'on aime tout de suite', matiere: 'La matière, simplement', durent: 'Pour qu\'elles durent' },
-      tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur' },
-      signaux: { peau: 'Peau choisie', score: 'Score de complexité', seuil: 'seuil', benefices: 'Bénéfices structurés', fonctionnalites: 'Sections fonctionnalités', niveau: 'Niveau de pratique', poids: 'Poids', variantes: 'Variantes', sports: 'Sports listés' },
+      tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur',
+        niveau: 'Niveau', poids: 'Poids', variantes: 'Variantes', modele: 'modèle', modeles: 'modèles', univers: 'Univers', composition: 'Composition' },
+      signaux: { peau: 'Peau choisie', score: 'Score de complexité', seuil: 'seuil', sur: 'sur', benefices: 'Bénéfices structurés', fonctionnalites: 'Sections fonctionnalités', niveau: 'Niveau de pratique', poids: 'Poids', variantes: 'Variantes', sports: 'Sports listés' },
       vue3d: { label: 'Modèle 3D interactif', aide: 'Glisser pour faire tourner', photo: 'Photo', modele: '3D' },
       /* Caméléon N3 : lecture épurée (anti-surcharge cognitive), choix gardé localement */
       lecture: { libelle: 'Lecture épurée', aide: 'Sans 3D ni animation, texte plus grand et plus contrasté.' },
@@ -328,6 +342,7 @@ export const CONFIG = {
     },
     equipe: {
       titreOnglet: 'L\'équipe · AUBE',
+      description: 'L\'équipe AUBE, IUT du Littoral Côte d\'Opale (Calais), à la Nuit de l\'Info 2026.',
       kicker: 'L\'équipe',
       titre: 'L\'équipe',                // remplacé par data/equipe.json → nom
       chapo: 'Des étudiants de l\'IUT du Littoral Côte d\'Opale, à Calais. Le nom, on le choisit en début de nuit.',
@@ -342,6 +357,7 @@ export const CONFIG = {
     },
     jury: {
       titreOnglet: 'Espace jury · AUBE',
+      description: 'Espace jury AUBE : comment vérifier chaque défi en 30 secondes, Nuit de l\'Info 2026.',
       kicker: 'Espace jury',
       titre: 'Chaque défi se vérifie en 30 secondes.',
       chapo: 'Pas besoin de nous croire sur parole : une commande, un lien ou un bouton par défi, et le résultat attendu.',
@@ -387,6 +403,7 @@ export const CONFIG = {
        les textes. Noms et seuils des niveaux : servis par l'API. */
     connexion: {
       titreOnglet: 'Connexion · AUBE',
+      description: 'Espace joueur AUBE : créez un compte, gagnez de l\'XP à l\'escape game et au quiz, montez de la nuit jusqu\'au lever du soleil.',
       kicker: 'Espace joueur',
       titre: 'Votre nuit, comptée en points.',
       chapo: 'Un compte garde votre progression : chaque escape game terminé et chaque bonne réponse au quiz vous fait monter, de la nuit jusqu\'au lever du soleil.',
@@ -413,6 +430,8 @@ export const CONFIG = {
       },
       envoyer: { connexion: 'Se connecter', inscription: 'Créer mon compte' },
       attente: 'Un instant…',
+      bienvenue: 'Bienvenue, {pseudo}.',
+      bienvenueNouveau: 'Compte créé. Bienvenue, {pseudo}.',
       gains: [
         { valeur: '+300', texte: 'par escape game terminé' },
         { valeur: '+200', texte: 'si votre temps entre dans le top 10' },
@@ -423,6 +442,7 @@ export const CONFIG = {
     },
     espace: {
       titreOnglet: 'Votre espace · AUBE',
+      description: 'Votre espace joueur AUBE : niveau, XP, meilleurs temps et activité récente, vérifiés par le serveur.',
       kicker: 'Espace joueur',
       titre: 'Bonjour.',
       bonjour: 'Bonjour, {pseudo}.',
@@ -432,8 +452,10 @@ export const CONFIG = {
       versConnexion: 'Se connecter',
       horsLigne: 'Hors ligne : votre espace s\'affichera au retour du réseau.',
       erreur: 'Votre espace est momentanément indisponible. Réessayez dans un instant.',
-      profil: { rang: 'Rang', classement: 'Classement', depuis: 'Membre depuis', sur: 'sur' },
-      xp: { kicker: 'Progression', niveau: 'Niveau', encore: 'Encore {n} XP avant {nom}.', max: 'Niveau maximal : le soleil est levé.', barre: 'Progression vers le niveau suivant' },
+      profil: { rang: 'Rang', classement: 'Classement', depuis: 'Membre depuis', sur: 'sur', place: '{rang} sur {sur}' },
+      xp: { kicker: 'Progression', niveau: 'Niveau', encore: 'Encore {n} XP avant {nom}.', max: 'Niveau maximal : le soleil est levé.', barre: 'Progression vers le niveau suivant', vers: '{pct} % vers {nom}' },
+      instant: 'à l’instant',
+      types: { jeu: 'Escape game', quiz: 'Quiz', compte: 'Compte' },
       paliers: 'Les six niveaux',
       stats: {
         kicker: 'Vos chiffres',
@@ -459,6 +481,7 @@ export const CONFIG = {
     },
     traversee: {
       titreOnglet: 'Mode traversée · AUBE',
+      description: 'Mode traversée AUBE : le site reste utilisable sans réseau, défi Getlink de la Nuit de l\'Info 2026.',
       kicker: 'Défi Getlink · Traversée sous la Manche',
       titre: 'Le réseau tombe. Le site continue.',
       chapo: 'Lancez la traversée : le réseau est coupé pour de faux pendant 90 secondes, et cinq événements du tunnel arrivent l\'un après l\'autre. Naviguez pendant ce temps, tout reste lisible.',
@@ -485,6 +508,7 @@ export const CONFIG = {
     },
     mentions: {
       titreOnglet: 'Mentions légales · AUBE',
+      description: 'Mentions légales du site AUBE, Nuit de l\'Info 2026.',
       kicker: 'Mentions légales',
       titre: 'Qui fait ce site, et ce qu\'il garde de vous.',
       // {contact} est remplacé par le contact de data/equipe.json
@@ -541,14 +565,31 @@ export const CONFIG = {
           jury: { libelle: 'For the judges' },
           traversee: { libelle: 'Crossing mode' }
         },
-        langue: { libelle: 'Site language' }
+        langue: { libelle: 'Site language' },
+        navLabel: 'Site pages',
+        compteDe: '{pseudo}\'s account'
+      },
+      meta: {
+        titre: 'AUBE · Nuit de l\'Info 2026',
+        description: 'AUBE: the IUT du Littoral Côte d\'Opale team at the Nuit de l\'Info 2026 (4:39 pm → 8:01 am).'
+      },
+      accueil: {
+        pointsLabel: 'Home page sections',
+        sections: ['Section 1 — curved gallery', 'Section 2 — type banner', 'Section 3 — editorial', 'Section 4 — misty 3D landscape', 'Section 5 — night scene'],
+        points: ['Go to section 1 — gallery', 'Go to section 2 — banner', 'Go to section 3 — editorial', 'Go to section 4 — landscape', 'Go to section 5 — night'],
+        indisponible: 'Section temporarily unavailable.'
       },
       // accueil (sections construites en JS : data-t posés par src/sections/*)
       galerie: {
         kicker: 'NUIT DE L\'INFO 2026 · CALAIS',
         titre: 'We don\'t know the brief yet',
         accroche: 'But we already know we\'ll hand it in at 8:01 am.',
-        boutons: [{ libelle: 'Try the quiz' }, { libelle: 'Play the escape game' }]
+        boutons: [{ libelle: 'Try the quiz' }, { libelle: 'Play the escape game' }],
+        texteCartes: ['4:39 pm', 'Brief', 'Coffee', 'Challenges', 'First commit', 'Pizza', '12:00 am', 'Bug', 'Fix', '3:12 am', 'Coffee', 'Frozen', '8:01 am', 'Judges']
+      },
+      marquee: {
+        coins: { hautDroite: 'National start (sunset): 4:39 pm', basDroite: 'Sunrise: 8:01 am' },
+        libelles: { pause: 'Pause the banner', lecture: 'Resume the banner' }
       },
       editorial: {
         surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · THE TEAM',
@@ -557,14 +598,16 @@ export const CONFIG = {
         bouton: 'Take the quiz',
         chiffre: { libelle: 'between the brief (4:39 pm) and code freeze (8:01 am)' }
       },
-      paysage: { texte: 'In 2025, 6,177 students did the same, in 79 hubs.' },
+      paysage: { texte: 'In 2025, 6,177 students did the same, in 79 hubs.', libelles: { pause: 'Pause the landscape', lecture: 'Resume the landscape' } },
       nuit: {
+        navLabel: 'AUBE app modules',
         texteGauche: 'HANDED IN AT 8:01 AM. SLEEP CAN WAIT.',
         navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }]
       },
       pages: {
         traversee: {
           titreOnglet: 'Crossing mode · AUBE',
+          description: 'AUBE crossing mode: the site stays usable without a network, Getlink challenge at the Nuit de l\'Info 2026.',
           kicker: 'Getlink challenge · Under the Channel',
           titre: 'The network drops. The site carries on.',
           chapo: 'Start the crossing: the network is cut, on purpose, for 90 seconds, and five tunnel events arrive one after another. Keep browsing meanwhile, everything stays readable.',
@@ -591,6 +634,10 @@ export const CONFIG = {
         },
         jeu: {
           titreOnglet: 'Escape game · AUBE',
+          description: 'Cybersecurity escape game: six locks, one intrusion, one night. Cyber Escape Challenge, Nuit de l\'Info 2026.',
+          etat: { libelle: 'Game status', verrous: 'Locks', chrono: 'Clock', indices: 'Hints' },
+          reinitialiser: 'Reset', listeTitre: 'The six locks', repondre: 'Your answer', valider: 'Submit',
+          victoireTitre: 'Server back under control.', pseudo: 'Your name', versQuiz: 'Take the quiz',
           regles: 'Answers ignore case and accents. Each hint adds 2 minutes to the clock. Progress stays in this browser; the answers themselves never leave the server.',
           vide: 'Pick a lock. They open in any order you like.',
           kicker: 'Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: '11:41 pm. The charity\'s server is down. Six locks. You have the night.',
@@ -619,6 +666,8 @@ export const CONFIG = {
         },
         quiz: {
           titreOnglet: 'Quiz · AUBE',
+          description: 'The AUBE quiz: two minutes, every answer explained. Nuit de l\'Info 2026.',
+          progression: 'Quiz progress',
           kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.',
           suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No', versJeu: 'Carry on with the escape game',
           xp: {
@@ -635,7 +684,16 @@ export const CONFIG = {
             { titre: 'It\'s a start.', texte: 'That\'s normal, it\'s what it\'s for. Try again after reading the explanations.' }
           ]
         },
-        boutique: { titreOnglet: 'Chameleon · AUBE', signauxKicker: 'Under the hood', signauxTitre: 'How the page picks its skin',
+        boutique: { titreOnglet: 'Chameleon · AUBE', signauxKicker: 'Under the hood',
+          description: 'Decathlon Digital challenge: a product page that transforms itself to suit the item, socks or gravel bike.',
+          choixLabel: 'Choose a product',
+          produits: { chaussettes: 'RS 100 socks', velo: 'Van Rysel gravel bike' },
+          peaux: { chaleureuse: 'warm', technique: 'technical' },
+          simple: { avis: 'reviews from happy athletes', pour: 'Designed for', couleur: 'Your colour', cta: 'See it at Decathlon', aime: 'What you will love straight away', matiere: 'The material, simply', durent: 'To make them last' },
+          tech: { avis: 'field reviews', fiche: 'Spec sheet', couleur: 'Colour', cta: 'Manufacturer sheet', conception: 'Detailed design', labo: 'Lab and field', entretien: 'Care and warranty', donnees: 'Manufacturer data',
+            niveau: 'Level', poids: 'Weight', variantes: 'Variants', modele: 'model', modeles: 'models', univers: 'Sports', composition: 'Composition' },
+          signaux: { peau: 'Chosen skin', score: 'Complexity score', seuil: 'threshold', sur: 'out of', benefices: 'Structured benefits', fonctionnalites: 'Feature sections', niveau: 'Skill level', poids: 'Weight', variantes: 'Variants', sports: 'Sports listed' },
+          source: 'Data: the JSON provided by Decathlon for the challenge.', signauxTitre: 'How the page picks its skin',
           signauxTexte: 'The engine reads the product\'s Decathlon data (benefits, features, skill level, weight, text length) and derives a complexity score. Above 12 out of 20, the page turns into a spec sheet.',
           kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.',
           vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' },
@@ -679,17 +737,73 @@ export const CONFIG = {
               { titre: 'Second hand', texte: 'Decathlon Second Life: used bikes checked and refurbished in the workshop, and trade-in of your old bike.' }
             ]
           } },
-        equipe: { titreOnglet: 'The team · AUBE', titre: 'The team', journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
+        equipe: { titreOnglet: 'The team · AUBE', titre: 'The team',
+          description: 'The AUBE team, IUT du Littoral Côte d\'Opale (Calais), at the Nuit de l\'Info 2026.',
+          faits: [
+            { unite: '→ 8:01 am', texte: 'From sunset to sunrise in Mulhouse, on 3 and 4 December. Twentieth edition since 2007.' },
+            { unite: 'students', texte: '903 teams and 79 sites in 2025, all on the same brief, revealed at sunset.' },
+            { unite: 'in 2025', texte: 'The IUT team “Les guignols de l\'info” finished second in the “Clean up the web” challenge. We are aiming higher.' }
+          ], journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
           kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
         connexion: {
           titreOnglet: 'Sign in · AUBE', kicker: 'Player account', titre: 'Your night, counted in points.',
+          description: 'AUBE player account: create an account, earn XP in the escape game and the quiz, climb from nightfall to sunrise.',
+          modes: { connexion: 'Sign in', inscription: 'Sign up' },
+          bascule: 'Form mode',
+          champs: { pseudo: 'Name', mdp: 'Password', email: 'Email (optional)', voir: 'Show', cacher: 'Hide' },
+          aides: {
+            pseudo: '3 to 30 characters: letters, digits, space . _ -',
+            mdp: 'At least 10 characters. A short sentence will do.',
+            email: 'Only so we can get back to you, if you wish.'
+          },
+          erreurs: {
+            pseudo: 'The name must be 3 to 30 characters long (letters, digits, space . _ -).',
+            mdp: 'The password must be at least 10 characters long.',
+            email: 'This address does not look valid.',
+            requis: 'Please fill in this field.',
+            reseau: 'The server is not responding. Check your connection, then try again.'
+          },
+          envoyer: { connexion: 'Sign in', inscription: 'Create my account' },
+          attente: 'One moment…',
+          bienvenue: 'Welcome, {pseudo}.',
+          bienvenueNouveau: 'Account created. Welcome, {pseudo}.',
           chapo: 'An account keeps your progress: every escape game you finish and every right quiz answer moves you up, from nightfall to sunrise.',
           donnees: 'What we keep: your name, your password in hashed form (unreadable, even to us), your email if you give it, and your points. Nothing else, and you can delete it all from your account.',
           gainsKicker: 'How you score',
           gains: [{ texte: 'per escape game finished' }, { texte: 'if your time makes the top 10' }, { texte: 'per right quiz answer, once per question' }]
         },
-        espace: { titreOnglet: 'Your account · AUBE', kicker: 'Player account', chapo: 'Your progress, checked by the server: the browser sends your answers, never your points.' },
-        jury: { titreOnglet: 'For the judges · AUBE', kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
+        espace: { titreOnglet: 'Your account · AUBE', kicker: 'Player account', chapo: 'Your progress, checked by the server: the browser sends your answers, never your points.',
+          description: 'Your AUBE player account: level, XP, best times and recent activity, checked by the server.',
+          titre: 'Hello.', bonjour: 'Hello, {pseudo}.',
+          chargement: 'Loading your account…',
+          redirection: 'You are not signed in. Taking you to the sign-in page…',
+          versConnexion: 'Sign in',
+          horsLigne: 'Offline: your account will show once the network is back.',
+          erreur: 'Your account is temporarily unavailable. Try again in a moment.',
+          profil: { rang: 'Rank', classement: 'Leaderboard', depuis: 'Member since', sur: 'of', place: '{rang} of {sur}' },
+          xp: { kicker: 'Progress', niveau: 'Level', encore: '{n} XP to go before {nom}.', max: 'Top level: the sun is up.', barre: 'Progress to the next level', vers: '{pct}% towards {nom}' },
+          paliers: 'The six levels',
+          stats: {
+            kicker: 'Your numbers', parties: 'Games played', partiesDetail: 'escape game and quiz',
+            temps: 'Best time', tempsDetail: 'escape game, penalties included',
+            quiz: 'Best quiz', quizDetail: 'right answers',
+            acquises: 'Questions earned', acquisesDetail: 'each one pays out once'
+          },
+          historique: { kicker: 'Recently', titre: 'Latest activity', vide: 'Nothing yet. Start a game: it will show up here.' },
+          actions: { jeu: 'Play the escape game', quiz: 'Take the quiz', deconnexion: 'Sign out' },
+          suppression: {
+            resume: 'Delete my account',
+            texte: 'The account, the email and the points are erased straight away. Scores already on the escape game board stay, under the name chosen at the end of the game.',
+            mdp: 'Password to confirm',
+            bouton: 'Delete for good',
+            ok: 'Account deleted.'
+          },
+          instant: 'just now',
+          types: { jeu: 'Escape game', quiz: 'Quiz', compte: 'Account' }
+        },
+        jury: { titreOnglet: 'For the judges · AUBE', kicker: 'For the judges',
+          description: 'AUBE judges\' page: how to check each challenge in 30 seconds, Nuit de l\'Info 2026.',
+          attendu: 'Expected result', copier: 'Copy', copie: 'Copied', copieKo: 'Select the command', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
           getlink: {
             kicker: 'Offline crossing · Getlink',
             titre: 'The network drops. The site carries on.',
@@ -714,7 +828,15 @@ export const CONFIG = {
             lien: 'Open the escape game'
           }
         },
-        mentions: { titreOnglet: 'Legal notice · AUBE', kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.' }
+        mentions: { titreOnglet: 'Legal notice · AUBE', kicker: 'Legal notice', titre: 'Who makes this site, and what it keeps about you.',
+          description: 'Legal notice for the AUBE site, Nuit de l\'Info 2026.',
+          sections: [
+            { titre: 'Publisher', texte: 'App built during the Nuit de l\'Info 2026 by a team of students from IUT du Littoral Côte d\'Opale (Calais), supervised by the institution.', contact: 'Team contact: ' },
+            { titre: 'Hosting', texte: 'The team\'s private server. The source code is public on GitHub.' },
+            { titre: 'Personal data', texte: 'No audience-measurement cookie, no third-party tracker, no external resource on load (fonts and images served by us, Decathlon product visuals included; the original Decathlon address is only a fallback, if the local copy is missing). The escape game keeps in your browser (localStorage) your progress, your hints and the name you type. The shared scoreboard keeps only that name and the playing time; deletion on simple request to the team contact.' },
+            { titre: 'Credits', texte: 'Product data: Decathlon Digital, “The Chameleon Product Description” challenge. Event: La Nuit de l\'Info (nuitdelinfo.com). Typefaces: Fraunces and Space Grotesk (SIL Open Font License), served locally.' },
+            { titre: 'Transparency', texte: 'The technical foundation was prepared before the night with the help of AI assistants. The brief, the content and the choices made during the night are the team\'s own.' }
+          ] }
       },
       traversee: {
         evenements: [

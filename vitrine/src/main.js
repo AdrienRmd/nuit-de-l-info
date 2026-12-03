@@ -15,6 +15,7 @@ import { initCurseur } from './cursor.js'
 import { initTransitions } from './transitions.js'
 import { chargerContenu, initCommun } from './commun.js'
 import { monterFonds } from './lib/fond-anime.js'
+import { texte } from './lib/langue.js'
 
 import { initGalerie } from './sections/hero-galerie.js'
 import { initMarquee } from './sections/hero-marquee.js'
@@ -74,8 +75,13 @@ function initSection(def, init) {
   } catch (e) {
     // une section ne doit jamais casser le reste du site
     console.error(`[vitrine] section ${def.cle} en échec :`, e)
-    def.el.innerHTML = `<div class="secours-sec"><p>Section momentanément indisponible.</p></div>`
+    secours(def.el)
   }
+}
+/* section en échec : message traduisible (data-t, bascule FR | EN) */
+function secours(el) {
+  el.innerHTML = '<div class="secours-sec"><p data-t="accueil.indisponible"></p></div>'
+  el.querySelector('p').textContent = texte('accueil.indisponible')
 }
 
 function lancer() {
@@ -96,7 +102,7 @@ function lancer() {
     .then((init) => initSection(def, init))
     .catch((e) => {
       console.error(`[vitrine] chargement ${def.cle} en échec :`, e)
-      def.el.innerHTML = `<div class="secours-sec"><p>Section momentanément indisponible.</p></div>`
+      secours(def.el)
     })
   )).then(() => ScrollTrigger.refresh())
 
@@ -107,8 +113,13 @@ function lancer() {
     DEFINITIONS.forEach((def, i) => {
       const b = document.createElement('button')
       b.type = 'button'
-      b.innerHTML = `<span>Aller à la section ${i + 1} — ${def.cle}</span>`
-      b.setAttribute('aria-label', `Section ${i + 1}`)
+      // libellés dans la langue courante ; data-t / data-ta-* → relus à la bascule FR | EN
+      const lib = document.createElement('span')
+      lib.dataset.t = `accueil.points.${i}`
+      lib.textContent = texte(`accueil.points.${i}`)
+      b.appendChild(lib)
+      b.setAttribute('data-ta-aria-label', `accueil.sections.${i}`)
+      b.setAttribute('aria-label', texte(`accueil.sections.${i}`))
       b.addEventListener('click', () => {
         transitions.declencher()
         lenis.scrollTo(def.el, { duration: 1.2 })

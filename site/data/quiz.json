@@ -8,7 +8,16 @@
     "Le ministère de l'Enseignement supérieur"
    ],
    "a": 1,
-   "expl": "Depuis 2007, le sujet est une vraie problématique d'association ou de fondation : océans (Race For Water 2024), climat (2023), sauvetages en mer (2021), précarité étudiante (2019)…"
+   "expl": "Depuis 2007, le sujet est une vraie problématique d'association ou de fondation : océans (Race For Water 2024), climat (2023), sauvetages en mer (2021), précarité étudiante (2019)…",
+   "en": {
+    "q": "Every year, the national brief of the Nuit de l'Info comes from…",
+    "opts": [
+     "A big tech company",
+     "A charity or a non-profit foundation",
+     "The Ministry of Higher Education"
+    ],
+    "expl": "Since 2007, the brief has been a real problem faced by a charity or foundation: oceans (Race For Water 2024), climate (2023), sea rescue (2021), student poverty (2019)…"
+   }
   },
   {
    "q": "Le plus grand danger pour la sécurité de vos comptes, c'est…",
@@ -18,7 +27,16 @@
     "Les réseaux sociaux"
    ],
    "a": 1,
-   "expl": "Quand une base est divulguée, les attaquants testent vos identifiants partout : c'est le « credential stuffing ». Un mot de passe unique par service (gestionnaire de mots de passe) protège efficacement."
+   "expl": "Quand une base est divulguée, les attaquants testent vos identifiants partout : c'est le « credential stuffing ». Un mot de passe unique par service (gestionnaire de mots de passe) protège efficacement.",
+   "en": {
+    "q": "The biggest threat to the security of your accounts is…",
+    "opts": [
+     "Someone hacking your home router",
+     "Reusing the same password everywhere",
+     "Social media"
+    ],
+    "expl": "When a database leaks, attackers try your credentials everywhere: that is “credential stuffing”. One unique password per service (with a password manager) is an effective protection."
+   }
   },
   {
    "q": "Que signifie le cadenas 🔒 dans la barre d'adresse d'un navigateur ?",
@@ -28,7 +46,16 @@
     "Le site a été validé par l'État"
    ],
    "a": 1,
-   "expl": "HTTPS garantit le chiffrement entre vous et le serveur — pas l'honnêteté du serveur ! Un site de phishing peut parfaitement avoir un cadenas."
+   "expl": "HTTPS garantit le chiffrement entre vous et le serveur — pas l'honnêteté du serveur ! Un site de phishing peut parfaitement avoir un cadenas.",
+   "en": {
+    "q": "What does the padlock 🔒 in a browser's address bar mean?",
+    "opts": [
+     "The site is safe and cannot be malicious",
+     "The connection to the site is encrypted",
+     "The site has been approved by the government"
+    ],
+    "expl": "HTTPS guarantees encryption between you and the server — not the server's honesty! A phishing site can perfectly well have a padlock."
+   }
   },
   {
    "q": "Une « arnaque au faux support technique » commence généralement par…",
@@ -38,7 +65,16 @@
     "Un SMS du 118 712"
    ],
    "a": 0,
-   "expl": "La pression d'urgence (« votre PC est infecté, appelez vite ») est la signature des arnaques : aucun support sérieux ne vous contacte ainsi. Raccrochez, fermez, vérifiez par vous-même."
+   "expl": "La pression d'urgence (« votre PC est infecté, appelez vite ») est la signature des arnaques : aucun support sérieux ne vous contacte ainsi. Raccrochez, fermez, vérifiez par vous-même.",
+   "en": {
+    "q": "A “fake tech support scam” usually starts with…",
+    "opts": [
+     "A call or a pop-up announcing a virus to fix urgently",
+     "An email from your bank showing your real balance",
+     "A text from a directory enquiries number"
+    ],
+    "expl": "Urgency (“your PC is infected, call now”) is the signature of a scam: no genuine support team contacts you that way. Hang up, close it, check for yourself."
+   }
   },
   {
    "q": "Le principe « privacy by design » (RGPD) veut dire…",
@@ -48,7 +84,16 @@
     "Crypter tous les disques durs"
    ],
    "a": 1,
-   "expl": "La protection des données se conçoit dès la première maquette : minimisation, sécurité par défaut…"
+   "expl": "La protection des données se conçoit dès la première maquette : minimisation, sécurité par défaut…",
+   "en": {
+    "q": "The “privacy by design” principle (GDPR) means…",
+    "opts": [
+     "Adding a privacy policy at the end of the project",
+     "Building data protection in from the very first design of the app",
+     "Encrypting every hard drive"
+    ],
+    "expl": "Data protection is designed in from the very first mock-up: data minimisation, security by default…"
+   }
   }
  ]
 }

@@ -3,6 +3,8 @@
 // en anglais puis reviennent à la langue CHOISIE (FR ou EN).
 // Usage : node test-i18n-js.mjs   (banc autonome 127.0.0.1:8094, prérequis npm run build)
 import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
+import { balayer } from './balayage-en.mjs'
 import { spawn, execFileSync } from 'node:child_process'
 const ICI = new URL('./', import.meta.url).pathname
 const PORT = 8094
@@ -121,7 +123,7 @@ try {
       localStorage.setItem('aube.joueur', 'testeur')
       localStorage.setItem('aube.traversee', JSON.stringify({ debut: Date.now() - a * 1000 }))
     }, 34)
-    await p.route('**/api/joueur.php', (r) => {
+    await p.route('**/api/joueur.php*', (r) => {
       if (r.request().method() !== 'POST') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ connecte: true, joueur: { pseudo: 'testeur', xp: 90, niveau: { nom: 'Aube' } } }) })
       if (!rep) return r.abort('internetdisconnected')
       return r.fulfill({ status: rep.status, contentType: 'application/json', body: JSON.stringify(rep.body) })
@@ -160,7 +162,7 @@ try {
         localStorage.setItem('aube_jeu_v2', JSON.stringify({ started: t, frozen: Date.now(), solved: ['crypto', 'websec', 'forensic', 'network', 'reverse', 'stegano'], hintsUsed: {}, board: [] }))
       }
     }, 34)
-    await p.route('**/api/verrou.php', (r) => {
+    await p.route('**/api/verrou.php*', (r) => {
       if (r.request().method() !== 'POST') return r.abort('internetdisconnected')   // pas de session serveur : état local
       return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(rep) })
     })
@@ -260,6 +262,87 @@ try {
     ok(await p.evaluate(() => document.documentElement.lang) === 'fr', 'après le contrôle : le nouveau choix (FR) s’applique')
     ok(erreurs.length === 0, 'aucune erreur JS')
     await ctx.close()
+  }
+
+  // ---------- contenus SERVIS en anglais (surcouche « en » des data/*.json + API ?lang=en) ----------
+  console.log('contenus servis : surcouche « en » (données simulées)')
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' })
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('i')) { sessionStorage.setItem('i', '1'); localStorage.setItem('aube.langue', 'en') } })
+    const p = await ctx.newPage()
+    const erreurs = []
+    p.on('pageerror', (e) => erreurs.push(e.message))
+    await p.route('**/data/quiz.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ questions: [
+      { q: 'Quelle est la réponse simulée ?', opts: ['Première réponse', 'Deuxième réponse'], a: 0, expl: 'Explication française.', en: { q: 'What is the simulated answer?', opts: ['First answer', 'Second answer'], expl: 'English explanation.' } }] }) }))
+    await p.goto(BASE + 'quiz.html?nosw=1', { waitUntil: 'networkidle' })
+    await attendre(300)
+    ok(await p.textContent('#q-question') === 'What is the simulated answer?', `question servie en anglais : ${await p.textContent('#q-question')}`)
+    ok((await p.locator('.quiz-texte').allTextContents()).join('|') === 'First answer|Second answer', 'options servies en anglais')
+    await p.click('.quiz-opt >> nth=0')
+    ok(await p.textContent('#q-expl') === 'English explanation.', 'explication servie en anglais')
+    await p.click('[data-langue-choix="fr"]'); await attendre(200)
+    const nb = (x) => String(x).replace(/[\u202F\u00A0]/g, ' ')
+    ok(nb(await p.textContent('#q-question')) === 'Quelle est la réponse simulée ?' && await p.textContent('#q-expl') === 'Explication française.' && await p.locator('.quiz-opt.ok').count() === 1, 'bascule FR : question + explication relues en français, partie conservée')
+    await p.click('[data-langue-choix="en"]'); await attendre(200)
+    // fiche produit : avis + accroche servis en anglais
+    await p.route('**/data/produits.json', async (r) => {
+      const d = JSON.parse(readFileSync(ICI + '.banc/ndi2026/data/produits.json', 'utf8'))
+      d[0].catchline = 'Accroche française simulée.'; d[0].en = { ...(d[0].en || {}), catchline: 'Simulated English catchline.' }
+      d[0].note = 4.5; d[0].avis = 12345
+      r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) })
+    })
+    await p.goto(BASE + 'boutique.html?nosw=1', { waitUntil: 'networkidle' })
+    await attendre(400)
+    ok(await p.textContent('.prod-accroche') === 'Simulated English catchline.', `accroche produit servie en anglais : ${await p.textContent('.prod-accroche')}`)
+    const avis = (await p.textContent('.prod-avis')).replace(/\s+/g, ' ')
+    ok(/^4\.5\/5 · 12,345 reviews from happy athletes$/.test(avis), `avis en anglais : ${avis}`)
+    // erreur serveur (API simulée) : le front demande ?lang=en et affiche le message reçu
+    let urlApi = ''
+    await p.route('**/api/joueur.php*', (r) => {
+      if (r.request().method() !== 'POST') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, connecte: false, niveaux: [] }) })
+      urlApi = r.request().url()
+      return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ ok: false, error: new URL(urlApi).searchParams.get('lang') === 'en' ? 'Wrong name or password.' : 'Pseudo ou mot de passe incorrect.' }) })
+    })
+    await p.goto(BASE + 'connexion.html?nosw=1', { waitUntil: 'networkidle' })
+    await p.fill('#cx-pseudo', 'testeur'); await p.fill('#cx-mdp', 'pas-le-bon-mot'); await p.click('#cx-envoyer'); await attendre(400)
+    ok(/[?&]lang=en\b/.test(urlApi), `appel API avec ?lang=en (${urlApi.replace(BASE, '')})`)
+    ok(await p.textContent('#cx-retour') === 'Wrong name or password.', `erreur serveur en anglais : ${await p.textContent('#cx-retour')}`)
+    ok(erreurs.length === 0, `aucune erreur JS (${erreurs.join(' | ')})`)
+    await ctx.close()
+  }
+
+  console.log('API réelle (banc) : ?lang=en traduit, FR par défaut (curl, cli)')
+  {
+    const ctx = await browser.newContext()
+    const r = ctx.request
+    const post = (q, body) => r.post(BASE + 'api/verrou.php' + q, { data: body, headers: { 'Content-Type': 'application/json', Origin: BASE.replace(/\/ndi2026\/$/, '') } })
+    await post('', { action: 'start' })
+    const en = await (await post('?lang=en', { action: 'indice', id: 'crypto', n: 1 })).json()
+    ok(en.ok && /^Julius Caesar/.test(en.texte), `indice en anglais : ${en.texte}`)
+    const fr = await (await r.get(BASE + 'api/verrou.php')).json()
+    ok(/^Jules César/.test(fr.textes?.crypto?.hints?.[0] || ''), 'même indice relu SANS ?lang : français (défaut)')
+    const ko = await (await post('?lang=en', { action: 'indice', id: 'crypto', n: 9 })).json()
+    ok(ko.error === 'Invalid hint number', `erreur traduite : ${ko.error}`)
+    const kofr = await (await post('', { action: 'indice', id: 'crypto', n: 9 })).json()
+    ok(kofr.error === 'Numéro d\'indice invalide', `erreur FR par défaut : ${kofr.error}`)
+    const etat = await (await r.get(BASE + 'api/joueur.php?lang=en')).json()
+    ok(etat.niveaux.map((n) => n.nom).join(',') === 'Night,Watch,Glimmer,Daybreak,Dawn,Sunrise', `niveaux en anglais : ${etat.niveaux.map((n) => n.nom)}`)
+    const etatFr = await (await r.get(BASE + 'api/joueur.php')).json()
+    ok(etatFr.niveaux[0].nom === 'Nuit', 'niveaux FR par défaut')
+    const pub = JSON.parse(readFileSync(ICI + '.banc/ndi2026/data/enigmes.json', 'utf8'))
+    ok(!JSON.stringify(pub).match(/"(answer|hints|expl)"/), 'enigmes.json public : toujours ni réponse, ni indice, ni explication (surcouche « en » comprise)')
+    await ctx.close()
+  }
+
+  // ---------- GARDE PERMANENT : balayage des 10 pages en anglais ----------
+  console.log('balayage EN : 10 pages, états interactifs, 0 texte français attendu')
+  {
+    const reponses = JSON.parse(readFileSync(ICI + '.banc/ndi2026/data/.reponses.json', 'utf8'))
+    const ordre = JSON.parse(readFileSync(ICI + '.banc/ndi2026/data/enigmes.json', 'utf8')).map((e) => e.id)
+    const { trous, erreurs } = await balayer(browser, BASE, { reponses, ordre })
+    for (const t of trous.slice(0, 40)) console.log(`     FR en mode EN · ${t.page} · ${t.etat} · ${t.ou} « ${t.texte} »`)
+    ok(trous.length === 0, `0 texte français détecté en mode EN (${trous.length} relevé(s))`)
+    ok(erreurs.length === 0, `balayage : aucune erreur JS (${erreurs.join(' | ')})`)
   }
 } finally {
   await browser.close()

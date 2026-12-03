@@ -76,7 +76,67 @@
    "squash"
   ],
   "categorie": "Chaussettes montantes",
-  "nbVariantes": 4
+  "nbVariantes": 4,
+  "en": {
+   "label": "High sports socks RS 100",
+   "catchline": "This mostly cotton Artengo tennis sock lets you take up tennis with confidence, with a product suited to the demands of the sport.\nSold in packs of 3 pairs.",
+   "description": "the beginner tennis player looking for a comfortable sock suited to their game.",
+   "designedFor": "the beginner tennis player looking for a comfortable sock suited to their game.",
+   "couleurs": [
+    {
+     "label": "black"
+    },
+    {
+     "label": "white"
+    },
+    {
+     "label": "ultra white"
+    },
+    {
+     "label": "smoky black"
+    }
+   ],
+   "niveau": [
+    "beginner",
+    "all levels"
+   ],
+   "benefices": [
+    {
+     "label": "abrasion resistance",
+     "valeur": "Reinforced heel and toe for extra durability."
+    },
+    {
+     "label": "less irritation",
+     "valeur": "Terry-loop padding on friction areas. Cotton comfort."
+    },
+    {
+     "label": "product support",
+     "valeur": "Shaped sock that hugs the foot. Good stretch from the elastane."
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "Terry loops",
+     "valeur": "Where the terry loops are, the fabric is thicker (more material at that spot), which gives you more durability and more comfort.\nOn this Artengo sports sock, you will find terry loops under the heel, under the toes and the sole of the foot."
+    }
+   ],
+   "entretien": [
+    "Wash on a delicate cycle.",
+    "Wash before first use."
+   ],
+   "composition": "Socks: 79.0% Cotton, 1.0% Elastane, 2.0% Polyamide, 18.0% Polyester",
+   "maintenance": "Wash on a delicate cycle.\nWash before first use.",
+   "tests": "Before going on sale, our Artengo sports socks are tested in the lab and in the field.\nLab tests are carried out to validate the following: toxicology, UV resistance, abrasion resistance, accelerated ageing and resistance to repeated washing",
+   "sports": [
+    "badminton",
+    "frescobol",
+    "padel",
+    "racquetball",
+    "speedball",
+    "squash"
+   ],
+   "categorie": "Crew socks"
+  }
  },
  {
   "id": "velo",
@@ -157,6 +217,72 @@
    "gravel"
   ],
   "categorie": "Vélos homme",
-  "nbVariantes": 1
+  "nbVariantes": 1,
+  "en": {
+   "label": "Gravel bike SRAM Apex 1x12s, GRVL AF Beige",
+   "catchline": "Looking for freedom and nature?\nIts 12-speed mechanical SRAM Apex drivetrain, 45mm-wide tyres and hydraulic disc brakes will take you safely off the beaten track.",
+   "description": "Our new range of aluminium-frame gravel bikes was designed to bring you maximum comfort and enjoyment on your regular rides.",
+   "designedFor": "Our new range of aluminium-frame gravel bikes was designed to bring you maximum comfort and enjoyment on your regular rides.",
+   "couleurs": [
+    {
+     "label": "cream beige"
+    }
+   ],
+   "niveau": [
+    "advanced"
+   ],
+   "benefices": [
+    {
+     "label": "number of gears",
+     "valeur": "SRAM APEX 12-speed drivetrain - Single 40T chainring - 11/44 cassette"
+    },
+    {
+     "label": "braking power",
+     "valeur": "SRAM APEX D1 hydraulic disc brakes - 160mm front and rear"
+    },
+    {
+     "label": "efficiency",
+     "valeur": "Aluminium wheels - Hutchinson Touareg 700x45C tyres - tubeless ready"
+    },
+    {
+     "label": "lightness",
+     "valeur": "Aluminium frame - Carbon fork - Complete bike weighs 10.88 kg in size M"
+    },
+    {
+     "label": "load capacity",
+     "valeur": "Maximum rider + luggage weight 110kg"
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "THE GRAVEL AF RANGE",
+     "valeur": "The gravel AF is the new bike we developed for your regular gravel rides and your first bikepacking adventures. If you are after fun and escape, this bike is made for you.\n\nThe geometry has been improved to make the bike more comfortable and versatile. You can fit tyres up to 50 wide (in 700!) to venture onto narrow winding trails in search of ever more thrills and freedom."
+    },
+    {
+     "titre": "EFFICIENT, COMFORTABLE ALUMINIUM FRAME",
+     "valeur": "The GRVL AF frame is double-butted 6061 aluminium to cut weight and sharpen its responsiveness, which makes it a particularly playful bike.\nIts geometry has been adapted for a comfortable position suited to gravel.\n\nThe frame takes tyres up to 50mm wide.\nThe frame weighs 1870g in size M."
+    },
+    {
+     "titre": "CARBON FORK",
+     "valeur": "The GRVL AF fork is carbon for stiffness and liveliness, with an aluminium steerer for robustness.\nThree side mounts let you fit extra bags or bottle cages to head off on an adventure.\nThe fork takes tyres up to 50mm wide.\n\nThe frame and fork are compatible with mudguards and a pannier rack."
+    },
+    {
+     "titre": "COCKPIT: HANDLEBAR AND STEM",
+     "valeur": "The GRVL AF handlebar is 6061 T6 aluminium, 31.8mm in diameter.\nThe 16º flare is ideal for gravel riding, keeping a comfortable position and good handling.\nHandlebar width by bike size: \nXS - 400 mm\nS - 420 mm\nM/L - 440 mm\nXL - 460 mm\nReach is 70mm and drop 130mm.\n\nThe stem is 6061 T6 aluminium 7º/-7º\nStem length by bike size:\nXS - 60 mm\nS - 70 mm\nM - 80 mm\nL - 90 mm\nXL - 100 mm"
+    }
+   ],
+   "entretien": [
+    "After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air."
+   ],
+   "composition": "Frame: 100.0% Aluminium",
+   "garantie": "2\nLifetime warranty on the frame, 5 years on the carbon fork, 2 years on paint and components. — After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air.",
+   "maintenance": "After washing, wipe with a dry cloth to remove all moisture. Lubricate the drivetrain and store the bike in a cool, dry place, away from corrosive products and salty air.",
+   "tests": "To validate this gravel bike we ran many tests in labs and on roads and trails\nLAB TESTS ISO 4210 standard: LATERAL STIFFNESS, FORK FRONTAL ABSORPTION, COMFORT (GEOMETRY)\nFIELD TESTS: LONG-DURATION, GRAVEL TOURING, many rides on all",
+   "sports": [
+    "cycle touring",
+    "gravel"
+   ],
+   "categorie": "Men's bikes"
+  }
  }
 ]

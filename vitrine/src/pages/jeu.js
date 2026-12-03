@@ -13,66 +13,14 @@
 import { demarrerPage, reduit } from '../commun.js'
 import { typo } from '../lib/typo.js'
 import { texte } from '../lib/traversee.js'
+import { localiser, paramLangue } from '../lib/langue.js'
 
 /* ---------- données publiques ----------
-   Embarquées = REPLI (réseau coupé). Source de vérité : data/enigmes.json.
-   Ni réponses, ni indices, ni explications (data/.reponses.json, serveur). */
-const EMBARQUE = [
-    {
-      "id": "crypto",
-      "num": "VERROU 01",
-      "cat": "Crypto",
-      "titre": "Le message de l'aube",
-      "story": "L'équipe de veille a intercepté un message laissé par l'intrus sur le bureau du serveur. Il est court — et visiblement chiffré « à l'ancienne ».",
-      "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;message_intercepte.txt</div><pre>INSCRIPTION GRAVÉE :\n\n  <span class=\"ln-warn\">LQWUXV GHWHFWH — PRW FOp : DXEH</span></pre>",
-      "question": "Quel est le mot-clé (4 lettres) ?"
-    },
-    {
-      "id": "websec",
-      "num": "VERROU 02",
-      "cat": "Web",
-      "titre": "La porte dérobée du formulaire",
-      "story": "Le journal du pare-feu a capté la requête qui a ouvert la porte. Le WAF l'a enregistrée « encodée » — telle qu'elle voyage dans une URL.",
-      "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;waf.log</div><pre><span class=\"ln-mut\">10-12-2026 23:47:12</span> <span class=\"ln-ko\">SUSPECT</span>\nGET /login?user=<span class=\"ln-warn\">admin%27%20OR%201%3D1%23</span>&amp;go=1</pre>",
-      "question": "Décodez le payload : quel fragment SQL l'attaquant injecte-t-il ?"
-    },
-    {
-      "id": "forensic",
-      "num": "VERROU 03",
-      "cat": "Forensique",
-      "titre": "La rafale silencieuse",
-      "story": "Les journaux d'accès du serveur de l'association couvrent la fenêtre de l'intrusion. Une adresse s'est comportée différemment des autres.",
-      "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;access.log (extrait)</div><pre><span class=\"ln-mut\">23:44:02</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:46:39</span> <span class=\"ln-ip\">10.0.0.22</span>  GET  /adherer      <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:03</span> <span class=\"ln-ip\">10.0.0.31</span>  GET  /actualites   <span class=\"ln-ok\">200</span>\n<span class=\"ln-mut\">23:49:41</span> <span class=\"ln-ip\">203.0.113.87</span> GET /wp-admin     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:44</span> <span class=\"ln-ip\">203.0.113.87</span> GET /.env         <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:47</span> <span class=\"ln-ip\">203.0.113.87</span> GET /backups/     <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:49:52</span> <span class=\"ln-ip\">203.0.113.87</span> GET /admin        <span class=\"ln-ko\">404</span>\n<span class=\"ln-mut\">23:50:04</span> <span class=\"ln-ip\">203.0.113.87</span> POST /login      <span class=\"ln-warn\">200</span> <span class=\"ln-ko\">&lt;!-- étrange --&gt;</span>\n<span class=\"ln-mut\">23:51:18</span> <span class=\"ln-ip\">10.0.0.14</span>  GET  /             <span class=\"ln-ok\">200</span></pre>",
-      "question": "Quelle est l'adresse IP de l'attaquant ?"
-    },
-    {
-      "id": "network",
-      "num": "VERROU 04",
-      "cat": "Réseau",
-      "titre": "Le signal régulier",
-      "story": "La capture réseau montre un dialogue louche : le serveur compromis « téléphone » régulièrement à l'extérieur. On appelle ça un beacon.",
-      "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;capture.pcap (extrait)</div><pre><span class=\"ln-mut\">00:12:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:13:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:14:00.003</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:15:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span>\n<span class=\"ln-mut\">00:16:00.004</span> 10.0.0.14 → <span class=\"ln-warn\">x7f3.aube-red.example</span>  SYN  <span class=\"ln-ko\">port 4443</span></pre>",
-      "question": "Sur quel port écoute le serveur de commande (C2) ?"
-    },
-    {
-      "id": "reverse",
-      "num": "VERROU 05",
-      "cat": "Reverse",
-      "titre": "Le script de l'ombre",
-      "story": "Dans le dossier temporaire du serveur, un script minuscule tourne en boucle. Il n'affiche rien à l'écran — mais il connaît le prochain code.",
-      "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;shadow.js</div><pre>(function(){\n  var _0x = \"0K_EBUA\";\n  var out = _0x.split(\"\").reverse().join(\"\");\n  while(true){ /* boucle infinie : occupe le CPU */ }\n  console.log(out);\n})();</pre>",
-      "question": "Que contient la variable « out » ?"
-    },
-    {
-      "id": "stegano",
-      "num": "VERROU 06",
-      "cat": "Enquête",
-      "titre": "Sous vos yeux",
-      "story": "Dernier verrou. L'intrus a caché le code final « quelque part de évident » — tellement évident que personne ne regarde.",
-      "content": "<div class=\"t-head\"><span class=\"t-dot\"></span><span class=\"t-dot\"></span><span class=\"t-dot\"></span>&nbsp;note_finale.txt</div><pre><span class=\"ln-mut\">« Le web a une mémoire : tout ce qui est servi</span>\n<span class=\"ln-mut\">  au navigateur lui a été donné par le serveur.</span>\n<span class=\"ln-mut\">  Le secret n'est jamais caché : il est ignoré. »</span></pre>",
-      "question": "Quel est le code final (deux mots, un tiret) ?"
-    }
-  ]
+   Embarquées = REPLI (réseau coupé) : le fichier servi data/enigmes.json
+   lui-même, importé au build (FR + surcouche « en »). Ni réponses, ni
+   indices, ni explications (data/.reponses.json, serveur). */
+import ENIGMES_JSON from '../../../site/data/enigmes.json'
+const EMBARQUE = ENIGMES_JSON
 
 demarrerPage((CONFIG) => {
   const P = CONFIG.pages.jeu
@@ -81,7 +29,8 @@ demarrerPage((CONFIG) => {
   const m = (cle, v) => String(t(`msg.${cle}`) || '').replace(/\{(\w+)\}/g, (_, k) =>
     String(typeof v === 'object' && v ? v[k] : v))
 
-  let ENIGMES = EMBARQUE
+  let BRUT = EMBARQUE                  // données telles que servies (FR + « en »)
+  let ENIGMES = localiser(BRUT)        // dans la langue courante
   const API = 'api/verrou.php'
   const API_SCORE = 'api/score.php'
   const PENALTY_MIN = 2
@@ -103,7 +52,7 @@ demarrerPage((CONFIG) => {
     const to = minuteur(ms)
     const opts = { method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', signal: to.signal }
     if (body) { opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(body) }
-    return fetch(API, opts).then((r) =>
+    return fetch(API + paramLangue(), opts).then((r) =>   // ?lang=en : indices, explications, erreurs en anglais
       r.json().catch(() => null).then((d) => {
         clearTimeout(to.t)
         if (r.status >= 500 || d === null) throw new Error('serveur indisponible')
@@ -593,10 +542,35 @@ demarrerPage((CONFIG) => {
   })
 
   /* changement de langue : tous les libellés posés par JS sont relus */
+  /* panneau ouvert : textes relus dans la langue courante (sans focus, sans
+     défilement, la saisie en cours est gardée) */
+  function retraduirePanneau() {
+    const e = current && byId(current.id)
+    if (!e || el.panel.hidden) return
+    current = e
+    const k = el.title.querySelector('.panneau-kicker')
+    el.title.textContent = ''
+    if (k) { k.textContent = `${numero(e)} · ${e.cat || ''}`; el.title.append(k) }
+    el.title.append(document.createTextNode(typo(e.titre)))
+    el.story.textContent = typo(e.story || '')
+    el.content.innerHTML = e.content || ''
+    el.question.textContent = typo(e.question)
+    renderHints(e)
+    if (!el.expl.hidden) showExpl(e.id)
+  }
   document.addEventListener('aube:langue', () => {
+    ENIGMES = localiser(BRUT)
     libelleStart(!!state.started)
     renderVerrous()
-    if (current && !el.panel.hidden) renderHints(current)
+    retraduirePanneau()
+    // indices et explications déjà obtenus : relus auprès du serveur dans la nouvelle langue
+    if (state.started && (Object.keys(state.hintTexts).length || Object.keys(state.expls).length)) {
+      api(null, 3000).then((r) => {
+        if (r.status !== 200 || !r.data.actif) return
+        sync(r.data)
+        retraduirePanneau()
+      }, () => { /* hors ligne : textes gardés tels quels */ })
+    }
     if (dernierRetour) retour(dernierRetour.ton, dernierRetour.cle, dernierRetour.v)
     libelleSave()
     if (!el.win.hidden) { texteVictoire(); renderBoard() }
@@ -609,7 +583,8 @@ demarrerPage((CONFIG) => {
     charger(),
     api(null, 3000).then((r) => (r.status === 200 ? r.data : null), () => null)
   ]).then(([enigmes, s]) => {
-    ENIGMES = enigmes
+    BRUT = enigmes
+    ENIGMES = localiser(BRUT)
     if (s && s.actif) sync(s)
     else if (s && !s.actif && state.started && !state.needStart && !state.queue.length) {
       // session serveur expirée : la progression locale n'est plus garantie

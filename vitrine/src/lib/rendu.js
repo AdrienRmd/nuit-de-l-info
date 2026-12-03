@@ -21,7 +21,7 @@ export function entete(cfg, cle) {
   return `<header class="barre" id="barre">
   <div class="barre-in">
     <a class="barre-marque" href="${esc(s.accueil)}"${cle === 'accueil' ? ' aria-current="page"' : ''}>${t(s.marque)}</a>
-    <nav class="barre-nav" aria-label="${esc(s.navLabel)}"><ul>${liens}</ul></nav>
+    <nav class="barre-nav" aria-label="${esc(s.navLabel)}" data-ta-aria-label="site.navLabel"><ul>${liens}</ul></nav>
     <p class="barre-temps">
       <span class="cd" id="countdown"><span class="cd-jours" hidden><span id="cd-j">0</span>${INSEC}j </span><span id="cd-h">--</span>:<span id="cd-m">--</span>:<span id="cd-s">--</span></span>
       <span class="cd-statut" id="topbar-status">${t(s.statut.avant)}</span>
@@ -76,16 +76,16 @@ export function pied(cfg) {
 }
 
 export function faits(cfg) {
-  return (cfg.pages.equipe.faits || []).map((f) => `<li class="fait revele">
-      <p class="fait-chiffre">${t(f.chiffre)} <span>${t(f.unite)}</span></p>
-      <p class="fait-texte">${t(f.texte)}</p>
+  return (cfg.pages.equipe.faits || []).map((f, i) => `<li class="fait revele">
+      <p class="fait-chiffre">${t(f.chiffre)} <span data-t="pages.equipe.faits.${i}.unite">${t(f.unite)}</span></p>
+      <p class="fait-texte" data-t="pages.equipe.faits.${i}.texte">${t(f.texte)}</p>
     </li>`).join('\n')
 }
 
 export function mentions(cfg) {
-  return (cfg.pages.mentions.sections || []).map((m) => `<section class="ml-bloc revele">
-      <h2>${t(m.titre)}</h2>
-      <p>${t(m.texte)}${m.contact ? ` <span class="ml-contact" hidden>${t(m.contact)}<span data-equipe-contact></span></span>` : ''}</p>
+  return (cfg.pages.mentions.sections || []).map((m, i) => `<section class="ml-bloc revele">
+      <h2 data-t="pages.mentions.sections.${i}.titre">${t(m.titre)}</h2>
+      <p><span data-t="pages.mentions.sections.${i}.texte">${t(m.texte)}</span>${m.contact ? ` <span class="ml-contact" hidden><span data-t="pages.mentions.sections.${i}.contact">${t(m.contact)}</span><span data-equipe-contact></span></span>` : ''}</p>
     </section>`).join('\n')
 }
 
@@ -126,7 +126,7 @@ export function metaOg(html, cfg, fichier) {
   const og = cfg.meta && cfg.meta.og
   if (!og) return html
   const titre = (html.match(/<title>([^<]*)<\/title>/) || [])[1]
-  const desc = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1]
+  const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1]
   if (!titre || !desc) throw new Error(`[aube] og : <title> ou <meta description> absent (${fichier})`)
   const page = !fichier || fichier === 'index.html' ? '' : fichier
   const image = og.urlBase + og.image
@@ -154,8 +154,41 @@ export function rendrePage(html, cfg, fichier) {
   return metaOg(rendreFragments(html, cfg), cfg, fichier)
 }
 
-function rendreFragments(html, cfg) {
+/* Bascule FR | EN sans data-t écrit à la main : chaque {{chemin}} d'une page
+   est ANNOTÉ au build pour que lib/langue.js le retraduise au runtime.
+   • attribut traduisible (aria-label, title, placeholder, alt, content,
+     data-aide) entièrement = {{chemin}} → data-ta-<attr>="chemin" ;
+   • élément dont TOUT le contenu est {{chemin}} → data-t="chemin" (sauf
+     data-t déjà posé, <title>, ou data-t-js : texte piloté par le module JS
+     de la page, qui le relit lui-même sur « aube:langue ») ;
+   • {{chemin}} au milieu d'un texte → <span data-t="chemin">.
+   {{=chemin}} = déjà annoté (substitution seule). */
+const ATTRS_T = ['aria-label', 'title', 'placeholder', 'alt', 'content', 'data-aide']
+export function annoter(html) {
+  // 1. attributs
+  html = html.replace(/<([a-zA-Z][\w-]*)(\s[^<>]*?)?(\/?)>/g, (m, tag, attrs = '', fin) => {
+    if (!attrs || !attrs.includes('{{')) return m
+    let ajout = ''
+    const a2 = attrs.replace(/\s([\w-]+)="\{\{([\w.]+)\}\}"/g, (mm, nom, chemin) => {
+      if (!ATTRS_T.includes(nom)) return mm
+      ajout += ` data-ta-${nom}="${chemin}"`
+      return ` ${nom}="{{=${chemin}}}"`
+    })
+    return `<${tag}${a2}${ajout}${fin}>`
+  })
+  // 2. éléments au contenu entièrement {{chemin}}
+  html = html.replace(/<([a-zA-Z][\w-]*)(\s[^<>]*)?>\{\{([\w.]+)\}\}<\/\1>/g, (m, tag, attrs = '', chemin) => {
+    const deja = /\sdata-t(=|\s|$)/.test(attrs) || /\sdata-t-js\b/.test(attrs) || tag === 'title'
+    return `<${tag}${attrs}${deja ? '' : ` data-t="${chemin}"`}>{{=${chemin}}}</${tag}>`
+  })
+  // 3. {{chemin}} dans un texte mêlé (hors balises) ; pas dans <title>
+  html = html.replace(/>([^<]*\{\{[\w.]+\}\}[^<]*)</g, (m, txt) =>
+    '>' + txt.replace(/\{\{([\w.]+)\}\}/g, (mm, chemin) => `<span data-t="${chemin}">{{=${chemin}}}</span>`) + '<')
   return html
+}
+
+function rendreFragments(html, cfg) {
+  return annoter(html)
     .replace(/<!--aube:entete:([a-z]+)-->/g, (_, cle) => entete(cfg, cle))
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
     .replace(/<!--aube:faits-->/g, () => faits(cfg))
@@ -163,7 +196,7 @@ function rendreFragments(html, cfg) {
     .replace(/<!--aube:etapes-->/g, () => etapes(cfg))
     .replace(/<!--aube:horsligne-->/g, () => horsLigne(cfg))
     .replace(/<!--aube:gains-->/g, () => gains(cfg))
-    .replace(/\{\{([a-zA-Z0-9_.]+)\}\}/g, (m, chemin) => {
+    .replace(/\{\{=?([a-zA-Z0-9_.]+)\}\}/g, (m, chemin) => {
       const v = lire(cfg, chemin)
       if (v == null) throw new Error(`[aube] clé de config absente : ${chemin}`)
       return t(String(v))

@@ -136,7 +136,8 @@ export function initEditorial(section, ctx) {
   if (chiffre.suffixe) ligneNombre.appendChild(el('span', 'ed-chiffre-suffixe', chiffre.suffixe))
   plaque.appendChild(ligneNombre)
   if (chiffre.libelle) plaque.appendChild(el('p', 'ed-chiffre-libelle', chiffre.libelle)).dataset.t = 'editorial.chiffre.libelle'
-  plaque.appendChild(el('span', 'ed-sr', [valeurFinale + (chiffre.suffixe || ''), chiffre.libelle].filter(Boolean).join(' ')))
+  const sr = plaque.appendChild(el('span', 'ed-sr', valeurFinale + (chiffre.suffixe || '') + (chiffre.libelle ? ' ' : '')))
+  if (chiffre.libelle) sr.appendChild(el('span', '', chiffre.libelle)).dataset.t = 'editorial.chiffre.libelle'   // bascule FR | EN
   scene.appendChild(plaque)
 
   // colonne droite : texte + bouton pilule

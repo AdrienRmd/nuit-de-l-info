@@ -162,7 +162,7 @@ export function initNuit(el, ctx) {
        • { libelle, action: '../x.html' } → lien direct (module v1) */
   const nav = document.createElement('nav')
   nav.className = 'nuit-nav'
-  if (config.navLabel) nav.setAttribute('aria-label', config.navLabel)
+  if (config.navLabel) { nav.setAttribute('aria-label', config.navLabel); nav.setAttribute('data-ta-aria-label', 'nuit.navLabel') }
   const liste = document.createElement('ul')
   ;(config.navigation || []).forEach((entree, i) => {
     const objet = entree && typeof entree === 'object'

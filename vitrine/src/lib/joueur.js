@@ -8,6 +8,8 @@
      fait foi : l'indice est vérifié en arrière-plan.
    • Aucune XP n'est calculée ici : on affiche ce que le serveur dit.
    ============================================================ */
+import { texte, paramLangue } from './langue.js'
+
 const API = 'api/joueur.php'
 const CLE = 'aube.joueur'
 
@@ -24,7 +26,7 @@ export function api(body, ms = 8000) {
   const t = setTimeout(() => ctrl.abort(), ms)
   const opts = { method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', signal: ctrl.signal }
   if (body) { opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(body) }
-  return fetch(API, opts)
+  return fetch(API + paramLangue(), opts)   // ?lang=en : messages serveur en anglais
     .then((r) => r.json().then((data) => {
       if (!data || typeof data !== 'object') throw new Error('réponse invalide')
       return { status: r.status, data }
@@ -55,8 +57,9 @@ function majBarre(pseudo) {
     lib.hidden = !!pseudo
     a.classList.toggle('est-connecte', !!pseudo)
     if (pseudo) {
-      a.setAttribute('aria-label', `Espace de ${pseudo}`)
-      a.setAttribute('title', `Espace de ${pseudo}`)
+      const lib = String(texte('site.compteDe') || '').replace('{pseudo}', pseudo)
+      a.setAttribute('aria-label', lib)
+      a.setAttribute('title', lib)
     } else {
       a.removeAttribute('aria-label')
       a.removeAttribute('title')
@@ -74,6 +77,8 @@ function majBarre(pseudo) {
 export function initBarreJoueur() {
   const p = indice()
   majBarre(p)
+  // bascule FR | EN : « Espace de … » relu dans la langue courante
+  document.addEventListener('aube:langue', () => majBarre(indice()))
   const page = document.body.dataset.page
   if (p && page !== 'espace' && page !== 'connexion') etat().catch(() => { /* hors ligne : on garde l'indice */ })
 }
