@@ -135,8 +135,93 @@
     "speedball",
     "squash"
    ],
-   "categorie": "Crew socks"
-  }
+   "categorie": "Crew socks",
+   "pastilles": [
+    "Reinforced heel and toe",
+    "Anti-blister terry",
+    "Mostly cotton",
+    "Pack of 3 pairs"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "beginner, all levels"
+    },
+    {
+     "k": "Height",
+     "v": "high cuff"
+    },
+    {
+     "k": "Main material",
+     "v": "cotton (79%)"
+    },
+    {
+     "k": "Reinforced areas",
+     "v": "heel, toe"
+    },
+    {
+     "k": "Sizes",
+     "v": "EU 27/30 · 31/34 · 35/38 · 39/42 · 43/46"
+    },
+    {
+     "k": "Packaging",
+     "v": "pack of 3 pairs"
+    },
+    {
+     "k": "Weight",
+     "v": "0.112 kg"
+    },
+    {
+     "k": "Warranty",
+     "v": "1 year"
+    }
+   ]
+  },
+  "prix": {
+   "valeur": 3.99,
+   "parUnite": 1.33,
+   "releve": "2026-12-03"
+  },
+  "pastilles": [
+   "Talon et pointe renforcés",
+   "Bouclette anti-ampoules",
+   "Majorité coton",
+   "Lot de 3 paires"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "débutant, tous niveaux"
+   },
+   {
+    "k": "Hauteur",
+    "v": "tige haute"
+   },
+   {
+    "k": "Matière principale",
+    "v": "coton (79 %)"
+   },
+   {
+    "k": "Zones renforcées",
+    "v": "talon, pointe"
+   },
+   {
+    "k": "Tailles",
+    "v": "27/30 · 31/34 · 35/38 · 39/42 · 43/46"
+   },
+   {
+    "k": "Conditionnement",
+    "v": "lot de 3 paires"
+   },
+   {
+    "k": "Poids",
+    "v": "0,112 kg"
+   },
+   {
+    "k": "Garantie",
+    "v": "1 an"
+   }
+  ]
  },
  {
   "id": "velo",
@@ -282,7 +367,932 @@
     "cycle touring",
     "gravel"
    ],
-   "categorie": "Men's bikes"
+   "categorie": "Men's bikes",
+   "pastilles": [
+    "SRAM Apex 1×12",
+    "Hydraulic brakes",
+    "45 mm tubeless-ready tyres",
+    "Lifetime frame warranty"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "experienced"
+    },
+    {
+     "k": "Drivetrain",
+     "v": "1 × 40-tooth chainring, 12 speeds, 11–44 cassette"
+    },
+    {
+     "k": "Brakes",
+     "v": "160 mm hydraulic discs"
+    },
+    {
+     "k": "Frame",
+     "v": "aluminium"
+    },
+    {
+     "k": "Fork",
+     "v": "carbon"
+    },
+    {
+     "k": "Tyres",
+     "v": "700×45C, tubeless ready"
+    },
+    {
+     "k": "Sizes",
+     "v": "XS · S · M · L · XL"
+    },
+    {
+     "k": "Weight",
+     "v": "10.88 kg in M"
+    },
+    {
+     "k": "Maximum load",
+     "v": "110 kg (rider + luggage)"
+    }
+   ]
+  },
+  "prix": {
+   "valeur": 1149.99,
+   "initial": 1349.99,
+   "releve": "2026-12-03"
+  },
+  "pastilles": [
+   "SRAM Apex 1×12",
+   "Freins hydrauliques",
+   "Pneus 45 mm tubeless ready",
+   "Cadre garanti à vie"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "confirmé"
+   },
+   {
+    "k": "Transmission",
+    "v": "1 plateau 40 dents, 12 vitesses, cassette 11–44"
+   },
+   {
+    "k": "Freins",
+    "v": "disques hydrauliques 160 mm"
+   },
+   {
+    "k": "Cadre",
+    "v": "aluminium"
+   },
+   {
+    "k": "Fourche",
+    "v": "carbone"
+   },
+   {
+    "k": "Pneus",
+    "v": "700×45C, tubeless ready"
+   },
+   {
+    "k": "Tailles",
+    "v": "XS · S · M · L · XL"
+   },
+   {
+    "k": "Poids",
+    "v": "10,88 kg en M"
+   },
+   {
+    "k": "Charge maximale",
+    "v": "110 kg (cycliste + chargement)"
+   }
+  ]
+ },
+ {
+  "id": "rs500",
+  "type": "simple",
+  "label": "Chaussettes de tennis hautes lot de 3 paires, RS 500 noir",
+  "catchline": "Chaussette de sport avec de la bouclette sur tout le pied pour plus de confort et d'absorption de la sueur. Zone d'aération dessus. Serrage au milieu du pied pour un bon maintien.\nVendue par lot de 3",
+  "description": "le joueur de tennis CONFIRME recherchant une chaussette avec confort, résistance et maintien nécessaire à sa pratique.",
+  "designedFor": "le joueur de tennis CONFIRME recherchant une chaussette avec confort, résistance et maintien nécessaire à sa pratique.",
+  "pointFort": "Épaisse et résistante !",
+  "marque": "DECATHLON",
+  "url": "https://www.decathlon.fr/p/chaussettes-de-tennis-hautes-lot-de-3-paires-rs-500-noir/2451/c382m8379841",
+  "images": [
+   "https://contents.mediadecathlon.com/p2804825/k$46fecb51ed560df869feb41d988d33dd/picture.jpg",
+   "https://contents.mediadecathlon.com/p2804831/k$336011baaf30c27367c0dfa1db28ede0/picture.jpg",
+   "https://contents.mediadecathlon.com/p2804829/k$ae307e00945eb6ac2912c4328709c079/picture.jpg",
+   "https://contents.mediadecathlon.com/p2804834/k$c52bba28bd7bb48842d7f6ff32f2659c/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "noir fumé",
+    "hex": "#2C2B2E"
+   }
+  ],
+  "note": 4.7,
+  "avis": 17979,
+  "repartition": [
+   14175,
+   2823,
+   585,
+   173,
+   223
+  ],
+  "niveau": [
+   "confirmé",
+   "tous niveaux"
+  ],
+  "benefices": [
+   {
+    "label": "résistance au frottement",
+    "valeur": "Tricotage forte densité de fils. Renforts talon et pointe. Bouclette intégrale."
+   },
+   {
+    "label": "limitation des irritations",
+    "valeur": "Bouclette et douceur du coton peigné apportent le confort. Zone d'aération."
+   },
+   {
+    "label": "maintien du produit",
+    "valeur": "Bandeau élastique sur le haut. Serrage médio-pied pour meilleure tenue au pied."
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "Coton peigné",
+    "valeur": "Ce coton possède des fibres qui ont subi une opération mécanique supplémentaire de peignage visant à rendre le tissu plus doux, plus pur, garantissant ainsi une constance de qualité. La matière obtenue est particulièrement souple et agréable à porter."
+   },
+   {
+    "titre": "Bouclette sous le pied et aération dessus du pied",
+    "valeur": "Le tissu au niveau de la bouclette, plus épais et plus moelleux, vous apporte plus de résistance et de confort. Cette chaussette permet à la bouclette d'envelopper votre pied pour un maximum de confort et de résistance.\nUne zone d'aération en mailles piquées se situe sur le dessus du pied et permet à votre pied de mieux respirer dans la chaussure."
+   },
+   {
+    "titre": "Résistance",
+    "valeur": "Les chaussettes RS 500 High ont été revues récemment pour une meilleure résistance.\nNous avons renforcé la pointe (les orteils), le talon, et la plante des pieds, en twistant le fil de coton principal avec un fil polyamide plus résistant."
+   }
+  ],
+  "entretien": [
+   "Laver avec un programme délicat.",
+   "Laver avant la première utilisation.",
+   "Lavage 40 °C maximum, traitement normal.",
+   "Sèche-linge possible à basse température.",
+   "Ne pas repasser, ne pas nettoyer à sec, pas de blanchiment."
+  ],
+  "composition": "Chaussettes: 76.0% Coton, 2.0% Élasthanne, 8.0% Polyamide, 14.0% Polyester",
+  "garantie": "1",
+  "maintenance": "Laver avec un programme délicat.\nLaver avant la première utilisation.",
+  "tests": "Avant de retrouver les terrains de tennis, nos chaussettes subissent plusieurs tests : en laboratoire et sur le terrain dans des conditions de jeu réelles.\nDes tests en laboratoires sont menés pour approuver : toxicologie, résistance aux UV, résistance à l'abrasion, vieillissement accéléré et la résistance aux lavages répétés.",
+  "poids": "0.164 kg",
+  "sports": [
+   "tennis"
+  ],
+  "categorie": "Chaussettes montantes",
+  "nbVariantes": 1,
+  "prix": {
+   "valeur": 7.99,
+   "parUnite": 2.67,
+   "releve": "2026-12-03"
+  },
+  "pastilles": [
+   "Bouclette intégrale",
+   "Renforts talon, pointe et plante",
+   "Zone d'aération",
+   "Lot de 3 paires"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "confirmé, tous niveaux"
+   },
+   {
+    "k": "Fréquence",
+    "v": "régulière, intensité moyenne"
+   },
+   {
+    "k": "Hauteur",
+    "v": "mi-mollet, tige haute"
+   },
+   {
+    "k": "Épaisseur",
+    "v": "moyenne"
+   },
+   {
+    "k": "Matière principale",
+    "v": "coton peigné (76 %)"
+   },
+   {
+    "k": "Coutures",
+    "v": "plates"
+   },
+   {
+    "k": "Zones renforcées",
+    "v": "talon, pointe, plante"
+   },
+   {
+    "k": "Tailles",
+    "v": "35/38 · 39/42 · 43/46 · 47/50"
+   },
+   {
+    "k": "Conditionnement",
+    "v": "lot de 3 paires"
+   },
+   {
+    "k": "Poids",
+    "v": "0,164 kg"
+   },
+   {
+    "k": "Garantie",
+    "v": "1 an"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Chaussettes de tennis hautes",
+    "texte": "Très bon maintien pour une utilisation sportive (sport de raquette)",
+    "auteur": "Max",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Sport",
+    "texte": "Très confortables",
+    "auteur": "Jeanine",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Très chaude",
+    "texte": "Elles sont confortables",
+    "auteur": "Martine",
+    "pays": "France",
+    "note": 5
+   }
+  ],
+  "en": {
+   "label": "High tennis socks pack of 3 pairs, RS 500 black",
+   "catchline": "Sports sock with terry loops all over the foot for more comfort and sweat absorption. Ventilation zone on top. Mid-foot hold for a secure fit.\nSold in packs of 3",
+   "description": "the experienced tennis player looking for a sock with the comfort, durability and support their game demands.",
+   "designedFor": "the experienced tennis player looking for a sock with the comfort, durability and support their game demands.",
+   "pointFort": "Thick and tough!",
+   "couleurs": [
+    {
+     "label": "smoky black"
+    }
+   ],
+   "niveau": [
+    "experienced",
+    "all levels"
+   ],
+   "benefices": [
+    {
+     "label": "abrasion resistance",
+     "valeur": "High-density knit. Reinforced heel and toe. Full terry loops."
+    },
+    {
+     "label": "less irritation",
+     "valeur": "Terry loops and soft combed cotton bring comfort. Ventilation zone."
+    },
+    {
+     "label": "product support",
+     "valeur": "Elastic band at the top. Mid-foot hold for a better fit."
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "Combed cotton",
+     "valeur": "The fibres of this cotton go through an extra mechanical combing step that makes the fabric softer and purer, for consistent quality. The result is particularly supple and pleasant to wear."
+    },
+    {
+     "titre": "Terry under the foot, ventilation on top",
+     "valeur": "Where the terry loops are, the fabric is thicker and softer, giving you more durability and comfort. The terry wraps your foot for maximum comfort and resistance.\nA ventilation zone in open mesh on top of the foot helps your foot breathe in the shoe."
+    },
+    {
+     "titre": "Durability",
+     "valeur": "The RS 500 High socks were recently reworked for better durability.\nWe reinforced the toe, the heel and the sole by twisting the main cotton yarn with a tougher polyamide yarn."
+    }
+   ],
+   "entretien": [
+    "Wash on a delicate cycle.",
+    "Wash before first use.",
+    "Wash at 40 °C maximum, normal process.",
+    "Tumble dry possible at low temperature.",
+    "Do not iron, do not dry clean, do not bleach."
+   ],
+   "composition": "Socks: 76.0% Cotton, 2.0% Elastane, 8.0% Polyamide, 14.0% Polyester",
+   "maintenance": "Wash on a delicate cycle.\nWash before first use.",
+   "tests": "Before they reach the tennis courts, our socks go through several tests: in the lab and on court in real playing conditions.\nLab tests are carried out to approve: toxicology, UV resistance, abrasion resistance, accelerated ageing and resistance to repeated washing.",
+   "sports": [
+    "tennis"
+   ],
+   "categorie": "Crew socks",
+   "pastilles": [
+    "Full terry loops",
+    "Reinforced heel, toe and sole",
+    "Ventilation zone",
+    "Pack of 3 pairs"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "experienced, all levels"
+    },
+    {
+     "k": "Frequency",
+     "v": "regular, medium intensity"
+    },
+    {
+     "k": "Height",
+     "v": "mid-calf, high cuff"
+    },
+    {
+     "k": "Thickness",
+     "v": "medium"
+    },
+    {
+     "k": "Main material",
+     "v": "combed cotton (76%)"
+    },
+    {
+     "k": "Seams",
+     "v": "flat"
+    },
+    {
+     "k": "Reinforced areas",
+     "v": "heel, toe, sole"
+    },
+    {
+     "k": "Sizes",
+     "v": "EU 35/38 · 39/42 · 43/46 · 47/50"
+    },
+    {
+     "k": "Packaging",
+     "v": "pack of 3 pairs"
+    },
+    {
+     "k": "Weight",
+     "v": "0.164 kg"
+    },
+    {
+     "k": "Warranty",
+     "v": "1 year"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "High tennis socks",
+     "texte": "Very good support for sport (racket sports)"
+    },
+    {
+     "titre": "Sport",
+     "texte": "Very comfortable"
+    },
+    {
+     "titre": "Very warm",
+     "texte": "They are comfortable"
+    }
+   ]
+  }
+ },
+ {
+  "id": "grlvl",
+  "type": "technique",
+  "label": "Vélo gravel Microshift Acolyte 1x8v, GRVL AF DISCOVER vert",
+  "catchline": "Ce vélo de gravel dynamise vos trajets quotidiens et vos sorties. Ses pneus à crampons assurent l'accroche sur les chemins et son cadre confortable permet de fixer des sacoches pour vos aventures.",
+  "description": "Ce vélo de gravel a été conçu pour vivre des micros aventures le week end et donner un côté sportif aux trajets du quotidien.",
+  "designedFor": "Ce vélo de gravel a été conçu pour vivre des micros aventures le week end et donner un côté sportif aux trajets du quotidien.",
+  "pointFort": "Vélo gravel essentiel pour découvrir la pratique",
+  "marque": "VAN RYSEL",
+  "url": "https://www.decathlon.fr/p/velo-gravel-microshift-acolyte-1x8v-grvl-af-discover-vert/342143/c261m8752080",
+  "images": [
+   "https://contents.mediadecathlon.com/p2855633/k$e70d04d6b9e3301e379eee3745e40ef0/picture.jpg",
+   "https://contents.mediadecathlon.com/p2855638/k$0252eb190a9d413095eda3372f5bf758/picture.jpg",
+   "https://contents.mediadecathlon.com/p2877378/k$568903d93cdcb9a3e22b67fd4648eb4e/picture.jpg",
+   "https://contents.mediadecathlon.com/p2855619/k$f0b7d7dfe06bb39ae83493668b1974b0/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "vert eucalyptus",
+    "hex": "#00883F"
+   }
+  ],
+  "note": 4.49,
+  "avis": 290,
+  "repartition": [
+   212,
+   39,
+   20,
+   6,
+   13
+  ],
+  "niveau": [
+   "débutant",
+   "confirmé"
+  ],
+  "benefices": [
+   {
+    "label": "polyvalence",
+    "valeur": "Microshift Acolyte monoplateau 38T, cassette Microshift Acolyte 8 vitesses 12/42"
+   },
+   {
+    "label": "puissance de freinage",
+    "valeur": "Freins à disque mécanique TRP Spyre double pistons, disques 160mm avant/arrière"
+   },
+   {
+    "label": "rendement",
+    "valeur": "Roues Triban Gravel Tubeless ready, PNEUS BTWIN 700x38 tringle rigide"
+   },
+   {
+    "label": "légèreté",
+    "valeur": "Cadre alu et fourche carbone, poids total du vélo 11,5 kg en taille M"
+   },
+   {
+    "label": "capacité de chargement",
+    "valeur": "Poids maximum cycliste + chargement 110 kg"
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "LE GRAVEL DISCOVERY",
+    "valeur": "Le gravel discovery est le compagnon idéal pour débuter la pratique du gravel, oser s'aventurer dans les petits chemins de campagne, à la recherche d'évasion et de nature.\nSon monoplateau, ses pneus de 38mm rassurants, ses éléments de position et sa géométrie confort sont autant d'éléments facilitant la pratique du gravel."
+   },
+   {
+    "titre": "CADRE",
+    "valeur": "Cadre Triban EvoG en aluminium 6061 T6.\nLa géométrie a été spécifiquement conçue pour la pratique Gravel avec un compromis confort/pilotage optimisé. Le cadre est robuste et polyvalent : il est possible d'y installer un garde-boue et un porte-bagage.\nPoids : 1750 g en taille M. Axe Quick Release QR 9x135, étrier de frein flat mount. Pneus jusqu'à 700.42 et 650.47."
+   },
+   {
+    "titre": "FOURCHE",
+    "valeur": "Fourche gravel carbone : elle combine confort et robustesse.\nLes 3 inserts sur chaque fourreau permettent d'accueillir un porte-bagage à l'avant, des porte-bidons ou du petit matériel (2 x 1 kg maximum)."
+   },
+   {
+    "titre": "TRANSMISSION",
+    "valeur": "Dérailleur Microshift Acolyte monoplateau, cassette 8 vitesses 12-42 (12-15-18-21-24-28-34-42), pédalier aluminium 38T.\nLe système SpringLock du dérailleur sécurise la chaîne quand c'est nécessaire et peut être désactivé au besoin."
+   },
+   {
+    "titre": "FREINS",
+    "valeur": "Freins à disque mécaniques TRP Spyre double pistons : l'actionnement simultané des deux patins et des réglages très fins donnent un freinage puissant et précis.\nDisques de 160 mm à l'avant et à l'arrière. Une période de rodage est nécessaire."
+   }
+  ],
+  "entretien": [
+   "Stocker le vélo dans un endroit sec et tempéré, à l'abri du soleil.",
+   "En milieu salin : laver et sécher le vélo après chaque utilisation.",
+   "Roder les plaquettes : freiner progressivement de 15, 20 puis 25 km/h jusqu'à 5 km/h, 10 fois par palier, en alternant avant et arrière.",
+   "Ne pas laver au jet haute pression ; pas de nettoyage à sec."
+  ],
+  "composition": "Cadre du vélo: 100.0% Aluminium",
+  "garantie": "2\nCadre et fourche garantis à vie. 2 ans pour la peinture et les composants.",
+  "maintenance": "Stocker le vélo dans un endroit sec et tempéré, à l'abri du soleil.\nPour une utilisation ou un stockage en milieu salin, prévoir un lavage et séchage systématique après chaque utilisation.\nCadre et fourche garantis à vie, 2 ans pour la peinture et les composants.",
+  "tests": "Pour valider ce vélo Gravel nous avons réalisé de nombreux test en laboratoires et sur les routes et chemins\nTESTS EN LABORATOIRE Norme ISO 4210: RIGIDITE LATERALE, ABSORPTION FRONTALE DE LA FOURCHE, CONFORT (GEOMETRIE)\nTESTS TERRAINS : LONGUES DUREES, RANDO GRAVEL, de nombreuses sorties sur tous les types de terrains (route, gravier, chemin de terre, chemin agricole, sous bois, boue, rocaille....)",
+  "poids": "11.3 kg",
+  "sports": [
+   "cyclotourisme",
+   "gravel"
+  ],
+  "categorie": "Vélo gravel",
+  "nbVariantes": 5,
+  "prix": {
+   "valeur": 749.99,
+   "releve": "2026-12-03"
+  },
+  "pastilles": [
+   "Monoplateau 8 vitesses",
+   "Freins à disque 160 mm",
+   "Fourche carbone",
+   "Éclairage et sonnette fournis"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "débutant, confirmé"
+   },
+   {
+    "k": "Transmission",
+    "v": "1 plateau 38 dents, 8 vitesses, cassette 12–42"
+   },
+   {
+    "k": "Freins",
+    "v": "disques mécaniques TRP Spyre, 160 mm"
+   },
+   {
+    "k": "Cadre",
+    "v": "aluminium 6061 T6, 1 750 g en M"
+   },
+   {
+    "k": "Fourche",
+    "v": "carbone, 3 inserts par fourreau"
+   },
+   {
+    "k": "Roues, pneus",
+    "v": "alu tubeless ready, 700×38 BTWIN"
+   },
+   {
+    "k": "Tailles",
+    "v": "XS · S · M · L · XL (1,54 m à 2,00 m)"
+   },
+   {
+    "k": "Poids",
+    "v": "11,5 kg en M"
+   },
+   {
+    "k": "Charge maximale",
+    "v": "110 kg (cycliste + chargement)"
+   },
+   {
+    "k": "Équipement",
+    "v": "pédales plates, éclairage avant/arrière, sonnette"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Excellent",
+    "texte": "Très content de ce vélo pour découvrir la pratique du gravel et du cyclisme sur route/piste cyclables et chemins, et pour du vélotaff. La position est confortable, les pneus solides et la gamme de rapports de transmission convient très bien.",
+    "auteur": "Pierre-Louis",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Excellent vélo",
+    "texte": "Par rapport à mon niveau de randonnée, c'est un vélo agréable et qui fonctionne très bien. J'en suis pleinement satisfait",
+    "auteur": "Jean Marc",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Favorable",
+    "texte": "Très bon produit",
+    "auteur": "Demy",
+    "pays": "France",
+    "note": 5
+   }
+  ],
+  "en": {
+   "label": "Gravel bike Microshift Acolyte 1x8s, GRVL AF DISCOVER green",
+   "catchline": "This gravel bike livens up your daily commute and your rides. Its knobbly tyres grip on trails, and its comfortable frame takes bags for your adventures.",
+   "description": "This gravel bike was designed for weekend micro-adventures and to add a sporty touch to everyday journeys.",
+   "designedFor": "This gravel bike was designed for weekend micro-adventures and to add a sporty touch to everyday journeys.",
+   "pointFort": "The essential gravel bike to discover the sport",
+   "couleurs": [
+    {
+     "label": "eucalyptus green"
+    }
+   ],
+   "niveau": [
+    "beginner",
+    "experienced"
+   ],
+   "benefices": [
+    {
+     "label": "versatility",
+     "valeur": "Microshift Acolyte 1× 38T chainring, Microshift Acolyte 8-speed 12/42 cassette"
+    },
+    {
+     "label": "braking power",
+     "valeur": "TRP Spyre dual-piston mechanical disc brakes, 160 mm rotors front/rear"
+    },
+    {
+     "label": "efficiency",
+     "valeur": "Triban Gravel tubeless-ready wheels, BTWIN 700x38 wire-bead tyres"
+    },
+    {
+     "label": "lightness",
+     "valeur": "Alloy frame and carbon fork, complete bike weighs 11.5 kg in size M"
+    },
+    {
+     "label": "load capacity",
+     "valeur": "Maximum weight rider + luggage 110 kg"
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "THE GRAVEL DISCOVERY",
+     "valeur": "The gravel discovery is the ideal companion to take up gravel riding, to dare the little country lanes in search of escape and nature.\nIts single chainring, reassuring 38 mm tyres, contact points and comfort geometry all make gravel riding easier."
+    },
+    {
+     "titre": "FRAME",
+     "valeur": "Triban EvoG frame in 6061 T6 aluminium.\nThe geometry was designed specifically for gravel, with an optimised comfort/handling balance. The frame is tough and versatile: it takes a mudguard and a rear rack.\nWeight: 1,750 g in size M. QR 9x135 quick-release axle, flat-mount brake caliper. Tyres up to 700.42 and 650.47."
+    },
+    {
+     "titre": "FORK",
+     "valeur": "Carbon gravel fork: it combines comfort and toughness.\nThe 3 mounts on each leg take a front rack, bottle cages or small gear (2 x 1 kg maximum)."
+    },
+    {
+     "titre": "DRIVETRAIN",
+     "valeur": "Microshift Acolyte 1× derailleur, 8-speed 12-42 cassette (12-15-18-21-24-28-34-42), 38T alloy crankset.\nThe derailleur’s SpringLock system secures the chain when needed and can be switched off."
+    },
+    {
+     "titre": "BRAKES",
+     "valeur": "TRP Spyre dual-piston mechanical disc brakes: both pads move at once and fine adjustment gives powerful, precise braking.\n160 mm rotors front and rear. A bedding-in period is needed."
+    }
+   ],
+   "entretien": [
+    "Store the bike in a dry, temperate place, out of the sun.",
+    "In salty environments: wash and dry the bike after every ride.",
+    "Bed in the pads: brake gradually from 15, 20 then 25 km/h down to 5 km/h, 10 times per step, alternating front and rear.",
+    "No high-pressure jet; no dry cleaning."
+   ],
+   "composition": "Bike frame: 100.0% Aluminium",
+   "garantie": "2\nFrame and fork guaranteed for life. 2 years on paint and components.",
+   "maintenance": "Store the bike in a dry, temperate place, out of the sun.\nIf used or stored in a salty environment, wash and dry it after every use.\nFrame and fork guaranteed for life, 2 years on paint and components.",
+   "tests": "To validate this gravel bike we ran many tests in the lab and on roads and trails\nLAB TESTS ISO 4210 standard: LATERAL STIFFNESS, FORK FRONTAL ABSORPTION, COMFORT (GEOMETRY)\nFIELD TESTS: LONG DURATION, GRAVEL TOURING, many rides on every kind of terrain (road, gravel, dirt track, farm track, woodland, mud, rocks....)",
+   "sports": [
+    "cycle touring",
+    "gravel"
+   ],
+   "categorie": "Gravel bike",
+   "pastilles": [
+    "1× 8-speed",
+    "160 mm disc brakes",
+    "Carbon fork",
+    "Lights and bell included"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "beginner, experienced"
+    },
+    {
+     "k": "Drivetrain",
+     "v": "1 × 38-tooth chainring, 8 speeds, 12–42 cassette"
+    },
+    {
+     "k": "Brakes",
+     "v": "TRP Spyre mechanical discs, 160 mm"
+    },
+    {
+     "k": "Frame",
+     "v": "6061 T6 aluminium, 1,750 g in M"
+    },
+    {
+     "k": "Fork",
+     "v": "carbon, 3 mounts per leg"
+    },
+    {
+     "k": "Wheels, tyres",
+     "v": "tubeless-ready alloy, 700×38 BTWIN"
+    },
+    {
+     "k": "Sizes",
+     "v": "XS · S · M · L · XL (1.54 m to 2.00 m)"
+    },
+    {
+     "k": "Weight",
+     "v": "11.5 kg in M"
+    },
+    {
+     "k": "Maximum load",
+     "v": "110 kg (rider + luggage)"
+    },
+    {
+     "k": "Equipment",
+     "v": "flat pedals, front/rear lights, bell"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "Excellent",
+     "texte": "Very happy with this bike to discover gravel riding and cycling on roads, bike paths and trails, and for commuting. The position is comfortable, the tyres tough and the gear range suits me very well."
+    },
+    {
+     "titre": "Excellent bike",
+     "texte": "For my level of touring, it is a pleasant bike that works very well. I am fully satisfied"
+    },
+    {
+     "titre": "Positive",
+     "texte": "Very good product"
+    }
+   ]
+  }
+ },
+ {
+  "id": "roller",
+  "type": "simple",
+  "label": "Roller ajustable junior Rollerblade Swerve 72mm",
+  "catchline": "Grâce à sa coque ajustable sur 4 tailles, il grandit avec votre enfant pour garantir un ajustement. Le système de fermeture sécurisé (boucle, sangle à 45° et lacets) maintient le pied.",
+  "description": "Le Swerve Jr rend le patinage facile et amusant pour les jeunes riders. Confortable et offrant un excellent maintien, il est parfait pour les débutants.",
+  "designedFor": "Le Swerve Jr rend le patinage facile et amusant pour les jeunes riders. Confortable et offrant un excellent maintien, il est parfait pour les débutants.",
+  "pointFort": "Facile à utiliser et prêt pour les aventures !",
+  "marque": "ROLLERBLADE",
+  "url": "https://www.decathlon.fr/p/roller-ajustable-junior-rollerblade-swerve-72mm/391428/c1c4m9056215",
+  "images": [
+   "https://contents.mediadecathlon.com/p3201637/k$da300623092397ca8a0754eb2f4ff922/picture.jpg",
+   "https://contents.mediadecathlon.com/p3201638/k$c1e93d67e9fcbffad6446f1318697b14/picture.jpg",
+   "https://contents.mediadecathlon.com/p3201635/k$60d1068cbbf99e72f48dfdce8932a46c/picture.jpg",
+   "https://contents.mediadecathlon.com/p3201639/k$c16d43a606a1039b89347c52bedd7053/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "blanc et noir",
+    "hex": "#FFFFFF"
+   }
+  ],
+  "note": 5,
+  "avis": 1,
+  "repartition": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "niveau": [
+   "débutant"
+  ],
+  "benefices": [
+   {
+    "label": "réglable",
+    "valeur": "Ajustable sur 4 tailles (Pointures EU : 32-35 / 36-39)"
+   },
+   {
+    "label": "maintien du produit",
+    "valeur": "Boucle micrométrique, sangle de puissance (power strap) à 45°, lacets"
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "Une coque qui grandit",
+    "valeur": "La coque s'allonge sur 4 pointures : 32 à 35, ou 36 à 39 selon le modèle choisi. Le même roller suit le pied de l'enfant plusieurs saisons."
+   },
+   {
+    "titre": "Roulage",
+    "valeur": "4 roues de 72 mm en dureté 80 A, roulements ABEC 7, platine aluminium et frein arrière."
+   }
+  ],
+  "entretien": [
+   "Après chaque sortie, essuyer la coque et les roues avec un chiffon sec.",
+   "Éviter les flaques : l'eau abîme les roulements.",
+   "Retourner régulièrement les roues pour une usure homogène.",
+   "Contrôler le frein : le remplacer quand il est usé."
+  ],
+  "composition": "Platine : aluminium · Roues : 72 mm, 80 A · Roulements : ABEC 7",
+  "garantie": "2",
+  "maintenance": "Essuyer coque et roues après chaque sortie. Éviter l'eau (roulements). Permuter les roues régulièrement et surveiller l'usure du frein.",
+  "tests": "",
+  "poids": "2.28 kg",
+  "sports": [
+   "roller freestyle",
+   "roller freeride"
+  ],
+  "categorie": "Rollers en ligne",
+  "nbVariantes": 2,
+  "prix": {
+   "valeur": 69.99,
+   "initial": 99.99,
+   "releve": "2026-12-03"
+  },
+  "pastilles": [
+   "Ajustable sur 4 pointures",
+   "Boucle + sangle 45° + lacets",
+   "Roues 72 mm, ABEC 7",
+   "Frein arrière"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "débutant"
+   },
+   {
+    "k": "Pointure ajustable",
+    "v": "32 à 35 ou 36 à 39 (4 tailles)"
+   },
+   {
+    "k": "Serrage",
+    "v": "boucle micrométrique, sangle, lacets"
+   },
+   {
+    "k": "Roues",
+    "v": "4 roues de 72 mm, dureté 80 A"
+   },
+   {
+    "k": "Roulements",
+    "v": "ABEC 7"
+   },
+   {
+    "k": "Platine",
+    "v": "aluminium"
+   },
+   {
+    "k": "Frein",
+    "v": "avec frein"
+   },
+   {
+    "k": "Pour",
+    "v": "garçon, fille"
+   },
+   {
+    "k": "Poids",
+    "v": "2,28 kg"
+   },
+   {
+    "k": "Garantie",
+    "v": "2 ans"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Excellent produit",
+    "texte": "J'ai adoré : des patins légers, et on peut régler la taille. J'aurais aimé plus de coloris disponibles.",
+    "original": "Me encantó patines livianos y se puede graduar la talla me hubiera gustado que tuvieran más colores disponibles",
+    "langue": "es",
+    "auteur": "Deisy Lorena",
+    "pays": "Espagne",
+    "note": 5
+   }
+  ],
+  "en": {
+   "label": "Junior adjustable inline skates Rollerblade Swerve 72mm",
+   "catchline": "Its shell adjusts over 4 sizes, so it grows with your child for a proper fit. The secure closure (buckle, 45° strap and laces) holds the foot.",
+   "description": "The Swerve Jr makes skating easy and fun for young riders. Comfortable with excellent support, it is perfect for beginners.",
+   "designedFor": "The Swerve Jr makes skating easy and fun for young riders. Comfortable with excellent support, it is perfect for beginners.",
+   "pointFort": "Easy to use and ready for adventure!",
+   "couleurs": [
+    {
+     "label": "white and black"
+    }
+   ],
+   "niveau": [
+    "beginner"
+   ],
+   "benefices": [
+    {
+     "label": "adjustable",
+     "valeur": "Adjusts over 4 sizes (EU sizes: 32-35 / 36-39)"
+    },
+    {
+     "label": "product support",
+     "valeur": "Micro-adjust buckle, 45° power strap, laces"
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "A shell that grows",
+     "valeur": "The shell extends over 4 sizes: EU 32 to 35, or 36 to 39 depending on the model. The same skate follows the child’s foot for several seasons."
+    },
+    {
+     "titre": "Rolling",
+     "valeur": "4 × 72 mm wheels, 80A hardness, ABEC 7 bearings, aluminium frame and rear brake."
+    }
+   ],
+   "entretien": [
+    "After each ride, wipe the shell and wheels with a dry cloth.",
+    "Avoid puddles: water damages the bearings.",
+    "Rotate the wheels regularly for even wear.",
+    "Check the brake pad: replace it when worn."
+   ],
+   "composition": "Frame: aluminium · Wheels: 72 mm, 80A · Bearings: ABEC 7",
+   "maintenance": "Wipe shell and wheels after each ride. Avoid water (bearings). Rotate the wheels regularly and watch brake wear.",
+   "sports": [
+    "freestyle skating",
+    "freeride skating"
+   ],
+   "categorie": "Inline skates",
+   "pastilles": [
+    "Adjusts over 4 sizes",
+    "Buckle + 45° strap + laces",
+    "72 mm wheels, ABEC 7",
+    "Rear brake"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "beginner"
+    },
+    {
+     "k": "Adjustable size",
+     "v": "EU 32 to 35 or 36 to 39 (4 sizes)"
+    },
+    {
+     "k": "Closure",
+     "v": "micro-adjust buckle, strap, laces"
+    },
+    {
+     "k": "Wheels",
+     "v": "4 × 72 mm wheels, 80A hardness"
+    },
+    {
+     "k": "Bearings",
+     "v": "ABEC 7"
+    },
+    {
+     "k": "Frame",
+     "v": "aluminium"
+    },
+    {
+     "k": "Brake",
+     "v": "with brake"
+    },
+    {
+     "k": "For",
+     "v": "boys, girls"
+    },
+    {
+     "k": "Weight",
+     "v": "2.28 kg"
+    },
+    {
+     "k": "Warranty",
+     "v": "2 years"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "Excellent product",
+     "texte": "I loved them: light skates, and you can adjust the size. I would have liked more colours available."
+    }
+   ]
   }
  }
 ]
