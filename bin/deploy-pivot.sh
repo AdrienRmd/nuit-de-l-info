@@ -23,6 +23,12 @@ if [ "${1:-}" != "--no-build" ]; then
 fi
 [ -f vitrine/dist/index.html ] && [ -f vitrine/dist/jeu.html ] || fail "dist incomplet"
 
+# version du cache SW actuellement en prod (Getlink) : comparée après rsync
+SWV_RE="const VERSION = '[0-9a-f]\{12\}'"
+SWV_OLD=$(sudo grep -o "$SWV_RE" "$PROD/sw.js" 2>/dev/null | head -1)
+SWV_NEW=$(grep -o "$SWV_RE" vitrine/dist/sw.js | head -1)
+[ -n "$SWV_NEW" ] || fail "dist/sw.js sans « const VERSION = '<12 hex>' »"
+
 # 3) backend (SANS data/ de prod) puis front dist
 sudo rsync -a --delete site/api/  "$PROD/api/"
 sudo rsync -a --delete site/lib/  "$PROD/lib/"
@@ -46,7 +52,7 @@ sudo chown -R www-data:www-data "$PROD"
 # 4) smoke tests (L10 : curl + grep du contenu attendu)
 U=https://aremond.ovh/ndi2026
 UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36'
-for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html jury.html; do
+for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html jury.html traversee.html; do
   curl -sf -A "$UA" -H 'Accept: text/html' "$U/$p" -o /tmp/ndi-smoke.html || fail "page $p injoignable"
 done
 grep -qi 'fraunces\|AUBE' /tmp/ndi-smoke.html || fail "index ne rend pas la v2"
@@ -76,10 +82,10 @@ for f in sys.argv[2:]:
         h = "'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'"
         if h not in csp: print(f, h); sys.exit(1)
 PY
-# og: image de partage servie en PNG + balise og:image sur les 7 pages (?html=1 force le HTML)
+# og: image de partage servie en PNG + balise og:image sur les 8 pages (?html=1 force le HTML)
 OG=$(curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}' "$U/og-image.png")
 case "$OG" in "200 image/png "[1-9]*) ;; *) fail "og-image.png ($OG)";; esac
-for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html jury.html; do
+for p in '' jeu.html quiz.html boutique.html a-propos.html mentions-legales.html jury.html traversee.html; do
   curl -sf -A curl "$U/$p?html=1" | grep -q 'property="og:image" content="[^"]*og-image\.png' || fail "og:image absent de /$p"
 done
 # jury.html : les commandes affichées tiennent leur promesse (403 réponses, 410 score manuel, curl en texte)
@@ -89,6 +95,14 @@ CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/api/score.php" -H 'Con
 [ "$CODE" = 410 ] || fail "jury : POST api/score.php ≠ 410 ($CODE)"
 curl -s "$U/quiz.html" | grep -qi '<html' && fail "jury : curl quiz.html rend du HTML (cli.php attendu)"
 curl -s -A Discordbot -H 'Accept: */*' "$U/" | grep -q 'og:image' || fail "robots de partage sans og:image"
+# Getlink : sw.js servi en JavaScript, avec la VERSION du build (≠ backup sauf build identique → même empreinte)
+SWH=$(curl -s -o /tmp/ndi-sw.js -w '%{http_code} %{content_type}' "$U/sw.js")
+case "$SWH" in "200 "*javascript*) ;; *) fail "sw.js ($SWH)";; esac
+SWV=$(grep -o "$SWV_RE" /tmp/ndi-sw.js | head -1)
+[ -n "$SWV" ] || fail "sw.js servi sans « const VERSION = '<12 hex>' »"
+[ "$SWV" = "$SWV_NEW" ] || fail "sw.js servi ($SWV) ≠ dist ($SWV_NEW) : cache non renouvelé"
+if [ "$SWV" = "$SWV_OLD" ]; then echo "sw.js : version inchangée ${SWV#*= } (contenu pré-caché identique au backup)"
+else echo "sw.js : cache renouvelé ${SWV_OLD#*= } → ${SWV#*= }"; fi
 # espace joueur : pages, API d'état, fichier des comptes privé, échec de connexion générique
 for p in connexion.html espace.html; do
   curl -sf -A "$UA" -H 'Accept: text/html' "$U/$p" | grep -q 'joueur.*\.css\|joueur-' || fail "$p absente ou sans styles"
@@ -97,5 +111,5 @@ curl -s "$U/api/joueur.php" | python3 -c 'import json,sys; d=json.load(sys.stdin
 curl -s -o /dev/null -w '%{http_code}' "$U/data/.joueurs.json" | grep -q 403 || fail ".joueurs.json accessible"
 CODE=$(curl -s -o /tmp/ndi-j.json -w '%{http_code}' -X POST "$U/api/joueur.php" -H 'Content-Type: application/json' -d "{\"action\":\"connexion\",\"pseudo\":\"smoke-$TS\",\"mdp\":\"pas-le-bon\"}")
 [ "$CODE" = 401 ] && grep -q '"ok":false' /tmp/ndi-j.json || fail "api/joueur.php connexion ($CODE)"
-rm -f /tmp/ndi-j.json /tmp/ndi-v.json /tmp/ndi-smoke.html /tmp/ndi-build.log
+rm -f /tmp/ndi-sw.js /tmp/ndi-j.json /tmp/ndi-v.json /tmp/ndi-smoke.html /tmp/ndi-build.log
 echo "SMOKE OK — v2 en ligne : $U ($(TZ=Europe/Paris date '+%H:%M'))"
