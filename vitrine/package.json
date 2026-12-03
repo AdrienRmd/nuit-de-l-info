@@ -20,7 +20,9 @@
     "banc": "./banc.sh",
     "test:cameleon": "node test-cameleon.mjs",
     "test:cyber": "node test-cyber.mjs",
-    "test:cameleon-n4": "node test-cameleon-n4.mjs"
+    "test:cameleon-n4": "node test-cameleon-n4.mjs",
+    "test:conforme": "node test-conforme.mjs",
+    "pdf:registre": "node registre-pdf.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
