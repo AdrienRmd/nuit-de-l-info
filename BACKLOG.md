@@ -35,6 +35,8 @@
 - [ ] **Test CSP navigateur rejouable** — `vitrine/test-csp.mjs` : Playwright sur le banc local (Apache + `site/.htaccess`), écoute `securitypolicyviolation` + erreurs console sur les 10 pages + admin (desktop/mobile) ; à lancer après tout ajout de script inline, d’image distante ou de `fetch` hors origine.
 - [ ] **Mentions légales : visuels produits locaux** — `config.js` « Données personnelles » dit « sauf les visuels produits fournis par Decathlon » : depuis la boucle 5 ils sont servis localement (`public/produits/`, distant seulement en repli si le local manque) ; ajuster la phrase (texte seul).
 - [ ] **Tests Playwright : preview orphelin** — `test-robustesse.mjs` lance `npx vite preview` puis `srv.kill()` ne tue que npx : le vite enfant survit sur 8097 (lock vite, port pris). Lancer `node_modules/.bin/vite` directement (fait dans `test-images-produits.mjs`) ; vérif `ss -ltn | grep 8097` vide après le test.
+- [ ] **Anglais : derniers textes JS en dur** — encore en français pendant « Contrôle britannique » : lignes XP du quiz (`crediter()` : « Avec un compte… », « Session expirée… », « Hors ligne… ») et du jeu (`xpTexte`, « Score officiel… / Votre meilleur temps… » dans `envoyerFin`) ; les passer en clés `pages.quiz.xp.*` / `pages.jeu.msg.*` + `i18n.en`, étendre `test-i18n-js.mjs`.
+- [ ] **Gate test:i18n avant déploiement** — dans `deploy-pivot.sh`, après build : `cd vitrine && npm run test:i18n` (banc php :8094, 20 tests quiz/jeu FR↔EN) ; échec → abandon sans toucher la prod.
 
 ## Réservé humain (bloquant, ne PAS faire)
 - Inscription équipe hub IUT LCO + chef d'équipe + comptes + Discord officiel (avant 12h si possible)

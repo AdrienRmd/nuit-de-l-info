@@ -6,6 +6,7 @@
 import { demarrerPage, reduit } from '../commun.js'
 import { typo } from '../lib/typo.js'
 import { api, indice, suivreEtat } from '../lib/joueur.js'
+import { texte } from '../lib/traversee.js'
 
 /* Données embarquées = REPLI (réseau coupé, data/quiz.json invalide). */
 const EMBARQUE = [
@@ -77,6 +78,10 @@ function charger() {
 
 demarrerPage((CONFIG) => {
   const P = CONFIG.pages.quiz
+  // libellés posés par JS : lus via texte() (anglais pendant « Contrôle britannique »)
+  const t = (cle) => texte(`pages.quiz.${cle}`)
+  let verdictIdx = -1   // verdict affiché (relu au changement de langue)
+  let dernierBon = null // pastille de l'explication courante
   let QUESTIONS = EMBARQUE
   let i = 0, score = 0, locked = false
   let enAttente = null   // questions serveur arrivées en cours de partie : appliquées au « Recommencer »
@@ -135,10 +140,10 @@ demarrerPage((CONFIG) => {
     else { btn.classList.add('ko'); els.opts.children[item.a].classList.add('ok') }
     Array.prototype.forEach.call(els.opts.children, (b) => { b.disabled = true; if (b !== btn && !b.classList.contains('ok')) b.classList.add('eteint') })
     els.expl.textContent = typo(item.expl || '')
-    els.expl.dataset.verdict = bon ? 'Exact' : 'Non'
+    dernierBon = bon
     els.expl.hidden = !item.expl
     els.next.hidden = false
-    els.next.textContent = i === QUESTIONS.length - 1 ? P.resultat : P.suivant
+    libelles()
     progression(i + 1)
     els.next.focus({ preventScroll: true })
   }
@@ -153,9 +158,8 @@ demarrerPage((CONFIG) => {
     const fort = document.createElement('span'); fort.textContent = String(score)
     const sur = document.createElement('span'); sur.className = 'quiz-score-sur'; sur.textContent = `/${n}`
     els.score.append(fort, sur)
-    const v = (P.verdicts || []).find((x) => ratio >= x.min) || { titre: '', texte: '' }
-    els.doneTitle.textContent = typo(v.titre)
-    els.doneMsg.textContent = typo(v.texte)
+    verdictIdx = (P.verdicts || []).findIndex((x) => ratio >= x.min)
+    libelles()
     if (els.compteur) els.compteur.textContent = `${pad(n)} / ${pad(n)}`
     if (!reduit) { els.done.classList.remove('entre'); void els.done.offsetWidth; els.done.classList.add('entre') }
     crediter()
@@ -194,9 +198,21 @@ demarrerPage((CONFIG) => {
     }).catch(() => direXp('Hors ligne : ces points ne sont pas comptés.'))
   }
 
+  /* textes dépendant de la langue : bouton suivant, pastille, verdict */
+  function libelles() {
+    if (dernierBon !== null) els.expl.dataset.verdict = t(dernierBon ? 'exact' : 'non')
+    if (!els.next.hidden) els.next.textContent = t(i === QUESTIONS.length - 1 ? 'resultat' : 'suivant')
+    els.restart.textContent = t('rejouer')
+    if (verdictIdx >= 0 && !els.done.hidden) {
+      els.doneTitle.textContent = t(`verdicts.${verdictIdx}.titre`) || ''
+      els.doneMsg.textContent = t(`verdicts.${verdictIdx}.texte`) || ''
+    } else if (!els.done.hidden) { els.doneTitle.textContent = ''; els.doneMsg.textContent = '' }
+  }
+  document.addEventListener('aube:langue', libelles)
+
   els.next.addEventListener('click', () => { i++; if (i < QUESTIONS.length) show(); else finish(); els.q.focus?.() })
   els.restart.addEventListener('click', () => {
-    i = 0; score = 0; reponses = []
+    i = 0; score = 0; reponses = []; verdictIdx = -1; dernierBon = null
     if (enAttente) { QUESTIONS = enAttente; enAttente = null }
     els.done.hidden = true
     els.root.hidden = false

@@ -12,6 +12,7 @@
    ============================================================ */
 import { demarrerPage, reduit } from '../commun.js'
 import { typo } from '../lib/typo.js'
+import { texte } from '../lib/traversee.js'
 
 /* ---------- données publiques ----------
    Embarquées = REPLI (réseau coupé). Source de vérité : data/enigmes.json.
@@ -75,8 +76,10 @@ const EMBARQUE = [
 
 demarrerPage((CONFIG) => {
   const P = CONFIG.pages.jeu
-  const M = P.msg
-  const m = (cle, n) => typo(String(M[cle] || '').replace('{n}', n))
+  // libellés posés par JS : lus via texte() (anglais pendant « Contrôle britannique »)
+  const t = (cle) => texte(`pages.jeu.${cle}`)
+  const m = (cle, v) => String(t(`msg.${cle}`) || '').replace(/\{(\w+)\}/g, (_, k) =>
+    String(typeof v === 'object' && v ? v[k] : v))
 
   let ENIGMES = EMBARQUE
   const API = 'api/verrou.php'
@@ -217,17 +220,21 @@ demarrerPage((CONFIG) => {
   saveMsg.setAttribute('aria-live', 'polite')
   saveMsg.hidden = true
   el.board.parentNode.insertBefore(saveMsg, el.board)
-  const setSaveMsg = (t) => { saveMsg.textContent = t || ''; saveMsg.hidden = !t }
+  let saveCle = null   // message de score issu d'une clé (relu au changement de langue)
+  const setSaveMsg = (x, cle) => { saveMsg.textContent = x || ''; saveMsg.hidden = !x; saveCle = cle || null }
 
   let current = null
   let busy = false
 
-  function feedback(ton, texte) {
+  let dernierRetour = null   // { ton, cle, v } si le retour vient d'une clé msg
+  function feedback(ton, x) {
     el.feedback.className = 'retour' + (ton ? ' retour--' + ton : '')
-    el.feedback.textContent = texte || ''
+    el.feedback.textContent = x || ''
+    dernierRetour = null
   }
+  function retour(ton, cle, v) { feedback(ton, m(cle, v)); dernierRetour = { ton, cle, v } }
   function libelleStart(enCours) {
-    el.start.textContent = enCours ? P.enCours : P.lancer
+    el.start.textContent = t(enCours ? 'enCours' : 'lancer')
     el.start.classList.toggle('btn--trait', !!enCours)
   }
 
@@ -247,7 +254,7 @@ demarrerPage((CONFIG) => {
       const cat = document.createElement('span'); cat.className = 'v-cat'; cat.textContent = e.cat || ''
       corps.append(titre, cat)
       const etat = document.createElement('span'); etat.className = 'v-etat'
-      etat.textContent = ok ? M.etatOuvert : wait ? M.etatAttente : M.etatFerme
+      etat.textContent = ok ? m('etatOuvert') : wait ? m('etatAttente') : m('etatFerme')
       b.append(num, corps, etat)
       b.addEventListener('click', () => openEnigma(e.id))
       el.verrous.appendChild(b)
@@ -278,12 +285,12 @@ demarrerPage((CONFIG) => {
     el.expl.hidden = true
     renderHints(e)
     renderVerrous()
-    if (ok) { feedback('ok', m('dejaOuvert')); showExpl(e.id) }
+    if (ok) { retour('ok', 'dejaOuvert'); showExpl(e.id) }
     else if (inQueue(e.id)) {
       el.answer.value = state.queue.find((x) => x.id === e.id).reponse
-      feedback('attente', m('horsLigne'))
+      retour('attente', 'horsLigne')
     } else if (state.rejets[e.id]) {
-      feedback('ko', m('rejetDiffere'))
+      retour('ko', 'rejetDiffere')
       delete state.rejets[e.id]
       save()
     }
@@ -304,17 +311,17 @@ demarrerPage((CONFIG) => {
     for (let i = 0; i < used && i < texts.length; i++) {
       const d = document.createElement('p')
       d.className = 'indice'
-      const n = document.createElement('span'); n.className = 'indice-n'; n.textContent = `${M.indiceLibelle} ${i + 1}`
+      const n = document.createElement('span'); n.className = 'indice-n'; n.textContent = `${m('indiceLibelle')} ${i + 1}`
       d.append(n, document.createTextNode(typo(texts[i] || '')))
       el.hints.appendChild(d)
     }
     const total = state.totaux[e.id]
     if (isSolved(e.id) || (typeof total === 'number' && used >= total)) {
       el.hint.disabled = true
-      el.hint.textContent = P.indice
+      el.hint.textContent = t('indice')
     } else {
       el.hint.disabled = false
-      el.hint.textContent = typeof total === 'number' ? `${P.indice} ${used}/${total} · +2 min` : `${P.indice} · +2 min`
+      el.hint.textContent = typeof total === 'number' ? `${t('indice')} ${used}/${total} · +2 min` : `${t('indice')} · +2 min`
     }
   }
 
@@ -326,7 +333,7 @@ demarrerPage((CONFIG) => {
     delete state.rejets[id]
     save()
     if (current && current.id === id) {
-      feedback('ok', m(silencieux ? 'exactDiffere' : 'exact'))
+      retour('ok', silencieux ? 'exactDiffere' : 'exact')
       showExpl(id)
       lockPanel(true)
       el.hint.disabled = true
@@ -342,7 +349,7 @@ demarrerPage((CONFIG) => {
     state.queue = state.queue.filter((q) => q.id !== id)
     state.queue.push({ id, reponse })
     save()
-    if (current && current.id === id) feedback('attente', m('horsLigne'))
+    if (current && current.id === id) retour('attente', 'horsLigne')
     renderVerrous()
   }
 
@@ -350,10 +357,10 @@ demarrerPage((CONFIG) => {
     if (!current || isSolved(current.id) || busy) return
     const id = current.id
     const reponse = el.answer.value
-    if (norm(reponse) === '') { feedback('ko', m('vide')); return }
+    if (norm(reponse) === '') { retour('ko', 'vide'); return }
     busy = true
     el.submit.disabled = true
-    feedback('', m('verification'))
+    retour('', 'verification')
     const envoi = state.needStart ? demarrerSession() : Promise.resolve()
     envoi.then(() => api({ action: 'check', id, reponse })).then((r) => {
       busy = false
@@ -361,12 +368,12 @@ demarrerPage((CONFIG) => {
       if (r.status === 200 && r.data.ok) onSolved(id, r.data.expl, r.data.termine, false)
       else if (r.status === 200) {
         if (current && current.id === id) {
-          feedback('ko', m('faux'))
+          retour('ko', 'faux')
           el.answer.select()
           if (!reduit) { el.answer.classList.remove('refus'); void el.answer.offsetWidth; el.answer.classList.add('refus') }
         }
-      } else if (r.status === 429) feedback('ko', m('limite', r.data.attente || 60))
-      else feedback('ko', typo(r.data.error || M.refuse))
+      } else if (r.status === 429) retour('ko', 'limite', r.data.attente || 60)
+      else feedback('ko', (r.data.error ? typo(r.data.error) : m('refuse')))
     }, () => {
       busy = false
       el.submit.disabled = false
@@ -389,12 +396,12 @@ demarrerPage((CONFIG) => {
         state.hintTexts[e.id][r.data.n - 1] = r.data.texte
         state.totaux[e.id] = r.data.total
         save()
-      } else if (current === e) feedback('ko', typo((r.data && r.data.error) || M.indiceIndispo))
+      } else if (current === e) feedback('ko', (r.data && r.data.error ? typo(r.data.error) : m('indiceIndispo')))
       if (current === e) renderHints(e)
       el.hintsN.textContent = totalHints()
     }, () => {
       busy = false
-      if (current === e) { renderHints(e); feedback('attente', m('horsLigneIndice')) }
+      if (current === e) { renderHints(e); retour('attente', 'horsLigneIndice') }
     })
   }
 
@@ -424,16 +431,23 @@ demarrerPage((CONFIG) => {
   function finish() {
     el.panel.hidden = true
     el.win.hidden = false
-    const officiel = state.frozen !== null
-    el.winStats.textContent = `Temps ${fmt(elapsed())}` +
-      (totalHints() > 0 ? ` + ${totalHints() * PENALTY_MIN} min d'indices` : '') +
-      ` · score ${fmt(scoreMs())}` + (officiel ? ', mesuré par le serveur' : ', estimation')
-    el.winMsg.textContent = typo(`Les six verrous sont tombés en ${fmt(scoreMs())}. ${M.motIntrus}`)
-    if (state.saved) { el.saveBtn.disabled = true; el.saveBtn.textContent = M.enregistre }
-    else if (state.pendingFin) setSaveMsg(m('horsLigneScore'))
+    texteVictoire()
+    if (state.saved) el.saveBtn.disabled = true
+    else if (state.pendingFin) setSaveMsg(m('horsLigneScore'), 'horsLigneScore')
+    libelleSave()
     renderBoard()
     refreshShared()
     amener(el.win)
+  }
+  function texteVictoire() {
+    const officiel = state.frozen !== null
+    el.winStats.textContent = m('temps', { t: fmt(elapsed()) }) +
+      (totalHints() > 0 ? m('penalite', totalHints() * PENALTY_MIN) : '') +
+      m('score', { t: fmt(scoreMs()) }) + m(officiel ? 'officiel' : 'estimation')
+    el.winMsg.textContent = `${m('victoire', { t: fmt(scoreMs()) })} ${m('motIntrus')}`
+  }
+  function libelleSave() {
+    el.saveBtn.textContent = t(state.saved ? 'msg.enregistre' : state.pendingFin ? 'msg.garde' : 'inscrire')
   }
 
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) =>
@@ -442,11 +456,11 @@ demarrerPage((CONFIG) => {
   function renderBoard() {
     const local = !shared
     const rows = (local ? (state.board || []) : shared).slice(0, 5)
-    if (!rows.length) { el.board.innerHTML = `<p class="tableau-vide">${escapeHtml(typo(M.tableauVide))}</p>`; return }
-    let html = local ? `<p class="tableau-vide">${escapeHtml(typo(M.tableauLocal))}</p>` : ''
-    html += '<table><thead><tr><th scope="col">Rang</th><th scope="col">Pseudo</th><th scope="col">Score</th></tr></thead><tbody>'
+    if (!rows.length) { el.board.innerHTML = `<p class="tableau-vide">${escapeHtml(m('tableauVide'))}</p>`; return }
+    let html = local ? `<p class="tableau-vide">${escapeHtml(m('tableauLocal'))}</p>` : ''
+    html += `<table><thead><tr><th scope="col">${escapeHtml(m('colRang'))}</th><th scope="col">${escapeHtml(m('colPseudo'))}</th><th scope="col">${escapeHtml(m('colScore'))}</th></tr></thead><tbody>`
     rows.forEach((r, i) => {
-      html += `<tr><td>${i + 1}</td><td>${escapeHtml(r.pseudo)}${local ? ' <small>local</small>' : ''}</td><td>${fmt(r.time)}</td></tr>`
+      html += `<tr><td>${i + 1}</td><td>${escapeHtml(r.pseudo)}${local ? ` <small>${escapeHtml(m('local'))}</small>` : ''}</td><td>${fmt(r.time)}</td></tr>`
     })
     el.board.innerHTML = html + '</tbody></table>'
   }
@@ -477,7 +491,7 @@ demarrerPage((CONFIG) => {
         ajouterLocal(p)
         shared = lignesValides(r.data.scores) || shared
         el.saveBtn.disabled = true
-        el.saveBtn.textContent = M.enregistre
+        libelleSave()
         setSaveMsg(typo(r.data.meilleur
           ? `Score officiel : ${fmt(r.data.time)}${r.data.rang ? ' · rang ' + r.data.rang : ''}.`
           : `Votre meilleur temps sous ce pseudo reste au tableau (${fmt(r.data.time)} ne le bat pas).`)
@@ -487,12 +501,12 @@ demarrerPage((CONFIG) => {
         state.saved = true
         state.pendingFin = null
         el.saveBtn.disabled = true
-        el.saveBtn.textContent = M.enregistre
+        libelleSave()
         setSaveMsg(typo(r.data.error))
       } else {
         state.pendingFin = null
         el.saveBtn.disabled = false
-        setSaveMsg(typo(r.data.error || 'Inscription refusée.'))
+        setSaveMsg((r.data.error ? typo(r.data.error) : m('refusInscription')))
       }
       save()
       renderBoard()
@@ -508,8 +522,8 @@ demarrerPage((CONFIG) => {
       busy = false
       state.pendingFin = p
       ajouterLocal(p)
-      el.saveBtn.textContent = M.garde
-      setSaveMsg(m('horsLigneScore'))
+      libelleSave()
+      setSaveMsg(m('horsLigneScore'), 'horsLigneScore')
       renderBoard()
     })
   }
@@ -533,7 +547,7 @@ demarrerPage((CONFIG) => {
           save()
           renderVerrous()
           if (current && current.id === q.id) {
-            feedback('ko', m('rejetDiffere'))
+            retour('ko', 'rejetDiffere')
             delete state.rejets[q.id]
             save()
           }
@@ -558,7 +572,7 @@ demarrerPage((CONFIG) => {
   el.start.addEventListener('click', start)
   el.saveBtn.addEventListener('click', saveScore)
   el.reset.addEventListener('click', () => {
-    if (!confirm(typo(M.reinitConfirm))) return
+    if (!confirm(m('reinitConfirm'))) return
     const board = state.board
     try { localStorage.removeItem(KEY) } catch (e) {}
     state = vide()
@@ -572,8 +586,19 @@ demarrerPage((CONFIG) => {
     el.chrono.textContent = '00:00'
     libelleStart(false)
     el.saveBtn.disabled = false
-    el.saveBtn.textContent = P.inscrire
+    libelleSave()
     setSaveMsg('')
+  })
+
+  /* changement de langue : tous les libellés posés par JS sont relus */
+  document.addEventListener('aube:langue', () => {
+    libelleStart(!!state.started)
+    renderVerrous()
+    if (current && !el.panel.hidden) renderHints(current)
+    if (dernierRetour) retour(dernierRetour.ton, dernierRetour.cle, dernierRetour.v)
+    libelleSave()
+    if (!el.win.hidden) { texteVictoire(); renderBoard() }
+    if (saveCle) setSaveMsg(m(saveCle), saveCle)
   })
 
   if (state.started) { libelleStart(true); el.chrono.textContent = fmt(elapsed()) }

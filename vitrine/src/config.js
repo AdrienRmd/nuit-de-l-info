@@ -200,7 +200,19 @@ export const CONFIG = {
         tableauVide: 'Aucun score enregistré. La première place est libre.',
         tableauLocal: 'Tableau local, hors ligne, non classé.',
         reinitConfirm: 'Réinitialiser toute la progression du jeu ?',
-        motIntrus: 'L\'intrus a laissé un mot : « la prochaine fois, changez le mot de passe de l\'admin. »'
+        motIntrus: 'L\'intrus a laissé un mot : « la prochaine fois, changez le mot de passe de l\'admin. »',
+        // écran de victoire et tableau ; {t} = temps, {n} = minutes
+        victoire: 'Les six verrous sont tombés en {t}.',
+        temps: 'Temps {t}',
+        penalite: ' + {n} min d\'indices',
+        score: ' · score {t}',
+        officiel: ', mesuré par le serveur',
+        estimation: ', estimation',
+        colRang: 'Rang',
+        colPseudo: 'Pseudo',
+        colScore: 'Score',
+        local: 'local',
+        refusInscription: 'Inscription refusée.'
       },
       regles: 'Réponses insensibles à la casse et aux accents. Chaque indice ajoute 2 minutes au chrono. La progression reste dans ce navigateur ; les réponses, elles, ne quittent jamais le serveur.'
     },
@@ -213,6 +225,8 @@ export const CONFIG = {
       resultat: 'Voir le résultat',
       rejouer: 'Rejouer',
       versJeu: 'Poursuivre avec l\'escape game',
+      exact: 'Exact',   // pastille de l'explication (data-verdict)
+      non: 'Non',
       // verdicts selon le ratio de bonnes réponses (premier seuil atteint)
       verdicts: [
         { min: 1, titre: 'Sans faute.', texte: 'Vous pourriez l\'écrire, ce quiz. L\'escape game vous attend.' },
@@ -482,8 +496,38 @@ export const CONFIG = {
           ],
           note: 'The simulation cuts the network in this browser only. The admin area and the API are never cached.'
         },
-        jeu: { kicker: 'Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: '11:41 pm. The charity\'s server is down. Six locks. You have the night.' },
-        quiz: { kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.' },
+        jeu: {
+          kicker: 'Cyber Escape challenge · Aman Technologies', titre: 'Operation Red Dawn', chapo: '11:41 pm. The charity\'s server is down. Six locks. You have the night.',
+          lancer: 'Start the mission', enCours: 'Mission under way', indice: 'Hint', inscrire: 'Add to the board',
+          msg: {
+            etatFerme: 'Locked', etatOuvert: 'Open', etatAttente: 'Waiting for network',
+            dejaOuvert: 'Lock already open.', verification: 'Checking…', vide: 'Type an answer.',
+            exact: 'Correct. The lock gives way.', exactDiffere: 'Answer accepted once the network came back. The lock gives way.',
+            faux: 'Not quite. Reread the brief, or take a hint.', rejetDiffere: 'The answer sent when the network came back was not the right one.',
+            limite: 'Too many attempts in a row. Try again in {n} s.', refuse: 'Answer rejected by the server.',
+            horsLigne: 'A connection is needed to check. Your answer is kept and will be sent once the network is back.',
+            horsLigneIndice: 'A connection is needed to get a hint.', indiceIndispo: 'Hint unavailable.', indiceLibelle: 'Hint',
+            enregistre: 'Saved', garde: 'Kept offline',
+            horsLigneScore: 'A connection is needed to add the score: it will be sent once the network is back.',
+            tableauVide: 'No score yet. First place is up for grabs.', tableauLocal: 'Local board, offline, unranked.',
+            reinitConfirm: 'Reset all game progress?',
+            motIntrus: 'The intruder left a note: “next time, change the admin password.”',
+            victoire: 'All six locks fell in {t}.', temps: 'Time {t}', penalite: ' + {n} min of hints', score: ' · score {t}',
+            officiel: ', measured by the server', estimation: ', estimate',
+            colRang: 'Rank', colPseudo: 'Name', colScore: 'Score', local: 'local', refusInscription: 'Entry rejected.'
+          }
+        },
+        quiz: {
+          kicker: 'The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Even the right ones. Especially the right ones: that is where you learn why.',
+          suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No',
+          verdicts: [
+            { titre: 'Flawless.', texte: 'You could have written this quiz. The escape game awaits.' },
+            { titre: 'Almost.', texte: 'Read the explanation for the one that tripped you up, then move on to the escape game.' },
+            { titre: 'Solid.', texte: 'The explanations for the missed answers are worth a look. The escape game puts it into practice.' },
+            { titre: 'Average, but honest.', texte: 'Reread the explanations, then try again: it climbs fast.' },
+            { titre: 'It\'s a start.', texte: 'That\'s normal, it\'s what it\'s for. Try again after reading the explanations.' }
+          ]
+        },
         boutique: { kicker: 'Decathlon Digital challenge', titre: 'The chameleon product page', chapo: 'Socks and a gravel bike do not sell with the same page. Switch products: the page switches too.' },
         equipe: { kicker: 'The team', chapo: 'Students from IUT du Littoral Côte d\'Opale, in Calais. We pick the name at the start of the night.' },
         jury: { kicker: 'For the judges', titre: 'Every challenge checks out in 30 seconds.', chapo: 'No need to take our word for it: one command, link or button per challenge, and the expected result.',
