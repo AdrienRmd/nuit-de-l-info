@@ -38,6 +38,9 @@ while IFS= read -r -d '' f; do
 done < <(sudo find "$PROD/assets" -maxdepth 1 -type f -print0)
 echo "assets orphelins purgés : $ORPH"
 sudo rm -rf "$PROD/v2" "$PROD/verrou.php"   # vestiges v1/v2 (dans le backup)
+# ménage v1 (RAPPORT-menage-v1.md §3) : front v1 mort, jamais livré par le dist ; css/style.css GARDÉ (admin)
+( cd "$PROD" && sudo rm -f -- js/app.js js/countdown.js js/game.js js/produits-data.js js/produits.js js/quiz.js css/boutique.css style.css )
+sudo test -d "$PROD/js" && { sudo rmdir "$PROD/js" || fail "js/ non vide après ménage v1 (fichier inconnu)"; }
 sudo chown -R www-data:www-data "$PROD"
 
 # 4) smoke tests (L10 : curl + grep du contenu attendu)
@@ -53,6 +56,9 @@ CODE=$(curl -s -o /tmp/ndi-v.json -w '%{http_code}' -X POST "$U/api/verrou.php" 
 curl -s -o /dev/null -w '%{http_code}' "$U/data/.reponses.json" | grep -q 403 || fail ".reponses.json accessible"
 curl -s -o /dev/null "$U/admin/" -w '%{http_code}' | grep -q 401 || fail "admin sans 401"
 curl -s -o /dev/null "$U/css/style.css" -w '%{http_code}' | grep -q 200 || fail "css/style.css (admin) absent"
+for f in js/app.js js/game.js css/boutique.css style.css; do   # vestiges v1 plus servis
+  curl -s -o /dev/null -A "$UA" -w '%{http_code}' "$U/$f" | grep -q 404 || fail "$f (v1) encore servi"
+done
 # après purge : chaque asset référencé par les pages du dist doit répondre 200
 for a in $(grep -oh 'assets/[^"'"'"' )?]*' vitrine/dist/*.html | sort -u); do
   curl -s -o /dev/null -w '%{http_code}' "$U/$a" | grep -q 200 || fail "$a absent après purge"
