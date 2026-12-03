@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
-import { resolve } from 'node:path'
+import { resolve, basename } from 'node:path'
+import { readFileSync, existsSync } from 'node:fs'
 import { CONFIG } from './src/config.js'
 import { rendrePage } from './src/lib/rendu.js'
 
@@ -13,8 +14,19 @@ const PAGES = ['index', 'jeu', 'quiz', 'boutique', 'a-propos', 'mentions-legales
 function aubeContenu() {
   return {
     name: 'aube-contenu',
-    transformIndexHtml: { order: 'pre', handler: (html) => rendrePage(html, CONFIG) }
+    transformIndexHtml: { order: 'pre', handler: (html, ctx) => rendrePage(html, CONFIG, basename(ctx.filename || '')) },
+    // l'og:image (générée par `npm run og`) doit exister et faire 1200×630
+    buildStart() { verifierOgImage(this) }
   }
+}
+
+function verifierOgImage(ctx) {
+  const f = resolve(import.meta.dirname, 'public', CONFIG.meta.og.image)
+  if (!existsSync(f)) ctx.error(`og-image absente : ${f} — lancer « npm run og »`)
+  const b = readFileSync(f)
+  // PNG : signature + IHDR (largeur/hauteur en big-endian aux octets 16 et 20)
+  const png = b.readUInt32BE(0) === 0x89504e47
+  if (!png || b.readUInt32BE(16) !== 1200 || b.readUInt32BE(20) !== 630) ctx.error(`og-image invalide (PNG 1200×630 attendu) : ${f}`)
 }
 
 export default defineConfig({

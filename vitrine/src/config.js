@@ -17,7 +17,26 @@ export const CONFIG = {
     titre: 'AUBE · Nuit de l\'Info 2026',
     description: 'AUBE : l\'équipe de l\'IUT du Littoral Côte d\'Opale à la Nuit de l\'Info 2026 (16h39 → 08h01).',
     policeDisplay: '"Fraunces", Georgia, serif',   // élégante (titres géants)
-    policeSans: '"Space Grotesk", system-ui, sans-serif' // neutre (UI, labels)
+    policeSans: '"Space Grotesk", system-ui, sans-serif', // neutre (UI, labels)
+    // Aperçu de partage (Open Graph / Twitter), injecté au build sur les 6 pages
+    // (src/lib/rendu.js → metaOg). og:title / og:description = <title> et
+    // <meta description> de chaque page. L'image (1200×630) est générée en code :
+    // `npm run og` (src/lib/og-image.js → public/og-image.png) — à relancer si
+    // les textes ci-dessous changent (16h39 : nom d'équipe / sujet).
+    og: {
+      urlBase: 'https://aremond.ovh/ndi2026/', // absolue : exigée par les robots de partage
+      nomSite: 'AUBE',
+      locale: 'fr_FR',
+      image: 'og-image.png',
+      imageAlt: 'AUBE, Nuit de l\'Info 2026 : un soleil levant sur la nuit, de 16h39 à 08h01.',
+      // textes DESSINÉS dans l'image
+      visuel: {
+        marque: 'AUBE',
+        sousTitre: 'Nuit de l\'Info 2026',
+        lieu: 'IUT du Littoral Côte d\'Opale · Calais',
+        horaire: '16h39 → 08h01'
+      }
+    }
   },
 
   /* ---------- Section 1 : galerie courbée ----------
