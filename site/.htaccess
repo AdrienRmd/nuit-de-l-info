@@ -38,6 +38,20 @@ RewriteCond %{HTTP_USER_AGENT} !(facebookexternalhit|Twitterbot|Discordbot|Slack
 RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
 RewriteCond %{HTTP_ACCEPT} !text/html
 RewriteRule ^(quiz|jeu|boutique|a-propos|connexion|espace|jury|traversee)\.html$ cli.php?page=$1 [L,QSA]
+
+# 3. Chemins propres du défi : /quiz, /quiz/2 (GET une question, POST « reponse=b » comptée),
+#    /boutique, /equipe, /jeu, /defis, /joueurs, /jury, /traversee → cli.php pour les terminaux…
+RewriteCond %{QUERY_STRING} !(^|&)html=1(&|$)
+RewriteCond %{HTTP_USER_AGENT} !(facebookexternalhit|Twitterbot|Discordbot|Slackbot|LinkedInBot|WhatsApp|TelegramBot) [NC]
+RewriteCond %{HTTP_USER_AGENT} ^(curl|Wget|HTTPie|xh|aria2) [NC,OR]
+RewriteCond %{HTTP_ACCEPT} !text/html
+RewriteRule ^(quiz|jeu|boutique|equipe|defis|joueurs|jury|traversee)(?:/([0-9]{1,2}))?/?$ cli.php?page=$1&q=$2 [L,QSA]
+#    … et vers la page HTML équivalente pour les navigateurs.
+RewriteRule ^quiz(/[0-9]{1,2})?/?$ quiz.html [R=302,L]
+RewriteRule ^(jeu|boutique|jury|traversee)/?$ $1.html [R=302,L]
+RewriteRule ^equipe/?$ a-propos.html [R=302,L]
+RewriteRule ^defis/?$ jury.html [R=302,L]
+RewriteRule ^joueurs/?$ espace.html [R=302,L]
 </IfModule>
 
 # Les caches intermédiaires doivent distinguer les deux rendus d'une même URL.

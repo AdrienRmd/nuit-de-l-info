@@ -120,6 +120,18 @@ for pc in 'traversee.html:Pause en famille' 'jury.html:reponses.json'; do
   grep -qF "${pc#*:}" <<<"$T" || fail "curl ${pc%%:*} sans « ${pc#*:} »"
 done
 curl -s -A Discordbot -H 'Accept: */*' "$U/" | grep -q 'og:image' || fail "robots de partage sans og:image"
+# curl-moi ça : chemins propres (texte, 0 <html), quiz/N, POST lisible (réponse invalide → 400, état intact), anti-rejeu privé
+for pc in 'quiz:Question 1/' 'quiz/2:curl -s -d reponse=b' 'boutique:Marque' 'equipe:Journal de nuit' 'jeu:Tableau des scores' 'defis:défis' 'joueurs:Classement XP'; do
+  T=$(curl -s -A curl "$U/${pc%%:*}?couleur=0")
+  grep -qiF '<html' <<<"$T" && fail "curl /${pc%%:*} rend du HTML"
+  grep -qF "${pc#*:}" <<<"$T" || fail "curl /${pc%%:*} sans « ${pc#*:} »"
+done
+curl -s -A curl "$U/quiz" | grep -q $'\e\[' || fail "curl /quiz sans couleurs ANSI"
+CODE=$(curl -s -o /tmp/ndi-t.txt -w '%{http_code}' -d reponse=zz "$U/quiz/2")
+[ "$CODE" = 400 ] && grep -qF 'Réponse illisible' /tmp/ndi-t.txt || fail "POST /quiz/2 invalide ($CODE)"
+curl -s -o /dev/null -w '%{http_code}' "$U/data/.terminal-rl.json" | grep -qx 403 || fail ".terminal-rl.json accessible"
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -A "$UA" -H 'Accept: text/html' "$U/quiz" | grep -q '^302 .*quiz\.html' || fail "navigateur /quiz sans redirection vers quiz.html"
+rm -f /tmp/ndi-t.txt
 # Getlink : sw.js servi en JavaScript, avec la VERSION du build (≠ backup sauf build identique → même empreinte)
 SWH=$(curl -s -o /tmp/ndi-sw.js -w '%{http_code} %{content_type}' "$U/sw.js")
 case "$SWH" in "200 "*javascript*) ;; *) fail "sw.js ($SWH)";; esac

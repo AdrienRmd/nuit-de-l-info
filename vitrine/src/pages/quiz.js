@@ -5,6 +5,7 @@
    ============================================================ */
 import { demarrerPage, reduit } from '../commun.js'
 import { typo } from '../lib/typo.js'
+import './quiz-terminal.js'   // compteur des réponses envoyées par curl (data/terminal.json)
 import { api, indice, suivreEtat } from '../lib/joueur.js'
 import { texte } from '../lib/traversee.js'
 
