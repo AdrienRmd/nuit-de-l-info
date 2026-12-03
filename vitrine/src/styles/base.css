@@ -28,6 +28,12 @@ html, body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* body : clip, pas hidden. Avec html ET body en overflow-x:hidden, le body
+   devient un conteneur de défilement (overflow-y calculé à auto) qui ne
+   défile jamais : tout position:sticky s'y accroche et ne colle plus
+   (horloge de la grande galerie, liste des salles du jeu). clip rogne
+   pareil sans créer de conteneur ; navigateurs sans clip : hidden. */
+body { overflow-x: hidden; overflow-x: clip; }
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }

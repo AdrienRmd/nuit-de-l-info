@@ -5,7 +5,7 @@
    des sections séparées par des filets fins.
    ============================================================ */
 html, body { background: var(--paper); color: var(--ink); }
-body { min-width: 0; overflow-x: hidden; }
+body { min-width: 0; overflow-x: hidden; overflow-x: clip; }   /* clip : garde position:sticky actif (cf. base.css) */
 main { display: block; min-width: 0; }
 ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 :focus-visible { outline-color: var(--ink); }
