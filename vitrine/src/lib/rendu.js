@@ -58,7 +58,43 @@ export function mentions(cfg) {
 /* Remplace dans une page HTML :
    <!--aube:entete:CLE-->  <!--aube:pied-->  <!--aube:faits-->  <!--aube:mentions-->
    {{chemin.dans.config}}  (texte échappé + typo) */
-export function rendrePage(html, cfg) {
+/* Aperçu de partage (Open Graph + Twitter) injecté avant </head>.
+   Titre et description = ceux déjà rendus dans la page (<title>, <meta
+   description>) → une seule source par page, aucun doublon à maintenir.
+   URL et image ABSOLUES (les robots de partage ignorent les URL relatives). */
+export function metaOg(html, cfg, fichier) {
+  const og = cfg.meta && cfg.meta.og
+  if (!og) return html
+  const titre = (html.match(/<title>([^<]*)<\/title>/) || [])[1]
+  const desc = (html.match(/<meta name="description" content="([^"]*)">/) || [])[1]
+  if (!titre || !desc) throw new Error(`[aube] og : <title> ou <meta description> absent (${fichier})`)
+  const page = !fichier || fichier === 'index.html' ? '' : fichier
+  const image = og.urlBase + og.image
+  const balises = [
+    ['property', 'og:type', 'website'],
+    ['property', 'og:site_name', esc(og.nomSite)],
+    ['property', 'og:locale', esc(og.locale)],
+    ['property', 'og:url', esc(og.urlBase + page)],
+    ['property', 'og:title', titre],
+    ['property', 'og:description', desc],
+    ['property', 'og:image', esc(image)],
+    ['property', 'og:image:type', 'image/png'],
+    ['property', 'og:image:width', '1200'],
+    ['property', 'og:image:height', '630'],
+    ['property', 'og:image:alt', t(og.imageAlt)],
+    ['name', 'twitter:card', 'summary_large_image'],
+    ['name', 'twitter:title', titre],
+    ['name', 'twitter:description', desc],
+    ['name', 'twitter:image', esc(image)]
+  ].map(([a, k, v]) => `  <meta ${a}="${k}" content="${v}">`).join('\n')
+  return html.replace('</head>', `${balises}\n</head>`)
+}
+
+export function rendrePage(html, cfg, fichier) {
+  return metaOg(rendreFragments(html, cfg), cfg, fichier)
+}
+
+function rendreFragments(html, cfg) {
   return html
     .replace(/<!--aube:entete:([a-z]+)-->/g, (_, cle) => entete(cfg, cle))
     .replace(/<!--aube:pied-->/g, () => pied(cfg))
