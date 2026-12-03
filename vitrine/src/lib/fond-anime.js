@@ -14,7 +14,10 @@
    • UNE seule boucle pour tous les fonds de la page (rAF maison, ou
      le ticker GSAP de la vitrine si on le fournit → zéro double boucle) ;
    • pause hors écran (IntersectionObserver) et onglet masqué ;
-   • prefers-reduced-motion → une seule image, fond statique.
+   • prefers-reduced-motion → une seule image, fond statique ;
+   • FPS adaptatif : cadence mesurée sur la boucle partagée ; si elle
+     reste < 40 i/s (2 fenêtres de 2 s) → repli léger (20 Hz, 2 nappes),
+     mémorisé pour la session (les pages suivantes partent en repli).
    Couleurs : lues dans variables.css (jamais de teinte écrite ici).
    Usage HTML : <header data-fond="papier"> ou data-fond="sombre".
    ============================================================ */
@@ -139,6 +142,42 @@ function grainPour(ton, intensite) {
   return (grains[cle] = `url(${g.toDataURL()})`)
 }
 
+/* ---------- FPS adaptatif ----------
+   On compte les images de la boucle partagée (rAF ou ticker GSAP) par
+   fenêtres de 2 s, après 1 s d'échauffement à chaque (re)démarrage
+   (chargement, polices, init 3D faussent le début). Un accroc isolé
+   (> 250 ms : GC, onglet repris) ouvre une nouvelle fenêtre au lieu
+   de compter. 2 fenêtres consécutives < 40 i/s → repli, sans retour
+   (pas d'oscillation plein ↔ repli). La nappe retirée est l'« ombre »
+   (opacité ≤ 3,5 %) : le changement est imperceptible à l'œil.
+   Forçage manuel (tests) : ?fond=repli | ?fond=plein. */
+const FPS_SEUIL = 40, FENETRE_MS = 2000, FENETRES_BASSES = 2, ECHAUFFEMENT_MS = 1000, ACCROC_MS = 250
+const CLE_REPLI = 'aube-fond-repli'
+const forcage = new URLSearchParams(location.search).get('fond')
+let repli = forcage === 'repli' || (forcage !== 'plein' && (() => { try { return sessionStorage.getItem(CLE_REPLI) === '1' } catch { return false } })())
+const mesure = { debut: 0, n: 0, basses: 0, chauffe: 0, fps: 0 }
+
+function basculerRepli(fps) {
+  if (repli) return
+  repli = true
+  try { sessionStorage.setItem(CLE_REPLI, '1') } catch { /* navigation privée : repli pour cette page seulement */ }
+  console.info(`[aube] fond animé : ${fps.toFixed(1)} i/s soutenu < ${FPS_SEUIL} → repli 20 Hz, 2 nappes`)
+  fonds.forEach((f) => f.qualite())
+}
+
+function compterImage(maintenant, ecart) {
+  if (repli || forcage === 'plein') return
+  if (ecart <= 0 || ecart > ACCROC_MS) { mesure.debut = maintenant; mesure.n = 0; return }
+  if (mesure.chauffe < ECHAUFFEMENT_MS) { mesure.chauffe += ecart; mesure.debut = maintenant; mesure.n = 0; return }
+  mesure.n++
+  const duree = maintenant - mesure.debut
+  if (duree < FENETRE_MS) return
+  mesure.fps = (mesure.n * 1000) / duree
+  mesure.basses = mesure.fps < FPS_SEUIL ? mesure.basses + 1 : 0
+  mesure.debut = maintenant; mesure.n = 0
+  if (mesure.basses >= FENETRES_BASSES) basculerRepli(mesure.fps)
+}
+
 /* ---------- boucle unique ---------- */
 const actifs = new Set()
 let ticker = null      // ticker GSAP éventuel (vitrine)
@@ -146,7 +185,9 @@ let rafId = 0, dernier = 0
 let scrollPrec = window.scrollY, vent = 0
 
 function frame(maintenant) {
-  const dt = Math.min(64, dernier ? maintenant - dernier : 16.7) / 1000
+  const ecart = dernier ? maintenant - dernier : 0
+  compterImage(maintenant, ecart)
+  const dt = Math.min(64, ecart || 16.7) / 1000
   dernier = maintenant
   // vent : vitesse de défilement lissée (px/s), bornée
   const sy = window.scrollY
@@ -161,6 +202,7 @@ const tickGsap = (temps) => frame(temps * 1000)
 function demarrer() {
   if (ticker) { ticker.remove(tickGsap); ticker.add(tickGsap) }
   else if (!rafId) { dernier = 0; rafId = requestAnimationFrame(rafBoucle) }
+  mesure.chauffe = 0                  // reprise (retour à l'écran, onglet) : nouvel échauffement
 }
 function arreterSiVide() {
   if (actifs.size) return
@@ -180,7 +222,8 @@ function arreterSiVide() {
    • tuiles PRÉ-AGRANDIES une fois (texture 256 → tuile ×2 à ×5) :
      par frame, chaque nappe n'est qu'un remplissage translaté ;
    • redessin à 30 Hz : la brume dérive de 9 à 16 px/s, soit
-     < 0,6 px par image — imperceptible, coût GPU divisé par 2.
+     < 0,6 px par image — imperceptible, coût GPU divisé par 2
+     (repli FPS adaptatif : 20 Hz et 2 nappes, < 0,9 px par image).
      Coût JS mesuré : 0,1 ms par dessin (p95 0,2 ms). */
 function tuile(img, w, h) {
   const t = document.createElement('canvas')
@@ -246,12 +289,14 @@ function creerFond(hote, ton, intensite = 1) {
     }
   }
 
+  const nappesRepli = nappes.slice(0, 2)   // repli : sans l'ombre (la plus discrète)
+
   function dessiner() {
     const haut = Math.min(0, hote.getBoundingClientRect().top)   // ≤ 0 une fois l'hôte dépassé
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.globalAlpha = 1
     c.clearRect(0, 0, W, H)
-    for (const n of nappes) {
+    for (const n of repli ? nappesRepli : nappes) {
       const ox = mod(n.x * RES, n.tw)                             // sous-pixel : glissement continu, sans marches
       const oy = mod((n.y - haut * n.p.par) * RES, n.th)          // la brume monte moins vite que la page
       c.globalAlpha = n.p.respire ? n.p.a * (0.8 + 0.2 * Math.sin(t * 0.21)) : n.p.a // respiration ~30 s
@@ -270,12 +315,13 @@ function creerFond(hote, ton, intensite = 1) {
     const accel = 1 + Math.min(2.5, Math.abs(vent) / 600)        // le vent forcit avec le défilement
     for (const n of nappes) { n.x += n.p.vx * dt * accel; n.y += n.p.vy * dt * accel }
     cumul += dt
-    if (cumul >= 1 / 31) { cumul = 0; dessiner() }               // 30 Hz suffisent à une dérive lente
+    if (cumul >= (repli ? 1 / 21 : 1 / 31)) { cumul = 0; dessiner() } // 30 Hz (repli 20 Hz) suffisent à une dérive lente
   }
 
   const fond = {
     avancer,
     visible: false,
+    qualite() { toile.dataset.qualite = repli ? 'repli' : 'plein'; dessiner() },
     actualiser() {
       const actif = fond.visible && !document.hidden && !reduit
       toile.dataset.etat = reduit ? 'statique' : actif ? 'anime' : 'pause'
@@ -283,6 +329,7 @@ function creerFond(hote, ton, intensite = 1) {
     }
   }
 
+  toile.dataset.qualite = repli ? 'repli' : 'plein'
   mesurer()
   dessiner()                          // 1re image tout de suite (et seule image si reduit)
   requestAnimationFrame(() => toile.classList.add('fond-anime--pret'))  // fondu d'arrivée
