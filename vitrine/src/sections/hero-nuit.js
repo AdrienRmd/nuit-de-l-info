@@ -155,18 +155,23 @@ export function initNuit(el, ctx) {
     titre.appendChild(s)
   })
 
-  /* Barre de navigation basse : matériau translucide. Chaque
-     libellé i pointe vers la section #hero-(i+1). */
+  /* Barre de navigation basse : matériau translucide. Deux formes
+     d'entrée dans config.navigation :
+       • 'Libellé'                     → ancre #hero-(i+1) (section i)
+       • { libelle, action: '../x.html' } → lien direct (module v1) */
   const nav = document.createElement('nav')
   nav.className = 'nuit-nav'
+  if (config.navLabel) nav.setAttribute('aria-label', config.navLabel)
   const liste = document.createElement('ul')
-  ;(config.navigation || []).forEach((libelle, i) => {
+  ;(config.navigation || []).forEach((entree, i) => {
+    const objet = entree && typeof entree === 'object'
+    const libelle = objet ? entree.libelle : entree
     const li = document.createElement('li')
     const a = document.createElement('a')
     a.className = 'nuit-nav-lien'
-    a.href = `#hero-${i + 1}`
-    a.textContent = libelle
-    if (a.hash === `#${el.id}`) a.setAttribute('aria-current', 'location')
+    a.setAttribute('href', objet && entree.action ? entree.action : `#hero-${i + 1}`)
+    a.textContent = libelle || ''
+    if (a.getAttribute('href') === `#${el.id}`) a.setAttribute('aria-current', 'location')
     li.appendChild(a)
     liste.appendChild(li)
   })
@@ -186,12 +191,16 @@ export function initNuit(el, ctx) {
   const surClic = (e) => {
     const a = e.target.closest('.nuit-nav-lien')
     if (!a) return
-    const cible = document.querySelector(a.hash)
+    // seules les ancres internes sont animées par Lenis ; une URL
+    // (module v1) suit la navigation normale du navigateur
+    const href = a.getAttribute('href') || ''
+    if (!href.startsWith('#') || href.length < 2) return
+    const cible = document.querySelector(href)
     if (!cible) return
     e.preventDefault()
     // Lenis anime le défilement (si absent : saut natif via le href)
     if (lenis) lenis.scrollTo(cible, { duration: reduit ? 0 : 1.2, immediate: reduit })
-    else location.hash = a.hash
+    else location.hash = href
   }
   nav.addEventListener('pointerdown', surBas)
   nav.addEventListener('pointerup', surFin)

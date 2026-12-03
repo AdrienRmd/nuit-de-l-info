@@ -4,6 +4,8 @@
 (function () {
   "use strict";
 
+  /* Données embarquées = REPLI. Source de vérité : data/quiz.json (chargée
+     par fetch au démarrage ; si le fetch échoue — file://, réseau — on garde ceci). */
   var QUESTIONS = [
     {
       q: "Chaque année, le sujet national de la Nuit de l'Info est porté par…",
@@ -53,9 +55,30 @@
         "Crypter tous les disques durs"
       ],
       a: 1,
-      expl: "La protection des données se conçoit dès la première maquette : minimisation, sécurité par défaut… C'est l'esprit du défi « Conforme by design » de l'édition 2026."
+      expl: "La protection des données se conçoit dès la première maquette : minimisation, sécurité par défaut…"
     }
   ];
+
+  var EMBARQUE = QUESTIONS;
+
+  function valide(d) {
+    return d && Array.isArray(d.questions) && d.questions.length > 0 &&
+      d.questions.every(function (x) {
+        return x && typeof x.q === "string" && Array.isArray(x.opts) &&
+          typeof x.a === "number" && x.a >= 0 && x.a < x.opts.length;
+      });
+  }
+
+  function charger() {
+    if (!window.fetch) return Promise.resolve(EMBARQUE);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+    return fetch("data/quiz.json", ctrl ? { signal: ctrl.signal, cache: "no-cache" } : { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return valide(d) ? d.questions : EMBARQUE; })
+      .catch(function () { return EMBARQUE; })
+      .then(function (q) { if (t) clearTimeout(t); return q; });
+  }
 
   var i = 0, score = 0, locked = false;
   var els = {
@@ -116,12 +139,16 @@
     var n = QUESTIONS.length;
     var ratio = score / n;
     els.score.textContent = score + " / " + n;
-    els.doneTitle.textContent = ratio === 1 ? "Sans faute — bravo ! 🏆"
-      : ratio >= 0.6 ? "Joli score !"
-      : "Chaque erreur corrigée, c'est une arnaque évitée.";
-    els.doneMsg.textContent = ratio >= 0.6
-      ? "Vous avez l'esprit « cybersécurité et causes ». La mission suivante vous attend dans le Cyber Escape."
-      : "Rien de grave : chaque explication compte. Et la mission Cyber Escape vous fera pratiquer.";
+    els.doneTitle.textContent =
+      ratio === 1 ? "Sans faute."
+      : ratio >= 0.8 ? "Presque clean."
+      : ratio >= 0.6 ? "Solide."
+      : ratio >= 0.4 ? "Moyen, mais honnête."
+      : "C'est un début.";
+    els.doneMsg.textContent =
+      ratio === 1 ? "Vous pourriez l'écrire, ce quiz. L'escape game vous attend."
+      : ratio >= 0.6 ? "Les explications ratées valent le détour. L'escape game fait pratiquer pour de vrai."
+      : "Normal, c'est fait pour ça. Refaites-le après avoir lu les explications.";
   }
 
   els.next.addEventListener("click", function () {
@@ -135,5 +162,5 @@
     show();
   });
 
-  show();
+  charger().then(function (q) { QUESTIONS = q; show(); });
 })();

@@ -43,4 +43,42 @@
       prev = v;
     }, 250);
   }
+
+  /* ---------- contenu équipe depuis data/equipe.json ----------
+     Remplit [data-equipe-nom], [data-equipe-membres] (monogramme + prénom + ligne),
+     [data-equipe-journal] et [data-equipe-contact]. Repli silencieux : la page garde
+     ses placeholders si le fichier est vide ou absent. */
+  (function () {
+    var nom = document.querySelector("[data-equipe-nom]");
+    var zoneMembres = document.querySelector("[data-equipe-membres]");
+    var zoneJournal = document.querySelector("[data-equipe-journal]");
+    var contact = document.querySelector("[data-equipe-contact]");
+    if (!nom && !zoneMembres && !zoneJournal && !contact) return;
+    fetch("data/equipe.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (eq) {
+      if (!eq) return;
+      function echappe(s) {
+        return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+        });
+      }
+      if (eq.nom && nom) {
+        document.querySelectorAll("[data-equipe-nom]").forEach(function (e) { e.textContent = eq.nom; });
+        var ligne = document.querySelector("[data-equipe-ligne]");
+        if (ligne) ligne.textContent = "";
+      }
+      if (contact && eq.contact) contact.textContent = eq.contact;
+      if (eq.membres && eq.membres.length && zoneMembres) {
+        zoneMembres.innerHTML = eq.membres.filter(function (m) { return m.prenom; }).map(function (m) {
+          var initiales = m.prenom.split(/\s+/).map(function (x) { return x.charAt(0).toUpperCase(); }).slice(0, 2).join("");
+          return '<div class="card member reveal in"><div class="avatar-mono">' + echappe(initiales) + "</div><h3>" + echappe(m.prenom) + "</h3>" +
+            (m.ligne ? '<p class="muted">' + echappe(m.ligne) + "</p>" : "") + "</div>";
+        }).join("");
+      }
+      if (eq.journal && eq.journal.length && zoneJournal) {
+        zoneJournal.innerHTML = eq.journal.filter(function (j) { return j.heure && j.texte; }).map(function (j) {
+          return '<div class="journal-ligne reveal in"><span class="journal-heure mono">' + echappe(j.heure) + '</span><span>' + echappe(j.texte) + "</span></div>";
+        }).join("");
+      }
+    }).catch(function () { /* repli : placeholders conservés */ });
+  })();
 })();

@@ -3,9 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Découvrir — AUBE · Nuit de l'Info 2026</title>
+<title>Quiz · AUBE</title>
 <script>document.documentElement.classList.add('js');</script>
-<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d1220' stroke='%232ac3de' stroke-width='2'/%3E%3Cpath d='M16 7a9 9 0 0 0 0 18c-2.5-2-3.5-4.5-3.5-9s1-7 3.5-9z' fill='%23e0af68'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -16,9 +15,9 @@
     <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span> AUBE</a>
     <div class="nav-links">
       <a href="index.html">Accueil</a>
-      <a href="quiz.html" aria-current="page">Découvrir</a>
+      <a href="quiz.html" aria-current="page">Quiz</a>
       <a href="boutique.html">Caméléon</a>
-      <a href="jeu.html">Cyber Escape</a>
+      <a href="jeu.html">Escape game</a>
       <a href="a-propos.html">L'équipe</a>
     </div>
   </div>
@@ -28,25 +27,24 @@
 <section class="block" style="padding-top:48px">
   <div class="wrap">
     <div class="block-head reveal" style="max-width:760px">
-      <h2>Découvrir — le quiz de sensibilisation</h2>
-      <p>Un format éprouvé : une question, trois réponses, une explication. <span class="adapt">Démo de préparation — les vraies questions porteront sur la cause du partenaire, révélée le 3/12 à 16h39. Le moteur est prêt : remplacer le contenu suffit.</span></p>
+      <h2>Le quiz</h2>
     </div>
 
-    <div class="quiz-box reveal">
+    <div class="quiz-box">
       <div class="quiz-progress" role="progressbar" aria-label="Progression du quiz"><div class="bar" id="q-bar"></div></div>
       <div id="quiz-root">
         <p class="quiz-q" id="q-question">…</p>
         <div id="q-options"></div>
         <div id="q-expl" class="quiz-expl" hidden></div>
-        <p style="margin-top:18px"><button class="btn btn-primary" id="q-next" hidden>Suivant →</button></p>
+        <p style="margin-top:18px"><button class="btn btn-primary" id="q-next" hidden>Suivant</button></p>
       </div>
       <div id="quiz-done" class="win-box" hidden>
-        <h3 id="quiz-done-title">Quiz terminé !</h3>
+        <h3 id="quiz-done-title">Quiz terminé</h3>
         <p class="muted" id="quiz-done-msg"></p>
         <p class="quiz-score" id="quiz-score"></p>
         <p style="margin-top:16px">
-          <button class="btn btn-ghost btn-sm" id="q-restart">↻ Rejouer</button>
-          <a class="btn btn-primary btn-sm" href="jeu.html">Poursuivre avec le Cyber Escape →</a>
+          <button class="btn btn-ghost btn-sm" id="q-restart">Rejouer</button>
+          <a class="btn btn-primary btn-sm" href="jeu.html">Poursuivre avec l'escape game</a>
         </p>
       </div>
     </div>
@@ -56,12 +54,12 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <div><strong style="color:var(--text)">AUBE</strong> · Nuit de l'Info 2026<br>Équipe — IUT du Littoral Côte d'Opale</div>
+    <div><strong style="color:var(--text)">AUBE</strong> · fait à Calais, IUT du Littoral Côte d'Opale</div>
     <div><a href="https://www.nuitdelinfo.com/" target="_blank" rel="noopener">nuitdelinfo.com</a></div>
   </div>
 </footer>
 
 <script src="js/quiz.js"></script>
 <script src="js/app.js"></script>
-
+</body>
 </html>

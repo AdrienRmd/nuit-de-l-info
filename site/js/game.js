@@ -4,12 +4,14 @@
 (function () {
   "use strict";
 
-  /* ---------- données ---------- */
+  /* ---------- données ----------
+     Embarquées = REPLI. Source de vérité : data/enigmes.json (fetch au démarrage ;
+     si le fetch échoue — file://, réseau — on garde ceci). */
   var ENIGMES = [
     {
       id: "crypto",
       num: "VERROU 01",
-      cat: "Cryptography",
+      cat: "Crypto",
       titre: "Le message de l'aube",
       story: "L'équipe de veille a intercepté un message laissé par l'intrus sur le bureau du serveur. Il est court — et visiblement chiffré « à l'ancienne ».",
       content: '<div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;message_intercepte.txt</div><pre>INSCRIPTION GRAVÉE :\n\n  <span class="ln-warn">LQWUXV GHWHFWH — PRW FOp : DXEH</span></pre>',
@@ -24,7 +26,7 @@
     {
       id: "websec",
       num: "VERROU 02",
-      cat: "Web Security",
+      cat: "Web",
       titre: "La porte dérobée du formulaire",
       story: "Le journal du pare-feu a capté la requête qui a ouvert la porte. Le WAF l'a enregistrée « encodée » — telle qu'elle voyage dans une URL.",
       content: '<div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;waf.log</div><pre><span class="ln-mut">10-12-2026 23:47:12</span> <span class="ln-ko">SUSPECT</span>\nGET /login?user=<span class="ln-warn">admin%27%20OR%201%3D1%23</span>&amp;go=1</pre>',
@@ -39,7 +41,7 @@
     {
       id: "forensic",
       num: "VERROU 03",
-      cat: "Digital Forensics",
+      cat: "Forensique",
       titre: "La rafale silencieuse",
       story: "Les journaux d'accès du serveur de l'association couvrent la fenêtre de l'intrusion. Une adresse s'est comportée différemment des autres.",
       content: '<div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;access.log (extrait)</div><pre><span class="ln-mut">23:44:02</span> <span class="ln-ip">10.0.0.14</span>  GET  /             <span class="ln-ok">200</span>\n<span class="ln-mut">23:46:39</span> <span class="ln-ip">10.0.0.22</span>  GET  /adherer      <span class="ln-ok">200</span>\n<span class="ln-mut">23:49:03</span> <span class="ln-ip">10.0.0.31</span>  GET  /actualites   <span class="ln-ok">200</span>\n<span class="ln-mut">23:49:41</span> <span class="ln-ip">203.0.113.87</span> GET /wp-admin     <span class="ln-ko">404</span>\n<span class="ln-mut">23:49:44</span> <span class="ln-ip">203.0.113.87</span> GET /.env         <span class="ln-ko">404</span>\n<span class="ln-mut">23:49:47</span> <span class="ln-ip">203.0.113.87</span> GET /backups/     <span class="ln-ko">404</span>\n<span class="ln-mut">23:49:52</span> <span class="ln-ip">203.0.113.87</span> GET /admin        <span class="ln-ko">404</span>\n<span class="ln-mut">23:50:04</span> <span class="ln-ip">203.0.113.87</span> POST /login      <span class="ln-warn">200</span> <span class="ln-ko">&lt;!-- étrange --&gt;</span>\n<span class="ln-mut">23:51:18</span> <span class="ln-ip">10.0.0.14</span>  GET  /             <span class="ln-ok">200</span></pre>',
@@ -54,7 +56,7 @@
     {
       id: "network",
       num: "VERROU 04",
-      cat: "Network Security",
+      cat: "Réseau",
       titre: "Le signal régulier",
       story: "La capture réseau montre un dialogue louche : le serveur compromis « téléphone » régulièrement à l'extérieur. On appelle ça un beacon.",
       content: '<div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;capture.pcap (extrait)</div><pre><span class="ln-mut">00:12:00.003</span> 10.0.0.14 → <span class="ln-warn">x7f3.aube-red.example</span>  SYN  <span class="ln-ko">port 4443</span>\n<span class="ln-mut">00:13:00.004</span> 10.0.0.14 → <span class="ln-warn">x7f3.aube-red.example</span>  SYN  <span class="ln-ko">port 4443</span>\n<span class="ln-mut">00:14:00.003</span> 10.0.0.14 → <span class="ln-warn">x7f3.aube-red.example</span>  SYN  <span class="ln-ko">port 4443</span>\n<span class="ln-mut">00:15:00.004</span> 10.0.0.14 → <span class="ln-warn">x7f3.aube-red.example</span>  SYN  <span class="ln-ko">port 4443</span>\n<span class="ln-mut">00:16:00.004</span> 10.0.0.14 → <span class="ln-warn">x7f3.aube-red.example</span>  SYN  <span class="ln-ko">port 4443</span></pre>',
@@ -69,7 +71,7 @@
     {
       id: "reverse",
       num: "VERROU 05",
-      cat: "Reverse Engineering",
+      cat: "Reverse",
       titre: "Le script de l'ombre",
       story: "Dans le dossier temporaire du serveur, un script minuscule tourne en boucle. Il n'affiche rien à l'écran — mais il connaît le prochain code.",
       content: '<div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;shadow.js</div><pre>(function(){\n  var _0x = "0K_EBUA";\n  var out = _0x.split("").reverse().join("");\n  while(true){ /* boucle infinie : occupe le CPU */ }\n  console.log(out);\n})();</pre>',
@@ -84,7 +86,7 @@
     {
       id: "stegano",
       num: "VERROU 06",
-      cat: "Investigation",
+      cat: "Enquête",
       titre: "Sous vos yeux",
       story: "Dernier verrou. L'intrus a caché le code final « quelque part de évident » — tellement évident que personne ne regarde.",
       content: '<div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;note_finale.txt</div><pre><span class="ln-mut">« Le web a une mémoire : tout ce qui est servi</span>\n<span class="ln-mut">  au navigateur lui a été donné par le serveur.</span>\n<span class="ln-mut">  Le secret n\'est jamais caché : il est ignoré. »</span></pre>',
@@ -97,6 +99,63 @@
       expl: "Le code « LUNE-NOIRE » était dans un commentaire HTML de la page, visible dans le code source. Règle d'or : tout ce qui arrive dans le navigateur est public — jamais de secret côté client."
     }
   ];
+
+  var EMBARQUE = ENIGMES;
+
+  /* ---------- réseau (best-effort, toujours avec repli) ---------- */
+  function getJSON(url, opts, ms) {
+    if (!window.fetch) return Promise.reject(new Error("fetch absent"));
+    opts = opts || {};
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 3000) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { if (t) clearTimeout(t); return d; },
+            function (e) { if (t) clearTimeout(t); throw e; });
+  }
+
+  function valideEnigmes(d) {
+    return Array.isArray(d) && d.length > 0 && d.every(function (x) {
+      return x && typeof x.id === "string" && typeof x.titre === "string" &&
+        Array.isArray(x.answer) && x.answer.length > 0 && Array.isArray(x.hints);
+    });
+  }
+
+  function charger() {
+    return getJSON("data/enigmes.json", { cache: "no-cache" }, 3000)
+      .then(function (d) { return valideEnigmes(d) ? d : EMBARQUE; })
+      .catch(function () { return EMBARQUE; });
+  }
+
+  /* Tableau partagé : api/score.php (GET = liste, POST {pseudo,time} = ajout).
+     null = API indisponible → on affiche le tableau local (localStorage). */
+  var API_SCORE = "api/score.php";
+  var shared = null;
+
+  function lignesValides(d) {
+    var rows = Array.isArray(d) ? d : (d && Array.isArray(d.scores) ? d.scores : null);
+    if (!rows) return null;
+    return rows.filter(function (r) {
+      return r && typeof r.pseudo === "string" && typeof r.time === "number" && isFinite(r.time);
+    }).sort(function (a, b) { return a.time - b.time; });
+  }
+
+  function refreshShared() {
+    return getJSON(API_SCORE, { cache: "no-store" }, 2500)
+      .then(function (d) { shared = lignesValides(d); })
+      .catch(function () { shared = null; })
+      .then(function () { if (!el.win.hidden) renderBoard(); });
+  }
+
+  function postScore(p, t) {
+    return getJSON(API_SCORE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pseudo: p, time: t })
+    }, 2500).catch(function () { /* repli silencieux : le score local est déjà enregistré */ })
+      .then(refreshShared);
+  }
 
   /* ---------- état (localStorage) ---------- */
   var KEY = "aube_jeu_v1";
@@ -197,7 +256,7 @@
     el.title.innerHTML = '<span class="cat">' + e.num + ' · ' + e.cat + '</span>' + e.titre;
     el.story.textContent = e.story;
     el.content.innerHTML = e.content;
-    el.question.textContent = "❓ " + e.question;
+    el.question.textContent = e.question;
     el.answer.value = "";
     el.answer.disabled = solved;
     el.submit.disabled = solved;
@@ -223,16 +282,16 @@
       if (i < used) {
         var d = document.createElement("div");
         d.className = "hint";
-        d.textContent = "💡 Indice " + (i + 1) + " : " + h;
+        d.textContent = "Indice " + (i + 1) + " : " + h;
         el.hints.appendChild(d);
       }
     });
     if (used < e.hints.length && state.solved.indexOf(e.id) < 0) {
-      el.hint.textContent = "💡 Indice (" + used + "/" + e.hints.length + ", +2 min)";
+      el.hint.textContent = "Indice (" + used + "/" + e.hints.length + ", +2 min)";
       el.hint.disabled = false;
     } else {
       el.hint.disabled = true;
-      el.hint.textContent = "💡 Indice";
+      el.hint.textContent = "Indice";
     }
   }
 
@@ -286,13 +345,17 @@
     el.win.hidden = false;
     el.winStats.textContent = "Temps : " + fmt(elapsed()) +
       (totalHints() > 0 ? " + " + totalHints() * PENALTY_MIN + " min de pénalité (indices)" : "") +
-      " → score final : " + fmt(scoreMs());
+      " · score final : " + fmt(scoreMs());
+    var msg = document.getElementById("g-win-msg");
+    if (msg) msg.textContent = "Les six verrous sont tombés en " + fmt(scoreMs()) +
+      ". L'intrus a laissé un mot : « la prochaine fois, changez le mot de passe de l'admin. »";
     renderBoard();
+    refreshShared();
     el.win.scrollIntoView({ behavior: "smooth" });
   }
 
   function renderBoard() {
-    var rows = (state.board || []).slice(0, 5);
+    var rows = (shared && shared.length ? shared : (state.board || [])).slice(0, 5);
     if (!rows.length) { el.board.innerHTML = '<p class="muted" style="text-align:center">Aucun score enregistré — soyez la première légende.</p>'; return; }
     var html = "<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>";
     rows.forEach(function (r, i) {
@@ -318,6 +381,7 @@
     renderBoard();
     el.saveBtn.disabled = true;
     el.saveBtn.textContent = "✔ Enregistré";
+    postScore(p, scoreMs());
   }
 
   /* ---------- chrono ---------- */
@@ -345,7 +409,10 @@
     }
   });
 
-  renderVerrous();
   if (state.started) el.start.textContent = "▶ Mission en cours…";
-  if (state.solved.length === ENIGMES.length && state.started) finish();
+  charger().then(function (data) {
+    ENIGMES = data;
+    renderVerrous();
+    if (state.solved.length === ENIGMES.length && state.started) finish();
+  });
 })();

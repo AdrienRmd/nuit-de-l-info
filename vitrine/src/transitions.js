@@ -2,13 +2,16 @@
    TRANSITIONS glitch RVB entre sections.
    Au changement de section (via les points), un voile se matérialise
    300-400 ms : décalage cyan/magenta des trois canaux, puis fondu.
-   Purement décoratif → désactivé sous prefers-reduced-motion.
+   Purement décoratif → désactivé sous prefers-reduced-motion,
+   et DÉSACTIVÉ PAR DÉFAUT (CONFIG.global.glitch = false, restraint).
    ============================================================ */
 import { CONFIG } from './config.js'
 
 export function initTransitions({ surSection }) {
   const voile = document.getElementById('glitch-voile')
-  if (!voile) return
+  // Garde : glitch désactivé (CONFIG.global.glitch !== true, charte
+  // Apple « restraint ») ou voile absent → API inerte, jamais undefined.
+  if (!voile || CONFIG.global.glitch !== true) return { declencher() {} }
   const duree = CONFIG.global.glitchDuree || 340
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 

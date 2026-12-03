@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Caméléon — pages produit · AUBE / Nuit de l'Info 2026</title>
+<title>Caméléon · AUBE</title>
 <meta name="description" content="Défi Decathlon Digital : une page produit qui se métamorphose selon l'article — chaussettes ou vélo gravel, jamais le même moule.">
 <script>document.documentElement.classList.add('js');</script>
 <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -28,12 +28,12 @@
 
 <header class="hero" style="padding:40px 0 44px">
   <div class="wrap">
-    <span class="kicker">🏋️ Défi Decathlon Digital — hub IUT du Littoral Côte d'Opale</span>
+    <span class="kicker">Défi Decathlon Digital</span>
     <h1>La page produit <span class="accent">caméléon</span></h1>
     <p class="lead">Une paire de chaussettes et un vélo gravel ultra-technique ne partagent pas le même monde : <strong>ni la même interface, ni le même discours, ni les mêmes fonctionnalités</strong>. Changez de produit et regardez la page changer de peau.</p>
     <div class="hero-actions" role="group" aria-label="Choix du produit">
-      <button class="btn btn-primary" id="sw-chaussettes" type="button">🧦 Chaussettes RS 100</button>
-      <button class="btn btn-ghost" id="sw-velo" type="button">🚲 Vélo gravel Van Rysel</button>
+      <button class="btn btn-primary sw-produit" id="sw-chaussettes" type="button"><img alt="" src="" id="img-chaussettes"> Chaussettes RS 100</button>
+      <button class="btn btn-ghost sw-produit" id="sw-velo" type="button"><img alt="" src="" id="img-velo"> Vélo gravel Van Rysel</button>
     </div>
   </div>
 </header>
@@ -44,7 +44,7 @@
   <div class="wrap">
     <div class="block-head">
       <h2>Comment la page choisit sa peau</h2>
-      <p>Le moteur analyse les signaux du produit (données Decathlon fournies) et adapte structure, ton et fonctions — en toute transparence.</p>
+      <p>Le moteur analyse les signaux du produit (données Decathlon fournies) et adapte structure, ton et fonctions.</p>
     </div>
     <div id="signals" class="grid grid-2"></div>
     <p class="foot-note">Données : JSON Decathlon fourni pour le défi (github.com/Weamix/nuit_info_2026_decathlon_smart_description) — enrichissable librement. La note, les avis et les couleurs proviennent des modèles du produit.</p>

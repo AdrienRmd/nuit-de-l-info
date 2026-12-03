@@ -7,70 +7,91 @@
 
 export const CONFIG = {
   meta: {
-    titre: 'AUBE — Vitrine',
-    description: 'Cinq sections hero immersives. Nuit de l\'Info 2026, IUT du Littoral Côte d\'Opale.',
+    titre: 'AUBE — Nuit de l\'Info 2026',
+    description: 'AUBE — l\'équipe de l\'IUT du Littoral Côte d\'Opale à la Nuit de l\'Info 2026 (16h39 → 08h01).',
     policeDisplay: '"Fraunces", Georgia, serif',   // élégante (titres géants)
     policeSans: '"Space Grotesk", system-ui, sans-serif' // neutre (UI, labels)
   },
 
-  /* ---------- Section 1 : galerie courbée ---------- */
+  /* ---------- Section 1 : galerie courbée ----------
+     Rôle après 16h39 : visuels / faits du partenaire (1 carte = 1 fait). */
   galerie: {
-    kicker: 'COLLECTION · N°01',
-    titre: 'Chapitres d\'aube',
-    accroche: 'Douze fragments d\'un monde qui se réveille, alignés sur une courbe infinie.',
+    kicker: 'NUIT DE L\'INFO 2026 · CALAIS',
+    titre: 'On ne connaît pas encore le sujet',
+    accroche: 'Mais on sait déjà qu\'on le rendra à 08h01.',
+    // action = URL (relative à /ndi2026/v2/) ou ancre '#hero-n'
     boutons: [
-      { libelle: 'Explorer', action: '#hero-2' },
-      { libelle: 'Notre approche', action: '#hero-3' }
+      { libelle: 'Tester le quiz', action: '../quiz.html' },
+      { libelle: 'Jouer au Cyber Escape', action: '../jeu.html' }
     ],
     nbCartes: 14,        // cartes de la courbe
-    vitesseBase: 0.12,   // vitesse de défilement (px/frame de référence)
-    texteCartes: ['Aube', 'Brume', 'Corps', 'Écho', 'Faille', 'Givre', 'Horizon', 'Icare', 'Jade', 'Kaléi', 'Lueur', 'Mistral', 'Nocturne', 'Onde']
+    vitesseBase: 0.12,   // degrés/frame à 60 fps (0,12 → 1 tour en 50 s)
+    texteCartes: ['16h39', 'Sujet', 'Café', 'Défis', 'Premier commit', 'Pizza', '00h00', 'Bug', 'Fix', '03h12', 'Café', 'Figé', '08h01', 'Jury']
   },
 
-  /* ---------- Section 2 : bandeau typographique ---------- */
+  /* ---------- Section 2 : bandeau typographique ----------
+     Rôle après 16h39 : le mot-clé du sujet. */
   marquee: {
-    marque: 'VIGILANCE',      // le mot géant répété
+    marque: 'NUIT DE L\'INFO',  // le mot géant répété
     separateur: '✦',
     lignes: 1,                 // lignes de bandeau
     coins: {
-      hautGauche: '50.5105° N — 3.2017° E',
-      hautDroite: 'NIGHT SESSION 2026',
-      basGauche: 'SECTION 02 / 05',
-      basDroite: '03.DÉC — 16:39'
-    }
+      hautGauche: '50.95° N · 1.86° E — Calais',
+      hautDroite: 'Coucher du soleil à Mulhouse : 16h39',
+      basGauche: '2 / 5',
+      basDroite: 'Lever : 08h01'
+    },
+    // bouton pause (WCAG 2.2.2) : aria-label selon l'état
+    libelles: { pause: 'Mettre le bandeau en pause', lecture: 'Relancer le bandeau' }
   },
 
-  /* ---------- Section 3 : éditorial ---------- */
+  /* ---------- Section 3 : éditorial ----------
+     Rôle après 16h39 : le problème + LE chiffre clé (compteur). */
   editorial: {
-    surtitre: 'MAISON ÉDITORIALE — ÉTÉ 2026',
-    titreLignes: ['UNE MAISON', 'POUR LES ÂMES', 'INSAISISSABLES'],
-    texte: 'Nous fabriquons des objets narratifs pour celles et ceux qui refusent les éditions reproductibles. Chaque pièce est une variation unique.',
-    bouton: 'Découvrir la maison',
-    chiffre: { valeur: 12, suffixe: '', libelle: 'collections éphémères par an' },
+    surtitre: 'IUT DU LITTORAL CÔTE D\'OPALE · ÉQUIPE AUBE',
+    titreLignes: ['UNE NUIT,', 'UNE ASSO,', 'UNE APPLI'],
+    texte: 'À 16h39, une association nous confie un vrai problème. On a 15 h 22 pour lui rendre un outil qui marche.',
+    bouton: 'Voir le Caméléon',
+    lienBouton: '../boutique.html',   // URL ou ancre ; vide → <button> sans action
+    chiffre: { valeur: 922, suffixe: ' min', libelle: 'entre le sujet (16h39) et le figeage (08h01)' },
     nbFormes: 3
   },
 
-  /* ---------- Section 4 : paysage 3D brumeux ---------- */
+  /* ---------- Section 4 : paysage 3D brumeux ----------
+     Rôle après 16h39 : le terrain (où ça se passe, données). */
   paysage: {
-    texte: 'L\'aube se mérite. Elle commence ici, sous la brume, à hauteur de données.',
-    etiquette: 'TERRAIN 04 — PERLIN/SIMPLEX',
-    repere: { coordonnees: '48.5734° N · 7.7521° E', alt: 'ALT 1 240 M' },
+    texte: 'En 2025, 6 177 étudiants ont fait pareil, dans 79 hubs.',
+    etiquette: 'HUB · IUT DU LITTORAL',
+    repere: { coordonnees: '47.75° N · 7.34° E — Mulhouse', alt: 'COUCHER 16H39 · LEVER 08H01' },
     particulesDesktop: 9000,
     particulesMobile: 1800,
-    brume: 0.028   // densité exponentielle du FogExp2
+    brume: 0.028,  // densité exponentielle du FogExp2
+    // bouton pause de l'animation continue (WCAG 2.2.2)
+    libelles: { pause: 'Mettre le paysage en pause', lecture: 'Relancer le paysage' }
   },
 
-  /* ---------- Section 5 : scène nocturne ---------- */
+  /* ---------- Section 5 : scène nocturne ----------
+     Rôle après 16h39 : appel à l'action + navigation vers les modules. */
   nuit: {
-    mot: 'VEILLEUR',     // mot géant révélé lettre par lettre
-    texteGauche: 'LA LUMIÈRE NE DORT JAMAIS TOUT À FAIT. ELLE ATTEND, PATIENTE, QU\'ON LA RÉVEILLE.',
-    navigation: ['Entrée', 'Galerie', 'Maison', 'Paysage', 'Veille']
+    mot: 'AUBE',         // mot géant révélé lettre par lettre
+    texteGauche: 'RENDU À 08H01. ON DORMIRA APRÈS.',
+    navLabel: 'Modules de l\'application AUBE',   // aria-label du <nav>
+    // chaîne → ancre #hero-(i+1) ; objet { libelle, action } → lien direct
+    navigation: [
+      { libelle: 'Accueil', action: '../index.html' },
+      { libelle: 'Quiz', action: '../quiz.html' },
+      { libelle: 'Cyber Escape', action: '../jeu.html' },
+      { libelle: 'Caméléon', action: '../boutique.html' },
+      { libelle: 'Équipe', action: '../a-propos.html' }
+    ]
   },
 
-  /* ---------- Global : curseur, transitions ---------- */
+  /* ---------- Global ----------
+     Restraint (charte Apple) : ni curseur custom ni glitch. */
   global: {
-    glitchDuree: 340,     // ms
+    glitchDuree: 340,          // ms (utilisé seulement si glitch: true)
+    glitch: false,             // transition RVB entre sections
     pointsNavigation: true,
-    curseurPersonnalise: true
+    curseurPersonnalise: false
   }
 }
