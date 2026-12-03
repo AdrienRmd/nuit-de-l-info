@@ -1,0 +1,45 @@
+/* ============================================================
+   MUSÉE — animations du hall (lib/musee-anim.js)
+   • anneau du temps derrière l'enseigne ;
+   • cartels : inclinaison au survol (transform posé en JS).
+   (révélation 3D des pièces et parallaxe du fond : musee.css,
+   pour être actifs dès le premier rendu, sans attendre ce module.)
+   Palette : variables.css uniquement.
+   ============================================================ */
+.mu-enseigne.a-anneau {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;            /* tactile : glisser horizontal = l'anneau, vertical = la page */
+}
+.mu-anneau {
+  position: absolute;
+  inset: -6% 0;
+  width: 100%;
+  height: 112%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
+}
+.mu-anneau--pret { opacity: 1; }
+.a-anneau--prise { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) {
+  .mu-enseigne.a-anneau { cursor: grab; }
+  .mu-enseigne.a-anneau.a-anneau--prise { cursor: grabbing; }
+}
+
+/* cartel incliné : le JS pilote transform (ressort) → on coupe la
+   transition CSS de transform le temps du geste, l'ombre suit */
+.mu-piece-in.mu-incline {
+  transition: border-color var(--t-ui) var(--ease-out), box-shadow 420ms var(--ease-out), background-color var(--t-ui) var(--ease-out);
+  box-shadow: 0 14px 34px -20px color-mix(in srgb, var(--ink) 45%, transparent);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-anneau { transition: none; }
+  .mu-enseigne.a-anneau { cursor: auto; }
+}
+@media (prefers-contrast: more) {
+  .mu-anneau { opacity: 0.6; }
+}

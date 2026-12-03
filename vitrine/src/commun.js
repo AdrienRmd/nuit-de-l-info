@@ -151,9 +151,12 @@ export function observerRevelations(racine = document) {
   const els = [...racine.querySelectorAll('.revele:not(.dedans)')]
   if (reduit || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('dedans')); return }
   const io = new IntersectionObserver((entrees) => {
+    // plusieurs éléments entrent ensemble → cascade douce (--revele-i, plafonnée à 4)
+    let rang = 0
     entrees.forEach((en) => {
       if (!en.isIntersecting) return
       io.unobserve(en.target)
+      en.target.style.setProperty('--revele-i', String(Math.min(4, rang++)))
       en.target.classList.add('dedans')
     })
   }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' })

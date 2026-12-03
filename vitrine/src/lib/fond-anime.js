@@ -20,11 +20,21 @@
      mémorisé pour la session (les pages suivantes partent en repli).
    Couleurs : lues dans variables.css (jamais de teinte écrite ici).
    Usage HTML : <header data-fond="papier"> ou data-fond="sombre".
+   COUCHES (variantes par famille de salles, même canvas, même boucle) :
+     data-fond-couche="points"    → salles numériques : points qui dérivent
+                                    lentement, liens ténus entre voisins ;
+     data-fond-couche="etoiles"   → salles vivant / espace : voile stellaire,
+                                    scintillement lent, parallaxe profonde ;
+     data-fond-couche="mouchetis" → boutique : mouchetis papier qui glisse.
+   Peintes AVANT les fondus (la couche s'efface en bas comme la brume),
+   à 30 Hz comme elle, ≤ 56 éléments (÷ 2 sur mobile et en repli).
+   prefers-reduced-transparency → couche omise (brume seule).
    ============================================================ */
 import '../styles/fond-anime.css'
 
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const mobile = window.matchMedia('(pointer: coarse)').matches || innerWidth < 720
+const sansTransparence = window.matchMedia('(prefers-reduced-transparency: reduce)').matches
 
 /* Recettes par ton : couleur de la nappe (variable CSS), opacité max
    de chaque nappe. Volontairement bas (restraint) : le fond porte
@@ -140,6 +150,89 @@ function grainPour(ton, intensite) {
   }
   c.putImageData(img, 0, 0)
   return (grains[cle] = `url(${g.toDataURL()})`)
+}
+
+/* ---------- couches (variantes par famille de salles) ----------
+   Une couche = un petit lot d'éléments en coordonnées CSS (px), peints
+   dans le canvas de la brume (échelle RES) → aucun calque de plus.
+   Couleurs : variables CSS uniquement (encre douce, violet, or sur
+   papier ; texte / cyan / violet sur sombre), en rgba très bas.
+   Calibrage (restraint) : opacité max 0,22 sur des points de 1 à 2,4 px
+   → l'œil perçoit une texture vivante, jamais un motif à suivre. */
+const COUCHES = {
+  points: { n: 44, teintes: { papier: ['--ink-soft', '--accent2'], sombre: ['--muted', '--accent'] }, a: [0.12, 0.22], r: [1, 1.9], v: 7, par: 0.35, liens: 92 },
+  etoiles: { n: 56, teintes: { papier: ['--ink-soft', '--accent2', '--warn'], sombre: ['--text', '--accent2', '--accent'] }, a: [0.08, 0.24], r: [0.7, 1.6], v: 2.2, par: 0.55, scintille: true },
+  mouchetis: { n: 50, teintes: { papier: ['--ink-soft', '--paper-line', '--warn', '--accent2'], sombre: ['--muted', '--border', '--warn'] }, a: [0.07, 0.16], r: [0.8, 2.4], v: 3, par: 0.18, eclat: true }
+}
+/* pseudo-aléatoire déterministe (même ciel à chaque visite) */
+function graineur(g) {
+  let a = g >>> 0
+  return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296 }
+}
+function creerCouche(nom, ton) {
+  const r = COUCHES[nom]
+  if (!r || sansTransparence) return null
+  const alea = graineur(nom.length * 7919 + (ton === 'sombre' ? 31 : 17))
+  const rgb = (r.teintes[ton] || r.teintes.papier).map(lireRgb)
+  const n = Math.round(r.n * (mobile ? 0.5 : 1))
+  const els = Array.from({ length: n }, (_, i) => {
+    const ang = alea() * Math.PI * 2
+    const vit = r.v * (0.45 + alea() * 0.55)
+    // teinte : la première domine (≈ 70 %), les autres ponctuent
+    const k = alea() < 0.7 ? 0 : 1 + Math.floor(alea() * (rgb.length - 1))
+    const [cr, cg, cb] = rgb[Math.min(k, rgb.length - 1)]
+    return {
+      u: alea(), w: alea(),                          // position normalisée 0..1 (indépendante de la taille)
+      vx: Math.cos(ang) * vit, vy: Math.sin(ang) * vit * 0.5,
+      ray: r.r[0] + alea() * (r.r[1] - r.r[0]),
+      a: r.a[0] + alea() * (r.a[1] - r.a[0]),
+      prof: 0.4 + alea() * 0.6,                      // profondeur : parallaxe et vitesse
+      ph: alea() * Math.PI * 2, f: 0.25 + alea() * 0.5,  // scintillement : périodes 12 à 25 s
+      rgb: `${cr}, ${cg}, ${cb}`, eclat: r.eclat && alea() < 0.35, angle: alea() * Math.PI,
+      style: '',                                     // couleur figée (hors scintillement) : calculée une fois
+      repli: i % 2 === 1                             // un sur deux retiré en repli
+    }
+  })
+  const [lr, lg, lb] = rgb[0]
+  for (const e of els) { e.style = `rgba(${e.rgb}, ${e.a.toFixed(3)})`; e.cos = Math.cos(e.angle); e.sin = Math.sin(e.angle) }
+  return {
+    nom, r, els,
+    avancer(dt, accel) {
+      for (const e of els) { e.u += (e.vx * e.prof * dt * accel) / 1400; e.w += (e.vy * e.prof * dt * accel) / 900 }
+    },
+    peindre(c, W, H, t, haut, res, repliActif) {
+      const Wc = W / res, Hc = H / res                // dimensions en px CSS
+      c.setTransform(res, 0, 0, res, 0, 0)
+      const pos = []
+      c.globalAlpha = 1
+      for (const e of els) {
+        if (repliActif && e.repli) continue
+        const x = mod(e.u, 1) * (Wc + 40) - 20
+        const y = mod(e.w - (haut * r.par * e.prof) / Math.max(1, Hc), 1) * (Hc + 40) - 20
+        c.fillStyle = r.scintille ? `rgba(${e.rgb}, ${(e.a * (0.55 + 0.45 * Math.sin(t * e.f + e.ph))).toFixed(3)})` : e.style
+        if (e.eclat) {                                // mouchetis : petit éclat oblong (fibre de papier), transformée directe
+          c.setTransform(res * e.cos, res * e.sin, -res * e.sin, res * e.cos, x * res, y * res)
+          c.fillRect(-e.ray * 1.6, -e.ray * 0.35, e.ray * 3.2, e.ray * 0.7)
+          c.setTransform(res, 0, 0, res, 0, 0)
+        } else {
+          c.beginPath(); c.arc(x, y, e.ray, 0, Math.PI * 2); c.fill()
+        }
+        if (r.liens) pos.push(x, y, e.prof)
+      }
+      if (r.liens && pos.length) {                    // liens ténus entre voisins proches (O(n²), n ≤ 44)
+        c.lineWidth = 0.8
+        const L = r.liens, L2 = L * L
+        for (let i = 0; i < pos.length; i += 3) {
+          for (let j = i + 3; j < pos.length; j += 3) {
+            const dx = pos[i] - pos[j], dy = pos[i + 1] - pos[j + 1], d2 = dx * dx + dy * dy
+            if (d2 > L2) continue
+            c.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${(0.07 * (1 - d2 / L2)).toFixed(3)})`
+            c.beginPath(); c.moveTo(pos[i], pos[i + 1]); c.lineTo(pos[j], pos[j + 1]); c.stroke()
+          }
+        }
+      }
+    }
+  }
 }
 
 /* ---------- FPS adaptatif ----------
@@ -290,6 +383,8 @@ function creerFond(hote, ton, intensite = 1) {
   }
 
   const nappesRepli = nappes.slice(0, 2)   // repli : sans l'ombre (la plus discrète)
+  const couche = creerCouche(hote.dataset.fondCouche || '', cle)
+  if (couche) { hote.classList.add(`a-fond--${couche.nom}`); toile.dataset.couche = couche.nom }
 
   function dessiner() {
     const haut = Math.min(0, hote.getBoundingClientRect().top)   // ≤ 0 une fois l'hôte dépassé
@@ -304,6 +399,7 @@ function creerFond(hote, ton, intensite = 1) {
       c.setTransform(1, 0, 0, 1, ox - n.tw, oy - n.th)
       c.fillRect(0, 0, W + n.tw, H + n.th)
     }
+    if (couche) couche.peindre(c, W, H, t, haut, RES, repli)
     c.globalAlpha = 1
     c.globalCompositeOperation = 'destination-out'
     for (const f of fondus) { c.setTransform(...f.m); c.fillStyle = f.style; c.fillRect(...f.r) }
@@ -314,6 +410,7 @@ function creerFond(hote, ton, intensite = 1) {
     t += dt
     const accel = 1 + Math.min(2.5, Math.abs(vent) / 600)        // le vent forcit avec le défilement
     for (const n of nappes) { n.x += n.p.vx * dt * accel; n.y += n.p.vy * dt * accel }
+    if (couche) couche.avancer(dt, accel)
     cumul += dt
     if (cumul >= (repli ? 1 / 21 : 1 / 31)) { cumul = 0; dessiner() } // 30 Hz (repli 20 Hz) suffisent à une dérive lente
   }
