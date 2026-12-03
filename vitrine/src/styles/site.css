@@ -135,28 +135,23 @@
 .langue-choix:active, .langue-choix.est-presse { transform: scale(0.94); }
 .langue-choix:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 
-/* icônes de la barre d'onglets : mobile seulement (desktop inchangé) */
-.nav-ico { display: none; }
+/* mobile seulement : icônes de la nav, bouton menu, voile, poignée (desktop inchangé) */
+.nav-ico, .barre-menu, .menu-voile, .menu-poignee { display: none; }
 
-/* ---------- mobile : barre d'onglets basse (≤ 760 px) ----------
-   En haut : une seule ligne (marque = Accueil · compte à rebours · FR | EN).
-   En bas : la nav devient une barre d'onglets flottante type iOS —
-   capsule de matériau translucide (skill §12 : le contenu défile
-   dessous, plus épaisse qu'une puce : flou fort + ombre portée),
-   7 destinations toujours visibles, cibles ≥ 44 px, sous le pouce.
-   Onglet courant : pastille + pleine encre (aria-current inchangé).
-   Ton clair/sombre calculé sur ce qui passe SOUS la capsule (commun.js).
+/* ---------- mobile : menu en haut à droite (≤ 760 px) ----------
+   Barre haute compacte (56 px) sur une ligne : marque = Accueil ·
+   compte à rebours · FR | EN · bouton menu (48 px, le plus à droite).
+   Le panneau EST la nav existante (mêmes liens, aria-current, badge
+   « connecté ») : une feuille de matériau translucide (skill §12) qui
+   descend de SOUS la barre, ancrée à droite, sous le bouton. Ressort
+   natif (transition CSS → interruptible : un nouvel appui repart de la
+   position courante), glisser vers le haut pour ranger (lib/menu.js).
+   Toucher hors panneau : le voile referme. Ton = celui de la barre.
    NB : backdrop-filter crée un bloc conteneur pour les descendants
    fixes ; sur mobile le matériau de .barre passe donc sur ::before
-   pour que la nav (enfant) puisse se fixer en bas de la fenêtre. */
+   pour que la nav et le voile (enfants) se calent sur la fenêtre. */
 @media (max-width: 760px) {
-  :root {
-    --barre-h: 56px;
-    --onglets-h: 62px;
-    --onglets-marge: max(0.625rem, env(safe-area-inset-bottom));
-    /* hauteur à réserver en bas de page pour que rien ne reste dessous */
-    --onglets-reserve: calc(var(--onglets-h) + var(--onglets-marge) + 0.75rem);
-  }
+  :root { --barre-h: 56px; --menu-ressort: 520ms; }
   .barre, .barre--sombre {
     background: none;
     -webkit-backdrop-filter: none;
@@ -179,106 +174,168 @@
     box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
   }
   .barre-in {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: 0.75rem;
-    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 0.5rem;
+    padding: 0 max(0.25rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
   }
-  .barre-temps { justify-self: end; min-width: 0; }
+  .barre-temps { justify-self: end; min-width: 0; overflow: hidden; }
 
+  /* bouton menu : cible 48 × 48, deux traits qui se croisent à l'ouverture */
+  .barre-menu {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background-color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+  }
+  .barre-menu svg { overflow: visible; }
+  .menu-trait { transform-box: view-box; transform-origin: 12px 12px; transition: transform var(--menu-ressort) var(--ease-spring); }
+  .barre-menu[aria-expanded="true"] .menu-trait--1 { transform: translateY(3px) rotate(45deg); }
+  .barre-menu[aria-expanded="true"] .menu-trait--2 { transform: translateY(-3px) rotate(-45deg); }
+  .barre-menu:active, .barre-menu.est-presse {
+    transform: scale(0.9);
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    transition: transform 100ms ease-out, background-color 100ms ease-out;
+  }
+  .barre-menu:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+
+  /* voile : sous le panneau, au-dessus de la page ; un toucher referme */
+  .menu-voile {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    background: color-mix(in srgb, var(--bg-deep) 34%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    touch-action: none;
+    transition: opacity var(--t-ui) var(--ease-out), visibility 0s linear var(--t-ui);
+  }
+  .barre.menu-ouvert .menu-voile { opacity: 1; visibility: visible; transition: opacity var(--t-ui) var(--ease-out), visibility 0s; }
+
+  /* le panneau (la nav) : derrière le matériau de la barre (z -2 < ::before -1),
+     il en sort en glissant vers le bas */
   .barre-nav {
     position: fixed;
-    z-index: 1;
-    justify-self: stretch;   /* centre (desktop) → capsule en ajustement serré sinon */
-    left: max(0.625rem, env(safe-area-inset-left));
-    right: max(0.625rem, env(safe-area-inset-right));
-    bottom: var(--onglets-marge);
-    margin: 0 auto;
-    max-width: 30rem;
+    z-index: -2;
+    top: calc(var(--barre-h) + 0.5rem);
+    right: max(0.5rem, env(safe-area-inset-right));
+    left: auto;
+    width: min(22rem, calc(100vw - 1rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    max-height: calc(100dvh - var(--barre-h) - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 0.5rem 0.5rem;
     color: var(--ink);
-    border-radius: calc(var(--onglets-h) / 2);
-    background: color-mix(in srgb, var(--paper) 74%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
+    border-radius: 26px;
+    /* matériau épais : lisible même là où le flou n'est pas rendu */
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, var(--paper) 70%, transparent),   /* arête qui accroche la lumière */
       0 0 0 0.5px color-mix(in srgb, var(--ink) 10%, transparent),
-      0 12px 32px -10px color-mix(in srgb, var(--bg-deep) 38%, transparent);
-    transition: background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+      0 18px 44px -14px color-mix(in srgb, var(--bg-deep) 42%, transparent);
+    touch-action: none;          /* le glisser vertical est le nôtre (lib/menu.js) */
+    transform: translateY(calc(-100% - var(--barre-h) - 1rem));
+    visibility: hidden;
+    transition: transform var(--menu-ressort) var(--ease-spring), visibility 0s linear var(--menu-ressort),
+                background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
   }
-  .barre-nav.barre-nav--sombre {
+  .barre.menu-ouvert .barre-nav {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--menu-ressort) var(--ease-spring), visibility 0s,
+                background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+  }
+  .barre--sombre .barre-nav {
     color: var(--text);
-    background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+    background: color-mix(in srgb, var(--bg-deep) 92%, transparent);
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent),
       0 0 0 0.5px color-mix(in srgb, var(--text) 10%, transparent),
-      0 12px 32px -10px color-mix(in srgb, var(--bg-deep) 70%, transparent);
+      0 18px 44px -14px color-mix(in srgb, var(--bg-deep) 80%, transparent);
   }
-  /* largeurs à la mesure des libellés (flex-basis auto) puis le reste
-     partagé : « Escape game » entier, « Quiz » ne prend pas plus qu'il faut */
-  .barre-nav ul {
-    display: flex;
-    gap: 0;
-    height: var(--onglets-h);
-    padding: 4px;
-    overflow: visible;
+  /* poignée : affordance du glisser vers le haut */
+  .menu-poignee {
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin: 8px auto 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
   }
-  /* 7 destinations : plancher de 44 px par onglet (cible tactile), les libellés longs s'abrègent */
-  .barre-nav li { flex: 1 1 auto; min-width: 44px; display: flex; }
+  .barre-nav ul { display: grid; gap: 2px; overflow: visible; }
+  .barre-nav li { display: flex; }
   .barre-nav a,
   .barre-nav .barre-compte {
     position: relative;
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 44px;
+    min-height: 52px;
     display: flex !important;          /* joueur.css force inline-flex sur .barre-compte */
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
+    gap: 14px;
     max-width: none;
-    padding: 4px 3px;
-    border-radius: calc((var(--onglets-h) - 8px) / 2);
-    font: 600 0.6875rem/1.15 var(--font-sans);   /* 11 px : approche positive (petite taille) */
-    letter-spacing: 0.005em;
-    text-align: center;
-    color: color-mix(in srgb, currentColor 60%, transparent);
+    padding: 0 14px;
+    border-radius: 16px;
+    font: 500 1.0625rem/1.2 var(--font-sans);
+    letter-spacing: 0;
+    text-align: left;
+    white-space: nowrap;
+    color: inherit;
     -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    transition: color var(--t-rapide) var(--ease-out), background-color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+    touch-action: none;
+    transition: background-color var(--t-rapide) var(--ease-out), transform var(--t-ui) var(--ease-spring);
   }
-  .barre-nav .nav-ico { display: block; flex: 0 0 auto; width: 24px; height: 24px; }
+  .barre-nav .nav-ico { display: block; flex: 0 0 auto; width: 24px; height: 24px; color: color-mix(in srgb, currentColor 70%, transparent); }
   .barre-nav .nav-lib,
   .barre-nav .barre-compte-libelle,
   .barre-nav .barre-compte-pseudo {
     display: block;
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .barre-nav .barre-compte-libelle[hidden], .barre-nav .barre-compte-pseudo[hidden] { display: none; }
   /* connecté : la pastille du joueur se pose en badge sur l'icône */
-  .barre-nav .barre-compte.est-connecte::before { position: absolute; top: 7px; left: calc(50% + 6px); }
+  .barre-nav .barre-compte.est-connecte::before { position: absolute; top: 12px; left: 32px; box-shadow: 0 0 0 2px var(--paper); }
+  .barre--sombre .barre-nav .barre-compte.est-connecte::before { box-shadow: 0 0 0 2px var(--bg-deep); }
   .barre-nav a:hover { color: inherit; }
+  /* page courante : pastille + pleine encre, puce d'accent à droite */
   .barre-nav a[aria-current="page"] {
-    color: inherit;
-    background: color-mix(in srgb, currentColor 11%, transparent);
+    font-weight: 600;
+    background: color-mix(in srgb, currentColor 10%, transparent);
   }
-  .barre-nav a[aria-current="page"] .nav-ico { stroke-width: 2; }
+  .barre-nav a[aria-current="page"] .nav-ico { stroke-width: 2; color: inherit; }
+  .barre-nav a[aria-current="page"]::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px; height: 6px;
+    margin-left: auto;
+    border-radius: 50%;
+    background: currentColor;
+  }
   /* retour au pointer-down (skill §1), relâché par ressort */
   .barre-nav a:active, .barre-nav a.est-presse {
-    transform: scale(0.92);
+    transform: scale(0.97);
     background: color-mix(in srgb, currentColor 8%, transparent);
     transition: transform 100ms ease-out, background-color 100ms ease-out;
   }
   .barre-nav a[aria-current="page"]:active, .barre-nav a[aria-current="page"].est-presse { background: color-mix(in srgb, currentColor 14%, transparent); }
   .barre-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-
-  /* rien ne reste sous la capsule : le pied (présent sur toutes les pages)
-     réserve sa hauteur ; le bandeau de la traversée flotte au-dessus. */
-  .pied > .pied-in { padding-bottom: calc(clamp(2.5rem, 7vh, 4.5rem) + var(--onglets-reserve)); }
 }
-@media (max-width: 380px) { .cd-statut { display: none; } }
+@media (max-width: 430px) { .cd-statut { display: none; } }
 
 /* ---------- pied ---------- */
 .pied {
@@ -379,28 +436,25 @@ html.js .revele.dedans {
   .langue.pret .langue-pouce { transition: background-color var(--t-ui) ease; }
   .langue-choix:active, .langue-choix.est-presse { transform: none; opacity: 0.85; }
   .barre-nav a:active, .barre-nav a.est-presse { transform: none; opacity: 0.85; }
+  /* menu mobile : apparition directe, sans glissement ni croisement animé */
+  .barre-nav, .barre.menu-ouvert .barre-nav, .menu-voile, .barre.menu-ouvert .menu-voile, .menu-trait, .barre-menu { transition: none !important; }
+  .barre-menu:active, .barre-menu.est-presse { transform: none; opacity: 0.85; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .barre { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .barre--sombre { background: var(--bg-deep); }
 }
-/* très petits écrans (≤ 340 px, ex. 320) : 7 onglets × 44 px doivent
-   tenir dans la capsule → marges latérales et rembourrage resserrés */
-@media (max-width: 340px) {
-  .barre-nav { left: max(0.25rem, env(safe-area-inset-left)); right: max(0.25rem, env(safe-area-inset-right)); }
-  .barre-nav ul { padding: 4px 2px; }
-}
 @media (max-width: 760px) and (prefers-reduced-transparency: reduce) {
   .barre::before, .barre-nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--paper); }
-  .barre--sombre::before, .barre-nav.barre-nav--sombre { background: var(--bg-deep); }
+  .barre--sombre::before, .barre--sombre .barre-nav { background: var(--bg-deep); }
 }
 @media (max-width: 760px) and (prefers-contrast: more) {
   .barre::before, .barre-nav { background: var(--paper); }
   .barre::before { box-shadow: 0 1px 0 var(--ink); }
   .barre-nav { box-shadow: 0 0 0 1px var(--ink); }
-  .barre--sombre::before, .barre-nav.barre-nav--sombre { background: var(--bg-deep); }
+  .barre--sombre::before, .barre--sombre .barre-nav { background: var(--bg-deep); }
   .barre--sombre::before { box-shadow: 0 1px 0 var(--text); }
-  .barre-nav.barre-nav--sombre { box-shadow: 0 0 0 1px var(--text); }
+  .barre--sombre .barre-nav { box-shadow: 0 0 0 1px var(--text); }
   .barre-nav a { color: inherit; }
 }
 @media (prefers-contrast: more) {
@@ -480,8 +534,8 @@ body[data-page="accueil"] .paysage-label--hd { top: calc(var(--barre-h) + var(--
 .aud-fermer:hover { color: var(--text); }
 .aud :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 760px) {
-  /* au-dessus de la barre d'onglets fixée en bas */
-  .aud { bottom: var(--onglets-reserve, 5.5rem); grid-template-columns: minmax(0, 1fr); padding: 1rem 1.1rem; }
+  /* plus de barre d'onglets en bas (menu en haut à droite) : au ras du bord, zone sûre comprise */
+  .aud { bottom: max(0.75rem, env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); padding: 1rem 1.1rem; }
   .aud-actions .aud-choix { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -22,9 +22,10 @@ import { initAudience } from './lib/audience.js'
 import { initMusee } from './lib/musee.js'
 import './styles/musee.css'   // signalétique du musée (cartels, hall, transitions de salle)
 import { initFaille } from './lib/faille.js'
+import { initMenu } from './lib/menu.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-// seuil de la barre d'onglets basse (même valeur que site.css)
+// seuil du menu mobile (même valeur que site.css)
 const ONGLETS = window.matchMedia('(max-width: 760px)')
 
 function estObjet(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) }
@@ -118,7 +119,6 @@ let verifierTon = () => {}
 function initTonBarre() {
   const barre = document.getElementById('barre')
   if (!barre) return
-  const nav = barre.querySelector('.barre-nav')
   let attente = false
   const calculer = () => {
     attente = false
@@ -126,16 +126,8 @@ function initTonBarre() {
     const pile = document.elementsFromPoint(innerWidth / 2, Math.min(y, innerHeight - 1))
     const dessous = pile.find((n) => !barre.contains(n))
     const ton = dessous && dessous.closest('[data-ton]')
+    // mobile : le panneau du menu (nav) suit le ton de la barre (.barre--sombre .barre-nav, site.css)
     barre.classList.toggle('barre--sombre', !!ton && ton.dataset.ton === 'sombre')
-    // mobile : la nav est une capsule fixée en BAS (site.css) → son propre ton,
-    // lu sur ce qui passe sous elle (même principe que la barre du haut)
-    if (nav && ONGLETS.matches) {
-      const r = nav.getBoundingClientRect()
-      const pileBas = document.elementsFromPoint(innerWidth / 2, Math.max(0, Math.min(r.top + r.height / 2, innerHeight - 1)))
-      const sous = pileBas.find((n) => !barre.contains(n))
-      const tonBas = sous && sous.closest('[data-ton]')
-      nav.classList.toggle('barre-nav--sombre', !!tonBas && tonBas.dataset.ton === 'sombre')
-    } else if (nav) nav.classList.remove('barre-nav--sombre')
   }
   verifierTon = () => { if (!attente) { attente = true; requestAnimationFrame(calculer) } }
   addEventListener('scroll', verifierTon, { passive: true })
@@ -173,8 +165,8 @@ function initAppui() {
 }
 
 /* ---------- nav ----------
-   Mobile (≤ 760 px, même seuil que site.css) : barre d'onglets fixée en
-   bas, tout tient, rien à faire défiler. Desktop étroit : la liste peut
+   Mobile (≤ 760 px, même seuil que site.css) : la nav est le panneau du
+   menu haut-droit (lib/menu.js), rien à faire défiler. Desktop étroit : la liste peut
    déborder → la page courante est amenée dans la vue. */
 function initNav() {
   if (ONGLETS.matches) return
@@ -193,6 +185,7 @@ export function initCommun() {
   initTonBarre()
   initAppui()
   initNav()
+  initMenu()        // mobile : bouton menu haut-droit + panneau (la nav existante)
   observerRevelations()
   initTraversee()   // service worker + mode traversée (défi Getlink), toutes pages
   initBarreJoueur() // espace joueur : pseudo dans la barre si connecté
