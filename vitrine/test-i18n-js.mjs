@@ -40,6 +40,15 @@ try {
     const v = await p.getAttribute('#q-expl', 'data-verdict')
     ok(v === 'Correct' || v === 'No', `pastille : ${v}`)
     const n = await p.locator('#q-options .quiz-opt').count()
+    ok(n === 4, `4 options par question (${n})`)
+    // sélecteur de parcours + indicateur de catégorie traduits
+    ok(await p.textContent('.quiz-choix[data-mode="tout"] .quiz-choix-nom') === 'The whole quiz', `parcours « tout » : ${await p.textContent('.quiz-choix[data-mode="tout"] .quiz-choix-nom')}`)
+    ok(/^History of the Nuit de l’Info and the web · 1\/5$/.test(await p.textContent('#q-cat')), `catégorie anglaise : ${await p.textContent('#q-cat')}`)
+    // la fenêtre « Contrôle britannique » est courte : on joue un parcours de 5 questions
+    await p.click('.quiz-choix[data-mode="cyber"]')
+    ok(await p.getAttribute('.quiz-choix[data-mode="cyber"]', 'aria-pressed') === 'true', 'parcours cybersécurité choisi')
+    ok(/^Cybersecurity · 1\/5$/.test(await p.textContent('#q-cat')) && /01 \/ 05/.test(await p.textContent('#q-compteur')), `parcours 5 questions : ${await p.textContent('#q-cat')} ${await p.textContent('#q-compteur')}`)
+    await p.click('.quiz-opt >> nth=0')
     for (let k = 0; ; k++) {
       if (k > 0) await p.click('.quiz-opt >> nth=0')
       if (!(await p.isHidden('#quiz-root'))) {
@@ -51,6 +60,9 @@ try {
     }
     const titre = await p.textContent('#quiz-done-title')
     ok(/^(Flawless|Almost|Solid|Average|It’s a start)/.test(titre), `verdict anglais : ${titre}`)
+    ok(await p.textContent('.quiz-recap-titre') === 'By category' && /^Cybersecurity\d\/5$/.test(await p.textContent('.quiz-recap-ligne')), `récap par catégorie : ${await p.textContent('.quiz-recap-ligne')}`)
+    ok(await p.textContent('#q-meilleur') === 'New record on this path.', `meilleur score : ${await p.textContent('#q-meilleur')}`)
+    ok(/"cyber":\{"s":\d,"n":5\}/.test(await p.evaluate(() => localStorage.getItem('aube.quiz.meilleur'))), 'meilleur score gardé en localStorage')
     ok(await p.textContent('#q-restart') === 'Play again', 'bouton rejouer anglais')
     ok(/^With an account/.test(await p.textContent('#quiz-xp')), `texte XP anglais : ${await p.textContent('#quiz-xp')}`)
     // retour français à chaud (saut à 50 s via le moteur : on arrête la traversée)
@@ -60,6 +72,8 @@ try {
     const t2 = await p.textContent('#quiz-done-title')
     ok(!/Flawless|Almost|Solid|Average|start/.test(t2) && t2.length > 0, `verdict relu en français : ${t2}`)
     ok(/^Avec un compte/.test(await p.textContent('#quiz-xp')), 'texte XP relu en français')
+    ok(await p.textContent('.quiz-recap-titre') === 'Par catégorie' && /^Cybersécurité/.test(await p.textContent('.quiz-recap-ligne')), 'récap relu en français')
+    ok(await p.textContent('#q-meilleur') === 'Nouveau record sur ce parcours.', 'meilleur score relu en français')
     ok(n >= 2 && erreurs.length === 0, `aucune erreur JS (${erreurs.join(' | ')})`)
     await ctx.close()
   }
@@ -96,6 +110,7 @@ try {
 
   // XP quiz : réponses serveur simulées (gain / session expirée / hors ligne), EN puis relu en FR
   async function finirQuiz(p) {
+    await p.click('.quiz-choix[data-mode="cyber"]')   // 5 questions : tient dans le « Contrôle britannique »
     await p.click('.quiz-opt >> nth=0')
     for (let k = 0; k < 25; k++) {
       if (await p.isHidden('#quiz-root')) break

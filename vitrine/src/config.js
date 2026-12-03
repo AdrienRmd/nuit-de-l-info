@@ -273,15 +273,27 @@ export const CONFIG = {
     },
     quiz: {
       titreOnglet: 'Salle interactive · AUBE',
-      description: 'Salle interactive du musée AUBE : un quiz de deux minutes, chaque réponse expliquée. Nuit de l\'Info 2026.',
+      description: 'Salle interactive du musée AUBE : quinze questions en trois salles (histoire du web, cybersécurité, numérique responsable), chaque réponse expliquée. Nuit de l\'Info 2026.',
       kicker: 'Salle interactive · Le quiz',
-      titre: 'Deux minutes, et chaque réponse expliquée.',
+      titre: 'Quinze questions, et chaque réponse expliquée.',
       chapo: 'Ici, on touche à tout. Même les bonnes réponses sont expliquées, surtout les bonnes, en fait : c\'est là qu\'on apprend pourquoi.',
       progression: 'Progression du quiz',
       suivant: 'Suivant',
       resultat: 'Voir le résultat',
       rejouer: 'Rejouer',
       versJeu: 'Poursuivre avec l\'escape game',
+      // parcours : tout le quiz ou une catégorie (data/quiz.json → « cat »)
+      parcours: 'Choisir un parcours',
+      tout: 'Tout le quiz',
+      categories: {
+        histoire: { nom: 'Histoire de la Nuit de l\'Info et du web', court: 'Histoire et web' },
+        cyber: { nom: 'Cybersécurité', court: 'Cybersécurité' },
+        green: { nom: 'Numérique responsable', court: 'Numérique responsable' },
+        autre: { nom: 'Divers', court: 'Divers' }
+      },
+      recap: 'Par catégorie',
+      meilleur: 'Votre meilleur score sur ce parcours : {s}/{n}.',
+      record: 'Nouveau record sur ce parcours.',
       exact: 'Exact',   // pastille de l'explication (data-verdict)
       non: 'Non',
       // XP (espace joueur) : le serveur corrige et crédite ; {n} = gain
@@ -1016,7 +1028,7 @@ export const CONFIG = {
       { cle: 'tunnel', a: 18, titre: 'Passage dans le tunnel', texte: 'L\'interface passe en sombre jusqu\'à l\'arrivée.' },
       { cle: 'anglais', a: 34, titre: 'Contrôle britannique', texte: 'L\'interface passe en anglais.' },
       { cle: 'francais', a: 50, titre: 'Retour côté français', texte: 'Retour à la langue choisie.' },
-      { cle: 'famille', a: 62, titre: 'Pause en famille', texte: 'Un quiz de deux minutes, jouable sans réseau.', lien: 'Lancer le quiz', href: './quiz.html' }
+      { cle: 'famille', a: 62, titre: 'Pause en famille', texte: 'Un quiz de cinq minutes en trois catégories, jouable sans réseau.', lien: 'Lancer le quiz', href: './quiz.html' }
     ],
     bandeau: {
       etiquette: 'État de la traversée',
@@ -1204,10 +1216,18 @@ export const CONFIG = {
         },
         quiz: {
           titreOnglet: 'Interactive Room · AUBE',
-          description: 'The AUBE museum\'s Interactive Room: a two-minute quiz, every answer explained. Nuit de l\'Info 2026.',
+          description: 'The AUBE museum\'s Interactive Room: fifteen questions in three rooms (web history, cybersecurity, sustainable IT), every answer explained. Nuit de l\'Info 2026.',
           progression: 'Quiz progress',
-          kicker: 'Interactive Room · The quiz', titre: 'Two minutes, every answer explained.', chapo: 'Hands on, here. Even the right answers are explained, especially the right ones: that is where you learn why.',
+          kicker: 'Interactive Room · The quiz', titre: 'Fifteen questions, every answer explained.', chapo: 'Hands on, here. Even the right answers are explained, especially the right ones: that is where you learn why.',
           suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No', versJeu: 'Carry on with the escape game',
+          parcours: 'Choose a path', tout: 'The whole quiz',
+          categories: {
+            histoire: { nom: 'History of the Nuit de l\'Info and the web', court: 'History and web' },
+            cyber: { nom: 'Cybersecurity', court: 'Cybersecurity' },
+            green: { nom: 'Sustainable IT', court: 'Sustainable IT' },
+            autre: { nom: 'Miscellaneous', court: 'Miscellaneous' }
+          },
+          recap: 'By category', meilleur: 'Your best score on this path: {s}/{n}.', record: 'New record on this path.',
           xp: {
             invite: 'With an account, these right answers earn XP.', creer: 'Create an account',
             gagne: '+{n} XP · {total} XP in total, level {niveau}.', rien: 'No new XP: you had already got these questions.',
@@ -1808,7 +1828,7 @@ export const CONFIG = {
           { titre: 'Into the tunnel', texte: 'The interface goes dark until arrival.' },
           { titre: 'British border control', texte: 'The interface switches to English.' },
           { titre: 'Back on the French side', texte: 'Back to your chosen language.' },
-          { titre: 'Family break', texte: 'A two-minute quiz that works without a network.', lien: 'Start the quiz' }
+          { titre: 'Family break', texte: 'A five-minute quiz in three categories that works without a network.', lien: 'Start the quiz' }
         ],
         bandeau: {
           etiquette: 'Crossing status',

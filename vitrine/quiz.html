@@ -27,8 +27,11 @@
   </header>
 
   <section class="bloc cadre quiz" aria-label="Questions">
+    <div class="quiz-parcours" id="q-parcours" role="group" aria-label="{{pages.quiz.parcours}}"></div>
     <div class="quiz-progress" role="progressbar" aria-label="{{pages.quiz.progression}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="quiz-barre" id="q-bar"></div></div>
+    <ol class="quiz-pas" id="q-pas" aria-hidden="true"></ol>
     <div class="quiz-scene" id="quiz-root">
+      <p class="quiz-cat" id="q-cat"></p>
       <p class="quiz-q" id="q-question" aria-live="polite">…</p>
       <div class="quiz-opts" id="q-options"></div>
       <div class="quiz-expl" id="q-expl" hidden></div>
@@ -39,6 +42,11 @@
       <div class="quiz-fin-texte">
         <h2 class="quiz-fin-titre" id="quiz-done-title"></h2>
         <p class="quiz-fin-msg" id="quiz-done-msg"></p>
+        <p class="quiz-meilleur" id="q-meilleur" hidden></p>
+        <div class="quiz-recap" id="q-recap" hidden>
+          <h3 class="quiz-recap-titre">{{pages.quiz.recap}}</h3>
+          <ul class="quiz-recap-liste" id="q-recap-liste"></ul>
+        </div>
         <p class="quiz-xp" id="quiz-xp" role="status" aria-live="polite" hidden></p>
         <p class="quiz-fin-actions">
           <a class="btn" href="./jeu.html">{{pages.quiz.versJeu}}</a>
