@@ -292,12 +292,12 @@ export const CONFIG = {
     },
     boutique: {
       titreOnglet: 'Boutique du musée · AUBE',
-      description: 'Boutique du musée AUBE, le sport pour tous. Défi Decathlon Digital : une page produit qui se métamorphose selon l\'article, chaussettes ou vélo gravel.',
+      description: 'Boutique du musée AUBE, le sport pour tous. Défi Decathlon Digital : une page produit qui se métamorphose selon l\'article : chaussettes, vélos gravel, roller.',
       kicker: 'Boutique du musée · Le sport pour tous · Decathlon Digital',
       titre: 'La page produit caméléon',
-      chapo: 'Le sport pour tous, une réussite qui se transmet. Des chaussettes et un vélo gravel ne se vendent pas avec la même page : changez de produit, la page change avec.',
+      chapo: 'Le sport pour tous, une réussite qui se transmet. Des chaussettes, un vélo gravel et un roller ne se vendent pas avec la même page : changez de produit, la page change avec.',
       choixLabel: 'Choix du produit',
-      produits: { chaussettes: 'Chaussettes RS 100', velo: 'Vélo gravel Van Rysel' },
+      produits: { chaussettes: 'Chaussettes RS 100', rs500: 'Chaussettes RS 500', velo: 'Gravel GRVL AF Apex', grlvl: 'Gravel AF Discover', roller: 'Roller Swerve junior' },
       peaux: { chaleureuse: 'chaleureuse', technique: 'technique' },
       simple: { avis: 'avis de sportifs contents', pour: 'Pensées pour', couleur: 'Ta couleur', cta: 'Voir chez Decathlon', aime: 'Ce qu\'on aime tout de suite', matiere: 'La matière, simplement', durent: 'Pour qu\'elles durent' },
       tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur',
@@ -306,6 +306,30 @@ export const CONFIG = {
       vue3d: { label: 'Modèle 3D interactif', aide: 'Glisser pour faire tourner', photo: 'Photo', modele: '3D' },
       /* Caméléon N3 : lecture épurée (anti-surcharge cognitive), choix gardé localement */
       lecture: { libelle: 'Lecture épurée', aide: 'Sans 3D ni animation, texte plus grand et plus contrasté.' },
+      /* Canevas marketing Decathlon (fiche de référence : roller Rollerblade Swerve) :
+         Avantages · Caractéristiques · Utilisation et entretien · Avis clients,
+         prix public affiché, puis produits similaires (cross-sell interne). */
+      canevas: {
+        sommaire: 'Sommaire de la fiche',
+        avantages: 'Avantages', caracteristiques: 'Caractéristiques', usage: 'Utilisation et entretien', avis: 'Avis clients',
+        pointFort: 'Le point fort',
+        pour: 'Pour qui', conseils: 'Conseils d\'entretien',
+        prix: { libelle: 'Prix', initial: 'Prix initial', remise: '−{n} %', unite: 'soit {p} l\'unité', releve: 'Prix public decathlon.fr relevé le 3 décembre 2026.' },
+        garantie: { un: 'Garantie 1 an', plus: 'Garantie {n} ans' },
+        tests: 'Testé avant d\'être vendu',
+        sur5: 'sur 5', compte: '{n} avis', etoiles: '{n} étoiles', repartition: 'Répartition des notes',
+        verifie: 'Acheteur vérifié', traduit: 'Traduit de l\'espagnol',
+        source: 'Avis publiés sur decathlon.fr, relevés le 3 décembre 2026.',
+        sansVerbatim: 'Les avis détaillés sont sur la fiche Decathlon. Juste en dessous : le tri intelligent, sur un échantillon de démonstration.',
+        versTri: 'Trier les avis par utilité',
+        pays: { France: 'France', Espagne: 'Espagne' }
+      },
+      similaires: {
+        titre: 'Produits similaires',
+        texte: 'Dans la même boutique, deux fiches à comparer.',
+        voir: 'Voir la fiche',
+        liens: { chaussettes: ['rs500', 'roller'], rs500: ['chaussettes', 'grlvl'], velo: ['grlvl', 'rs500'], grlvl: ['velo', 'roller'], roller: ['grlvl', 'chaussettes'] }
+      },
       /* Caméléon N2 : guide des tailles (repères indicatifs, grilles éditables ici) */
       tailles: {
         etiquette: 'Ta taille',
@@ -337,6 +361,48 @@ export const CONFIG = {
             { t: 'M', min: 170, max: 178, cintre: 440 }, { t: 'L', min: 178, max: 186, cintre: 440 },
             { t: 'XL', min: 186, max: 195, cintre: 460 }
           ]
+        },
+        rs500: {
+          type: 'chaussettes',
+          pointure: 'Pointure', seances: 'Séances par semaine',
+          choix: ['1', '2 à 3', '4 et plus'],
+          invite: 'Entrez votre pointure : on vous dit la taille, et combien de lots prendre.',
+          hors: 'Cette chaussette va du 35 au 50.',
+          taille: 'Taille {t}',
+          limite: 'Vous êtes en haut de la taille : la bouclette intégrale est épaisse, prenez la suivante.',
+          lots: [
+            'Un lot de 3 paires suffit : une paire par séance, le temps du lavage.',
+            'Un lot de 3 paires : une paire par séance, toujours une de rechange propre.',
+            'Deux lots : six paires en rotation, la bouclette garde son épaisseur plus longtemps.'
+          ],
+          resistance: 'Pointe, talon et plante renforcés : fil de coton torsadé avec du polyamide.',
+          grille: [{ min: 35, max: 38 }, { min: 39, max: 42 }, { min: 43, max: 46 }, { min: 47, max: 50 }]
+        },
+        grlvl: {
+          type: 'velo',
+          hauteur: 'Votre taille (cm)',
+          invite: 'Entrez votre taille : on vous dit le cadre, le cintre et la potence qui vont avec.',
+          hors: 'Ce cadre convient de 1,54 m à 2,00 m.',
+          taille: 'Cadre {t}',
+          cintre: 'Cintre de {n} mm et potence de {p} mm montés d\'origine sur cette taille.',
+          entre: 'Entre deux tailles : en gravel, la plus petite donne une position plus confortable et plus facile sur les chemins.',
+          grille: [
+            { t: 'XS', min: 154, max: 165, cintre: 400, potence: 60 }, { t: 'S', min: 165, max: 173, cintre: 420, potence: 70 },
+            { t: 'M', min: 173, max: 180, cintre: 440, potence: 80 }, { t: 'L', min: 180, max: 188, cintre: 440, potence: 90 },
+            { t: 'XL', min: 188, max: 200, cintre: 460, potence: 100 }
+          ]
+        },
+        roller: {
+          type: 'roller',
+          pointure: 'Pointure de l\'enfant',
+          invite: 'Entrez la pointure de l\'enfant : on vous dit quel modèle prendre, et la marge pour grandir.',
+          hors: 'Ce roller va du 32 au 39.',
+          taille: 'Modèle {t}',
+          marge: 'Encore {n} pointure(s) de marge : la coque s\'allonge jusqu\'au {max}.',
+          bout: 'Au bout de cette coque : prenez le modèle 36–39, l\'enfant grandira dedans.',
+          dernier: 'Dernière pointure de la coque : au-delà, passez à un roller adulte.',
+          reglage: 'Réglez la coque à la pointure du jour, pas plus grand : un pied qui flotte se tord.',
+          grille: [{ min: 32, max: 35 }, { min: 36, max: 39 }]
         }
       },
       /* Caméléon N2 : seconde vie / réparabilité (faits tirés des données Decathlon du défi) */
@@ -351,6 +417,21 @@ export const CONFIG = {
           { titre: 'Atelier', texte: 'Révision, réglage de la transmission, purge des freins hydrauliques : l\'atelier Decathlon entretient et répare ce vélo, pièces détachées comprises.' },
           { titre: 'Garantie', texte: 'À vie sur le cadre, 5 ans sur la fourche carbone, 2 ans sur la peinture et les composants.' },
           { titre: 'Occasion', texte: 'Decathlon Seconde Vie : vélos d\'occasion contrôlés et reconditionnés en atelier, et reprise de votre ancien vélo.' }
+        ],
+        rs500: [
+          { titre: 'Faites-les durer', texte: '40 °C maximum, sèche-linge à basse température seulement : la bouclette garde son épaisseur.' },
+          { titre: 'Reprisez', texte: 'La pointe tient grâce au fil polyamide torsadé ; un accroc se reprise avant de filer.' },
+          { titre: 'Recyclez', texte: 'Usées pour de bon, elles vont au point de collecte textile, pas à la poubelle. Garantie 1 an.' }
+        ],
+        grlvl: [
+          { titre: 'Atelier', texte: 'Rodage, réglage des freins mécaniques à l\'usure, révision de la transmission : l\'atelier Decathlon entretient ce vélo, pièces détachées comprises.' },
+          { titre: 'Garantie', texte: 'Cadre et fourche garantis à vie, 2 ans sur la peinture et les composants.' },
+          { titre: 'Occasion', texte: 'Decathlon Seconde Vie : vélos d\'occasion contrôlés en atelier, et reprise de votre ancien vélo.' }
+        ],
+        roller: [
+          { titre: 'Il grandit', texte: 'Quatre pointures dans une seule coque : moins de rollers achetés pendant la croissance.' },
+          { titre: 'Pièces', texte: 'Roues, roulements et frein s\'usent et se remplacent : le reste du roller continue.' },
+          { titre: 'Revendez', texte: 'Devenu trop petit ? Decathlon Seconde Vie reprend le matériel de sport, et le roller passe à un autre enfant.' }
         ]
       },
       /* Caméléon N4 : lecture adaptée au niveau (moteur déterministe, front, sans LLM).
@@ -418,6 +499,89 @@ export const CONFIG = {
             ],
             note: 'Mono-plateau : ni dérailleur avant ni saut de chaîne sur les chocs, au prix d\'écarts plus larges entre pignons qu\'une double.'
           }
+        },
+        rs500: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Plus épaisses que les RS 100 : de la bouclette sur tout le pied.',
+              'Le dessus du pied respire grâce à une zone aérée.',
+              'Une bande serre le milieu du pied : la chaussette ne tourne pas.',
+              'Talon, pointe et plante renforcés : elles durent.',
+              'Vendues par lot de 3 paires.'
+            ],
+            conseil: 'Deux à trois parties par semaine : un lot suffit. Lavez-les une fois avant la première.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Composition', v: '76 % coton peigné, 14 % polyester, 8 % polyamide, 2 % élasthanne' },
+              { k: 'Construction', v: 'Bouclette intégrale sous le pied, maille piquée aérée sur le dessus, coutures plates, tige mi-mollet' },
+              { k: 'Renforts', v: 'Pointe, talon et plante : fil de coton torsadé avec un fil polyamide' },
+              { k: 'Maintien', v: 'Bandeau élastique en haut de tige, serrage médio-pied' },
+              { k: 'Validation', v: 'Labo : toxicologie, UV, abrasion, vieillissement accéléré, lavages répétés ; terrain en conditions de jeu' },
+              { k: 'Masse déclarée', v: '0,164 kg' },
+              { k: 'Tailles', v: '35 à 50 en 4 tailles ; lot de 3 paires' },
+              { k: 'Entretien, garantie', v: '40 °C maximum, sèche-linge basse température ; garantie 1 an' }
+            ],
+            note: 'Face à la RS 100 (79 % coton, bouclette localisée), la RS 500 ajoute 6 points de polyamide et une bouclette intégrale : plus d\'amorti et de longévité, un peu plus chaude.'
+          }
+        },
+        grlvl: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Fait pour débuter le gravel : petites routes, chemins, trajets du quotidien.',
+              'Un seul plateau et 8 vitesses : une manette, rien à réfléchir.',
+              'Des freins à disque qui freinent fort, même mouillés.',
+              'Des pneus de 38 mm à crampons : ils accrochent sur le gravier.',
+              'Livré avec éclairage, sonnette et pédales : prêt à rouler.',
+              'Garde-boue, porte-bagage et sacoches se fixent dessus.'
+            ],
+            conseil: 'Des freins neufs se rodent : une trentaine de freinages progressifs sur route plate avant la première descente. Votre taille de cadre : avec le guide juste en dessous.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Transmission', v: 'Microshift Acolyte 1×8 : plateau 38 dents, cassette 12–42 (12-15-18-21-24-28-34-42), dérailleur SpringLock' },
+              { k: 'Développements', v: 'Braquet 0,90 à 3,17 (étendue 350 %) : environ 1,9 à 6,8 m par tour de pédale en 700×38' },
+              { k: 'Freinage', v: 'Disques mécaniques TRP Spyre double piston, rotors 160 mm avant et arrière ; rodage nécessaire' },
+              { k: 'Roues, pneus', v: 'Triban Gravel alu 6063 T66, 622×23C, 32 rayons, tubeless ready ; BTWIN 700×38 tringle rigide' },
+              { k: 'Cadre', v: 'Triban EvoG alu 6061 T6, 1 750 g en M ; QR 9×135 ; pneus jusqu\'à 700×42 ou 650×47' },
+              { k: 'Fourche', v: 'Carbone, trois inserts par fourreau (2 × 1 kg maximum)' },
+              { k: 'Poste de pilotage', v: 'Cintre ERGO flare 16°, 400 à 460 mm ; potence 60 à 100 mm selon la taille ; tige de selle Ø 27,2 mm' },
+              { k: 'Masse, charge', v: '11,5 kg en M ; 110 kg maximum, cycliste et chargement compris' },
+              { k: 'Garantie', v: 'Cadre et fourche à vie, 2 ans sur peinture et composants' }
+            ],
+            note: 'Face au GRVL AF Apex (1×12, disques hydrauliques, pneus de 45 mm) : 400 € de moins, des freins à régler à l\'usure et des écarts plus larges entre pignons. Le passage en tubeless reste possible.'
+          }
+        },
+        roller: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'La coque s\'allonge : un seul roller pour 4 pointures.',
+              'Boucle, sangle et lacets : le pied ne bouge pas, la cheville est tenue.',
+              'Un frein à l\'arrière pour apprendre à s\'arrêter.',
+              'Des roues de 72 mm : stables, faciles à maîtriser.',
+              'Pour les garçons et les filles qui débutent.'
+            ],
+            conseil: 'Casque, genouillères, coudières et protège-poignets dès la première sortie.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Chaussant', v: 'Coque ajustable sur 4 pointures : 32–35 ou 36–39 selon le modèle' },
+              { k: 'Serrage', v: 'Boucle micrométrique, sangle de puissance à 45°, lacets' },
+              { k: 'Platine', v: 'Aluminium, 4 roues en ligne' },
+              { k: 'Roues', v: '72 mm, dureté 80 A' },
+              { k: 'Roulements', v: 'ABEC 7' },
+              { k: 'Freinage', v: 'Frein arrière (tampon)' },
+              { k: 'Masse déclarée', v: '2,28 kg' },
+              { k: 'Pratique, garantie', v: 'Freestyle et freeride, niveau débutant ; garantie 2 ans' }
+            ],
+            note: '72 mm en 80 A : un compromis stabilité et accroche pour apprendre. Des roues plus grandes iraient plus vite, mais demandent plus d\'équilibre.'
+          }
         }
       },
       /* Caméléon N4 : tri intelligent des avis (moteur lib/moteur-avis.js).
@@ -444,7 +608,7 @@ export const CONFIG = {
         niveaux: { debutant: 'Débutant', expert: 'Confirmé' },
         sujets: {
           confort: 'Confort', durabilite: 'Durabilité', taille: 'Taille', lavage: 'Lavage',
-          freinage: 'Freinage', transmission: 'Vitesses', poids: 'Poids', pneus: 'Pneus'
+          freinage: 'Freinage', transmission: 'Vitesses', poids: 'Poids', pneus: 'Pneus', maintien: 'Maintien', roues: 'Roues'
         },
         liste: {
           chaussettes: [
@@ -466,6 +630,30 @@ export const CONFIG = {
             { note: 4, auteur: 'Karim', niveau: 'debutant', date: '2026-05', utile: 11, texte: 'Vingt km de vélotaf par jour depuis l\'hiver, avec garde-boue et porte-bagage : rien à signaler, juste un réglage de câble à 500 km.' },
             { note: 2, auteur: 'Pauline', niveau: 'debutant', date: '2026-02', utile: 8, texte: 'Entre deux tailles, j\'ai pris le M sans essayer : trop long pour moi, j\'ai dû changer la potence. Essayez avant d\'acheter.' },
             { note: 5, auteur: 'Yanis', niveau: 'expert', date: '2025-11', utile: 3, texte: 'Excellent.' }
+          ],
+          rs500: [
+            { note: 5, auteur: 'Antoine', niveau: 'expert', date: '2026-10', utile: 36, texte: 'Tennis trois fois par semaine depuis huit mois : la bouclette intégrale amortit vraiment les appuis et la pointe renforcée n\'a pas bougé. Seul bémol, elles tiennent chaud l\'été.' },
+            { note: 4, auteur: 'Chloé', niveau: 'expert', date: '2026-07', utile: 22, texte: 'En tournoi, deux matchs dans la journée sans une ampoule. Mais elles sont plus épaisses que mes anciennes RS 100 : j\'ai dû desserrer les lacets.' },
+            { note: 5, auteur: 'Lucas', niveau: 'debutant', date: '2026-11', utile: 3, texte: 'Confortables et solides.' },
+            { note: 3, auteur: 'Paul', niveau: 'expert', date: '2026-05', utile: 12, texte: 'Après une cinquantaine de lavages à 40 °C, le bandeau du haut se détend un peu. Le talon, lui, est intact.' },
+            { note: 5, auteur: 'Manon', niveau: 'debutant', date: '2026-09', utile: 8, texte: 'Je les mets pour le padel et la salle, le pied respire bien grâce au dessus aéré.' },
+            { note: 4, auteur: 'Yasmine', niveau: 'debutant', date: '2026-02', utile: 5, texte: 'Elles taillent normalement : en 39, j\'ai pris le 39–42, parfait. Le lot de 3 est à bon prix.' }
+          ],
+          grlvl: [
+            { note: 5, auteur: 'Mehdi', niveau: 'debutant', date: '2026-10', utile: 31, texte: 'Premier gravel : 800 km en trois mois entre vélotaf et chemins de halage. Huit vitesses suffisent, mais les côtes très raides se montent en danseuse.' },
+            { note: 4, auteur: 'Sarah', niveau: 'expert', date: '2026-08', utile: 24, texte: 'Bon vélo pour le prix. Les freins mécaniques demandent un réglage après le rodage, par contre ensuite ils freinent bien même sous la pluie.' },
+            { note: 5, auteur: 'Louis', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Très beau vert, je l\'adore.' },
+            { note: 3, auteur: 'Nicolas', niveau: 'expert', date: '2026-04', utile: 17, texte: 'Passé en tubeless au bout de deux semaines : moins de crevaisons, mais les 11,5 kg et les 8 vitesses limitent sur les sorties de 100 km.' },
+            { note: 5, auteur: 'Élodie', niveau: 'debutant', date: '2026-06', utile: 9, texte: 'Livré avec éclairage et sonnette, j\'ai roulé le jour même. Le montage avec la clé fournie prend vingt minutes.' },
+            { note: 2, auteur: 'Mathis', niveau: 'debutant', date: '2026-01', utile: 6, texte: 'Entre deux tailles, j\'ai pris le M : un peu long pour moi. Le guide conseille la plus petite en gravel, j\'aurais dû écouter.' }
+          ],
+          roller: [
+            { note: 5, auteur: 'Zoé', niveau: 'debutant', date: '2026-10', utile: 27, texte: 'Ma fille de 8 ans les porte depuis six mois : on a déjà allongé la coque d\'une pointure, il lui en reste deux de marge.' },
+            { note: 4, auteur: 'Samir', niveau: 'expert', date: '2026-09', utile: 18, texte: 'Bon maintien grâce à la sangle à 45°, mais les roues en 80 A s\'usent vite sur l\'asphalte rugueux : retournées au bout de deux mois.' },
+            { note: 5, auteur: 'Jade', niveau: 'debutant', date: '2026-11', utile: 1, texte: 'Super rollers, mon fils est ravi !' },
+            { note: 3, auteur: 'Olivier', niveau: 'debutant', date: '2026-03', utile: 11, texte: 'Mon fils de 7 ans a mis trois séances à oser se servir du frein. Par contre le serrage est simple et la cheville bien tenue.' },
+            { note: 5, auteur: 'Céline', niveau: 'expert', date: '2026-07', utile: 7, texte: 'Au skatepark tout l\'été : platine alu solide, et les roulements ABEC 7 tournent encore bien.' },
+            { note: 4, auteur: 'Malik', niveau: 'debutant', date: '2026-05', utile: 4, texte: 'Réglage de la taille en deux minutes. Un peu lourds pour ma fille au début.' }
           ]
         }
       },
@@ -1014,9 +1202,9 @@ export const CONFIG = {
           ]
         },
         boutique: { titreOnglet: 'Museum Shop · AUBE', signauxKicker: 'Under the hood',
-          description: 'The AUBE museum shop, sport for everyone. Decathlon Digital challenge: a product page that transforms itself to suit the item, socks or gravel bike.',
+          description: 'The AUBE museum shop, sport for everyone. Decathlon Digital challenge: a product page that transforms itself to suit the item: socks, gravel bikes, inline skates.',
           choixLabel: 'Choose a product',
-          produits: { chaussettes: 'RS 100 socks', velo: 'Van Rysel gravel bike' },
+          produits: { chaussettes: 'RS 100 socks', rs500: 'RS 500 socks', velo: 'GRVL AF Apex gravel', grlvl: 'AF Discover gravel', roller: 'Swerve junior skates' },
           peaux: { chaleureuse: 'warm', technique: 'technical' },
           simple: { avis: 'reviews from happy athletes', pour: 'Designed for', couleur: 'Your colour', cta: 'See it at Decathlon', aime: 'What you will love straight away', matiere: 'The material, simply', durent: 'To make them last' },
           tech: { avis: 'field reviews', fiche: 'Spec sheet', couleur: 'Colour', cta: 'Manufacturer sheet', conception: 'Detailed design', labo: 'Lab and field', entretien: 'Care and warranty', donnees: 'Manufacturer data',
@@ -1024,9 +1212,29 @@ export const CONFIG = {
           signaux: { peau: 'Chosen skin', score: 'Complexity score', seuil: 'threshold', sur: 'out of', benefices: 'Structured benefits', fonctionnalites: 'Feature sections', niveau: 'Skill level', poids: 'Weight', variantes: 'Variants', sports: 'Sports listed' },
           source: 'Data: the JSON provided by Decathlon for the challenge.', signauxTitre: 'How the page picks its skin',
           signauxTexte: 'The engine reads the product\'s Decathlon data (benefits, features, skill level, weight, text length) and derives a complexity score. Above 12 out of 20, the page turns into a spec sheet.',
-          kicker: 'Museum Shop · Sport for everyone · Decathlon Digital', titre: 'The chameleon product page', chapo: 'Sport for everyone, an achievement worth passing on. Socks and a gravel bike do not sell with the same page: switch products, the page switches too.',
+          kicker: 'Museum Shop · Sport for everyone · Decathlon Digital', titre: 'The chameleon product page', chapo: 'Sport for everyone, an achievement worth passing on. Socks, a gravel bike and inline skates do not sell with the same page: switch products, the page switches too.',
           vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' },
           lecture: { libelle: 'Focused reading', aide: 'No 3D, no animation, larger text with more contrast.' },
+          canevas: {
+            sommaire: 'Product sheet contents',
+            avantages: 'Benefits', caracteristiques: 'Specifications', usage: 'Use and care', avis: 'Customer reviews',
+            pointFort: 'Key strength',
+            pour: 'Who it is for', conseils: 'Care tips',
+            prix: { libelle: 'Price', initial: 'Original price', remise: '−{n}%', unite: '{p} per item', releve: 'Public decathlon.fr price, checked on 3 December 2026.' },
+            garantie: { un: '1-year warranty', plus: '{n}-year warranty' },
+            tests: 'Tested before going on sale',
+            sur5: 'out of 5', compte: '{n} reviews', etoiles: '{n} stars', repartition: 'Rating breakdown',
+            verifie: 'Verified buyer', traduit: 'Translated from Spanish',
+            source: 'Reviews published on decathlon.fr, collected on 3 December 2026.',
+            sansVerbatim: 'Detailed reviews live on the Decathlon page. Just below: the smart sorting, on a demonstration sample.',
+            versTri: 'Sort reviews by usefulness',
+            pays: { France: 'France', Espagne: 'Spain' }
+          },
+          similaires: {
+            titre: 'Similar products',
+            texte: 'In the same shop, two pages to compare.',
+            voir: 'See the product'
+          },
           tailles: {
             etiquette: 'Your size',
             indicatif: 'Indicative guide, check it on the Decathlon page.',
@@ -1051,6 +1259,38 @@ export const CONFIG = {
               taille: 'Frame {t}',
               cintre: '{n} mm handlebar fitted as standard on this size.',
               entre: 'Between two sizes: the smaller one for a livelier bike, the larger one for more stability when loaded.'
+            },
+            rs500: {
+              pointure: 'EU shoe size', seances: 'Sessions per week',
+              choix: ['1', '2 to 3', '4 or more'],
+              invite: 'Enter your shoe size: we tell you the size, and how many packs to get.',
+              hors: 'This sock runs from EU 35 to 50.',
+              taille: 'Size {t}',
+              limite: 'You are at the top of the size: the full terry is thick, take the next one up.',
+              lots: [
+                'One pack of 3 pairs is enough: one pair per session, while the other is in the wash.',
+                'One pack of 3 pairs: one pair per session, always a clean spare.',
+                'Two packs: six pairs in rotation, the terry keeps its thickness longer.'
+              ],
+              resistance: 'Reinforced toe, heel and sole: cotton yarn twisted with polyamide.'
+            },
+            grlvl: {
+              hauteur: 'Your height (cm)',
+              invite: 'Enter your height: we tell you the frame size, handlebar and stem that go with it.',
+              hors: 'This frame fits riders from 1.54 m to 2.00 m.',
+              taille: 'Frame {t}',
+              cintre: '{n} mm handlebar and {p} mm stem fitted as standard on this size.',
+              entre: 'Between two sizes: for gravel, the smaller one gives a more comfortable, easier position on trails.'
+            },
+            roller: {
+              pointure: 'Child’s EU shoe size',
+              invite: 'Enter the child’s shoe size: we tell you which model to get, and how much room to grow.',
+              hors: 'This skate runs from EU 32 to 39.',
+              taille: 'Model {t}',
+              marge: '{n} size(s) of room left: the shell extends up to EU {max}.',
+              bout: 'At the end of this shell: take the 36–39 model, the child will grow into it.',
+              dernier: 'Last size of the shell: beyond it, move to an adult skate.',
+              reglage: 'Set the shell to today’s size, no bigger: a foot that floats twists.'
             }
           },
           secondeVie: {
@@ -1064,6 +1304,21 @@ export const CONFIG = {
               { titre: 'Workshop', texte: 'Servicing, drivetrain tuning, hydraulic brake bleeding: the Decathlon workshop maintains and repairs this bike, spare parts included.' },
               { titre: 'Warranty', texte: 'Lifetime on the frame, 5 years on the carbon fork, 2 years on paint and components.' },
               { titre: 'Second hand', texte: 'Decathlon Second Life: used bikes checked and refurbished in the workshop, and trade-in of your old bike.' }
+            ],
+            rs500: [
+              { titre: 'Make them last', texte: '40 °C maximum, low-temperature tumble dry only: the terry keeps its thickness.' },
+              { titre: 'Darn them', texte: 'The toe holds thanks to the twisted polyamide yarn; darn a snag before it runs.' },
+              { titre: 'Recycle them', texte: 'Worn out for good, they go to a textile collection point, not the bin. 1-year warranty.' }
+            ],
+            grlvl: [
+              { titre: 'Workshop', texte: 'Bedding-in, adjusting the mechanical brakes as they wear, drivetrain servicing: the Decathlon workshop maintains this bike, spare parts included.' },
+              { titre: 'Warranty', texte: 'Frame and fork guaranteed for life, 2 years on paint and components.' },
+              { titre: 'Second hand', texte: 'Decathlon Second Life: used bikes checked in the workshop, and trade-in of your old bike.' }
+            ],
+            roller: [
+              { titre: 'It grows', texte: 'Four sizes in a single shell: fewer skates bought while the child grows.' },
+              { titre: 'Parts', texte: 'Wheels, bearings and brake wear out and get replaced: the rest of the skate carries on.' },
+              { titre: 'Resell', texte: 'Outgrown? Decathlon Second Life takes back sports gear, and the skate moves on to another child.' }
             ]
           },
           niveau: {
@@ -1128,6 +1383,89 @@ export const CONFIG = {
                 ],
                 note: '1× drivetrain: no front derailleur and no dropped chain over bumps, at the cost of wider jumps between sprockets than a 2×.'
               }
+            },
+            rs500: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'Thicker than the RS 100: terry loops all over the foot.',
+                  'The top of the foot breathes through a ventilated zone.',
+                  'A band hugs the mid-foot: the sock does not twist.',
+                  'Reinforced heel, toe and sole: they last.',
+                  'Sold in packs of 3 pairs.'
+                ],
+                conseil: 'Two or three matches a week: one pack is enough. Wash them once before the first one.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Composition', v: '76% combed cotton, 14% polyester, 8% polyamide, 2% elastane' },
+                  { k: 'Construction', v: 'Full terry under the foot, ventilated mesh on top, flat seams, mid-calf cuff' },
+                  { k: 'Reinforcements', v: 'Toe, heel and sole: cotton yarn twisted with a polyamide yarn' },
+                  { k: 'Hold', v: 'Elastic band at the cuff, mid-foot hold' },
+                  { k: 'Validation', v: 'Lab: toxicology, UV, abrasion, accelerated ageing, repeated washing; on-court testing in real play' },
+                  { k: 'Declared weight', v: '0.164 kg' },
+                  { k: 'Sizes', v: 'EU 35 to 50 in 4 sizes; pack of 3 pairs' },
+                  { k: 'Care, warranty', v: '40 °C maximum, low-temperature tumble dry; 1-year warranty' }
+                ],
+                note: 'Compared with the RS 100 (79% cotton, localised terry), the RS 500 adds 6 points of polyamide and full terry: more cushioning and longer life, slightly warmer.'
+              }
+            },
+            grlvl: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'Made to start gravel riding: back roads, trails, everyday trips.',
+                  'One chainring and 8 gears: one shifter, nothing to think about.',
+                  'Disc brakes that bite hard, even when wet.',
+                  '38 mm knobbly tyres: they grip on gravel.',
+                  'Comes with lights, bell and pedals: ready to ride.',
+                  'Mudguards, rack and bags all fit.'
+                ],
+                conseil: 'New brakes need bedding in: about thirty gradual stops on a flat road before the first descent. Your frame size: with the guide just below.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Drivetrain', v: 'Microshift Acolyte 1×8: 38-tooth chainring, 12–42 cassette (12-15-18-21-24-28-34-42), SpringLock derailleur' },
+                  { k: 'Gearing', v: 'Ratio 0.90 to 3.17 (350% range): about 1.9 to 6.8 m per crank turn on 700×38' },
+                  { k: 'Brakes', v: 'TRP Spyre dual-piston mechanical discs, 160 mm rotors front and rear; bedding-in required' },
+                  { k: 'Wheels, tyres', v: 'Triban Gravel 6063 T66 alloy, 622×23C, 32 spokes, tubeless ready; BTWIN 700×38 wire bead' },
+                  { k: 'Frame', v: 'Triban EvoG 6061 T6 alloy, 1,750 g in M; QR 9×135; tyres up to 700×42 or 650×47' },
+                  { k: 'Fork', v: 'Carbon, three mounts per leg (2 × 1 kg maximum)' },
+                  { k: 'Cockpit', v: 'ERGO bar, 16° flare, 400 to 460 mm; 60 to 100 mm stem by size; Ø 27.2 mm seatpost' },
+                  { k: 'Weight, load', v: '11.5 kg in M; 110 kg maximum, rider and luggage included' },
+                  { k: 'Warranty', v: 'Frame and fork for life, 2 years on paint and components' }
+                ],
+                note: 'Compared with the GRVL AF Apex (1×12, hydraulic discs, 45 mm tyres): €400 less, brakes to adjust as they wear and wider jumps between sprockets. Going tubeless is still possible.'
+              }
+            },
+            roller: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'The shell extends: one skate for 4 sizes.',
+                  'Buckle, strap and laces: the foot stays put, the ankle is supported.',
+                  'A rear brake to learn how to stop.',
+                  '72 mm wheels: stable and easy to control.',
+                  'For boys and girls who are starting out.'
+                ],
+                conseil: 'Helmet, knee pads, elbow pads and wrist guards from the very first ride.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Fit', v: 'Shell adjusts over 4 sizes: EU 32–35 or 36–39 depending on the model' },
+                  { k: 'Closure', v: 'Micro-adjust buckle, 45° power strap, laces' },
+                  { k: 'Frame', v: 'Aluminium, 4 inline wheels' },
+                  { k: 'Wheels', v: '72 mm, 80A hardness' },
+                  { k: 'Bearings', v: 'ABEC 7' },
+                  { k: 'Braking', v: 'Rear brake pad' },
+                  { k: 'Declared weight', v: '2.28 kg' },
+                  { k: 'Use, warranty', v: 'Freestyle and freeride, beginner level; 2-year warranty' }
+                ],
+                note: '72 mm at 80A: a stability and grip compromise for learning. Bigger wheels would be faster, but call for more balance.'
+              }
             }
           },
           avis: {
@@ -1151,7 +1489,7 @@ export const CONFIG = {
             niveaux: { debutant: 'Beginner', expert: 'Experienced' },
             sujets: {
               confort: 'Comfort', durabilite: 'Durability', taille: 'Size', lavage: 'Washing',
-              freinage: 'Braking', transmission: 'Gears', poids: 'Weight', pneus: 'Tyres'
+              freinage: 'Braking', transmission: 'Gears', poids: 'Weight', pneus: 'Tyres', maintien: 'Support', roues: 'Wheels'
             },
             liste: {
               chaussettes: [
@@ -1173,6 +1511,30 @@ export const CONFIG = {
                 { texte: 'Twenty km of commuting a day since winter, with mudguards and rack: nothing to report, just a cable adjustment at 500 km.' },
                 { texte: 'Between two sizes, I took the M without trying: too long for me, I had to change the stem. Try before you buy.' },
                 { texte: 'Excellent.' }
+              ],
+              rs500: [
+                { texte: 'Tennis three times a week for eight months: the full terry really cushions footwork and the reinforced toe has not budged. One drawback, they are warm in summer.' },
+                { texte: 'In a tournament, two matches in one day without a single blister. But they are thicker than my old RS 100: I had to loosen my laces.' },
+                { texte: 'Comfortable and tough.' },
+                { texte: 'After about fifty washes at 40 °C, the top band loosens a little. The heel is intact.' },
+                { texte: 'I wear them for padel and the gym, the foot breathes well thanks to the ventilated top.' },
+                { texte: 'True to size: I am a 39, took the 39–42, perfect. The pack of 3 is good value.' }
+              ],
+              grlvl: [
+                { texte: 'First gravel bike: 800 km in three months between commuting and towpaths. Eight gears are enough, but very steep climbs need standing on the pedals.' },
+                { texte: 'Good bike for the price. The mechanical brakes need adjusting after bedding in, but then they stop well even in the rain.' },
+                { texte: 'Lovely green, I love it.' },
+                { texte: 'Went tubeless after two weeks: fewer punctures, but the 11.5 kg and 8 gears hold you back on 100 km rides.' },
+                { texte: 'Delivered with lights and bell, I rode it the same day. Assembly with the supplied key takes twenty minutes.' },
+                { texte: 'Between two sizes, I took the M: a bit long for me. The guide recommends the smaller one for gravel, I should have listened.' }
+              ],
+              roller: [
+                { texte: 'My 8-year-old daughter has worn them for six months: we have already extended the shell by one size, she has two left.' },
+                { texte: 'Good support thanks to the 45° strap, but the 80A wheels wear fast on rough tarmac: rotated after two months.' },
+                { texte: 'Great skates, my son is delighted!' },
+                { texte: 'My 7-year-old son took three sessions to dare use the brake. On the other hand the closure is simple and the ankle well supported.' },
+                { texte: 'At the skatepark all summer: sturdy alloy frame, and the ABEC 7 bearings still spin well.' },
+                { texte: 'Size adjustment in two minutes. A bit heavy for my daughter at first.' }
               ]
             }
           }

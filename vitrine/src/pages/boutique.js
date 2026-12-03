@@ -42,12 +42,24 @@ let choixNiveau = lireNiveau()
 
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
+/* catalogue : 5 fiches (ids = contrat des boutons #sw-<id>) ; 3D par famille,
+   le roller garde sa photo (pas de modèle procédural) */
+const IDS = ['chaussettes', 'rs500', 'velo', 'grlvl', 'roller']
+const AVEC_3D = new Set(['chaussettes', 'rs500', 'velo', 'grlvl'])
+let CATALOGUE = EMBARQUE   // données courantes (servies ou embarquées), lues par le cross-sell
+
+/* données servies : ids historiques exigés ; une fiche absente du JSON servi
+   (admin déployé avant l'ajout des 3 produits) est complétée par l'embarqué */
 function charger() {
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), 3000)
   return fetch('data/produits.json', { signal: ctrl.signal, cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
-    .then((d) => (Array.isArray(d) && ['chaussettes', 'velo'].every((id) => d.some((x) => x && x.id === id)) ? d.map(completerEn) : EMBARQUE))
+    .then((d) => {
+      if (!(Array.isArray(d) && ['chaussettes', 'velo'].every((id) => d.some((x) => x && x.id === id)))) return EMBARQUE
+      const servis = d.map(completerEn)
+      return servis.concat(EMBARQUE.filter((e) => !servis.some((x) => x && x.id === e.id)))
+    })
     .catch(() => EMBARQUE)
     .finally(() => clearTimeout(t))
 }
@@ -95,13 +107,13 @@ function analyse(p) {
 /* ---------- nettoyage des libellés Decathlon bruts ----------
    casse (MAJUSCULES, « rs 100 »), virgules collées, décimales à la
    française, majuscule initiale, puis typo (espaces insécables). */
-function propre(s, { initiale = false } = {}) {
+function propre(s, { initiale = false, casse = true } = {}) {
   if (typeof s !== 'string') return s
   s = s.replace(/\s+,/g, ',').replace(/,\s*$/, '').replace(/[ \t]{2,}/g, ' ')
   const en = langueCourante() === 'en'
   if (!en) s = s.replace(/\bDEBUTANT\b/gi, 'débutant').replace(/\bCONFIRME\b/gi, 'confirmé')
   s = s.replace(/\brs (\d+)\b/gi, (m, d) => 'RS ' + d)
-  if (s === s.toUpperCase() && s.length > 3) s = s.toLowerCase()
+  if (casse && s === s.toUpperCase() && s.length > 3) s = s.toLowerCase()
   // décimales : virgule + espace insécable en français, point en anglais
   if (en) s = s.replace(/(\d+)\.0%/g, '$1%')
   else {
@@ -175,20 +187,27 @@ const lib = (k, balise = 'span', cls = '') =>
   `<${balise}${cls ? ` class="${cls}"` : ''} data-t="${k}">${esc(TX(k))}</${balise}>`
 const remplir = (tpl, v) => String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m))
 
+/* famille du guide : config tailles.<id>.type (rs500 → chaussettes, grlvl → velo, roller) */
+const typeGuide = (id, G) => (G && G.type) || id
+
 function guideHtml(id) {
   const B = 'pages.boutique.tailles'
   const G = lire(CONFIG, `${B}.${id}`)
   if (!G) return ''
+  const genre = typeGuide(id, G)
   let champs = ''
-  if (id === 'chaussettes') {
+  if (genre === 'chaussettes') {
     const choix = (G.choix || []).map((c, i) =>
-      `<label class="guide-pilule"><input type="radio" name="guide-seances" value="${i}"${i === 1 ? ' checked' : ''}>${lib(`${B}.chaussettes.choix.${i}`)}</label>`).join('')
-    champs = `<label class="guide-champ">${lib(`${B}.chaussettes.pointure`, 'span', 'guide-libelle')}
-        <input class="guide-saisie" type="number" name="guide-valeur" inputmode="decimal" min="20" max="50" step="0.5" placeholder="42" autocomplete="off"></label>
-      <fieldset class="guide-choix"><legend class="guide-libelle" data-t="${B}.chaussettes.seances">${esc(TX(`${B}.chaussettes.seances`))}</legend><div class="guide-pilules">${choix}</div></fieldset>`
-  } else if (id === 'velo') {
-    champs = `<label class="guide-champ">${lib(`${B}.velo.hauteur`, 'span', 'guide-libelle')}
+      `<label class="guide-pilule"><input type="radio" name="guide-seances" value="${i}"${i === 1 ? ' checked' : ''}>${lib(`${B}.${id}.choix.${i}`)}</label>`).join('')
+    champs = `<label class="guide-champ">${lib(`${B}.${id}.pointure`, 'span', 'guide-libelle')}
+        <input class="guide-saisie" type="number" name="guide-valeur" inputmode="decimal" min="20" max="52" step="0.5" placeholder="42" autocomplete="off"></label>
+      <fieldset class="guide-choix"><legend class="guide-libelle" data-t="${B}.${id}.seances">${esc(TX(`${B}.${id}.seances`))}</legend><div class="guide-pilules">${choix}</div></fieldset>`
+  } else if (genre === 'velo') {
+    champs = `<label class="guide-champ">${lib(`${B}.${id}.hauteur`, 'span', 'guide-libelle')}
         <input class="guide-saisie" type="number" name="guide-valeur" inputmode="numeric" min="120" max="220" step="1" placeholder="175" autocomplete="off"></label>`
+  } else if (genre === 'roller') {
+    champs = `<label class="guide-champ">${lib(`${B}.${id}.pointure`, 'span', 'guide-libelle')}
+        <input class="guide-saisie" type="number" name="guide-valeur" inputmode="numeric" min="20" max="45" step="1" placeholder="34" autocomplete="off"></label>`
   } else return ''
   return `<div class="guide" data-guide="${id}" role="group" aria-labelledby="guide-titre-${id}">
     <span class="prod-etiquette" id="guide-titre-${id}" data-t="${B}.etiquette">${esc(TX(`${B}.etiquette`))}</span>
@@ -203,7 +222,8 @@ function recommander(id, valeur, seances) {
   const G = lire(CONFIG, B) || {}
   const grille = Array.isArray(G.grille) ? G.grille : []
   if (!Number.isFinite(valeur)) return { lignes: [TX(`${B}.invite`)] }
-  if (id === 'chaussettes') {
+  const genre = typeGuide(id, G)
+  if (genre === 'chaussettes') {
     const v = Math.ceil(valeur)               // demi-pointure → taille au-dessus
     const i = grille.findIndex((g) => v >= g.min && v <= g.max)
     if (i < 0) return { lignes: [TX(`${B}.hors`)] }
@@ -213,11 +233,22 @@ function recommander(id, valeur, seances) {
     lignes.push(TX(`${B}.lots.${Math.min(2, Math.max(0, seances | 0))}`), TX(`${B}.resistance`))
     return { taille: remplir(TX(`${B}.taille`), { t: `${g.min}–${g.max}` }), lignes }
   }
-  if (id === 'velo') {
+  if (genre === 'roller') {
+    const v = Math.ceil(valeur)
+    const i = grille.findIndex((g) => v >= g.min && v <= g.max)
+    if (i < 0) return { lignes: [TX(`${B}.hors`)] }
+    const g = grille[i]
+    const lignes = []
+    if (v < g.max) lignes.push(remplir(TX(`${B}.marge`), { n: g.max - v, max: g.max }))
+    else lignes.push(TX(i < grille.length - 1 ? `${B}.bout` : `${B}.dernier`))
+    lignes.push(TX(`${B}.reglage`))
+    return { taille: remplir(TX(`${B}.taille`), { t: `${g.min}–${g.max}` }), lignes }
+  }
+  if (genre === 'velo') {
     const i = grille.findIndex((g, k) => valeur >= g.min && (valeur < g.max || (k === grille.length - 1 && valeur <= g.max)))
     if (i < 0) return { lignes: [TX(`${B}.hors`)] }
     const g = grille[i]
-    const lignes = [remplir(TX(`${B}.cintre`), { n: g.cintre })]
+    const lignes = [remplir(TX(`${B}.cintre`), { n: g.cintre, p: g.potence })]
     const proche = (i > 0 && valeur - g.min < 2) || (i < grille.length - 1 && g.max - valeur <= 2)
     if (proche) lignes.push(TX(`${B}.entre`))
     lignes.push(TX('pages.boutique.tailles.indicatif'))
@@ -278,75 +309,210 @@ function niveauHtml(id) {
   </section>`
 }
 
+/* ---------- CANEVAS MARKETING DECATHLON ----------
+   Fiche de référence (roller Rollerblade Swerve) : en tête marque · catégorie,
+   titre, note, PRIX, accroche ; puis Avantages · Caractéristiques ·
+   Utilisation et entretien · Avis clients ; en fin de fiche, deux produits
+   similaires (cross-sell interne). Les deux peaux gardent leur matière :
+   la peau décide du « comment », le canevas du « quoi ». */
+const K = () => texteObjet('pages.boutique.canevas') || {}
+const liste = (a) => (Array.isArray(a) ? a : [])
+const euros = (v) => {
+  const n = Number(v)
+  if (!Number.isFinite(n) || n <= 0) return ''
+  try { return n.toLocaleString(langueCourante() === 'en' ? 'en-GB' : 'fr-FR', { style: 'currency', currency: 'EUR' }) } catch { return `${n} €` }
+}
+function prixHtml(p) {
+  const x = p.prix
+  if (!x || typeof x !== 'object' || !euros(x.valeur)) return ''
+  const C = K().prix || {}
+  const v = Number(x.valeur), i = Number(x.initial), u = Number(x.parUnite)
+  const remise = Number.isFinite(i) && i > v
+    ? `<s class="prix-initial"><span class="sr">${esc(typo(C.initial || ''))} </span>${euros(i)}</s><span class="prix-remise">${esc(remplir(C.remise, { n: Math.round((1 - v / i) * 100) }))}</span>`
+    : ''
+  const unite = Number.isFinite(u) && u > 0 ? `<span class="prix-unite">${esc(remplir(C.unite, { p: euros(u) }))}</span>` : ''
+  return `<div class="prix"><p class="prix-ligne"><span class="sr">${esc(typo(C.libelle || ''))} </span><strong class="prix-actuel">${euros(v)}</strong>${remise}${unite}</p>
+    <p class="prix-releve">${esc(typo(C.releve || ''))}</p></div>`
+}
+const sommaireHtml = () => {
+  const C = K()
+  const ancres = [['avantages', C.avantages], ['caracteristiques', C.caracteristiques], ['usage', C.usage], ['avis', C.avis]]
+  return `<nav class="canevas-nav" aria-label="${esc(typo(C.sommaire || ''))}"><ul>${ancres.map(([a, l]) => `<li><a href="#c-${a}">${esc(typo(l || ''))}</a></li>`).join('')}</ul></nav>`
+}
+const bloc = (cle, titre, corps) =>
+  `<section class="canevas-bloc" id="c-${cle}" aria-labelledby="c-${cle}-t"><h3 class="prod-h3 canevas-titre" id="c-${cle}-t">${esc(typo(titre || ''))}</h3>${corps}</section>`
+
+function avantagesHtml(p, tech) {
+  const C = K()
+  const fort = typeof p.pointFort === 'string' && p.pointFort
+    ? `<p class="point-fort"><span class="prod-etiquette">${esc(typo(C.pointFort || ''))}</span><span class="point-fort-texte">${t(p.pointFort)}</span></p>` : ''
+  const pastilles = liste(p.pastilles).filter((x) => typeof x === 'string' && x).map((x) => `<li>${t(x)}</li>`).join('')
+  const benefices = liste(p.benefices).filter((b) => b && typeof b === 'object')
+  const corps = tech
+    ? `<table class="specs specs--avantages">${benefices.map((b) => `<tr><th scope="row">${t(b.label, { initiale: true })}</th><td>${t(b.valeur)}</td></tr>`).join('')}</table>`
+    : `<ol class="prod-benefices">${benefices.map((b, i) =>
+      `<li><span class="prod-num">${String(i + 1).padStart(2, '0')}</span><div><h4>${t(b.label, { initiale: true })}</h4><p>${t(b.valeur)}</p></div></li>`).join('')}</ol>`
+  return bloc('avantages', C.avantages, `${fort}${pastilles ? `<ul class="avantages-pastilles">${pastilles}</ul>` : ''}${corps}`)
+}
+
+function caracteristiquesHtml(p, T, tech) {
+  const C = K()
+  const fonctions = liste(p.fonctionnalites).filter((f) => f && typeof f === 'object').map((f) =>
+    `<div class="prod-fonction"><h4>${t(f.titre, { initiale: true })}</h4><p>${t(f.valeur)}</p></div>`).join('')
+  const lignes = liste(p.caracteristiques).filter((c) => c && c.k && c.v).map((c) =>
+    `<tr><th scope="row">${t(c.k, { initiale: true })}</th><td>${t(c.v, { casse: false })}</td></tr>`).join('')
+  if (tech) {
+    return bloc('caracteristiques', C.caracteristiques, `
+    ${lignes ? `<table class="specs"><caption>${esc(typo(T.fiche))}</caption>${lignes}</table>` : ''}
+    ${fonctions ? `<h4 class="canevas-sous">${esc(typo(T.conception))}</h4><div class="prod-fonctions">${fonctions}</div>` : ''}
+    <table class="specs"><caption>${esc(typo(T.donnees))}</caption>
+      <tr><th scope="row">${esc(typo(T.poids))}</th><td>${t(p.poids)}</td></tr>
+      <tr><th scope="row">${esc(typo(T.variantes))}</th><td>${p.nbVariantes} ${esc(typo(p.nbVariantes > 1 ? T.modeles : T.modele))}</td></tr>
+      <tr><th scope="row">${esc(typo(T.univers))}</th><td>${esc(liste(p.sports).join(' · '))}</td></tr>
+      <tr><th scope="row">${esc(typo(T.composition))}</th><td>${t(p.composition)}</td></tr></table>`)
+  }
+  return bloc('caracteristiques', C.caracteristiques, `
+    ${lignes ? `<table class="specs specs--papier">${lignes}</table>` : ''}
+    ${fonctions ? `<div class="prod-fonctions">${fonctions}</div>` : ''}
+    ${p.composition ? `<h4 class="canevas-sous">${esc(typo(T.matiere))}</h4><p class="prod-compo">${t(p.composition)}</p>` : ''}`)
+}
+
+function garantieTexte(p) {
+  const n = parseInt(String(p.garantie || ''), 10)
+  if (!Number.isFinite(n) || n <= 0) return ''
+  const G = K().garantie || {}
+  return remplir(n === 1 ? G.un : G.plus, { n })
+}
+
+function usageHtml(p, T, tech) {
+  const C = K()
+  const entretien = liste(p.entretien).filter((e) => typeof e === 'string' && e).map((e) => `<li>${t(e)}</li>`).join('')
+  const garantie = garantieTexte(p)
+  if (tech) {
+    return bloc('usage', C.usage, `<div class="prod-duo">
+      <div><h4 class="canevas-sous">${esc(typo(T.labo))}</h4>
+        <div class="terminal"><div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;validation.lab</div><pre>${esc(suspendu(p.tests || ''))}</pre></div></div>
+      <div><h4 class="canevas-sous">${esc(typo(T.entretien))}</h4>
+        ${p.maintenance ? `<p class="prod-maintenance">${t(p.maintenance)}</p>` : entretien ? `<ul class="prod-liste">${entretien}</ul>` : ''}
+        ${garantie ? `<p class="garantie">${esc(typo(garantie))}</p>` : ''}</div>
+    </div>${secondeVieHtml(p.id)}`)
+  }
+  return bloc('usage', C.usage, `<div class="prod-duo">
+      <div><h4 class="canevas-sous">${esc(typo(C.conseils || T.durent))}</h4><ul class="prod-liste">${entretien}</ul>
+        ${garantie ? `<p class="garantie">${esc(typo(garantie))}</p>` : ''}</div>
+      <div>${p.tests ? `<h4 class="canevas-sous">${esc(typo(C.tests || ''))}</h4><p class="prod-tests">${t(suspendu(p.tests))}</p>` : ''}</div>
+    </div>${secondeVieHtml(p.id)}`)
+}
+
+/* note + répartition + verbatims RÉELS (relevés sur la fiche) ; le tri
+   intelligent (échantillon de démonstration) suit, section #tri-bloc */
+function avisClientsHtml(p) {
+  const C = K()
+  const n = Number(p.note), a = Number(p.avis)
+  const loc = langueCourante() === 'en' ? 'en-GB' : 'fr-FR'
+  const tete = Number.isFinite(n)
+    ? `<p class="avis-synthese"><strong class="avis-moyenne">${note(Math.min(5, Math.max(0, n)))}</strong><span>${esc(typo(C.sur5 || ''))}</span>${Number.isFinite(a) && a > 0 ? `<span class="avis-total">${esc(remplir(C.compte, { n: Math.round(a).toLocaleString(loc) }))}</span>` : ''}</p>` : ''
+  const rep = liste(p.repartition).map(Number)
+  const total = rep.reduce((s, x) => s + (Number.isFinite(x) && x > 0 ? x : 0), 0)
+  const barres = rep.length === 5 && total > 0
+    ? `<ul class="repartition" aria-label="${esc(typo(C.repartition || ''))}">${rep.map((x, i) => {
+      const pc = Math.round((Math.max(0, x) / total) * 1000) / 10
+      return `<li><span class="rep-n" aria-label="${esc(remplir(C.etoiles, { n: 5 - i }))}">${5 - i}<span aria-hidden="true"> ★</span></span><span class="rep-barre" aria-hidden="true"><span style="--v:${(pc / 100).toFixed(3)}"></span></span><span class="rep-pc">${esc(virgule(pc))}${langueCourante() === 'en' ? '' : ' '}%</span></li>`
+    }).join('')}</ul>` : ''
+  const verb = liste(p.verbatims).filter((v) => v && typeof v.texte === 'string').map((v) => {
+    const nv = Math.min(5, Math.max(1, Math.round(Number(v.note) || 5)))
+    const etoiles = Array.from({ length: 5 }, (_, k) => `<span aria-hidden="true"${k >= nv ? ' class="avis-etoile-vide"' : ''}>★</span>`).join('')
+    const pays = (C.pays && C.pays[v.pays]) || v.pays || ''
+    return `<li class="verbatim"><span class="avis-etoiles" role="img" aria-label="${esc(remplir(texte('pages.boutique.avis.etoiles'), { n: nv }))}">${etoiles}</span>
+      ${v.titre ? `<h4>${t(v.titre)}</h4>` : ''}<blockquote><p>${t(v.texte)}</p></blockquote>
+      <p class="verbatim-qui"><strong lang="fr" translate="no">${esc(v.auteur || '')}</strong>${pays ? ` · ${esc(pays)}` : ''} · ${esc(typo(C.verifie || ''))}${v.langue && v.langue !== 'fr' ? ` · ${esc(typo(C.traduit || ''))}` : ''}</p></li>`
+  }).join('')
+  const pied = verb
+    ? `<p class="note avis-source">${esc(typo(C.source || ''))}</p>`
+    : `<p class="avis-renvoi">${esc(typo(C.sansVerbatim || ''))}</p>`
+  return bloc('avis', C.avis, `<div class="avis-canevas">
+      <div class="avis-gauche">${tete}${barres}<p class="avis-vers-tri"><a href="#tri-bloc">${esc(typo(C.versTri || ''))} ${fleche}</a></p></div>
+      <div class="avis-droite">${verb ? `<ul class="verbatims">${verb}</ul>` : ''}${pied}</div>
+    </div>`)
+}
+
+/* cross-sell : 2 fiches de la même boutique (liens internes ?p=<id>, la page
+   intercepte le clic et change de fiche sur place) */
+function similairesHtml(id) {
+  const S = texteObjet('pages.boutique.similaires') || {}
+  const ids = liste(lire(CONFIG, `pages.boutique.similaires.liens.${id}`))
+    .filter((x) => x !== id && IDS.includes(x) && CATALOGUE.some((p) => p && p.id === x)).slice(0, 2)
+  if (!ids.length) return ''
+  const cartes = ids.map((x) => {
+    const q = localiser(CATALOGUE.find((p) => p.id === x))
+    const src = premiereImage(q), loc = imageLocale(src)
+    return `<li><a class="sim-carte" href="?p=${x}" data-produit="${x}">
+      ${src ? `<img src="${esc(loc)}"${distant(src, loc)} alt="" width="640" height="640" loading="lazy" decoding="async">` : ''}
+      <span class="sim-texte"><span class="sim-nom">${esc(TX(`pages.boutique.produits.${x}`))}</span>
+      <span class="sim-prix">${euros(q.prix && q.prix.valeur)}</span>
+      <span class="sim-voir">${esc(typo(S.voir || ''))} ${fleche}</span></span></a></li>`
+  }).join('')
+  return `<section class="similaires" aria-labelledby="sim-titre">
+    <h3 class="prod-h3" id="sim-titre">${esc(typo(S.titre || ''))}</h3>
+    <p class="similaires-texte">${esc(typo(S.texte || ''))}</p>
+    <ul class="sim-liste">${cartes}</ul></section>`
+}
+
 /* ---------- peau CHALEUREUSE (produit simple) ---------- */
 function rendChaleureuse(p, T) {
-  const benefices = (p.benefices || []).map((b, i) =>
-    `<li><span class="prod-num">${String(i + 1).padStart(2, '0')}</span><div><h4>${t(b.label, { initiale: true })}</h4><p>${t(b.valeur)}</p></div></li>`).join('')
-  const entretien = (p.entretien || []).map((e) => `<li>${t(e)}</li>`).join('')
   return `<article class="prod prod--simple">
   <div class="cadre prod-une">
     <figure class="prod-media">${image(premiereImage(p), p.label, true)}
       <figcaption class="prod-sports">${(p.sports || []).map((x) => t(x)).join(' · ')}</figcaption></figure>
     <div class="prod-info">
       <p class="kicker">${t(marque(p.marque))} · ${t(p.categorie || '')}</p>
-      <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
+      <h2 class="prod-titre" tabindex="-1">${t(p.label, { initiale: true })}</h2>
       ${avisHtml(p, T)}
+      ${prixHtml(p)}
       <p class="prod-accroche">${t(p.catchline)}</p>
       ${niveauHtml(p.id)}
-      <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(T.pour))}</span> ${t(p.designedFor)}</p>
+      <p class="prod-ligne"><span class="prod-etiquette">${esc(typo(K().pour || T.pour))}</span> ${t(p.designedFor)}</p>
       ${couleursHtml(p, T.couleur)}
       ${guideHtml(p.id)}
       ${ctaHtml(p, T, 'btn')}
     </div>
   </div>
   <div class="cadre prod-suite">
-    <h3 class="prod-h3">${esc(typo(T.aime))}</h3>
-    <ol class="prod-benefices">${benefices}</ol>
-    <div class="prod-duo">
-      <div><h3 class="prod-h3">${esc(typo(T.matiere))}</h3><p class="prod-compo">${t(p.composition)}</p></div>
-      <div><h3 class="prod-h3">${esc(typo(T.durent))}</h3><ul class="prod-liste">${entretien}</ul></div>
-    </div>
-    ${p.tests ? `<p class="prod-tests">${t(suspendu(p.tests))}</p>` : ''}
-    ${secondeVieHtml(p.id)}
+    ${sommaireHtml()}
+    ${avantagesHtml(p, false)}
+    ${caracteristiquesHtml(p, T, false)}
+    ${usageHtml(p, T, false)}
+    ${avisClientsHtml(p)}
+    ${similairesHtml(p.id)}
   </div>
 </article>`
 }
 
 /* ---------- peau TECHNIQUE (produit expert) ---------- */
 function rendTechnique(p, T) {
-  const specs = (p.benefices || []).map((b) => `<tr><th scope="row">${t(b.label, { initiale: true })}</th><td>${t(b.valeur)}</td></tr>`).join('')
-  const fonctions = (p.fonctionnalites || []).map((f) =>
-    `<div class="prod-fonction"><h4>${t(f.titre, { initiale: true })}</h4><p>${t(f.valeur)}</p></div>`).join('')
   return `<article class="prod prod--tech">
   <div class="cadre prod-une">
     <figure class="prod-media">${image(premiereImage(p), p.label, true)}
       <figcaption class="prod-badges"><span>${esc(typo(T.niveau))} ${t((p.niveau || [])[0] || '')}</span>${p.poids ? `<span>${t(p.poids)}</span>` : ''}</figcaption></figure>
     <div class="prod-info">
       <p class="kicker">${t(p.marque)} · ${t(p.categorie || '')}</p>
-      <h2 class="prod-titre">${t(p.label, { initiale: true })}</h2>
+      <h2 class="prod-titre" tabindex="-1">${t(p.label, { initiale: true })}</h2>
       ${avisHtml(p, T)}
+      ${prixHtml(p)}
       <p class="prod-accroche">${t(p.catchline)}</p>
       ${niveauHtml(p.id)}
-      <table class="specs"><caption>${esc(typo(T.fiche))}</caption>${specs}</table>
       ${couleursHtml(p, T.couleur)}
       ${guideHtml(p.id)}
       ${ctaHtml(p, T, 'btn btn--clair')}
     </div>
   </div>
   <div class="cadre prod-suite">
-    <h3 class="prod-h3">${esc(typo(T.conception))}</h3>
-    <div class="prod-fonctions">${fonctions}</div>
-    <div class="prod-duo">
-      <div><h3 class="prod-h3">${esc(typo(T.labo))}</h3>
-        <div class="terminal"><div class="t-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span>&nbsp;validation.lab</div><pre>${esc(suspendu(p.tests || ''))}</pre></div></div>
-      <div>${p.maintenance ? `<h3 class="prod-h3">${esc(typo(T.entretien))}</h3><p class="prod-maintenance">${t(p.maintenance)}</p>` : ''}
-        <table class="specs"><caption>${esc(typo(T.donnees))}</caption>
-          <tr><th scope="row">${esc(typo(T.poids))}</th><td>${t(p.poids)}</td></tr>
-          <tr><th scope="row">${esc(typo(T.variantes))}</th><td>${p.nbVariantes} ${esc(typo(p.nbVariantes > 1 ? T.modeles : T.modele))}</td></tr>
-          <tr><th scope="row">${esc(typo(T.univers))}</th><td>${esc((p.sports || []).join(' · '))}</td></tr>
-          <tr><th scope="row">${esc(typo(T.composition))}</th><td>${t(p.composition)}</td></tr></table></div>
-    </div>
-    ${secondeVieHtml(p.id)}
+    ${sommaireHtml()}
+    ${avantagesHtml(p, true)}
+    ${caracteristiquesHtml(p, T, true)}
+    ${usageHtml(p, T, true)}
+    ${avisClientsHtml(p)}
+    ${similairesHtml(p.id)}
   </div>
 </article>`
 }
@@ -378,7 +544,7 @@ demarrerPage(() => {
   let minuteur = null
   const root = document.getElementById('produit-root')
   const signaux = document.getElementById('signals')
-  const sw = { chaussettes: document.getElementById('sw-chaussettes'), velo: document.getElementById('sw-velo') }
+  const sw = Object.fromEntries(IDS.map((id) => [id, document.getElementById('sw-' + id)]).filter(([, b]) => b))
   const seg = sw.chaussettes.parentElement
   document.addEventListener('error', repliDistant, true)   // visuels : local, sinon distant
   const pouce = seg.querySelector('.seg-pouce')
@@ -399,7 +565,7 @@ demarrerPage(() => {
   function brancher3d(id) {
     retirer3d()
     const img = root.querySelector('.prod-media img')
-    if (!webgl || epuree || !img || !('IntersectionObserver' in window)) return
+    if (!webgl || epuree || !img || !AVEC_3D.has(id) || !('IntersectionObserver' in window)) return
     const cadre = document.createElement('div')
     cadre.className = 'vue3d'
     cadre.tabIndex = 0
@@ -444,6 +610,11 @@ demarrerPage(() => {
     if (!b || !pouce) return
     pouce.style.width = b.offsetWidth + 'px'
     pouce.style.transform = `translateX(${b.offsetLeft}px)`
+    // 5 produits : sur mobile le segment défile ; l'option active reste à l'écran
+    if (seg.scrollWidth > seg.clientWidth + 1) {
+      const cible = Math.max(0, Math.min(b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, seg.scrollWidth - seg.clientWidth))
+      if (Math.abs(seg.scrollLeft - cible) > 1) seg.scrollTo({ left: cible, behavior: reduit || !seg.classList.contains('pret') ? 'auto' : 'smooth' })
+    }
   }
 
   function affiche(id, immediat = false) {
@@ -683,8 +854,31 @@ demarrerPage(() => {
   lecture?.addEventListener('click', () => appliquerLecture(!epuree, true))
   addEventListener('storage', (e) => { if (e.key === CLE_LECTURE || e.key === null) { const v = lireLecture(); if (v !== epuree) appliquerLecture(v, false) } })
   lecture?.setAttribute('aria-pressed', String(epuree))
-  sw.chaussettes.addEventListener('click', () => affiche('chaussettes'))
-  sw.velo.addEventListener('click', () => affiche('velo'))
+  /* fiche dans l'URL (?p=<id>) : partageable, et lien des produits similaires */
+  const noterUrl = (id) => {
+    try {
+      const u = new URL(location.href)
+      if (id === 'chaussettes') u.searchParams.delete('p'); else u.searchParams.set('p', id)
+      if (u.href !== location.href) history.replaceState(history.state, '', u)
+    } catch { /* URL non modifiable (file://) : sans effet */ }
+  }
+  const choisir = (id) => { affiche(id); noterUrl(id) }
+  Object.entries(sw).forEach(([id, b]) => b.addEventListener('click', () => choisir(id)))
+  /* cross-sell : le lien change la fiche sur place, puis remonte au titre
+     (focus déplacé pour les lecteurs d'écran ; défilement doux sauf reduced-motion) */
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest?.('.sim-carte[data-produit]')
+    if (!a || !root.contains(a) || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return
+    const id = a.dataset.produit
+    if (!IDS.includes(id) || !PRODUITS.some((x) => x.id === id)) return
+    e.preventDefault()
+    choisir(id)
+    const viser = () => {
+      root.scrollIntoView({ block: 'start', behavior: reduit || epuree ? 'auto' : 'smooth' })
+      root.querySelector('.prod-titre')?.focus({ preventScroll: true })
+    }
+    if (minuteur) setTimeout(viser, 260); else viser()
+  })
   PRODUITS.forEach((prod) => {
     const v = document.getElementById('img-' + prod.id)
     const src = premiereImage(prod)
@@ -694,13 +888,15 @@ demarrerPage(() => {
       v.src = loc; v.hidden = false
     }
   })
-  affiche('chaussettes')
+  const demande = (() => { try { return new URLSearchParams(location.search).get('p') } catch { return null } })()
+  affiche(IDS.includes(demande) && PRODUITS.some((x) => x.id === demande) ? demande : 'chaussettes')
   requestAnimationFrame(() => { seg.classList.add('pret'); nivSeg?.classList.add('pret') })   // pas d'animation des pouces au chargement
   addEventListener('resize', () => { placerPouce(); placerPouceNiveau() })
   document.fonts?.ready?.then(() => { placerPouce(); placerPouceNiveau() })
   charger().then((d) => {
     if (d === PRODUITS || JSON.stringify(d) === JSON.stringify(PRODUITS)) return
     PRODUITS = d
+    CATALOGUE = d
     affiche(courant || 'chaussettes')
   })
 })

@@ -63,7 +63,8 @@ try {
     const avec3d = await attendre3d()
     console.log(`   (WebGL ${avec3d ? 'actif : 3D montée' : 'absent : photo seule'})`)
     // clavier : Tab jusqu'à la bascule puis Espace
-    await q.evaluate(() => { window.scrollTo(0, 0); document.getElementById('sw-velo').focus() })
+    // départ : DERNIER produit du sélecteur (5 produits depuis le canevas marketing : … velo, grlvl, roller)
+    await q.evaluate(() => { window.scrollTo(0, 0); document.getElementById('sw-roller').focus() })
     // N4 : la bascule de niveau (#niv-debutant, #niv-expert) s'intercale : produit → niveau → lecture
     for (let k = 0; k < 3; k++) await q.keyboard.press('Tab')
     verif(await q.evaluate(() => document.activeElement?.id === 'lecture-epuree' && document.activeElement.matches(':focus-visible')), 'lecture épurée : atteinte au clavier (Tab), focus visible')
@@ -77,7 +78,8 @@ try {
     verif(e1.contraste && !e0.contraste, 'lecture épurée : tons secondaires ramenés à l’encre pleine')
     await q.click('#sw-velo')
     verif(await q.evaluate(() => document.getElementById('produit-root').dataset.peau) === 'tech' && !(await q.evaluate(() => document.getElementById('produit-root').classList.contains('mue'))), 'lecture épurée : bascule produit immédiate, sans mue')
-    await q.reload({ waitUntil: 'networkidle' }); await q.waitForTimeout(avec3d ? 1500 : 300)
+    // la fiche choisie est gardée dans l'URL (?p=velo) : on recharge la page nue (fiche de référence chaussettes)
+    await q.goto(BASE + 'boutique.html', { waitUntil: 'networkidle' }); await q.waitForTimeout(avec3d ? 1500 : 300)
     await q.locator('#produit-root .prod-media').scrollIntoViewIfNeeded(); await q.waitForTimeout(avec3d ? 1500 : 200)
     const e2 = await etat()
     verif(e2.pressed === 'true' && e2.mode === 'epuree' && e2.vue3d === 0 && e2.corps >= 18, 'lecture épurée : persistée au rechargement (toujours sans 3D)')

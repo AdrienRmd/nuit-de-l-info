@@ -20,7 +20,7 @@ const ICI = new URL('./', import.meta.url).pathname
 export const LIBRES = [
   /(La )?Nuit de l[’']Info/gi, /Les guignols de l[’']info/gi, /IUT du Littoral C[ôo]te d[’']Opale/gi, /Littoral C[ôo]te d[’']Opale/gi,
   /C[ôo]te d[’']Opale/gi, /\bAUBE\b/g, /Aube Rouge/g, /\bAube\b/g, /\bCalais\b/g, /\bMulhouse\b/g,
-  /\bDecathlon\b/gi, /\bArtengo\b/gi, /\bVan Rysel\b/gi, /\bRockrider\b/gi, /\bTriban\b/gi,
+  /\bDecathlon\b/gi, /\bArtengo\b/gi, /\bVan Rysel\b/gi, /\bRollerblade\b/gi, /\bMicroshift Acolyte\b/gi, /\bTRP Spyre\b/gi, /\bRockrider\b/gi, /\bTriban\b/gi,
   /\bGetlink\b/g, /\bEurotunnel\b/g, /\bOthila\b/g, /\bAman\b/g,
   /\bThibault\b/g, /\bFrappart\b/g, /\bElla\b/g, /\bMahieu\b/g, /\bAdrien\b/g, /\bRemond\b/g, /\bFlorian\b/g, /\bSenicourt\b/g,
   /\bOrange\b/g, /\bfr\b/g, /\bFR\b/g, /\bAEIC\b/g, /\baremond\.ovh\S*/g, /\S+@\S+/g,
@@ -177,16 +177,17 @@ export async function balayer(browser, BASE, opts = {}) {
   await pause(500)
   await relever('verdict')
 
-  // ---------- boutique : deux fiches, guide des tailles, coloris, lecture épurée ----------
+  // ---------- boutique : cinq fiches (canevas Decathlon), guide des tailles, coloris, lecture épurée ----------
   await aller('boutique')
   await capture('boutique')
-  for (const id of ['chaussettes', 'velo']) {
+  const SAISIES = { chaussettes: ['42', '10', '43'], rs500: ['44', '10', '46'], velo: ['175', '100', '159'], grlvl: ['166', '100', '200'], roller: ['34', '20', '35'] }
+  for (const id of Object.keys(SAISIES)) {
     await p.click('#sw-' + id); await pause(700)
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2)); await pause(600)
     await relever(`fiche ${id}`)
     const saisie = p.locator('.guide-saisie').first()
     if (await saisie.count()) {
-      for (const v of id === 'velo' ? ['175', '100', '159'] : ['42', '10', '43']) { await saisie.fill(v); await pause(150); await relever(`fiche ${id} guide ${v}`) }
+      for (const v of SAISIES[id]) { await saisie.fill(v); await pause(150); await relever(`fiche ${id} guide ${v}`) }
     }
     const past = p.locator('.pastille')
     if (await past.count() > 1) { await past.nth(1).click(); await relever(`fiche ${id} coloris`) }
