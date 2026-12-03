@@ -10,7 +10,11 @@ stop(){ echo "$(TZ=Europe/Paris date '+%H:%M:%S') BOUCLE ARRÊT : $*" | tee -a "
 log(){ echo "$(TZ=Europe/Paris date '+%H:%M:%S') $*" | tee -a "$LOG"; }
 
 N=0; FAILS=0; CAP=15:30
-log "démarrage — pid $$"
+# Compteur de run persistant : IDs mission uniques d'un lancement à l'autre
+# (anomalie 12:06 : ndi-boucle-N réutilisés → « déjà terminée » → cases cochées à vide).
+RUNF=~/monitoring/ndi-boucle-run.num
+RUN=$( ( flock 9; R=$(( $(cat "$RUNF" 2>/dev/null || echo 0) + 1 )); echo "$R" > "$RUNF"; echo "$R" ) 9>"$RUNF.lock" )
+log "démarrage — pid $$ — run r$RUN"
 while :; do
   [ -f .stop-boucle ] && stop "fichier .stop-boucle"
   NOW=$(TZ=Europe/Paris date '+%H:%M'); [[ "$NOW" > "$CAP" ]] && stop "plafond horaire $CAP"
@@ -42,14 +46,19 @@ $DESC
 ## Critère
 Production déployable telle quelle : si la boucle déploie après toi, aucun test ne doit échouer.
 EOF
-  log "mission ndi-boucle-$N lancée"
-  if ~/bin/mission-claude.sh "ndi-boucle-$N" nuit-de-linfo "$B" >> "$LOG" 2>&1; then
+  MID="ndi-boucle-r$RUN-$N"
+  [ -e ~/monitoring/missions/$MID.log ] && stop "ID $MID déjà utilisé — refus (collision)"
+  log "mission $MID lancée"
+  OUT=$(~/bin/mission-claude.sh "$MID" nuit-de-linfo "$B" 2>&1); RC=$?
+  printf '%s\n' "$OUT" >> "$LOG"
+  grep -q 'déjà terminée' <<<"$OUT" && { RC=99; log "mission $MID « déjà terminée » = ÉCHEC (rien n'a tourné)"; }
+  if [ $RC -eq 0 ]; then
     FAILS=0
     if bin/deploy-pivot.sh >> "$LOG" 2>&1; then
       git add -A -- . ':!shots-pivot' ':!brief-*.txt' ':!.stop-boucle'
-      git commit -q -m "Boucle $N : $TITRE" 2>/dev/null || true
+      git commit -q -m "Boucle r$RUN-$N : $TITRE" 2>/dev/null || true
       sed -i "${LIGNE}s/^- \[ \]/- [x]/" BACKLOG.md
-      git add BACKLOG.md && git commit -q -m "Boucle $N : case cochée — $TITRE" 2>/dev/null || true
+      git add BACKLOG.md && git commit -q -m "Boucle r$RUN-$N : case cochée — $TITRE" 2>/dev/null || true
       log "itération $N OK — déployée+commitée : $TITRE"
     else
       stop "déploiement KO après mission $N — rollback auto fait, inspection requise"
