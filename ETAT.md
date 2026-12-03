@@ -41,3 +41,6 @@ Substitutes si besoin : GreenSkill, IA qu'à demander, Le pingouin.
 
 ## 19h10 — 5 défis livrés (bilan SUIVI-DEFIS.md)
 Getlink 6/6 · Decathlon N1-N4 · curl-moi ça (barème complet) · Cyber Escape · Conforme by design. i18n EN intégral (bug produits corrigé : data servi sans bloc en). Parallelisation lanes git + intégrateur. Reste humain : inscription hub + équipe + pitch.
+
+## 19h20 — SUJET NATIONAL CHOISI : 2026 « musée des réussites de l'Humanité »
+(3 sujets possibles — PDF dans recherche-html/sujets/ ; explorateur 2018 et surfeurs 2020 écartés : apps utilitaires incompatibles avec nos 5 défis.) Rethème narratif en lane-musee : chaque page = une salle, visite guidée, FR/EN. À déclarer sur la page équipe du hub (humain). SUIVI-DEFIS.md à mettre à jour après merge.
