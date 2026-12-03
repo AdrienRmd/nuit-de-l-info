@@ -78,8 +78,8 @@ export const CONFIG = {
      Rôle après 16h39 : le problème + LE chiffre clé (compteur). */
   editorial: {
     surtitre: 'LE HALL · MUSÉE DES RÉUSSITES DE L\'HUMANITÉ',
-    titreLignes: ['UN VOYAGE,', 'UN MUSÉE,', 'SEPT SALLES'],
-    texte: 'Une IA nous a projetés en 2046. Retour en 2026, à quelques minutes de la vingtième Nuit de l\'Info : il faut transmettre ce que nous avons vu, avant de l\'oublier. Sept salles, à visiter dans l\'ordre ou au hasard.',
+    titreLignes: ['UN VOYAGE,', 'UN MUSÉE,', 'HUIT SALLES'],
+    texte: 'Une IA nous a projetés en 2046. Retour en 2026, à quelques minutes de la vingtième Nuit de l\'Info : il faut transmettre ce que nous avons vu, avant de l\'oublier. Huit salles, à visiter dans l\'ordre ou au hasard.',
     bouton: 'Commencer la visite',
     lienBouton: './traversee.html',         // URL ou ancre ; vide → <button> sans action
     chiffre: { valeur: 2046, suffixe: '', libelle: 'l\'année d\'où nous revenons, avec quarante ans de réussites à transmettre' },
@@ -113,6 +113,7 @@ export const CONFIG = {
       { libelle: 'Quiz', action: './quiz.html' },
       { libelle: 'Caméléon', action: './boutique.html' },
       { libelle: 'L\'équipe', action: './a-propos.html' },
+      { libelle: 'L\'asso', action: './asso.html' },
       { libelle: 'Cyber Escape', action: './cyber.html' }
     ]
   },
@@ -141,6 +142,7 @@ export const CONFIG = {
       { cle: 'quiz', libelle: 'Quiz', href: './quiz.html' },
       { cle: 'boutique', libelle: 'Caméléon', href: './boutique.html' },
       { cle: 'equipe', libelle: 'L\'équipe', href: './a-propos.html' },
+      { cle: 'asso', libelle: 'L\'asso', href: './asso.html' },
       { cle: 'cyber', libelle: 'Cyber Escape', href: './cyber.html' },
       // compte : true → affiche le pseudo à la place du libellé une fois connecté (src/lib/joueur.js)
       { cle: 'espace', libelle: 'Espace', href: './espace.html', compte: true }
@@ -698,11 +700,47 @@ export const CONFIG = {
       journalKicker: 'Journal de nuit',
       journalTitre: 'Ce qu\'on a vraiment fait, heure par heure.',
       ndiKicker: 'La Nuit de l\'Info',
+      assoLien: 'L\'équipe est membre de l\'AEIC',
       faits: [
         { chiffre: '16h39', unite: '→ 08h01', texte: 'Du coucher au lever du soleil à Mulhouse, les 3 et 4 décembre. Vingtième édition depuis 2007.' },
         { chiffre: '6 177', unite: 'étudiants', texte: '903 équipes et 79 sites en 2025, tous sur le même sujet, révélé au coucher du soleil.' },
         { chiffre: '2e', unite: 'en 2025', texte: 'L\'équipe « Les guignols de l\'info » de l\'IUT a fini deuxième sur le défi « Nettoyez le web ». On vise plus haut.' }
       ]
+    },
+    /* L'association (asso.html) — l'AEIC, dont l'équipe est membre.
+       Contact : AUCUNE coordonnée inventée ; les champs e-mail /
+       téléphone / réseaux sont laissés en commentaire dans asso.html,
+       à compléter par l'association. */
+    asso: {
+      titreOnglet: 'L\'association AEIC · AUBE',
+      description: 'L\'AEIC, Association Étudiante Informatique de Calais (IUT du Littoral Côte d\'Opale) : cafétéria, événements, vie étudiante. Les conservateurs du musée AUBE en sont membres.',
+      kicker: 'L\'association · AEIC',
+      titre: 'Derrière le musée, une association.',
+      chapo: 'L\'AEIC, l\'Association Étudiante Informatique de Calais, fait vivre le département informatique de l\'IUT du Littoral Côte d\'Opale. Les conservateurs du musée en sont membres.',
+      quiKicker: 'Qui nous sommes',
+      quiTitre: 'Des étudiants en informatique, à Calais.',
+      quiTexte: 'L\'AEIC est l\'association des étudiants en informatique de l\'IUT du Littoral Côte d\'Opale, sur le site de Calais. Elle est tenue par des étudiants bénévoles, pour les étudiants : un lieu où l\'on se retrouve entre deux cours, et une équipe qui anime la vie du département.',
+      activitesKicker: 'Ce qu\'on y fait',
+      activitesTitre: 'Une cafétéria, des événements, une communauté.',
+      activites: [
+        { titre: 'Cafétéria et ventes', texte: 'Le bar de l\'association : boissons et en-cas entre deux cours, tenus par les membres.' },
+        { titre: 'Événements', texte: 'Soirées, rencontres et temps forts de l\'année, pour que le département soit plus qu\'une salle de cours.' },
+        { titre: 'Adhésions', texte: 'Devenir membre, c\'est soutenir l\'association et prendre part à ce qu\'elle organise.' },
+        { titre: 'Gestion de l\'association', texte: 'Un bureau étudiant qui tient les comptes, les stocks et les projets, comme une vraie petite structure.' }
+      ],
+      lienKicker: 'L\'équipe de la Nuit',
+      lienTitre: 'Les conservateurs du musée sont membres de l\'AEIC.',
+      lienTexte: 'L\'équipe qui tient AUBE cette nuit vient de l\'association : des membres de l\'AEIC, réunis pour la Nuit de l\'Info.',
+      lienBouton: 'Rencontrer l\'équipe',
+      outilKicker: 'Notre outil maison',
+      outilTitre: 'Un bureau, codé par nous.',
+      outilTexte: 'Pour gérer la cafétéria, les adhésions et les événements, l\'association s\'appuie sur son propre outil d\'administration, développé par ses membres : une interface façon bureau macOS, écrite en PHP, sans framework. Notre terrain d\'entraînement, et il sert tous les jours.',
+      outilNote: 'Outil interne, réservé au bureau de l\'association.',
+      contactKicker: 'Contact',
+      contactTitre: 'Nous trouver.',
+      contactLieuLibelle: 'Où',
+      contactLieu: 'IUT du Littoral Côte d\'Opale, Calais',
+      contactAttente: 'Les coordonnées de l\'association arrivent bientôt ici.'
     },
     jury: {
       titreOnglet: 'Espace jury · AUBE',
@@ -1107,7 +1145,7 @@ export const CONFIG = {
         aucun: 'Vous n\'avez pas encore choisi : rien n\'est compté.'
       },
       gerer: 'Changer mon choix',
-      noms: { accueil: 'Accueil', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Caméléon', equipe: 'L\'équipe', mentions: 'Mentions légales', jury: 'Espace jury', traversee: 'Mode traversée', connexion: 'Connexion', espace: 'Espace joueur', cyber: 'Cyber Escape', stats: 'Statistiques' }
+      noms: { accueil: 'Accueil', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Caméléon', equipe: 'L\'équipe', asso: 'L\'association', mentions: 'Mentions légales', jury: 'Espace jury', traversee: 'Mode traversée', connexion: 'Connexion', espace: 'Espace joueur', cyber: 'Cyber Escape', stats: 'Statistiques' }
     }
   },
 
@@ -1162,6 +1200,7 @@ export const CONFIG = {
       { cle: 'quiz', nom: 'Salle interactive', href: './quiz.html' },
       { cle: 'boutique', nom: 'Boutique du musée', href: './boutique.html' },
       { cle: 'equipe', nom: 'Les conservateurs', href: './a-propos.html' },
+      { cle: 'asso', nom: 'L\'association', href: './asso.html' },
       { cle: 'stats', nom: 'Fréquentation du musée', href: './stats.html' }
     ]
   },
@@ -1179,10 +1218,10 @@ export const CONFIG = {
         retour: 'Back to the hall',
         horsParcours: 'Off the tour',
         commencer: 'Start the tour',
-        salles: [{ nom: 'The Crossing' }, { nom: 'Puzzle Room' }, { nom: 'Cyber Escape Room' }, { nom: 'Interactive Room' }, { nom: 'Museum Shop' }, { nom: 'The curators' }, { nom: 'Museum attendance' }]
+        salles: [{ nom: 'The Crossing' }, { nom: 'Puzzle Room' }, { nom: 'Cyber Escape Room' }, { nom: 'Interactive Room' }, { nom: 'Museum Shop' }, { nom: 'The curators' }, { nom: 'The society' }, { nom: 'Museum attendance' }]
       },
       site: {
-        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Cyber Escape' }, { libelle: 'Account' }],
+        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Society' }, { libelle: 'Cyber Escape' }, { libelle: 'Account' }],
         statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
         pied: {
           signature: 'Made in Calais, IUT du Littoral Côte d\'Opale.',
@@ -1239,8 +1278,8 @@ export const CONFIG = {
       },
       editorial: {
         surtitre: 'THE HALL · MUSEUM OF HUMANITY\'S ACHIEVEMENTS',
-        titreLignes: ['ONE JOURNEY,', 'ONE MUSEUM,', 'SEVEN ROOMS'],
-        texte: 'An AI threw us forward to 2046. Back in 2026, minutes before the twentieth Nuit de l\'Info, we have to pass on what we saw before we forget it. Seven rooms, to visit in order or at random.',
+        titreLignes: ['ONE JOURNEY,', 'ONE MUSEUM,', 'EIGHT ROOMS'],
+        texte: 'An AI threw us forward to 2046. Back in 2026, minutes before the twentieth Nuit de l\'Info, we have to pass on what we saw before we forget it. Eight rooms, to visit in order or at random.',
         bouton: 'Start the tour',
         chiffre: { libelle: 'the year we came back from, with forty years of achievements to pass on' }
       },
@@ -1248,7 +1287,7 @@ export const CONFIG = {
       nuit: {
         navLabel: 'Rooms of the AUBE museum',
         texteGauche: 'THE MUSEUM IS OPEN. COME IN.',
-        navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Cyber Escape' }]
+        navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Society' }, { libelle: 'Cyber Escape' }]
       },
       pages: {
         traversee: {
@@ -1683,7 +1722,39 @@ export const CONFIG = {
             { unite: 'students', texte: '903 teams and 79 sites in 2025, all on the same brief, revealed at sunset.' },
             { unite: 'in 2025', texte: 'The IUT team “Les guignols de l\'info” finished second in the “Clean up the web” challenge. We are aiming higher.' }
           ], journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
-          kicker: 'The curators · The team', chapo: 'They saw 2046 and came back to tell the tale: students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.' },
+          kicker: 'The curators · The team', chapo: 'They saw 2046 and came back to tell the tale: students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.',
+          assoLien: 'The team are members of AEIC' },
+        asso: {
+          titreOnglet: 'The AEIC society · AUBE',
+          description: 'AEIC, the Calais computing students\' society (IUT du Littoral Côte d\'Opale): cafeteria, events, student life. The curators of the AUBE museum are members.',
+          kicker: 'The society · AEIC',
+          titre: 'Behind the museum, a society.',
+          chapo: 'AEIC, the Association Étudiante Informatique de Calais, is the computing students\' society of IUT du Littoral Côte d\'Opale. The curators of the museum are members.',
+          quiKicker: 'Who we are',
+          quiTitre: 'Computing students, in Calais.',
+          quiTexte: 'AEIC is the society of computing students at IUT du Littoral Côte d\'Opale, on the Calais campus. It is run by student volunteers, for students: a place to meet between classes, and a team that keeps the department lively.',
+          activitesKicker: 'What we do',
+          activitesTitre: 'A cafeteria, events, a community.',
+          activites: [
+            { titre: 'Cafeteria and sales', texte: 'The society\'s bar: drinks and snacks between classes, run by members.' },
+            { titre: 'Events', texte: 'Evenings, meet-ups and highlights through the year, so the department is more than a classroom.' },
+            { titre: 'Membership', texte: 'Joining means supporting the society and taking part in what it organises.' },
+            { titre: 'Running the society', texte: 'A student committee that keeps the accounts, the stock and the projects, like a real small organisation.' }
+          ],
+          lienKicker: 'The team of the Night',
+          lienTitre: 'The curators of the museum are AEIC members.',
+          lienTexte: 'The team keeping AUBE tonight comes from the society: AEIC members, together for the Nuit de l\'Info.',
+          lienBouton: 'Meet the team',
+          outilKicker: 'Our home-made tool',
+          outilTitre: 'A desktop, coded by us.',
+          outilTexte: 'To run the cafeteria, memberships and events, the society relies on its own admin tool, built by its members: a macOS-style desktop interface, written in PHP, with no framework. Our training ground, and it is used every day.',
+          outilNote: 'Internal tool, for the society\'s committee only.',
+          contactKicker: 'Contact',
+          contactTitre: 'Find us.',
+          contactLieuLibelle: 'Where',
+          contactLieu: 'IUT du Littoral Côte d\'Opale, Calais',
+          contactAttente: 'The society\'s contact details are coming here soon.'
+        },
         connexion: {
           titreOnglet: 'Sign in · AUBE', kicker: 'Player account', titre: 'Your night, counted in points.',
           description: 'AUBE player account: create an account, earn XP in the escape game and the quiz, climb from nightfall to sunrise.',
@@ -2009,7 +2080,7 @@ export const CONFIG = {
             aucun: 'You have not chosen yet: nothing is counted.'
           },
           gerer: 'Change my choice',
-          noms: { accueil: 'Home', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Chameleon', equipe: 'The team', mentions: 'Legal notice', jury: 'For the judges', traversee: 'Crossing mode', connexion: 'Sign in', espace: 'Account', cyber: 'Cyber Escape', stats: 'Statistics' }
+          noms: { accueil: 'Home', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Chameleon', equipe: 'The team', asso: 'The society', mentions: 'Legal notice', jury: 'For the judges', traversee: 'Crossing mode', connexion: 'Sign in', espace: 'Account', cyber: 'Cyber Escape', stats: 'Statistics' }
         }
       },
       traversee: {
