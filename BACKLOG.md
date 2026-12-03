@@ -6,7 +6,7 @@
 - Les tâches humaines (inscriptions, nom d'équipe, contenu réel) sont INTERDITES ici : elles vont dans « Réservé humain ».
 
 ## À faire
-- [ ] **Audit code complet** — lecture de tout `vitrine/src/**` + `site/{api,lib}/*.php` + `js` porté : bugs, doublons, trous (validation, XSS, fuites), dette. Écrire `~/rapports/<ts>_claude_audit-code.md` puis ajouter les correctifs trouvés comme nouvelles cases SOUPESSEMENT.
+- [x] **Audit code complet** — lecture de tout `vitrine/src/**` + `site/{api,lib}/*.php` + `js` porté : bugs, doublons, trous (validation, XSS, fuites), dette. Écrire `~/rapports/<ts>_claude_audit-code.md` puis ajouter les correctifs trouvés comme nouvelles cases SOUPESSEMENT.
 - [ ] **Méta og: + og-image** — balises og:title/description/image sur les 6 pages (config.js → plugin rendu), og-image générée en code (SVG/canvas → PNG data-URI ou /assets, 1200×630, palette charte, zéro ressource externe).
 - [ ] **Brume : couture bas de hero + grain** — corriger la couture visible en bas du hero (masque dégradé) et affiner le grain (moins de taches floues, « écran sale ») ; GARDER l'animation (directive utilisateur : fond animé) mais intensité réduite sur les pages modules.
 - [ ] **Mobile : nav points masquée + topbar « L'équipe » coupé** — masquer la navigation par points sous 640px ; éviter la coupure du dernier item de la barre (masque de défilement propre).
