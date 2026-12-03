@@ -168,34 +168,47 @@ demarrerPage((CONFIG) => {
   /* Espace joueur : le SERVEUR corrige les réponses (data/quiz.json) et
      crédite l'XP ; le navigateur n'annonce jamais de points. */
   const xpEl = $('quiz-xp')
+  // dernier message XP (clés i18n) : relu au changement de langue
+  let xpDernier = null
+  const xpT = (cle, v) => String(t(`xp.${cle}`) || '').replace(/\{(\w+)\}/g, (_, k) => String(v && v[k] != null ? v[k] : ''))
   function direXp(texte, lien) {
     if (!xpEl) return
-    xpEl.textContent = typo(texte)
+    xpEl.textContent = texte
     if (lien) {
       const a = document.createElement('a')
       a.href = lien.href
-      a.textContent = typo(lien.texte)
+      a.textContent = lien.texte
       xpEl.append(' ', a)
     }
     xpEl.hidden = !texte
   }
+  /* cle = clé de pages.quiz.xp (ou null + brut = message serveur) */
+  function direXpCle(cle, v, lien, brut) {
+    xpDernier = { cle, v, lien, brut }
+    rendreXp()
+  }
+  function rendreXp() {
+    if (!xpDernier) return
+    const { cle, v, lien, brut } = xpDernier
+    direXp(cle ? xpT(cle, v) : typo(brut || ''), lien && { href: lien.href, texte: xpT(lien.cle) })
+  }
   function crediter() {
     if (!xpEl) return
+    xpDernier = null
     direXp('')
-    if (!indice()) { direXp('Avec un compte, ces bonnes réponses rapportent de l\'XP.', { href: './connexion.html?retour=quiz', texte: 'Créer un compte' }); return }
+    if (!indice()) { direXpCle('invite', null, { href: './connexion.html?retour=quiz', cle: 'creer' }); return }
     if (reponses.length !== QUESTIONS.length) return
     api({ action: 'quiz', reponses }).then(({ status, data }) => {
       if (data && 'connecte' in data) suivreEtat(data)
       if (status === 200 && data.quiz) {
         const q = data.quiz, j = data.joueur
-        const gain = q.gagne ? `+${q.gagne} XP` : 'Pas de nouvelle XP : ces questions étaient déjà acquises.'
-        direXp(q.gagne ? `${gain} · ${j.xp} XP au total, niveau ${j.niveau.nom}.` : gain, { href: './espace.html', texte: 'Voir mon espace' })
+        direXpCle(q.gagne ? 'gagne' : 'rien', { n: q.gagne, total: j.xp, niveau: j.niveau.nom }, { href: './espace.html', cle: 'voir' })
       } else if (status === 401) {
-        direXp('Session expirée : reconnectez-vous pour garder vos points.', { href: './connexion.html?retour=quiz', texte: 'Se connecter' })
+        direXpCle('expiree', null, { href: './connexion.html?retour=quiz', cle: 'seConnecter' })
       } else if (data && data.error) {
-        direXp(data.error)
+        direXpCle(null, null, null, data.error)
       }
-    }).catch(() => direXp('Hors ligne : ces points ne sont pas comptés.'))
+    }).catch(() => direXpCle('horsLigne'))
   }
 
   /* textes dépendant de la langue : bouton suivant, pastille, verdict */
@@ -208,7 +221,7 @@ demarrerPage((CONFIG) => {
       els.doneMsg.textContent = t(`verdicts.${verdictIdx}.texte`) || ''
     } else if (!els.done.hidden) { els.doneTitle.textContent = ''; els.doneMsg.textContent = '' }
   }
-  document.addEventListener('aube:langue', libelles)
+  document.addEventListener('aube:langue', () => { libelles(); rendreXp() })
 
   els.next.addEventListener('click', () => { i++; if (i < QUESTIONS.length) show(); else finish(); els.q.focus?.() })
   els.restart.addEventListener('click', () => {

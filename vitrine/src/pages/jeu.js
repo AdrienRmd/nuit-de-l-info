@@ -220,7 +220,7 @@ demarrerPage((CONFIG) => {
   saveMsg.setAttribute('aria-live', 'polite')
   saveMsg.hidden = true
   el.board.parentNode.insertBefore(saveMsg, el.board)
-  let saveCle = null   // message de score issu d'une clé (relu au changement de langue)
+  let saveCle = null   // message de score : clé ou fonction de rendu (relu au changement de langue)
   const setSaveMsg = (x, cle) => { saveMsg.textContent = x || ''; saveMsg.hidden = !x; saveCle = cle || null }
 
   let current = null
@@ -478,7 +478,7 @@ demarrerPage((CONFIG) => {
      si un compte est connecté ; null sinon. */
   function xpTexte(xp) {
     if (!xp) return ''
-    return xp.gagne ? ` +${xp.gagne} XP sur votre espace (niveau ${xp.niveau}).` : ' Partie comptée sur votre espace (XP déjà créditée il y a moins de 10 min).'
+    return xp.gagne ? m('xpGagne', { n: xp.gagne, niveau: xp.niveau }) : m('xpDeja')
   }
 
   /* Inscription du score : le SERVEUR calcule le temps (action « fin »). */
@@ -492,10 +492,12 @@ demarrerPage((CONFIG) => {
         shared = lignesValides(r.data.scores) || shared
         el.saveBtn.disabled = true
         libelleSave()
-        setSaveMsg(typo(r.data.meilleur
-          ? `Score officiel : ${fmt(r.data.time)}${r.data.rang ? ' · rang ' + r.data.rang : ''}.`
-          : `Votre meilleur temps sous ce pseudo reste au tableau (${fmt(r.data.time)} ne le bat pas).`)
-          + xpTexte(r.data.xp))
+        // message relu au changement de langue (saveCle = fonction de rendu)
+        const d = r.data
+        const rendu = () => (d.meilleur
+          ? m('scoreOfficiel', { t: fmt(d.time), rang: d.rang ? m('rang', { n: d.rang }) : '' })
+          : m('meilleurReste', { t: fmt(d.time) })) + xpTexte(d.xp)
+        setSaveMsg(rendu(), rendu)
         refreshShared()
       } else if (r.status === 409 && /déjà/.test(r.data.error || '')) {
         state.saved = true
@@ -598,7 +600,7 @@ demarrerPage((CONFIG) => {
     if (dernierRetour) retour(dernierRetour.ton, dernierRetour.cle, dernierRetour.v)
     libelleSave()
     if (!el.win.hidden) { texteVictoire(); renderBoard() }
-    if (saveCle) setSaveMsg(m(saveCle), saveCle)
+    if (saveCle) setSaveMsg(typeof saveCle === 'function' ? saveCle() : m(saveCle), saveCle)
   })
 
   if (state.started) { libelleStart(true); el.chrono.textContent = fmt(elapsed()) }

@@ -1,0 +1,132 @@
+/* ============================================================
+   LANGUE — FR (défaut) / EN, toutes pages (commun.js → initLangue).
+   • langue CHOISIE par le visiteur : bascule FR | EN de la barre,
+     gardée dans CE navigateur (localStorage « aube.langue »), rien
+     côté serveur. Suit les autres onglets (événement storage).
+   • langue IMPOSÉE (prioritaire, temporaire) : « Contrôle britannique »
+     du mode traversée (lib/traversee.js → imposerLangue('en'), puis
+     imposerLangue(null) → retour à la langue choisie).
+   • texte(chemin) : CONFIG.i18n.en si la clé existe en anglais, sinon
+     le français. appliquerLangue() réécrit les [data-t], le titre
+     d'onglet, <html lang>, puis émet « aube:langue ».
+   Zéro dépendance.
+   ============================================================ */
+import { CONFIG } from '../config.js'
+import { typo, lire } from './typo.js'
+
+const CLE = 'aube.langue'
+const LANGUES = ['fr', 'en']
+const racine = document.documentElement
+
+function lireChoix() {
+  try { const v = localStorage.getItem(CLE); return LANGUES.includes(v) ? v : 'fr' } catch { return 'fr' }
+}
+
+let langue = 'fr'          // langue affichée
+let choisie = 'fr'         // choix du visiteur (persistant)
+let imposee = null         // imposée par un événement (traversée)
+export const langueCourante = () => langue
+export const langueChoisie = () => choisie
+
+/* texte localisé : clé EN si elle existe en anglais, sinon français */
+export function texte(chemin) {
+  if (langue === 'en') {
+    const v = lire(CONFIG.i18n && CONFIG.i18n.en, chemin)
+    if (typeof v === 'string') return v.replace(/(\p{L})'(?=\p{L})/gu, '$1’')
+  }
+  const f = lire(CONFIG, chemin)
+  return typeof f === 'string' ? typo(f) : f
+}
+
+function appliquerLangue(l) {
+  langue = l
+  racine.lang = l
+  document.querySelectorAll('[data-t]').forEach((n) => {
+    const v = texte(n.dataset.t)
+    if (typeof v === 'string' && n.textContent !== v) n.textContent = v
+  })
+  document.querySelectorAll('[data-t-aria]').forEach((n) => {
+    const v = texte(n.dataset.tAria)
+    if (typeof v === 'string') n.setAttribute('aria-label', v)
+  })
+  const st = document.getElementById('topbar-status')
+  const ph = racine.dataset.phase
+  if (st && ph) st.textContent = texte(`site.statut.${ph}`)
+  const page = document.body.dataset.page
+  const titre = page === 'accueil' ? texte('meta.titre') : texte(`pages.${page}.titreOnglet`)
+  if (typeof titre === 'string') document.title = titre
+  document.dispatchEvent(new CustomEvent('aube:langue', { detail: { langue: l } }))
+}
+
+/* contenu construit APRÈS coup (sections de l'accueil, listes des pages) :
+   en anglais, tout nouveau [data-t] est traduit dès son insertion */
+let observateur = null
+function suivreAjouts(actif) {
+  if (!actif) { if (observateur) observateur.disconnect(); observateur = null; return }
+  if (observateur || !window.MutationObserver) return
+  observateur = new MutationObserver((ms) => {
+    if (langue === 'fr') return
+    for (const mu of ms) for (const n of mu.addedNodes) {
+      if (n.nodeType !== 1) continue
+      const cibles = n.matches('[data-t]') ? [n, ...n.querySelectorAll('[data-t]')] : n.querySelectorAll('[data-t]')
+      for (const c of cibles) {
+        const v = texte(c.dataset.t)
+        if (typeof v === 'string' && c.textContent !== v) c.textContent = v
+      }
+    }
+  })
+  observateur.observe(document.body, { childList: true, subtree: true })
+}
+
+/* applique la langue effective (imposée sinon choisie) ; true si elle a changé */
+function synchroniser(force = false) {
+  const cible = imposee || choisie
+  majBascule()
+  if (cible === langue && !force) return false
+  appliquerLangue(cible)
+  suivreAjouts(cible !== 'fr')
+  return true
+}
+
+/* traversée : 'en' pendant le contrôle britannique, null ensuite */
+export function imposerLangue(l) {
+  imposee = LANGUES.includes(l) ? l : null
+  return synchroniser()
+}
+
+export function choisirLangue(l) {
+  if (!LANGUES.includes(l)) return
+  choisie = l
+  try { l === 'fr' ? localStorage.removeItem(CLE) : localStorage.setItem(CLE, l) } catch { /* stockage indisponible : choix pour cette page */ }
+  synchroniser()
+}
+
+/* bascule FR | EN (rendue au build par lib/rendu.js) : aria-pressed = choix du visiteur */
+function majBascule() {
+  document.querySelectorAll('.langue').forEach((g) => {
+    g.dataset.langue = choisie
+    g.querySelectorAll('[data-langue-choix]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langueChoix === choisie)))
+  })
+}
+
+let fait = false
+export function initLangue() {
+  if (fait) return
+  fait = true
+  choisie = lireChoix()
+  synchroniser()
+  // ressort du pouce seulement après la 1re pose (pas d'animation au chargement)
+  requestAnimationFrame(() => document.querySelectorAll('.langue').forEach((g) => g.classList.add('pret')))
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-langue-choix]')
+    if (b) choisirLangue(b.dataset.langueChoix)
+  })
+  // le contenu à chaud (commun.js) ré-écrit les [data-t] en français
+  document.addEventListener('aube:contenu', () => { if (langue !== 'fr') appliquerLangue(langue) })
+  // un autre onglet change de langue : on suit
+  addEventListener('storage', (e) => {
+    if (e.key !== CLE && e.key !== null) return
+    choisie = lireChoix()
+    synchroniser()
+  })
+}

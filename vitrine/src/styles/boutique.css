@@ -61,6 +61,11 @@
   transition: background-color 420ms var(--ease-out), color 420ms var(--ease-out);
 }
 .produit.sombre { background: var(--bg); color: var(--text); }
+/* place réservée AVANT l'injection de la fiche (fetch data/produits.json) :
+   la section « Sous le capot » démarre sous le pli au lieu de sauter
+   (CLS 0,53 → ~0). Une fiche fait toujours plus qu'un écran (≥ 1 300 px
+   desktop, ≥ 2 000 px mobile) : la réserve ne laisse jamais de trou. */
+.produit:empty { min-height: 100vh; min-height: max(100svh, 72rem); }
 .prod { transition: opacity 240ms var(--ease-out), transform 360ms var(--ease-spring), filter 240ms var(--ease-out); }
 /* mue : la surface se dé-matérialise puis revient (flou + échelle ensemble) */
 .produit.mue .prod { opacity: 0; transform: scale(0.985); filter: blur(8px); }

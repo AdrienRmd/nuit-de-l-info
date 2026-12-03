@@ -135,6 +135,7 @@ export function initNuit(el, ctx) {
   const poeme = document.createElement('p')
   poeme.className = 'nuit-poeme'
   poeme.textContent = config.texteGauche || ''
+  poeme.dataset.t = 'nuit.texteGauche'   // bascule FR | EN (lib/langue.js)
 
   /* Le mot géant : un <h2> lisible d'un bloc par les lecteurs
      d'écran (aria-label), et des <span> décoratifs par lettre. */
@@ -171,6 +172,7 @@ export function initNuit(el, ctx) {
     a.className = 'nuit-nav-lien'
     a.setAttribute('href', objet && entree.action ? entree.action : `#hero-${i + 1}`)
     a.textContent = libelle || ''
+    if (objet) a.dataset.t = `nuit.navigation.${i}.libelle`
     if (a.getAttribute('href') === `#${el.id}`) a.setAttribute('aria-current', 'location')
     li.appendChild(a)
     liste.appendChild(li)

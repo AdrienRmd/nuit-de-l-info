@@ -24,10 +24,20 @@ export function entete(cfg, cle) {
       <span class="cd" id="countdown"><span class="cd-jours" hidden><span id="cd-j">0</span>${INSEC}j </span><span id="cd-h">--</span>:<span id="cd-m">--</span>:<span id="cd-s">--</span></span>
       <span class="cd-statut" id="topbar-status">${t(s.statut.avant)}</span>
     </p>
+    ${bascule(s.langue)}
   </div>
 </header>`
 }
 const INSEC = '\u00A0'
+
+/* Bascule FR | EN (lib/langue.js) : deux boutons aria-pressed dans un
+   groupe nommé ; le pouce glisse sous le choix (ressort CSS). Chaque
+   bouton porte la langue qu'il propose (lang) : lu « Français »/« English ». */
+function bascule(l) {
+  if (!l) return ''
+  const b = (code) => `<button type="button" class="langue-choix" data-langue-choix="${code}" lang="${code}" aria-pressed="${code === 'fr'}" data-t-aria="site.langue.noms.${code}" aria-label="${esc(l.noms[code])}"><span aria-hidden="true" data-t="site.langue.codes.${code}">${t(l.codes[code])}</span></button>`
+  return `<div class="langue" role="group" data-langue="fr" data-t-aria="site.langue.libelle" aria-label="${esc(l.libelle)}"><span class="langue-pouce" aria-hidden="true"></span>${b('fr')}${b('en')}</div>`
+}
 
 export function pied(cfg) {
   const p = cfg.site.pied

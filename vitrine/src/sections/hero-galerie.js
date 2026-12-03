@@ -48,15 +48,18 @@ export function initGalerie(el, ctx) {
   const kicker = document.createElement('p')
   kicker.className = 'galerie-kicker apparait'
   kicker.textContent = cfg.kicker || ''
+  kicker.dataset.t = 'galerie.kicker'   // data-t : bascule FR | EN (lib/langue.js)
 
   const titre = document.createElement('h1')
   // V4 : le H1 du haut de page n'est PAS animé — lisible dès la 1re frame
   titre.className = 'galerie-titre'
   titre.textContent = cfg.titre || ''
+  titre.dataset.t = 'galerie.titre'
 
   const accroche = document.createElement('p')
   accroche.className = 'galerie-accroche apparait'
   accroche.textContent = cfg.accroche || ''
+  accroche.dataset.t = 'galerie.accroche'
 
   const actions = document.createElement('div')
   actions.className = 'galerie-actions apparait'
@@ -65,6 +68,7 @@ export function initGalerie(el, ctx) {
     a.className = 'galerie-btn ' + (i === 0 ? 'galerie-btn--plein' : 'galerie-btn--verre')
     a.href = b.action || '#'
     a.textContent = b.libelle || ''
+    a.dataset.t = `galerie.boutons.${i}.libelle`
     actions.appendChild(a)
   })
 

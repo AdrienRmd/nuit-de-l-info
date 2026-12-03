@@ -7,49 +7,25 @@
      déduits du temps écoulé depuis le départ (localStorage) → l'état
      suit la navigation d'une page à l'autre :
        remous (tremblement, coupé en reduced-motion) · tunnel (sombre) ·
-       contrôle britannique (anglais) · retour français · pause famille (quiz) ;
+       contrôle britannique (anglais) · retour à la langue choisie · pause famille (quiz) ;
    • bandeau d'état (matériau translucide, bas d'écran), aussi affiché
      lors d'une VRAIE perte de réseau.
    Tout bouton [data-traversee] (non désactivé) lance / arrête.
    Événements DOM : « aube:traversee » (à chaque pas), « aube:langue ».
-   Textes : CONFIG.traversee + CONFIG.i18n.en. Zéro dépendance.
+   Textes : CONFIG.traversee + CONFIG.i18n.en (via lib/langue.js). Zéro dépendance.
    ============================================================ */
 import { CONFIG } from '../config.js'
-import { typo, lire } from './typo.js'
+import { texte, imposerLangue } from './langue.js'
 import '../styles/traversee.css'
 
 const CLE = 'aube.traversee'
 const racine = document.documentElement
 const mqReduit = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-/* ---------- langue ---------- */
-let langue = 'fr'
-export const langueCourante = () => langue
-
-/* texte localisé : clé EN si elle existe en anglais, sinon français */
-export function texte(chemin) {
-  if (langue === 'en') {
-    const v = lire(CONFIG.i18n && CONFIG.i18n.en, chemin)
-    if (typeof v === 'string') return v.replace(/(\p{L})'(?=\p{L})/gu, '$1’')
-  }
-  const f = lire(CONFIG, chemin)
-  return typeof f === 'string' ? typo(f) : f
-}
-
-function appliquerLangue(l) {
-  langue = l
-  racine.lang = l
-  document.querySelectorAll('[data-t]').forEach((n) => {
-    const v = texte(n.dataset.t)
-    if (typeof v === 'string' && n.textContent !== v) n.textContent = v
-  })
-  const st = document.getElementById('topbar-status')
-  const ph = racine.dataset.phase
-  if (st && ph) st.textContent = texte(`site.statut.${ph}`)
-  const titre = texte(`pages.${document.body.dataset.page}.titreOnglet`)
-  if (typeof titre === 'string') document.title = titre
-  document.dispatchEvent(new CustomEvent('aube:langue', { detail: { langue: l } }))
-}
+/* ---------- langue (lib/langue.js) ----------
+   Le contrôle britannique IMPOSE l'anglais ; après, retour à la
+   langue CHOISIE par le visiteur (bascule FR | EN), pas forcément 'fr'. */
+export { texte, langueCourante } from './langue.js'
 
 /* ---------- état (le temps fait foi) ---------- */
 const T = () => CONFIG.traversee
@@ -199,7 +175,7 @@ function pas() {
 
   racine.classList.add('traversee-active')
   racine.classList.toggle('traversee-tunnel', tunnel)
-  if ((en ? 'en' : 'fr') !== langue) { appliquerLangue(en ? 'en' : 'fr'); indexAnnonce = -2 }
+  if (imposerLangue(en ? 'en' : null)) indexAnnonce = -2
 
   const x = bandeau()
   x.el.classList.remove('trav--reel')
@@ -238,7 +214,7 @@ function nettoyer() {
   ecrireDebut(0)
   signalerSW(0)
   racine.classList.remove('traversee-active', 'traversee-tunnel', 'traversee-remous')
-  if (langue !== 'fr') appliquerLangue('fr')
+  imposerLangue(null)
 }
 
 function arriver() {
@@ -311,8 +287,6 @@ export function initTraversee() {
   })
   addEventListener('offline', () => etatReel())
   addEventListener('online', () => etatReel(true))
-  // le contenu à chaud (commun.js) ré-écrit les textes en français
-  document.addEventListener('aube:contenu', () => { if (langue !== 'fr') appliquerLangue(langue) })
   // reprise d'une traversée commencée sur une autre page
   debut = lireDebut()
   if (debut) {
@@ -328,6 +302,6 @@ export function initTraversee() {
     if (e.key !== CLE) return
     const d = lireDebut()
     if (d && d !== debut) { debut = d; dernierT = (Date.now() - d) / 1000; boucler() }
-    else if (!d && debut) { clearInterval(minuteur); debut = 0; racine.classList.remove('traversee-active', 'traversee-tunnel'); if (langue !== 'fr') appliquerLangue('fr'); etatReel() }
+    else if (!d && debut) { clearInterval(minuteur); debut = 0; racine.classList.remove('traversee-active', 'traversee-tunnel'); imposerLangue(null); etatReel() }
   })
 }
