@@ -710,9 +710,10 @@ export const CONFIG = {
       ]
     },
     /* L'association (asso.html) — l'AEIC, dont l'équipe est membre.
-       Contact : AUCUNE coordonnée inventée ; les champs e-mail /
-       téléphone / réseaux sont laissés en commentaire dans asso.html,
-       à compléter par l'association. */
+       Contact : courriel du domaine du site, établissement et bureau déjà
+       présents ailleurs (equipe.json) ; ni adresse postale, ni téléphone,
+       ni réseau social (aucune donnée vérifiée). contactAttente = repli
+       affiché par asso.js si le courriel manque au runtime. */
     asso: {
       titreOnglet: 'Les Amis du musée · AUBE',
       description: 'L\'AEIC, Association Étudiante Informatique de Calais (IUT du Littoral Côte d\'Opale) : cafétéria, événements, vie étudiante. Les conservateurs du musée AUBE en sont membres.',
@@ -742,7 +743,16 @@ export const CONFIG = {
       contactTitre: 'Nous trouver.',
       contactLieuLibelle: 'Où',
       contactLieu: 'IUT du Littoral Côte d\'Opale, Calais',
-      contactAttente: 'Les coordonnées de l\'association arrivent bientôt ici.'
+      contactAttente: 'Les coordonnées de l\'association arrivent bientôt ici.',
+      contactCourrielLibelle: 'Courriel',
+      contactCourriel: 'contact@aube-asso.fr',
+      contactEtablissementLibelle: 'Établissement',
+      contactEtablissement: 'Département informatique, IUT du Littoral Côte d\'Opale — site de Calais',
+      contactBureauLibelle: 'Bureau',
+      contactBureau: 'Thibault Frappart, président',
+      contactEcrireLibelle: 'Nous écrire',
+      contactEcrireBouton: 'Écrire à l\'association',
+      contactEquipeLien: 'Voir le bureau et l\'équipe'
     },
     jury: {
       titreOnglet: 'Espace jury · AUBE',
@@ -2083,7 +2093,16 @@ export const CONFIG = {
           contactTitre: 'Find us.',
           contactLieuLibelle: 'Where',
           contactLieu: 'IUT du Littoral Côte d\'Opale, Calais',
-          contactAttente: 'The society\'s contact details are coming here soon.'
+          contactAttente: 'The society\'s contact details are coming here soon.',
+          contactCourrielLibelle: 'Email',
+          contactCourriel: 'contact@aube-asso.fr',
+          contactEtablissementLibelle: 'Institution',
+          contactEtablissement: 'Computing department, IUT du Littoral Côte d\'Opale — Calais campus',
+          contactBureauLibelle: 'Board',
+          contactBureau: 'Thibault Frappart, president',
+          contactEcrireLibelle: 'Write to us',
+          contactEcrireBouton: 'Email the society',
+          contactEquipeLien: 'Meet the board and the team'
         },
         connexion: {
           titreOnglet: 'Sign in · AUBE', kicker: 'Player account', titre: 'Your night, counted in points.',
