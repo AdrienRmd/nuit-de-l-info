@@ -114,7 +114,7 @@ console.log('3. mode traversée')
   await allerA(page, 'anglais')
   await attendre(300)
   const en = await page.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelector('h1').textContent, nav: document.querySelector('.barre-nav li:nth-child(3) a').textContent, msg: document.querySelector('.trav-msg').textContent }))
-  ok(en.lang === 'en' && /network drops/i.test(en.h1) && en.nav === 'Chameleon', `contrôle britannique : interface en anglais (${en.h1})`)
+  ok(en.lang === 'en' && /network drops/i.test(en.h1) && en.nav === 'Shop', `contrôle britannique : interface en anglais (${en.h1})`)
   ok(/British/.test(en.msg), 'contrôle britannique : bandeau en anglais')
   await page.screenshot({ path: OUT + 'traversee-tunnel-en.png' })
   // 4 français

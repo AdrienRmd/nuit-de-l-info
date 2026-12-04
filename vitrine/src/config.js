@@ -109,20 +109,20 @@ export const CONFIG = {
     // chaîne → ancre #hero-(i+1) ; objet { libelle, action } → lien direct
     navigation: [
       // mêmes libellés et même ordre que la nav du haut (site.nav)
-      { libelle: 'Escape game', action: './jeu.html' },
-      { libelle: 'Quiz', action: './quiz.html' },
-      { libelle: 'Caméléon', action: './boutique.html' },
-      { libelle: 'L\'équipe', action: './a-propos.html' },
-      { libelle: 'L\'asso', action: './asso.html' },
-      { libelle: 'Cyber Escape', action: './cyber.html' }
+      { libelle: 'Énigmes', action: './jeu.html' },
+      { libelle: 'Atelier', action: './quiz.html' },
+      { libelle: 'Boutique', action: './boutique.html' },
+      { libelle: 'Conservateurs', action: './a-propos.html' },
+      { libelle: 'Amis du musée', action: './asso.html' },
+      { libelle: 'Salle forte', action: './cyber.html' }
     ]
   },
 
   /* ---------- Accueil : libellés d'accessibilité (nav par points, sections) ---------- */
   accueil: {
-    pointsLabel: 'Sections du vitrine',
-    sections: ['Section 1 — galerie courbée', 'Section 2 — bandeau typographique', 'Section 3 — éditorial', 'Section 4 — paysage 3D brumeux', 'Section 5 — scène nocturne'],
-    points: ['Aller à la section 1 — galerie', 'Aller à la section 2 — bandeau', 'Aller à la section 3 — éditorial', 'Aller à la section 4 — paysage', 'Aller à la section 5 — nuit'],
+    pointsLabel: 'Parcours du hall',
+    sections: ['Étape 1 — la galerie', 'Étape 2 — le bandeau', 'Étape 3 — le récit', 'Étape 4 — le paysage', 'Étape 5 — l\'entrée des salles'],
+    points: ['Aller à l\'étape 1 — la galerie', 'Aller à l\'étape 2 — le bandeau', 'Aller à l\'étape 3 — le récit', 'Aller à l\'étape 4 — le paysage', 'Aller à l\'étape 5 — l\'entrée des salles'],
     indisponible: 'Section momentanément indisponible.'
   },
 
@@ -134,16 +134,16 @@ export const CONFIG = {
   site: {
     marque: 'AUBE',
     accueil: './index.html',
-    navLabel: 'Pages du site',
+    navLabel: 'Menu des salles',
     compteDe: 'Espace de {pseudo}',   // aria-label / title du lien compte une fois connecté (lib/joueur.js)
     // cle = identifiant de page (aria-current) ; mêmes libellés que nuit.navigation
     nav: [
-      { cle: 'jeu', libelle: 'Escape game', href: './jeu.html' },
-      { cle: 'quiz', libelle: 'Quiz', href: './quiz.html' },
-      { cle: 'boutique', libelle: 'Caméléon', href: './boutique.html' },
-      { cle: 'equipe', libelle: 'L\'équipe', href: './a-propos.html' },
-      { cle: 'asso', libelle: 'L\'asso', href: './asso.html' },
-      { cle: 'cyber', libelle: 'Cyber Escape', href: './cyber.html' },
+      { cle: 'jeu', libelle: 'Énigmes', href: './jeu.html' },
+      { cle: 'quiz', libelle: 'Atelier', href: './quiz.html' },
+      { cle: 'boutique', libelle: 'Boutique', href: './boutique.html' },
+      { cle: 'equipe', libelle: 'Conservateurs', href: './a-propos.html' },
+      { cle: 'asso', libelle: 'Amis du musée', href: './asso.html' },
+      { cle: 'cyber', libelle: 'Salle forte', href: './cyber.html' },
       // compte : true → affiche le pseudo à la place du libellé une fois connecté (src/lib/joueur.js)
       { cle: 'espace', libelle: 'Espace', href: './espace.html', compte: true }
     ],
@@ -276,9 +276,9 @@ export const CONFIG = {
       regles: 'Réponses insensibles à la casse et aux accents. Chaque indice ajoute 2 minutes au chrono. La progression reste dans ce navigateur ; les réponses, elles, ne quittent jamais le serveur.'
     },
     quiz: {
-      titreOnglet: 'Salle interactive · AUBE',
+      titreOnglet: 'L\'Atelier · AUBE',
       description: 'Salle interactive du musée AUBE : quinze questions en trois salles (histoire du web, cybersécurité, numérique responsable), chaque réponse expliquée. Nuit de l\'Info 2026.',
-      kicker: 'Salle interactive · Le quiz',
+      kicker: 'L\'Atelier · Le quiz',
       titre: 'Quinze questions, et chaque réponse expliquée.',
       chapo: 'Ici, on touche à tout. Même les bonnes réponses sont expliquées, surtout les bonnes, en fait : c\'est là qu\'on apprend pourquoi.',
       progression: 'Progression du quiz',
@@ -694,7 +694,7 @@ export const CONFIG = {
       sourceHref: 'https://github.com/Weamix/nuit_info_2026_decathlon_smart_description'
     },
     equipe: {
-      titreOnglet: 'Équipe AEIC · AUBE',
+      titreOnglet: 'Les conservateurs · AUBE',
       description: 'Les conservateurs du musée AUBE : l\'équipe AEIC de l\'IUT du Littoral Côte d\'Opale (Calais), revenue de 2046 pour la Nuit de l\'Info 2026.',
       kicker: 'Les conservateurs · Équipe AEIC',
       titre: 'Équipe AEIC',              // conservé si data/equipe.json → nom y figure déjà, sinon remplacé
@@ -714,9 +714,9 @@ export const CONFIG = {
        téléphone / réseaux sont laissés en commentaire dans asso.html,
        à compléter par l'association. */
     asso: {
-      titreOnglet: 'L\'association AEIC · AUBE',
+      titreOnglet: 'Les Amis du musée · AUBE',
       description: 'L\'AEIC, Association Étudiante Informatique de Calais (IUT du Littoral Côte d\'Opale) : cafétéria, événements, vie étudiante. Les conservateurs du musée AUBE en sont membres.',
-      kicker: 'L\'association · AEIC',
+      kicker: 'Les Amis du musée · AEIC',
       titre: 'Derrière le musée, une association.',
       chapo: 'L\'AEIC, l\'Association Étudiante Informatique de Calais, fait vivre le département informatique de l\'IUT du Littoral Côte d\'Opale. Les conservateurs du musée en sont membres.',
       quiKicker: 'Qui nous sommes',
@@ -844,7 +844,7 @@ export const CONFIG = {
       profil: { rang: 'Rang', classement: 'Classement', depuis: 'Membre depuis', sur: 'sur', place: '{rang} sur {sur}' },
       xp: { kicker: 'Progression', niveau: 'Niveau', encore: 'Encore {n} XP avant {nom}.', max: 'Niveau maximal : le soleil est levé.', barre: 'Progression vers le niveau suivant', vers: '{pct} % vers {nom}' },
       instant: 'à l’instant',
-      types: { jeu: 'Escape game', quiz: 'Quiz', compte: 'Compte' },
+      types: { jeu: 'Salle des énigmes', quiz: 'L\'Atelier', compte: 'Compte' },
       paliers: 'Les six niveaux',
       stats: {
         kicker: 'Vos chiffres',
@@ -902,9 +902,9 @@ export const CONFIG = {
        attendues vivent dans cyber.js ; ici, seulement les textes (FR, et
        i18n.en plus bas). */
     cyber: {
-      titreOnglet: 'Salle Cyber Escape · AUBE',
+      titreOnglet: 'La Salle forte · AUBE',
       description: 'Cyber Escape : un rançongiciel verrouille le musée AUBE. Six salles à reprendre, six énigmes de cybersécurité (mot de passe, hameçonnage, Wi-Fi piège, ingénierie sociale, fuite de données, code d\'alarme), vérifiées dans votre navigateur. Défi Aman Technologies, Nuit de l\'Info 2026.',
-      kicker: 'Salle Cyber Escape · Aman Technologies',
+      kicker: 'La Salle forte · Cyber Escape · Aman Technologies',
       titre: 'Cyber Escape',
       chapo: 'Nuit du 3 au 4 décembre, 22h10. Un rançongiciel vient de verrouiller le musée : portes, écrans, billetterie. Vous êtes de garde. Six salles à reprendre, une par une, avant l\'ouverture.',
       etat: { enigmes: 'Salles', indices: 'Indices', chrono: 'Chrono', etoiles: 'Étoiles', libelle: 'État du Cyber Escape' },
@@ -1147,7 +1147,7 @@ export const CONFIG = {
         aucun: 'Vous n\'avez pas encore choisi : rien n\'est compté.'
       },
       gerer: 'Changer mon choix',
-      noms: { accueil: 'Accueil', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Caméléon', equipe: 'L\'équipe', asso: 'L\'association', mentions: 'Mentions légales', jury: 'Espace jury', traversee: 'Mode traversée', connexion: 'Connexion', espace: 'Espace joueur', cyber: 'Cyber Escape', stats: 'Statistiques' }
+      noms: { accueil: 'Le hall', jeu: 'Salle des énigmes', quiz: 'L\'Atelier', boutique: 'Boutique du musée', equipe: 'Les conservateurs', asso: 'Les Amis du musée', mentions: 'Mentions légales', jury: 'Espace jury', traversee: 'Mode traversée', connexion: 'Connexion', espace: 'Espace joueur', cyber: 'La Salle forte', stats: 'Statistiques' }
     }
   },
 
@@ -1220,8 +1220,8 @@ export const CONFIG = {
       accueil: { numero: 'Hall', titre: 'La grande galerie', periode: '2006 → 2046', nature: 'tout', notice: 'Quarante ans de réussites de l\'Humanité, racontés par celles et ceux qui en reviennent.' },
       traversee: { titre: 'La Traversée', periode: '2046 → 2026', nature: 'retour', notice: 'Le trajet du retour, à bord du Shuttle : le musée reste ouvert même sans réseau.' },
       jeu: { titre: 'Salle des énigmes', periode: '2006 → 2026', nature: 'reel', notice: 'Une association reprend la main sur son serveur : six verrous, une nuit.' },
-      cyber: { titre: 'Salle Cyber Escape', periode: '2016 → 2026', nature: 'reel', notice: 'Les bons réflexes numériques, à éprouver soi-même.' },
-      quiz: { titre: 'Salle interactive', periode: '2006 → 2046', nature: 'tout', notice: 'Mettez vos souvenirs du futur à l\'épreuve.' },
+      cyber: { titre: 'La Salle forte', periode: '2016 → 2026', nature: 'reel', notice: 'Les bons réflexes numériques, à éprouver soi-même.' },
+      quiz: { titre: 'L\'Atelier', periode: '2006 → 2046', nature: 'tout', notice: 'Mettez vos souvenirs du futur à l\'épreuve.' },
       boutique: { titre: 'Boutique du musée', periode: '2026', nature: 'nuit', notice: 'Les objets du quotidien, vus par celles et ceux qui s\'en servent.' },
       equipe: { titre: 'Les conservateurs', periode: '2026', nature: 'nuit', notice: 'Celles et ceux qui ont rapporté ces souvenirs de 2046.' },
       stats: { titre: 'Fréquentation du musée', periode: '2026', nature: 'nuit', notice: 'Le registre des entrées, sans rien savoir de vous.' },
@@ -1385,11 +1385,11 @@ export const CONFIG = {
     salles: [
       { cle: 'traversee', nom: 'La Traversée', href: './traversee.html' },
       { cle: 'jeu', nom: 'Salle des énigmes', href: './jeu.html' },
-      { cle: 'cyber', nom: 'Salle Cyber Escape', href: './cyber.html' },
-      { cle: 'quiz', nom: 'Salle interactive', href: './quiz.html' },
+      { cle: 'cyber', nom: 'La Salle forte', href: './cyber.html' },
+      { cle: 'quiz', nom: 'L\'Atelier', href: './quiz.html' },
       { cle: 'boutique', nom: 'Boutique du musée', href: './boutique.html' },
       { cle: 'equipe', nom: 'Les conservateurs', href: './a-propos.html' },
-      { cle: 'asso', nom: 'L\'association', href: './asso.html' },
+      { cle: 'asso', nom: 'Les Amis du musée', href: './asso.html' },
       { cle: 'stats', nom: 'Fréquentation du musée', href: './stats.html' }
     ]
   },
@@ -1410,8 +1410,8 @@ export const CONFIG = {
           accueil: { numero: 'Hall', titre: 'The great gallery', notice: 'Forty years of Humanity\'s achievements, told by those who came back.' },
           traversee: { titre: 'The Crossing', notice: 'The journey back, aboard the Shuttle: the museum stays open even offline.' },
           jeu: { titre: 'Puzzle Room', notice: 'A nonprofit takes back control of its server: six locks, one night.' },
-          cyber: { titre: 'Cyber Escape Room', notice: 'Good digital habits, to test for yourself.' },
-          quiz: { titre: 'Interactive Room', notice: 'Put your memories of the future to the test.' },
+          cyber: { titre: 'The Strongroom', notice: 'Good digital habits, to test for yourself.' },
+          quiz: { titre: 'The Workshop', notice: 'Put your memories of the future to the test.' },
           boutique: { titre: 'Museum Shop', notice: 'Everyday objects, seen by the people who use them.' },
           equipe: { titre: 'The curators', notice: 'The people who brought these memories back from 2046.' },
           stats: { titre: 'Museum attendance', notice: 'The visitors\' register, without knowing anything about you.' },
@@ -1547,10 +1547,10 @@ export const CONFIG = {
         retour: 'Back to the hall',
         horsParcours: 'Off the tour',
         commencer: 'Start the tour',
-        salles: [{ nom: 'The Crossing' }, { nom: 'Puzzle Room' }, { nom: 'Cyber Escape Room' }, { nom: 'Interactive Room' }, { nom: 'Museum Shop' }, { nom: 'The curators' }, { nom: 'The society' }, { nom: 'Museum attendance' }]
+        salles: [{ nom: 'The Crossing' }, { nom: 'Puzzle Room' }, { nom: 'The Strongroom' }, { nom: 'The Workshop' }, { nom: 'Museum Shop' }, { nom: 'The curators' }, { nom: 'Friends of the Museum' }, { nom: 'Museum attendance' }]
       },
       site: {
-        nav: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Society' }, { libelle: 'Cyber Escape' }, { libelle: 'Account' }],
+        nav: [{ libelle: 'Puzzles' }, { libelle: 'Workshop' }, { libelle: 'Shop' }, { libelle: 'Curators' }, { libelle: 'Friends' }, { libelle: 'Strongroom' }, { libelle: 'Account' }],
         statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
         pied: {
           signature: 'Made in Calais, IUT du Littoral Côte d\'Opale.',
@@ -1564,7 +1564,7 @@ export const CONFIG = {
         },
         langue: { libelle: 'Site language' },
         menu: { ouvrir: 'Open menu', fermer: 'Close menu' },
-        navLabel: 'Site pages',
+        navLabel: 'Rooms menu',
         compteDe: '{pseudo}\'s account',
         audience: {
           region: 'Audience measurement',
@@ -1589,9 +1589,9 @@ export const CONFIG = {
         description: 'AUBE, the museum of Humanity\'s achievements, 2006 → 2046: back from 2046, we pass on what we saw there. Tours, rooms, collections, open to everyone. IUT du Littoral Côte d\'Opale, Nuit de l\'Info 2026.'
       },
       accueil: {
-        pointsLabel: 'Home page sections',
-        sections: ['Section 1 — curved gallery', 'Section 2 — type banner', 'Section 3 — editorial', 'Section 4 — misty 3D landscape', 'Section 5 — night scene'],
-        points: ['Go to section 1 — gallery', 'Go to section 2 — banner', 'Go to section 3 — editorial', 'Go to section 4 — landscape', 'Go to section 5 — night'],
+        pointsLabel: 'Tour of the hall',
+        sections: ['Stop 1 — the gallery', 'Stop 2 — the banner', 'Stop 3 — the story', 'Stop 4 — the landscape', 'Stop 5 — the way to the rooms'],
+        points: ['Go to stop 1 — the gallery', 'Go to stop 2 — the banner', 'Go to stop 3 — the story', 'Go to stop 4 — the landscape', 'Go to stop 5 — the way to the rooms'],
         indisponible: 'Section temporarily unavailable.'
       },
       // accueil (sections construites en JS : data-t posés par src/sections/*)
@@ -1617,7 +1617,7 @@ export const CONFIG = {
       nuit: {
         navLabel: 'Rooms of the AUBE museum',
         texteGauche: 'THE MUSEUM IS OPEN. COME IN.',
-        navigation: [{ libelle: 'Escape game' }, { libelle: 'Quiz' }, { libelle: 'Chameleon' }, { libelle: 'The team' }, { libelle: 'Society' }, { libelle: 'Cyber Escape' }]
+        navigation: [{ libelle: 'Puzzles' }, { libelle: 'Workshop' }, { libelle: 'Shop' }, { libelle: 'Curators' }, { libelle: 'Friends' }, { libelle: 'Strongroom' }]
       },
       pages: {
         traversee: {
@@ -1680,10 +1680,10 @@ export const CONFIG = {
           }
         },
         quiz: {
-          titreOnglet: 'Interactive Room · AUBE',
+          titreOnglet: 'The Workshop · AUBE',
           description: 'The AUBE museum\'s Interactive Room: fifteen questions in three rooms (web history, cybersecurity, sustainable IT), every answer explained. Nuit de l\'Info 2026.',
           progression: 'Quiz progress',
-          kicker: 'Interactive Room · The quiz', titre: 'Fifteen questions, every answer explained.', chapo: 'Hands on, here. Even the right answers are explained, especially the right ones: that is where you learn why.',
+          kicker: 'The Workshop · The quiz', titre: 'Fifteen questions, every answer explained.', chapo: 'Hands on, here. Even the right answers are explained, especially the right ones: that is where you learn why.',
           suivant: 'Next', resultat: 'See the result', rejouer: 'Play again', exact: 'Correct', non: 'No', versJeu: 'Carry on with the escape game',
           parcours: 'Choose a path', tout: 'The whole quiz',
           categories: {
@@ -2045,7 +2045,7 @@ export const CONFIG = {
             }
           }
         },
-        equipe: { titreOnglet: 'Team AEIC · AUBE', titre: 'Team AEIC',
+        equipe: { titreOnglet: 'The curators · AUBE', titre: 'Team AEIC',
           description: 'The curators of the AUBE museum: team AEIC from IUT du Littoral Côte d\'Opale (Calais), back from 2046 for the Nuit de l\'Info 2026.',
           faits: [
             { unite: '→ 8:01 am', texte: 'From sunset to sunrise in Mulhouse, on 3 and 4 December. Twentieth edition since 2007.' },
@@ -2055,9 +2055,9 @@ export const CONFIG = {
           kicker: 'The curators · Team AEIC', chapo: 'They saw 2046 and came back to tell the tale: four students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.',
           assoLien: 'AEIC, the society behind the team' },
         asso: {
-          titreOnglet: 'The AEIC society · AUBE',
+          titreOnglet: 'Friends of the Museum · AUBE',
           description: 'AEIC, the Calais computing students\' society (IUT du Littoral Côte d\'Opale): cafeteria, events, student life. The curators of the AUBE museum are members.',
-          kicker: 'The society · AEIC',
+          kicker: 'Friends of the Museum · AEIC',
           titre: 'Behind the museum, a society.',
           chapo: 'AEIC, the Association Étudiante Informatique de Calais, is the computing students\' society of IUT du Littoral Côte d\'Opale. The curators of the museum are members.',
           quiKicker: 'Who we are',
@@ -2139,7 +2139,7 @@ export const CONFIG = {
             ok: 'Account deleted.'
           },
           instant: 'just now',
-          types: { jeu: 'Escape game', quiz: 'Quiz', compte: 'Account' }
+          types: { jeu: 'Puzzle Room', quiz: 'The Workshop', compte: 'Account' }
         },
         jury: { titreOnglet: 'For the judges · AUBE', kicker: 'For the judges · Behind the scenes',
           description: 'The AUBE museum\'s judges\' page: how to check each challenge in 30 seconds, Nuit de l\'Info 2026.',
@@ -2169,9 +2169,9 @@ export const CONFIG = {
           }
         },
         cyber: {
-          titreOnglet: 'Cyber Escape Room · AUBE',
+          titreOnglet: 'The Strongroom · AUBE',
           description: 'Cyber Escape: ransomware has locked the AUBE museum. Six rooms to take back, six cybersecurity puzzles (password, phishing, rogue Wi-Fi, social engineering, data leak, alarm code), checked in your browser. Aman Technologies challenge, Nuit de l\'Info 2026.',
-          kicker: 'Cyber Escape Room · Aman Technologies',
+          kicker: 'The Strongroom · Cyber Escape · Aman Technologies',
           titre: 'Cyber Escape',
           chapo: 'The night of 3 to 4 December, 10:10 pm. Ransomware has just locked the museum: doors, screens, ticketing. You are on duty. Six rooms to take back, one by one, before opening time.',
           etat: { enigmes: 'Rooms', indices: 'Hints', chrono: 'Time', etoiles: 'Stars', libelle: 'Cyber Escape status' },
@@ -2410,7 +2410,7 @@ export const CONFIG = {
             aucun: 'You have not chosen yet: nothing is counted.'
           },
           gerer: 'Change my choice',
-          noms: { accueil: 'Home', jeu: 'Escape game', quiz: 'Quiz', boutique: 'Chameleon', equipe: 'The team', asso: 'The society', mentions: 'Legal notice', jury: 'For the judges', traversee: 'Crossing mode', connexion: 'Sign in', espace: 'Account', cyber: 'Cyber Escape', stats: 'Statistics' }
+          noms: { accueil: 'The hall', jeu: 'Puzzle Room', quiz: 'The Workshop', boutique: 'Museum Shop', equipe: 'The curators', asso: 'Friends of the Museum', mentions: 'Legal notice', jury: 'For the judges', traversee: 'Crossing mode', connexion: 'Sign in', espace: 'Account', cyber: 'The Strongroom', stats: 'Statistics' }
         }
       },
       traversee: {
