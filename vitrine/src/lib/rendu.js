@@ -169,7 +169,8 @@ export function motsDePasse(cfg) {
    salle suivante, rendu au build (lisible sans JS), data-t → FR | EN.
    • <!--aube:visite:CLE-->     : en-tête de la salle (dans .tete-grille) ;
    • <!--aube:visite-fin:CLE--> : fin de salle, lien plus visible.
-   Dernière salle → retour au hall ; page hors tableau → « Hors parcours »
+   Fin de salle : + lien « Salle précédente » (rel=prev) à gauche, absent
+   en salle 1. Dernière salle → retour au hall ; page hors tableau → « Hors parcours »
    + entrée en salle 1. Navigation = simples liens <a> (aucun JS). */
 export function visite(cfg, cle, fin = false) {
   const v = cfg.visite
@@ -178,7 +179,7 @@ export function visite(cfg, cle, fin = false) {
   const n = v.salles.length
   const fleche = '<span class="visite-fleche" aria-hidden="true">→</span>'
   const nom = (k) => `<span class="visite-nom" data-t="visite.salles.${k}.nom">${t(v.salles[k].nom)}</span>`
-  let etat, lien
+  let etat, lien, prec = ''
   if (i < 0) {
     etat = `<span data-t="visite.horsParcours">${t(v.horsParcours)}</span>`
     lien = `<a class="visite-lien" href="${esc(v.salles[0].href)}"><span class="visite-k" data-t="visite.commencer">${t(v.commencer)}</span> ${nom(0)}${fleche}</a>`
@@ -187,11 +188,15 @@ export function visite(cfg, cle, fin = false) {
     lien = i + 1 < n
       ? `<a class="visite-lien" href="${esc(v.salles[i + 1].href)}" rel="next"><span class="visite-k" data-t="visite.suivante">${t(v.suivante)}</span> ${nom(i + 1)}${fleche}</a>`
       : `<a class="visite-lien" href="${esc(cfg.site.accueil)}"><span class="visite-k" data-t="visite.fin">${t(v.fin)}</span> <span class="visite-nom" data-t="visite.retour">${t(v.retour)}</span>${fleche}</a>`
+    /* fin de salle : la salle précédente, en miroir à gauche (rien avant la 1re) */
+    if (fin && i > 0) {
+      prec = `<a class="visite-lien visite-lien--prec" href="${esc(v.salles[i - 1].href)}" rel="prev"><span class="visite-k" data-t="visite.precedente">${t(v.precedente)}</span> <span class="visite-fleche" aria-hidden="true">←</span>${nom(i - 1)}</a>\n  `
+    }
   }
   const label = fin ? 'labelFin' : 'label'
   return `<nav class="visite${fin ? ' visite--fin cadre' : ''}" aria-label="${esc(typo(v[label]))}" data-ta-aria-label="visite.${label}">
   <p class="visite-etat"><span>${etat}</span></p>
-  ${lien}
+  ${prec}${lien}
 </nav>`
 }
 
