@@ -9,6 +9,7 @@ import './quiz-terminal.js'   // compteur des réponses envoyées par curl (data
 import { api, indice, suivreEtat } from '../lib/joueur.js'
 import { texte } from '../lib/traversee.js'
 import { localiser } from '../lib/langue.js'
+import { creerVignette } from '../lib/quiz-vignette.js'
 
 /* Données embarquées = REPLI (réseau coupé, data/quiz.json invalide) :
    le fichier servi lui-même, importé au build (une seule source, FR + surcouche « en »). */
@@ -53,6 +54,10 @@ demarrerPage((CONFIG) => {
     meilleur: $('q-meilleur'), recap: $('q-recap'), recapListe: $('q-recap-liste')
   }
   const barre = els.bar.parentElement
+  // vignette animée décorative à droite de l'énoncé (créée si le gabarit HTML est ancien)
+  let hoteVignette = $('q-vignette')
+  if (!hoteVignette) { hoteVignette = document.createElement('div'); hoteVignette.className = 'quiz-vignette'; hoteVignette.id = 'q-vignette'; els.q.before(hoteVignette) }
+  const vignette = creerVignette(hoteVignette, reduit)
   const pad = (n) => String(n).padStart(2, '0')
 
   /* ---------- catégories ---------- */
@@ -143,6 +148,7 @@ demarrerPage((CONFIG) => {
     const item = question(i)
     locked = false
     els.q.textContent = typo(item.q)
+    vignette.montrer(QUESTIONS[serie[i]])   // thème = données FR brutes (stable en EN)
     els.expl.hidden = true
     els.expl.textContent = ''
     els.next.hidden = true
@@ -176,6 +182,7 @@ demarrerPage((CONFIG) => {
     const bon = idx === item.a
     reponses[serie[i]] = idx
     resultats[serie[i]] = bon
+    vignette.reponse(bon)
     if (bon) { score++; btn.classList.add('ok') }
     else { btn.classList.add('ko'); els.opts.children[item.a].classList.add('ok') }
     Array.prototype.forEach.call(els.opts.children, (b) => { b.disabled = true; if (b !== btn && !b.classList.contains('ok')) b.classList.add('eteint') })

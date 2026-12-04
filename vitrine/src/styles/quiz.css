@@ -216,3 +216,171 @@ body[data-page="quiz"] .tete-titre { font-size: clamp(2.4rem, 4.6vw, 4.25rem); l
 .quiz-terminal-titre { font: 600 0.8125rem/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin: 0 0 0.4rem; }
 .quiz-terminal p { margin: 0.25rem 0; }
 .quiz-terminal-cmd { font: 0.875rem/1.5 var(--font-mono); background: var(--paper-2); color: var(--ink); padding: 0.1rem 0.4rem; border-radius: 6px; overflow-wrap: anywhere; }
+
+/* ============================================================
+   VIGNETTE — motif animé thématique à droite de l'énoncé
+   (src/lib/quiz-vignette.js). Matériau : verre Tokyo Night posé
+   sur le papier, petite « fenêtre de nuit ». Décorative (aria-hidden).
+   Taille réservée dès le HTML (aspect-ratio) : zéro décalage de mise en page.
+   ============================================================ */
+.quiz-scene {
+  --vig: clamp(9.5rem, 15vw, 13.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--vig);
+  column-gap: clamp(1.5rem, 4vw, 3.25rem);
+  align-items: start;
+}
+.quiz-scene > * { grid-column: 1 / -1; min-width: 0; }
+.quiz-scene > .quiz-cat { grid-column: 1; grid-row: 1; }
+.quiz-scene > .quiz-q { grid-column: 1; grid-row: 2; }
+.quiz-scene > .quiz-vignette { grid-column: 2; grid-row: 1 / span 2; }
+
+.quiz-vignette {
+  --lit: 0;
+  position: relative;
+  width: var(--vig);
+  aspect-ratio: 1;
+  margin-bottom: clamp(1.25rem, 3vh, 2rem);
+  border-radius: 30px;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+  color: var(--text);
+  background:
+    radial-gradient(120% 85% at 22% 0%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 62%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent);
+  /* arête claire = lumière qui accroche le matériau ; ombre douce (grande surface = plus épaisse) */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 16%, transparent),
+    0 22px 44px -22px color-mix(in srgb, var(--bg-deep) 60%, transparent),
+    0 2px 8px color-mix(in srgb, var(--bg-deep) 14%, transparent);
+}
+/* halo de la bonne réponse : piloté par --lit (ressort JS) */
+.quiz-vignette::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: var(--lit);
+  z-index: -1;
+}
+.quiz-vignette-couche { position: absolute; inset: 0; display: grid; place-items: center; }
+.qv-svg {
+  width: 76%; height: 76%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 calc(var(--lit) * 7px) color-mix(in srgb, var(--accent) 70%, transparent));
+}
+.qv-svg * { transform-box: fill-box; transform-origin: center; }
+.qv-c-a { color: var(--accent); }
+.qv-c-v { color: var(--accent2); }
+.qv-c-o { color: var(--warn); }
+.qv-c-ok { color: var(--ok); }
+.qv-c-m { color: var(--muted); }
+.qv-pl { fill: currentColor; stroke: none; }
+.qv-fond { fill: var(--card); }
+.qv-fin { stroke-width: 1.6; }
+.qv-epais { stroke-width: 3.2; }
+.qv-halo { opacity: calc(0.1 + 0.2 * var(--lit)); }
+.qv-lum:not(.qv-halo) { opacity: calc(0.65 + 0.35 * var(--lit)); }
+
+/* ---- chorégraphie d'entrée : chaque keyframe ne pose QUE l'état de départ ---- */
+.qv-t { stroke-dasharray: 1; animation: qv-trace 1000ms var(--ease-out) backwards; }
+.qv-pop { animation: qv-pop 620ms var(--ease-spring) backwards; }
+.qv-fade, .qv-lum { animation: qv-fade 700ms var(--ease-out) backwards; }
+.qv-lum { animation-delay: 760ms; }
+.qv-d1 { animation-delay: 110ms; } .qv-d2 { animation-delay: 220ms; } .qv-d3 { animation-delay: 330ms; } .qv-d4 { animation-delay: 440ms; }
+.qv-d5 { animation-delay: 550ms; } .qv-d6 { animation-delay: 660ms; } .qv-d7 { animation-delay: 770ms; } .qv-d8 { animation-delay: 880ms; }
+@keyframes qv-trace { from { stroke-dashoffset: 1; } }
+@keyframes qv-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes qv-fade { from { opacity: 0; } }
+
+/* horloge : l'aiguille fait le tour, la petite avance d'une heure */
+.qv-aig-m, .qv-aig-h { transform-box: view-box; transform-origin: 60px 60px; }
+.qv-aig-m { animation: qv-tour 1500ms var(--ease-spring) 200ms backwards; }
+.qv-aig-h { animation: qv-heure 1500ms var(--ease-spring) 200ms backwards; }
+@keyframes qv-tour { from { transform: rotate(-360deg); } }
+@keyframes qv-heure { from { transform: rotate(-30deg); } }
+/* globe : méridiens qui tournent (deux tours, puis repos) */
+.qv-mer { animation: qv-meridien 2600ms linear 2; }
+.qv-mer2 { animation-delay: -1300ms; }
+@keyframes qv-meridien { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
+/* balises : lignes qui s'écrivent, curseur qui clignote trois fois */
+.qv-barre { transform-origin: left center; animation: qv-barre 700ms var(--ease-out) backwards; }
+@keyframes qv-barre { from { transform: scaleX(0); } }
+.qv-curseur { animation: qv-clign 1000ms steps(1) 900ms 3; }
+@keyframes qv-clign { 50% { opacity: 0; } }
+/* cadenas : l'anse se referme */
+.qv-anse { animation: qv-trace 1000ms var(--ease-out) 110ms backwards, qv-anse 700ms var(--ease-spring) 900ms backwards; }
+@keyframes qv-anse { from { transform: translateY(-5px); } }
+.qv-verrou { animation: qv-verrou 600ms var(--ease-spring) 700ms backwards; }
+@keyframes qv-verrou { from { opacity: 0; transform: translateY(-4px); } }
+/* bulles (SMS, 2FA) : naissent de leur pointe */
+.qv-bulle { transform-origin: left bottom; animation: qv-pop 620ms var(--ease-spring) 300ms backwards; }
+.qv-saut { animation: qv-saut 900ms var(--ease-out) 700ms 3; }
+.qv-s2 { animation-delay: 850ms; } .qv-s3 { animation-delay: 1000ms; }
+@keyframes qv-saut { 30% { transform: translateY(-3px); } 60% { transform: none; } }
+/* empreinte : particules qui s'élèvent */
+.qv-monte { animation: qv-monte 1200ms var(--ease-out) backwards; }
+@keyframes qv-monte { from { opacity: 0; transform: translateY(10px); } }
+/* pousse : la feuille croît depuis la tige */
+.qv-feuille { transform-origin: center bottom; animation: qv-pop 900ms var(--ease-spring) 500ms backwards; }
+/* outils : clé et tournevis se croisent */
+.qv-cle, .qv-tournevis { transform-box: view-box; transform-origin: 60px 60px; }
+.qv-cle { animation: qv-cle 1000ms var(--ease-spring) backwards; }
+.qv-tournevis { animation: qv-tournevis 1000ms var(--ease-spring) 120ms backwards; }
+@keyframes qv-cle { from { opacity: 0; transform: rotate(-35deg); } }
+@keyframes qv-tournevis { from { opacity: 0; transform: rotate(35deg); } }
+/* plume : descend et se pose */
+.qv-plume-g { animation: qv-plume 1600ms var(--ease-out) 200ms backwards; }
+@keyframes qv-plume { from { opacity: 0; transform: translate(12px, -26px) rotate(-16deg); } }
+/* cycle : les flèches font un demi-tour */
+.qv-tour { transform-box: view-box; transform-origin: 60px 60px; animation: qv-cycle 1400ms var(--ease-spring) backwards; }
+@keyframes qv-cycle { from { opacity: 0; transform: rotate(-200deg); } }
+/* panneau : les flèches glissent vers leur direction */
+.qv-fl-d { animation: qv-fl-d 800ms var(--ease-spring) 300ms backwards; }
+.qv-fl-g { animation: qv-fl-g 800ms var(--ease-spring) 450ms backwards; }
+@keyframes qv-fl-d { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes qv-fl-g { from { opacity: 0; transform: translateX(14px); } }
+/* sablier : le sable s'écoule */
+.qv-sable-h { transform-origin: center bottom; animation: qv-sable-h 1600ms var(--ease-out) 300ms backwards; }
+.qv-sable-b { transform-origin: center bottom; animation: qv-sable-b 1600ms var(--ease-out) 300ms backwards; }
+.qv-filet { stroke-dasharray: 3 4; animation: qv-fade 400ms var(--ease-out) 300ms backwards; }
+@keyframes qv-sable-h { from { transform: scale(1.7); } }
+@keyframes qv-sable-b { from { transform: scale(0.3); } }
+/* aube : le soleil se lève */
+.qv-soleil { animation: qv-soleil 1400ms var(--ease-spring) 200ms backwards; }
+@keyframes qv-soleil { from { opacity: 0; transform: translateY(12px); } }
+
+/* mobile 390 : la vignette passe AU-DESSUS de l'énoncé, compacte, alignée
+   sur la ligne de catégorie (pas de hauteur ajoutée à l'énoncé, question
+   toujours visible sans défiler) */
+@media (max-width: 640px) {
+  .quiz-scene { --vig: 4.75rem; grid-template-columns: minmax(0, 1fr) var(--vig); column-gap: 1rem; }
+  .quiz-scene > .quiz-cat { grid-row: 1; align-self: end; }
+  .quiz-scene > .quiz-q { grid-column: 1 / -1; }
+  .quiz-scene > .quiz-vignette { grid-row: 1; margin-bottom: 0.75rem; }
+  .quiz-vignette { border-radius: 18px; }
+  .qv-svg { width: 80%; height: 80%; stroke-width: 2.8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* vignettes statiques : état final, seul le fondu de changement (JS) subsiste */
+  .quiz-vignette *, .quiz-vignette *::before { animation: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .quiz-vignette { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .quiz-vignette { border-color: color-mix(in srgb, var(--text) 45%, var(--bg)); }
+  .qv-c-m { color: var(--text); }
+}
