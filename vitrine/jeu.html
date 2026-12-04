@@ -74,6 +74,24 @@
         </div>
 
         <p class="salle-vide" data-t="pages.jeu.vide">{{pages.jeu.vide}}</p>
+        <!-- décor : une clé qui attend devant son cylindre de verre ; elle entre
+             quand on vise un verrou, tourne quand on l'enfonce (CSS seul) -->
+        <div class="salle-cle" aria-hidden="true">
+          <div class="cle-entree">
+            <div class="cle">
+              <svg class="cle-svg" viewBox="0 0 150 48" width="150" height="48" focusable="false">
+                <circle class="cle-anneau" cx="22" cy="24" r="15"/>
+                <circle class="cle-oeil" cx="22" cy="24" r="5"/>
+                <path class="cle-tige" d="M36 21.5h106a2.5 2.5 0 0 1 0 5H36z"/>
+                <path class="cle-dents" d="M112 26.5h6v8h-6zM124 26.5h5v5.5h-5zM133 26.5h7v10h-7z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="cle-cylindre">
+            <span class="cle-fente"></span>
+            <span class="cle-goupille"></span><span class="cle-goupille"></span><span class="cle-goupille"></span>
+          </div>
+        </div>
       </div>
     </div>
     <div class="cadre"><p class="note salle-regles" data-t="pages.jeu.regles">{{pages.jeu.regles}}</p></div>

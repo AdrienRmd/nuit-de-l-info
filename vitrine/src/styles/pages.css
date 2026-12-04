@@ -215,10 +215,37 @@ input, select, textarea { font-size: 16px; } /* L11 : pas de zoom iOS */
 .visite--fin .visite-k { grid-column: 1 / -1; }
 .visite--fin .visite-lien:hover .visite-nom { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
 
+/* fin de salle à trois temps : précédente (gauche) · « Salle n / N » · suivante
+   (droite). Le précédent est le miroir exact du suivant : même matière, même
+   ressort, flèche inversée qui glisse vers la gauche. En salle 1 il n'existe
+   pas : la suivante garde sa colonne, rien ne se décale. */
+.visite--fin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+}
+.visite--fin .visite-etat { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; }
+.visite--fin .visite-lien { grid-row: 1; grid-column: 3; justify-self: end; justify-items: end; justify-content: end; text-align: right; }
+.visite--fin .visite-lien--prec { grid-column: 1; justify-self: start; justify-items: start; justify-content: start; text-align: left; }
+.visite-lien--prec:hover .visite-fleche { transform: translateX(-4px); }
+.visite-lien--prec:active .visite-fleche { transform: translateX(-2px); }
+/* le précédent recule d'un ton : retour possible, mais l'élan va vers la suite */
+.visite--fin .visite-lien--prec .visite-nom { color: var(--ink-soft); transition: color var(--t-ui) var(--ease-out); }
+.visite--fin .visite-lien--prec:hover .visite-nom { color: var(--ink); }
+
 @media (max-width: 760px) {
   .visite:not(.visite--fin) { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  /* mobile : état, précédente, puis la suite (ordre du DOM = ordre de
+     tabulation) — empilés pleine largeur, chacun garde son bord (gauche /
+     droite) ; un filet pose la suite comme l'aboutissement de la salle */
+  .visite--fin { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .visite--fin .visite-etat { grid-column: 1; grid-row: auto; justify-self: start; }
+  .visite--fin .visite-lien { grid-column: 1; grid-row: auto; justify-self: stretch; }
+  .visite--fin .visite-lien--prec + .visite-lien { padding-top: 1.25rem; border-top: 1px solid var(--paper-line); }
 }
 @media (prefers-reduced-motion: reduce) {
   .visite-fleche, .visite-nom { transition: none; }
   .visite-lien:hover .visite-fleche, .visite-lien:active .visite-fleche { transform: none; }
+  .visite--fin .visite-lien--prec .visite-nom { transition: none; }
 }
