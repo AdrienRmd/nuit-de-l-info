@@ -200,10 +200,14 @@ html.js .mu-plan-pt--ici::before { animation: mu-ici-anneau 1100ms var(--ease-ou
 .mu-ephemere[data-etat="pendant"] .mu-ephemere-pastille { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 26%, transparent); }
 .mu-ephemere[data-etat="apres"] .mu-ephemere-pastille { background: var(--ink-soft); box-shadow: none; }
 
-@media (max-width: 760px) {
+/* ≤ 900 px (même seuil que le menu haut-droit) : le plan des salles passe
+   sous le cartel, sinon le titre et la notice s'écrasent en colonne étroite */
+@media (max-width: 900px) {
   .mu-cartel { grid-template-columns: auto minmax(0, 1fr); }
   .mu-cartel-cote { grid-column: 1 / -1; justify-items: start; }
   .mu-ephemere { justify-content: flex-start; text-align: left; }
+}
+@media (max-width: 760px) {
   .mu-plan-pt { width: 2rem; height: 2rem; }
   /* pages : le cartel reste compact, le titre de la salle garde le premier écran */
   .tete .mu-cartel-notice { display: none; }

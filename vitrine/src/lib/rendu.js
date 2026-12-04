@@ -34,7 +34,7 @@ export function entete(cfg, cle) {
 }
 const INSEC = '\u00A0'
 
-/* Icônes de la barre d'onglets MOBILE (site.css, ≤ 760 px ; masquées sur
+/* Icônes de la barre d'onglets MOBILE (site.css, ≤ 900 px ; masquées sur
    desktop). SVG en ligne au trait (currentColor) : zéro fichier, zéro
    requête, le pré-cache du service worker est inchangé. Clé inconnue → rien. */
 const ICONES = {
@@ -51,7 +51,7 @@ function icone(cle) {
   return d ? `<svg class="nav-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>` : ''
 }
 
-/* Bouton menu MOBILE (≤ 760 px, lib/menu.js ; masqué sur desktop) : deux
+/* Bouton menu MOBILE (≤ 900 px, lib/menu.js ; masqué sur desktop) : deux
    traits qui se croisent à l'ouverture. Libellé FR/EN via data-t-aria
    (la clé bascule ouvrir ↔ fermer avec aria-expanded). */
 function boutonMenu(m) {

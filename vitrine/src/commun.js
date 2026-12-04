@@ -26,7 +26,7 @@ import { initMenu } from './lib/menu.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // seuil du menu mobile (même valeur que site.css)
-const ONGLETS = window.matchMedia('(max-width: 760px)')
+const ONGLETS = window.matchMedia('(max-width: 900px)')
 
 function estObjet(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) }
 function fusionProfonde(cible, source) {
@@ -168,7 +168,7 @@ function initAppui() {
 }
 
 /* ---------- nav ----------
-   Mobile (≤ 760 px, même seuil que site.css) : la nav est le panneau du
+   Mobile (≤ 900 px, même seuil que site.css) : la nav est le panneau du
    menu haut-droit (lib/menu.js), rien à faire défiler. Desktop étroit : la liste peut
    déborder → la page courante est amenée dans la vue. */
 function initNav() {
