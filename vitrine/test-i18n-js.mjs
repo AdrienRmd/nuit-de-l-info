@@ -6,6 +6,11 @@ import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { balayer } from './balayage-en.mjs'
 import { spawn, execFileSync } from 'node:child_process'
+import { CONFIG } from './src/config.js'
+// secondes de la frise lues dans la config (recalée sur 50 s par lane-traversee3d) : plus de valeurs figées
+const EV = Object.fromEntries(CONFIG.traversee.evenements.map((e) => [e.cle, e.a]))
+const A_EN = EV.anglais + 0.5          // début du contrôle britannique
+const A_AVANT_FR = EV.francais - 4     // 4 s avant le retour côté français
 const ICI = new URL('./', import.meta.url).pathname
 const PORT = 8094
 const BASE = `http://127.0.0.1:${PORT}/ndi2026/`
@@ -17,7 +22,7 @@ await attendre(600)
 let echecs = 0
 const ok = (c, msg) => { console.log((c ? '  OK ' : '  KO ') + msg); if (!c) echecs++ }
 const browser = await chromium.launch()
-// traversée déjà commencée à la seconde `a` (34 = contrôle britannique)
+// traversée déjà commencée à la seconde `a` (A_EN = contrôle britannique)
 async function page(url, a, langue, vp = { width: 1280, height: 900 }) {
   const ctx = await browser.newContext({ viewport: vp, serviceWorkers: 'block' })
   const p = await ctx.newPage()
@@ -26,6 +31,7 @@ async function page(url, a, langue, vp = { width: 1280, height: 900 }) {
   if (langue) await ctx.addInitScript((l) => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('aube.langue', l) } }, langue)
   if (a !== undefined) await ctx.addInitScript((a) => { localStorage.setItem('aube.traversee', JSON.stringify({ debut: Date.now() - a * 1000 })) }, a)
   await p.goto(BASE + url + '?nosw=1', { waitUntil: 'load' })
+  if (a === A_EN) await p.clock.setFixedTime(Date.now())   // fenêtre « contrôle britannique » = 10 s depuis la frise 50 s : on fige Date (les timers tournent) pour ne pas dépendre de la charge
   await attendre(500)   // traversee.js applique la langue au 1er pas
   return { ctx, p, erreurs }
 }
@@ -33,7 +39,7 @@ async function page(url, a, langue, vp = { width: 1280, height: 900 }) {
 try {
   console.log('quiz (anglais)')
   {
-    const { ctx, p, erreurs } = await page('quiz.html', 34)
+    const { ctx, p, erreurs } = await page('quiz.html', A_EN)
     ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'page en anglais')
     await p.click('.quiz-opt >> nth=0')
     ok(await p.textContent('#q-next') === 'Next', `bouton suivant : ${await p.textContent('#q-next')}`)
@@ -90,7 +96,7 @@ try {
 
   console.log('jeu (anglais)')
   {
-    const { ctx, p, erreurs } = await page('jeu.html', 34)
+    const { ctx, p, erreurs } = await page('jeu.html', A_EN)
     await p.waitForSelector('#verrous .v-etat')
     ok(await p.textContent('#verrous .v-etat >> nth=0') === 'Locked', `état verrou : ${await p.textContent('#verrous .v-etat >> nth=0')}`)
     ok(await p.textContent('#g-start') === 'Start the mission', `bouton lancer : ${await p.textContent('#g-start')}`)
@@ -137,13 +143,14 @@ try {
     await ctx.addInitScript((a) => {
       localStorage.setItem('aube.joueur', 'testeur')
       localStorage.setItem('aube.traversee', JSON.stringify({ debut: Date.now() - a * 1000 }))
-    }, 34)
+    }, A_EN)
     await p.route('**/api/joueur.php*', (r) => {
       if (r.request().method() !== 'POST') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ connecte: true, joueur: { pseudo: 'testeur', xp: 90, niveau: { nom: 'Aube' } } }) })
       if (!rep) return r.abort('internetdisconnected')
       return r.fulfill({ status: rep.status, contentType: 'application/json', body: JSON.stringify(rep.body) })
     })
     await p.goto(BASE + 'quiz.html?nosw=1', { waitUntil: 'load' })
+    await p.clock.setFixedTime(Date.now())   // contrôle britannique figé (cf. page())
     await attendre(500)
     await finirQuiz(p)
     const xe = (await p.textContent('#quiz-xp')).trim()
@@ -176,13 +183,14 @@ try {
         const t = Date.now() - 754000
         localStorage.setItem('aube_jeu_v2', JSON.stringify({ started: t, frozen: Date.now(), solved: ['crypto', 'websec', 'forensic', 'network', 'reverse', 'stegano'], hintsUsed: {}, board: [] }))
       }
-    }, 34)
+    }, A_EN)
     await p.route('**/api/verrou.php*', (r) => {
       if (r.request().method() !== 'POST') return r.abort('internetdisconnected')   // pas de session serveur : état local
       return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(rep) })
     })
     await p.route('**/api/score.php', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
     await p.goto(BASE + 'jeu.html?nosw=1', { waitUntil: 'load' })
+    await p.clock.setFixedTime(Date.now())   // contrôle britannique figé (cf. page())
     await attendre(800)
     ok(await p.isVisible('#g-win'), 'écran de victoire affiché')
     await p.fill('#g-pseudo', 'testeur')
@@ -248,7 +256,7 @@ try {
 
   console.log('contrôle britannique → retour à la langue CHOISIE (EN)')
   {
-    const { ctx, p, erreurs } = await page('quiz.html', 34, 'en')
+    const { ctx, p, erreurs } = await page('quiz.html', A_EN, 'en')
     ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'anglais pendant le contrôle')
     await p.click('.trav-quitter')
     await attendre(400)
@@ -259,17 +267,17 @@ try {
   }
   {
     // choix FR, saut au contrôle puis à l'étape « retour » (50 s) : FR
-    const { ctx, p, erreurs } = await page('jeu.html', 46)
-    ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'choix FR : anglais imposé à ~46 s')
+    const { ctx, p, erreurs } = await page('jeu.html', A_AVANT_FR)
+    ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'choix FR : anglais imposé 4 s avant le retour')
     ok(await p.getAttribute('[data-langue-choix="fr"]', 'aria-pressed') === 'true', 'la bascule montre toujours le choix FR')
     await attendre(4500)
-    ok(await p.evaluate(() => document.documentElement.lang) === 'fr', 'à 50 s : retour au français choisi')
+    ok(await p.evaluate(() => document.documentElement.lang) === 'fr', 'au retour côté français : français choisi')
     ok(erreurs.length === 0, 'aucune erreur JS')
     await ctx.close()
   }
   {
     // choix EN, étape « retour » : reste EN ; changer d'avis pendant le contrôle → appliqué après
-    const { ctx, p, erreurs } = await page('jeu.html', 46, 'en')
+    const { ctx, p, erreurs } = await page('jeu.html', A_AVANT_FR, 'en')
     await p.click('[data-langue-choix="fr"]')
     await attendre(200)
     ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'pendant le contrôle, l’anglais reste imposé')
