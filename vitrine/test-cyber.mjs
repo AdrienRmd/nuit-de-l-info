@@ -46,7 +46,7 @@ async function ouvrir({ vp = { width: 1280, height: 900 }, langue, mouvement } =
   console.log('0. couverture EN de pages.cyber')
   ok(manquants.length === 0, `${fr.length} clés FR, ${fr.length - manquants.length} en anglais ${manquants.length ? '— manquent : ' + manquants.join(', ') : ''}`)
   const nav = CONFIG.site.nav.length === CONFIG.i18n.en.site.nav.length && CONFIG.nuit.navigation.length === CONFIG.i18n.en.nuit.navigation.length
-  ok(nav && CONFIG.i18n.en.site.nav[3].libelle === 'The team', 'nav FR/EN alignées (index 3 = The team inchangé)')
+  ok(nav && CONFIG.i18n.en.site.nav[3].libelle === 'Curators', 'nav FR/EN alignées (index 3 = Curators)')
 }
 
 const RECORD = 'aube.cyber.record'
@@ -56,7 +56,7 @@ try {
     const { ctx, p, erreurs } = await ouvrir()
     const { CONFIG } = await import('./src/config.js')
     ok(await p.title() === CONFIG.pages.cyber.titreOnglet, 'titre d’onglet')
-    ok(await p.locator('.barre-nav a[aria-current="page"]').getAttribute('href') === './cyber.html', 'onglet « Cyber Escape » courant dans la nav')
+    ok(await p.locator('.barre-nav a[aria-current="page"]').getAttribute('href') === './cyber.html', 'onglet « Salle forte » courant dans la nav')
     ok(await p.locator('.cy-enigme').count() === 6 && await p.locator('.cy-plan-salle').count() === 6, '6 salles + plan à 6 entrées')
     ok(/ECLIPSE/.test(await p.textContent('#cy-rancon')), 'note de rançon ECLIPSE (fil rouge)')
     const verr = await p.$$eval('.cy-enigme', (l) => l.map((e) => e.dataset.etat))
