@@ -493,6 +493,77 @@ html:not(.js) .mu-poignee { left: 50%; }
 .mu-piece-texte { margin: 0.5rem 0 0; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
 .mu-piece-source { margin: 0.9rem 0 0; font: 500 0.6875rem/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
 
+/* ============================================================
+   ZIGZAG : un cartel + une vitrine animée en face (vague « alterné »)
+   • pièce 1 : texte à gauche, vitrine à droite ; pièce 2 : l'inverse…
+   • la colonne des pièces est un conteneur (container query) : trop
+     étroite pour deux colonnes (tablette, mobile, fenêtre réduite) →
+     la vitrine passe AU-DESSUS du cartel, décalée une fois à gauche,
+     une fois à droite (le zigzag reste lisible à la verticale) ;
+   • la vitrine a sa place dès le HTML (hauteur min. / ratio) : le
+     canvas qui arrive ensuite ne décale rien (CLS) ;
+   • décor pur (aria-hidden) : le texte porte toute l'information.
+   ============================================================ */
+@media (min-width: 1100px) {
+  .mu-galerie { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+}
+.mu-pieces { container-type: inline-size; gap: clamp(1.25rem, 3vw, 2.25rem); }
+.mu-piece {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(0.75rem, 1.6vw, 1.25rem);
+  align-items: stretch;
+  min-width: 0;
+}
+.mu-piece:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.mu-piece > .mu-vignette { order: 2; }
+.mu-piece:nth-child(even) > .mu-vignette { order: 0; }
+.mu-piece > .mu-piece-in { order: 1; min-width: 0; overflow-wrap: break-word; }
+.mu-vignette {
+  position: relative;
+  min-width: 0;
+  min-height: 15rem;
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+  /* la vitrine : un fond papier à peine creusé, filet intérieur */
+  background: radial-gradient(120% 95% at 50% 38%, var(--paper), color-mix(in srgb, var(--paper-2) 75%, var(--paper)));
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+  transition: box-shadow var(--t-ui) var(--ease-out);
+}
+/* verre de la vitrine : un reflet doux venu d'en haut */
+.mu-vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(168deg, color-mix(in srgb, var(--paper) 55%, transparent) 0%, transparent 34%);
+}
+.mu-piece--active .mu-vignette { box-shadow: inset 0 0 0 1px var(--ink); }
+.mu-piece[data-nature="fiction"] .mu-vignette { box-shadow: none; outline: 1px dashed color-mix(in srgb, var(--accent2) 50%, var(--paper-line)); outline-offset: -1px; }
+.mu-piece[data-nature="fiction"].mu-piece--active .mu-vignette { outline-color: var(--accent2); }
+/* cette nuit : la vitrine est une fenêtre sur la nuit (famille sombre AUBE) */
+.mu-piece[data-nature="nuit"] .mu-vignette {
+  background: radial-gradient(130% 100% at 50% 0%, var(--card), var(--bg-deep));
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.mu-piece[data-nature="nuit"] .mu-vignette::after { background: linear-gradient(168deg, color-mix(in srgb, var(--text) 8%, transparent) 0%, transparent 30%); }
+.mu-piece[data-nature="nuit"].mu-piece--active .mu-vignette { box-shadow: inset 0 0 0 1px var(--warn); }
+
+@container (max-width: 37rem) {
+  .mu-piece, .mu-piece:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .mu-piece > .mu-vignette, .mu-piece:nth-child(even) > .mu-vignette {
+    order: 0;
+    width: 88%;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    justify-self: start;
+  }
+  .mu-piece:nth-child(even) > .mu-vignette { justify-self: end; }
+}
+
 /* plan du musée */
 .mu-plan-hall {
   margin-top: clamp(2.5rem, 8vh, 5rem);
@@ -637,6 +708,7 @@ html.js .mu-piece.revele.dedans {
   html.js .mu-hall.mu-vu .mu-enseigne-trait,
   html.js .mu-hall:not(.mu-vu) .mu-enseigne-trait,
   .mu-legende--change .mu-legende-tete, .mu-legende--change .mu-legende-titre { animation: none; }
+  .mu-vignette { transition: none; }
   .mu-plan-pt, .mu-piece-in, .mu-salle .mu-picto, .mu-salle-fleche, .mu-poignee-in, .mu-annee { transition: none; }
   html.js .mu-piece.revele, html.js .mu-piece.revele.dedans { transform: none; transition: none; }
   .mu-galerie::before { animation: none !important; }
@@ -648,8 +720,10 @@ html.js .mu-piece.revele.dedans {
 @media (prefers-reduced-transparency: reduce) {
   .mu-horloge { background: var(--paper) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .mu-legende, .mu-picto { background: var(--paper-2); }
+  .mu-vignette::after { display: none; }
 }
 @media (prefers-contrast: more) {
   .mu-cartel, .mu-piece-in, .mu-salle { border-color: var(--ink); }
+  .mu-vignette { box-shadow: inset 0 0 0 1px var(--ink); }
   .mu-nature, .mu-cartel-notice, .mu-piece-texte, .mu-leg { color: var(--ink); }
 }

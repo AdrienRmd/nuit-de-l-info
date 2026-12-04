@@ -1,0 +1,8 @@
+base desktop pièce2      23 fps (pire 167 ms) | 28 fps (pire 150 ms)
+base desktop pièce6      30 fps (pire 150 ms) | 33 fps (pire 100 ms)
+base mobile pièce2       44 fps (pire 167 ms) | 58 fps (pire 67 ms)
+base mobile pièce6       41 fps (pire 150 ms) | 35 fps (pire 117 ms)
+lane desktop pièce2      38 fps (pire 117 ms) | 50 fps (pire 50 ms)
+lane desktop pièce6      53 fps (pire 33 ms) | 40 fps (pire 50 ms)
+lane mobile pièce2       33 fps (pire 150 ms) | 60 fps (pire 17 ms)
+lane mobile pièce6       38 fps (pire 100 ms) | 56 fps (pire 33 ms)
