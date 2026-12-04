@@ -17,9 +17,15 @@
       convoi traverse le bas de l'écran sur un rail, phare devant, feu
       rouge derrière, halo sur le rail. CSS seul (aucun chunk) ;
       navigateurs sans View Transitions : le convoi d'arrivée suffit.
-   prefers-reduced-motion : aucun convoi ; le rail apparaît en fondu.
+      Train (1 chance sur 5, lib/train-tirage.js — window.__trainRoll
+      injectable/seedable) : le quai devient le Shuttle de la traversée qui
+      traverse l'écran (~1 s) sur une bande de voie discrète, par-dessus la
+      View Transition (calque nommé). Arrivée seulement : la navigation n'attend
+      jamais ; une saisie accélère la sortie.
+   prefers-reduced-motion : aucun convoi ni train ; le rail apparaît en fondu.
    ============================================================ */
 import '../styles/passage.css'
+import { tirerTrain } from './train-tirage.js'
 
 const CLE_QUAI = 'aube.quai'
 const mqReduit = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -160,12 +166,16 @@ function jouerQuai() {
   let d = null
   try { d = JSON.parse(sessionStorage.getItem(CLE_QUAI) || 'null'); sessionStorage.removeItem(CLE_QUAI) } catch { d = null }
   if (!d || !(Date.now() - d.t < 4000)) return
+  const reduit = mqReduit.matches
+  let train = false
+  try { train = !reduit && tirerTrain(window.__trainRoll) } catch { train = false }
   const el = document.createElement('div')
-  el.className = 'quai'
-  el.innerHTML = QUAI
+  el.className = train ? 'quai quai--train' : 'quai'
+  el.innerHTML = train ? TRAIN : QUAI
   hote().appendChild(el)
   const fin = () => el.remove()
-  if (mqReduit.matches) {   // pas de convoi : le rail apparaît puis s'efface (fondu seul)
+  if (train) return jouerTrain(el, fin)
+  if (reduit) {   // pas de convoi : le rail apparaît puis s'efface (fondu seul)
     el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 700, easing: 'ease' }).onfinish = fin
     return
   }
@@ -183,6 +193,33 @@ function jouerQuai() {
   halo.animate(traj, o)
   el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: duree, fill: 'both' }).onfinish = fin
 }
+
+/* ---------- 2bis. train de navigation (variante du quai, tirage 1/5) ---------- */
+const TRAIN = `<span class="tnv-voie"></span>
+  <span class="tnv-convoi"><i class="tnv-caisse tnv-caisse--m"></i><i class="tnv-caisse"></i><i class="tnv-caisse"></i><i class="tnv-caisse tnv-caisse--m tnv-caisse--tete"></i><i class="tnv-halo"></i></span>`
+let trainAnims = []
+function jouerTrain(el, fin) {
+  const W = innerWidth
+  const conv = el.querySelector('.tnv-convoi'), voie = el.querySelector('.tnv-voie')
+  const L = conv.offsetWidth || 200
+  const duree = W < 700 ? 900 : 1050
+  // travelling latéral : entre à gauche déjà lancé, croise l'écran presque à vitesse
+  // constante (léger ralenti au centre, on le voit passer), sort à droite faisceau en tête
+  const traj = [
+    // vitesses raccordées au centre (pente 0,375 des deux côtés) : ni arrêt, ni à-coup
+    { transform: `translate3d(${-L - 40}px, 0, 0)`, easing: 'cubic-bezier(0.3, 0.5, 0.6, 0.85)' },
+    { transform: `translate3d(${(W * 0.5 - L * 0.5).toFixed(0)}px, 0, 0)`, offset: 0.5, easing: 'cubic-bezier(0.4, 0.15, 0.7, 0.5)' },
+    { transform: `translate3d(${(W + 160).toFixed(0)}px, 0, 0)` }
+  ]
+  trainAnims = [
+    conv.animate(traj, { duration: duree, fill: 'both', easing: 'linear' }),
+    voie.animate([{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: duree, fill: 'both' })
+  ]
+  trainAnims[0].onfinish = () => { trainAnims.forEach((a) => a.cancel()); trainAnims = []; fin() }
+  // retrait immédiat si l'onglet part (bfcache) : rien ne reste figé au retour
+  addEventListener('pagehide', () => { trainAnims.forEach((a) => a.cancel()); trainAnims = []; fin() }, { once: true })
+}
+function accelererTrain() { trainAnims.forEach((a) => { if (a.playState === 'running') a.playbackRate = 3 }) }
 
 /* ---------- branchement ---------- */
 let fait = false
@@ -202,6 +239,10 @@ export function initPassage({ etat } = {}) {
   })
   document.addEventListener('pointerdown', accelerer2d, { passive: true, capture: true })
   document.addEventListener('keydown', accelerer2d, { capture: true })
+  // train de navigation : interruptible, une saisie le fait sortir plus vite (jamais de blocage)
+  document.addEventListener('pointerdown', accelererTrain, { passive: true, capture: true })
+  document.addEventListener('keydown', accelererTrain, { capture: true })
+  addEventListener('scroll', accelererTrain, { passive: true })
   // page traversée (grand écran) : préchauffe le chunk 3D au repos, après le premier rendu
   // (test WebGL lui-même différé : rien de lourd au chargement)
   if (parametre === '1' || (parametre !== '0' && document.body.dataset.page === 'traversee' && !mqReduit.matches)) {
