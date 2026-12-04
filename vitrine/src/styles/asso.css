@@ -216,6 +216,131 @@ html.asso-anim .asso-quatre.vu .point {
   .asso-onde, .asso-quatre { grid-column: 1 / -1; grid-row: auto; max-width: 9.5rem; margin-top: 0.5rem; }
 }
 
+/* ---------- qui : le compilateur qui s'allume en constellation ----------
+   Une petite fenêtre d'éditeur (matière sombre de l'outil maison) posée
+   à droite du titre : trois lignes se tapent (rAF, pausable hors écran),
+   le build « compile », la sortie apparaît et les étoiles s'allument une
+   à une (ressort critique, sans rebond), puis les liens se tracent.
+   Sans JS / mouvement réduit : état final statique (code, ✓, ciel). */
+.asso-compil {
+  grid-column: 4 / span 7;
+  align-self: start;
+  justify-self: start;
+  width: 100%;
+  max-width: 24rem;
+  min-width: 0;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--card), var(--bg));
+  color: var(--text);
+  box-shadow: 0 1px 0 rgba(215, 224, 242, 0.06) inset, 0 28px 60px -30px rgba(8, 11, 20, 0.75);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (min-width: 1100px) {
+  #asso-qui .bloc-titre { grid-column: 4 / span 5; }
+  #asso-qui .bloc-texte { grid-column: 4 / span 5; }
+  .asso-compil { grid-column: 9 / -1; grid-row: 1 / span 3; align-self: center; justify-self: end; margin-top: 0; }
+}
+@media (max-width: 760px) {
+  .asso-compil { grid-column: 1 / -1; max-width: 22rem; margin-top: 0.25rem; }
+}
+.asso-compil-barre {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.asso-compil-barre span { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--border); }
+.asso-compil-barre b {
+  margin-left: auto;
+  font: 500 0.6875rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.asso-compil-code {
+  --cx: 22;   /* curseur : colonne (ch) et ligne — état final par défaut */
+  --cy: 3;
+  position: relative;
+  padding: 1rem 1.1rem 0.4rem;
+  font: 400 0.8125rem/1.75 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--text);
+}
+.asso-compil .cl { display: block; white-space: pre; overflow: hidden; text-overflow: clip; }
+.asso-compil i { font-style: normal; }
+.k-violet { color: var(--accent2); }
+.k-cyan { color: var(--accent); }
+.k-vert { color: var(--ok); }
+.k-gris { color: var(--muted); }
+.asso-compil-curseur {
+  position: absolute;
+  left: 1.1rem;
+  top: calc(1rem + 0.275em);
+  width: 0.5ch;
+  height: 1.2em;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: translate(calc(var(--cx) * 1ch), calc(var(--cy) * 1.75em));
+}
+.asso-compil-ciel { display: block; width: 100%; height: auto; padding: 0 0.75rem 0.8rem; overflow: visible; }
+.asso-compil .lien {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.45;
+}
+.asso-compil .lien--b { stroke: var(--accent2); opacity: 0.35; }
+.asso-compil .etoile { fill: var(--text); transform-box: fill-box; transform-origin: center; }
+.asso-compil .etoile--vive { fill: var(--warn); filter: drop-shadow(0 0 4px rgba(224, 175, 104, 0.55)); }
+.asso-compil .etoile--pale { fill: var(--muted); }
+.asso-compil .etoile:nth-of-type(2) { --s: 1; }
+.asso-compil .etoile:nth-of-type(3) { --s: 2; }
+.asso-compil .etoile:nth-of-type(4) { --s: 3; }
+.asso-compil .etoile:nth-of-type(5) { --s: 4; }
+.asso-compil .etoile:nth-of-type(6) { --s: 5; }
+.asso-compil .etoile:nth-of-type(7) { --s: 6; }
+.asso-compil .etoile:nth-of-type(8) { --s: 4; }
+
+/* états de jeu : UNIQUEMENT sous html.asso-anim (JS, mouvement autorisé) */
+html.asso-anim .asso-compil { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); }
+html.asso-anim .asso-compil.vu {
+  opacity: 1; transform: none; filter: none;
+  transition: opacity 500ms var(--ease-out), transform var(--asso-t) var(--asso-ressort), filter 500ms var(--ease-out);
+}
+html.asso-anim .asso-compil .cl { clip-path: inset(0 calc(100% - var(--c, 0) * 1ch) 0 0); }
+html.asso-anim .asso-compil-code { --cx: 0; --cy: 0; }
+html.asso-anim .asso-compil-curseur { transition: transform 90ms var(--ease-out); }
+/* compilation : le code se retient un instant, la sortie apparaît d'un bloc */
+html.asso-anim .asso-compil .cl:not(.cl--ok) { transition: opacity 360ms var(--ease-out); }
+html.asso-anim .asso-compil.compile .cl:not(.cl--ok) { opacity: 0.5; }
+html.asso-anim .asso-compil .cl--ok { opacity: 0; transform: translateY(0.3em); }
+html.asso-anim .asso-compil.fini .cl--ok {
+  opacity: 1; transform: none;
+  transition: opacity 320ms var(--ease-out), transform var(--asso-t) var(--asso-ressort);
+}
+/* le ciel s'allume : étoiles une à une, puis les liens se tracent */
+html.asso-anim .asso-compil .etoile { transform: scale(0); }
+html.asso-anim .asso-compil.allume .etoile {
+  transform: none;
+  transition: transform var(--asso-t) var(--asso-ressort) calc(var(--s, 0) * 80ms);
+}
+html.asso-anim .asso-compil .lien { stroke-dashoffset: 1; }
+html.asso-anim .asso-compil.allume .lien {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1200ms var(--ease-out) 260ms;
+}
+html.asso-anim .asso-compil.allume .lien--b { transition-delay: 640ms; }
+/* curseur : clignote seulement au repos et en vue */
+html.asso-anim .asso-compil.fini.en-vue .asso-compil-curseur { animation: asso-clignote 1.1s steps(1, end) 900ms infinite; }
+
 /* ---------- activités : pictogramme au trait + filet qui se trace ---------- */
 .asso-activite {
   position: relative;
@@ -354,5 +479,27 @@ html.asso-anim #asso-contact .bloc-tete:has(.vu) ~ .asso-contact .asso-contact-l
 
 /* ---------- mouvement réduit : état final, rien ne bouge ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .asso-curseur { animation: none !important; }
+  .asso-curseur, .asso-compil-curseur { animation: none !important; }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .asso-compil { background: var(--card); }
+}
+
+/* ---------- contact : courriel, établissement, bureau, « nous écrire » ---------- */
+.asso-courriel { font-variant-ligatures: none; }
+.asso-contact-ecrire dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+.asso-contact .asso-contact-equipe {
+  font: 500 0.9375rem/1.4 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--paper-line);
+  text-underline-offset: 0.3em;
+  transition: color var(--t-rapide) var(--ease-out), text-decoration-color var(--t-rapide) var(--ease-out);
+}
+.asso-contact .asso-contact-equipe:hover { color: var(--ink); text-decoration-color: var(--accent); }
