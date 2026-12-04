@@ -99,6 +99,144 @@
   .trv-etape-btn { min-height: 0; }
 }
 
+/* ---------- la frise devient une voie (src/lib/train.js) ----------
+   Décor aria-hidden. Hauteur fixe dans le flux (rendue au build) : rien
+   ne bouge quand le JS la remplit (CLS nul). Rails, traverses, gares,
+   voie d'évitement : variables.css seules (dérivés color-mix). Le convoi
+   est un matériau translucide (§12) : on voit les rails à travers. */
+.trv-voie {
+  position: relative;
+  height: 3.75rem;
+  margin: -0.75rem 0 0.75rem;
+  overflow: hidden;
+  contain: layout paint;
+  pointer-events: none;
+}
+html:not(.js) .trv-voie { display: none; }
+.trv-voie-plan { position: absolute; inset: 0; }
+.trv-voie-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trv-voie-svg path { fill: none; vector-effect: non-scaling-stroke; }
+.trv-rail { stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 1.25; }
+.trv-traverses {
+  stroke: var(--paper-line);
+  stroke-width: 11;
+  stroke-dasharray: 2 9;
+}
+/* voie d'évitement : tracée à l'ouverture de l'aiguillage, effacée à l'arrivée */
+.trv-evitement {
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out);
+}
+.trv-evitement path { stroke-dasharray: calc(var(--long, 400) * 1px); stroke-dashoffset: calc(var(--long, 400) * 1px); }
+.trv-evitement .trv-traverses { stroke-dasharray: 2 9; stroke-dashoffset: 0; }
+.trv-voie--aiguillage .trv-evitement { opacity: 1; transition: opacity 140ms var(--ease-out); }
+.trv-voie--aiguillage .trv-evitement .trv-rail {
+  stroke: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 300ms var(--ease-spring);
+}
+.trv-signal {
+  position: absolute; left: 0; top: 0;
+  width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+.trv-voie--aiguillage .trv-signal { opacity: 1; transition-duration: 120ms; }
+
+/* gares : une par événement (alignées sur les cartes en grand écran) */
+.trv-gare {
+  position: absolute; left: 0; top: 0;
+  width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  transition: background-color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out);
+}
+.trv-gare.est-passee { background: var(--ink); border-color: var(--ink); }
+.trv-gare::after {
+  content: ""; position: absolute; inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+}
+.trv-gare.est-arrivee::after { animation: trv-gare-arrivee 900ms var(--ease-out) both; }
+@keyframes trv-gare-arrivee {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* convoi : motrice – voiture – voiture – motrice (Shuttle, symétrique) */
+.trv-convoi {
+  --h: 17px;
+  position: absolute; left: 0; top: 0;
+  display: flex; gap: 2px;
+  height: var(--h);
+  margin-top: calc(var(--h) * -0.62);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+.trv-voie--prete .trv-convoi { opacity: 0.72; }
+.trv-voie--active .trv-convoi { opacity: 1; }
+.trv-caisse {
+  position: relative;
+  width: 21px; height: 100%;
+  border-radius: 3.5px;
+  background:
+    linear-gradient(to bottom, transparent 28%, color-mix(in srgb, var(--ink) 62%, transparent) 28% 52%, transparent 52%) 3px 0 / calc(100% - 6px) 100% no-repeat,
+    linear-gradient(to top, var(--accent) 0 1.5px, transparent 1.5px),
+    color-mix(in srgb, var(--paper) 58%, transparent);
+  -webkit-backdrop-filter: blur(6px) saturate(170%);
+  backdrop-filter: blur(6px) saturate(170%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 48%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 70%, transparent),
+    0 3px 8px -4px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.trv-caisse--motrice { width: 27px; }
+.trv-caisse--motrice:first-child { border-radius: 9px 3.5px 3.5px 3px; }
+.trv-caisse--motrice:last-child { border-radius: 3.5px 9px 3px 3.5px; }
+/* feux : blanc-or devant, rouge derrière — suivent le sens de marche */
+.trv-caisse--motrice::before {
+  content: ""; position: absolute; bottom: 3.5px;
+  width: 3px; height: 3px; border-radius: 50%;
+  background: var(--ko);
+  opacity: 0.55;
+  transition: background-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+.trv-caisse--motrice:first-child::before { left: 2.5px; }
+.trv-caisse--motrice:last-child::before { right: 2.5px; }
+.trv-convoi[data-sens="avant"] .trv-caisse--motrice:last-child::before,
+.trv-convoi[data-sens="arriere"] .trv-caisse--motrice:first-child::before {
+  background: var(--warn); opacity: 1;
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--warn) 70%, transparent);
+}
+@media (max-width: 560px) {
+  .trv-voie { height: 3.25rem; }
+  .trv-convoi { --h: 13px; }
+  .trv-caisse { width: 16px; }
+  .trv-caisse--motrice { width: 21px; }
+}
+/* cartes empilées : la voie reste visible pendant qu'on parcourt la frise
+   (couche flottante translucide, §12 ; bord fondu plutôt qu'un filet) */
+@media (max-width: 1080px) {
+  .trv-voie {
+    position: sticky; top: var(--barre-h); z-index: 2;
+    margin-inline: -0.5rem;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-mask-image: linear-gradient(to bottom, var(--ink) 82%, transparent);
+    mask-image: linear-gradient(to bottom, var(--ink) 82%, transparent);
+  }
+}
+/* la frise glisse en travelling pendant le trajet : rien ne doit déborder */
+.bloc:has(> .trv-voie) { overflow-x: clip; }
+
 /* ---------- hors ligne ---------- */
 .trv-hl {
   list-style: none; margin: 0; padding: 0;
@@ -117,6 +255,17 @@
 @media (max-width: 760px) { .trv-hl { grid-template-columns: minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) {
+  /* pas de convoi ni de travelling : les gares s'allument en fondu */
+  .trv-convoi, .trv-signal, .trv-evitement { display: none; }
+  .trv-gare.est-arrivee::after { animation: none; }
+  .trv-etapes, .trv-voie-plan { transform: none !important; }
   .trv-etape-btn { transition: background-color var(--t-ui) ease, border-color var(--t-ui) ease, opacity var(--t-ui) ease; }
   .trv-etape-btn:active { transform: none; opacity: 0.85; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .trv-caisse { background-color: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .trv-rail { stroke: var(--ink); }
+  .trv-caisse { box-shadow: inset 0 0 0 1px var(--ink); }
 }
