@@ -657,11 +657,17 @@ html.js .mu-piece.revele.dedans {
 .mu-piece-in:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
 
 @media (min-width: 761px) {
-  .mu-galerie { position: relative; isolation: isolate; }
+  /* lane texte (04/12) : la trame et son voile papier débordaient de 6 %
+     au-dessus/au-dessous de la galerie ; .mu-galerie étant un contexte
+     d'empilement positionné, ce voile se peignait PAR-DESSUS le texte
+     voisin (fin du récit du retour, en-tête du plan du musée).
+     → débordement vertical coupé (overflow-y: clip ne crée pas de
+     conteneur de défilement : l'horloge collante reste collante). */
+  .mu-galerie { position: relative; isolation: isolate; overflow-y: clip; overflow-x: visible; overflow-clip-margin: 2rem; }
   .mu-galerie::before {
     content: "";
     position: absolute;
-    inset: -6% calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
+    inset: -48px calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
     z-index: -1;
     pointer-events: none;
     background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 9%, transparent) 0.9px, transparent 1.4px);
@@ -670,7 +676,7 @@ html.js .mu-piece.revele.dedans {
   .mu-galerie::after {
     content: "";
     position: absolute;
-    inset: -6% calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
+    inset: 0 calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(var(--paper), transparent 14%, transparent 86%, var(--paper));

@@ -1,0 +1,133 @@
+/* ============================================================
+   REPLIÉ — divulgation progressive des blocs descriptifs longs
+   (lane texte, 04/12 — « trop de description » : texte INTÉGRAL,
+   affichage réduit). Un seul composant, toutes pages (lib/replie.js).
+   • Le texte complet reste dans le DOM (SEO, lecteurs d'écran) ;
+     sans JS (pas de html.js) : rien n'est replié.
+   • Premier rendu : la hauteur est bornée en CSS AVANT le JS (CLS 0) ;
+     le JS déplace ensuite la borne sur .replie-corps (même hauteur)
+     et pose le bouton EN SUPERPOSITION de la dernière ligne (absolu,
+     aucune ligne ajoutée) → aucun décalage de mise en page.
+   • Lignes visibles : 3 mobile · 5 tablette · 7 bureau (--replie-l).
+   • Ressort critique (amortissement 1) en CSS natif, interruptible
+     (une transition repart de la valeur affichée) ; reduced-motion →
+     instantané. Couleurs : variables du contexte (Tokyo Night / papier,
+     charte Décathlon dans la boutique) — aucune teinte nouvelle.
+   ============================================================ */
+:root {
+  --replie-l: 7;
+  /* ressort critique échantillonné (même courbe que --mu-ressort) */
+  --replie-ressort: linear(0, 0.0372, 0.1226, 0.2287, 0.3389, 0.444, 0.5391, 0.6223, 0.6934, 0.7531, 0.8024, 0.8428, 0.8756, 0.9019, 0.923, 0.9397, 0.9529, 0.9634, 0.9716, 0.978, 0.983, 0.9869, 0.9899, 0.9922, 1);
+  --replie-t: 560ms;
+}
+@media (max-width: 1024px) { :root { --replie-l: 5; } }
+@media (max-width: 640px)  { :root { --replie-l: 3; } }
+
+/* ---------- cibles : la SEULE liste du site (le JS la lit via --replie) ---------- */
+@media screen {
+html.js :where(
+  .mu-piece-texte, .mu-recit-texte,
+  .tete-chapo, .bloc-texte, .asso-outil-texte, .jury-texte,
+  .cy-rancon-texte, .cy-mission-texte,
+  .prod-accroche, .prod-fonction > p, .prod-tests, .prod-maintenance, .prod-compo,
+  .niv-conseil, .niv-note, .sv-liste p, .avis-texte, .verbatim blockquote > p
+) {
+  --replie: 1;
+  --replie-h: calc(var(--replie-l) * 1.6em);
+  --replie-h: calc(var(--replie-l) * 1lh);
+  box-sizing: content-box;   /* la borne vise le texte, pas le rembourrage */
+  max-height: var(--replie-h);
+  overflow: hidden;
+}
+}
+
+/* récit du retour : plusieurs paragraphes → police portée par le bloc
+   (1lh = la ligne des paragraphes) ; replié sur mobile/tablette seulement */
+.mu-recit-texte { font: 400 clamp(1.15rem, 1.6vw, 1.4rem)/1.6 var(--font-display); }
+html.js .mu-recit-texte { --replie-h: none; }
+@media (max-width: 1024px) {
+  html.js .mu-recit-texte { --replie-h: calc(6lh + 1.15em); }
+  html.js .mu-recit-texte:not(.replie--ouvert) { padding-bottom: 1.15em; }   /* le bouton ne colle pas à la signature (posé dès le 1er rendu : CLS 0) */
+}
+@media (max-width: 640px)  { html.js .mu-recit-texte { --replie-h: calc(5lh + 1.15em); } }
+
+/* ---------- monté par le JS : la borne passe sur le corps ---------- */
+html.js .replie {
+  position: relative;
+  max-height: none;
+  overflow: visible;
+  transition: padding-bottom var(--replie-t) var(--replie-ressort);
+}
+@media screen {
+.replie > .replie-corps {
+  display: block;
+  max-height: var(--replie-h);
+  overflow: hidden;
+  transition: max-height var(--replie-t) var(--replie-ressort);
+}
+/* dernière ligne : fondu sous le bouton (masque, pas de fond peint →
+   marche sur papier, nuit Tokyo, blanc Décathlon et peau technique) */
+.replie--coupe > .replie-corps {
+  -webkit-mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(var(--replie-h) - 1lh) no-repeat,
+    linear-gradient(to left, transparent var(--replie-bw, 7em), #000 calc(var(--replie-bw, 7em) + 3.5em)) 0 calc(var(--replie-h) - 1lh) / 100% 1lh no-repeat;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(var(--replie-h) - 1lh) no-repeat,
+    linear-gradient(to left, transparent var(--replie-bw, 7em), #000 calc(var(--replie-bw, 7em) + 3.5em)) 0 calc(var(--replie-h) - 1lh) / 100% 1lh no-repeat;
+}
+.replie--ouvert { padding-bottom: 2.75rem; }
+.replie--ouvert > .replie-corps { max-height: none; }
+}
+
+/* ---------- le bouton : posé sur la dernière ligne, cible ≥ 44 px ---------- */
+.replie-bouton {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: flex-end;           /* le libellé s'aligne sur la dernière ligne */
+  gap: 0.35em;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0 0 0.6em;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-transform: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.replie-bouton[hidden] { display: none; }
+.replie-bouton::before { content: attr(data-libelle); }   /* hors textContent du paragraphe */
+.replie-bouton::after {
+  content: "";
+  flex: none;
+  align-self: flex-end;                               /* sur la ligne du libellé, pas au centre de la cible */
+  width: 0.42em; height: 0.42em;
+  margin: 0 0.15em calc(0.5lh - 0.12em) 0;
+  border-right: 0.12em solid currentColor;
+  border-bottom: 0.12em solid currentColor;
+  transform: translateY(-0.08em) rotate(45deg);       /* chevron vers le bas */
+  transition: transform var(--replie-t) var(--replie-ressort);
+}
+.replie--ouvert > .replie-bouton::after { transform: translateY(0.14em) rotate(-135deg); }
+.replie-bouton:hover::before { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.replie-bouton:active, .replie-bouton.est-presse { opacity: 0.6; transition: opacity 100ms ease-out; }
+.replie-bouton:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* teintes de contexte (variables existantes uniquement) */
+.mu-hall .replie-bouton, .tete .replie-bouton, .bloc:not(.sombre) .replie-bouton { color: var(--ink); }
+.sombre .replie-bouton, [data-ton="sombre"] .replie-bouton { color: var(--text); }
+body[data-page="boutique"] main .replie-bouton { color: var(--accent); }   /* bleu Décathlon (clair) / bleu ciel (peau technique) */
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .replie, .replie > .replie-corps, .replie-bouton::after { transition: none; }
+}
+@media print { .replie-bouton { display: none !important; } .replie--ouvert { padding-bottom: 0; } }

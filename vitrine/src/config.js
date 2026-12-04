@@ -136,6 +136,7 @@ export const CONFIG = {
     accueil: './index.html',
     navLabel: 'Menu des salles',
     compteDe: 'Espace de {pseudo}',   // aria-label / title du lien compte une fois connecté (lib/joueur.js)
+    replie: { plus: 'Lire la suite', moins: 'Réduire' },   // blocs descriptifs repliés (lib/replie.js)
     // cle = identifiant de page (aria-current) ; mêmes libellés que nuit.navigation
     nav: [
       { cle: 'jeu', libelle: 'Énigmes', href: './jeu.html' },
@@ -1550,6 +1551,7 @@ export const CONFIG = {
         salles: [{ nom: 'The Crossing' }, { nom: 'Puzzle Room' }, { nom: 'The Strongroom' }, { nom: 'The Workshop' }, { nom: 'Museum Shop' }, { nom: 'The curators' }, { nom: 'Friends of the Museum' }, { nom: 'Museum attendance' }]
       },
       site: {
+        replie: { plus: 'Read more', moins: 'Show less' },
         nav: [{ libelle: 'Puzzles' }, { libelle: 'Workshop' }, { libelle: 'Shop' }, { libelle: 'Curators' }, { libelle: 'Friends' }, { libelle: 'Strongroom' }, { libelle: 'Account' }],
         statut: { avant: 'until the brief', pendant: 'until code freeze', apres: 'Frozen. Over to the judges.' },
         pied: {
