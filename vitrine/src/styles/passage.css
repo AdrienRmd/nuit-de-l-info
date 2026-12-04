@@ -1,0 +1,154 @@
+/* ============================================================
+   PASSAGE & QUAI — identité train sur toutes les pages (lib/passage.js).
+   Décor pur (aria-hidden, pointer-events none). Couleurs : variables.css
+   seules (dérivés color-mix), choisies parmi celles que le tunnel ne
+   ré-affecte pas (--bg-deep, --text, --brume-claire, --accent, --warn, --ko).
+   ============================================================ */
+.psg {
+  position: fixed; inset: 0;
+  z-index: 960;                  /* devant tout (barre 850, bandeau 860, menu 950) : le train passe DEVANT l'écran */
+  pointer-events: none;
+  contain: strict;
+}
+
+/* ---------- 3D (lib/passage-3d.js) ---------- */
+.psg-3d {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  /* bords fondus : la page reste devinée autour du tunnel (pas de saut brutal de luminosité) */
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, var(--bg-deep) 62%, color-mix(in srgb, var(--bg-deep) 72%, transparent) 100%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 50%, var(--bg-deep) 62%, color-mix(in srgb, var(--bg-deep) 72%, transparent) 100%);
+}
+.psg-3d--on { visibility: visible; }
+
+/* ---------- repli CSS : nez de motrice qui arrive du point de fuite ---------- */
+.psg-2d { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+.psg-2d--on { visibility: visible; }
+.psg-voile {
+  position: absolute; inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 30% 22% at 50% 47%, color-mix(in srgb, var(--warn) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 75% at 50% 50%, color-mix(in srgb, var(--bg-deep) 88%, transparent) 40%, color-mix(in srgb, var(--bg-deep) 30%, transparent) 100%);
+}
+.psg-rails {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0;
+}
+.psg-rails path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 55%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.psg-anneau {
+  position: absolute; left: 50%; top: 47%;
+  width: 60vmax; height: 46vmax;
+  border-radius: 50% 50% 8% 8% / 62% 62% 8% 8%;   /* gabarit du tunnel */
+  border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.05);
+}
+.psg-train {
+  position: absolute; left: 0; top: 0;
+  width: 200px;
+  transform-origin: 50% 82%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.psg-nez { display: block; width: 200px; height: 170px; overflow: visible; }
+.psg-nez-caisse { fill: var(--brume-claire); }
+.psg-nez-vitre { fill: var(--bg-deep); }
+.psg-nez-reflet { fill: none; stroke: color-mix(in srgb, var(--accent2) 70%, transparent); stroke-width: 2.5; stroke-linecap: round; }
+.psg-nez-bandeau { fill: var(--accent); }
+.psg-nez-jupe { fill: var(--bg); }
+.psg-nez-feu { fill: var(--brume-claire); stroke: var(--warn); stroke-width: 2; }
+.psg-nez-gabarit { fill: var(--accent); animation: psg-gabarit 333ms steps(1) infinite; }
+.psg-nez-gabarit--b { animation-delay: -166ms; }
+@keyframes psg-gabarit { 50% { fill: color-mix(in srgb, var(--accent) 20%, var(--bg)); } }   /* ~3 Hz, petit et localisé */
+/* halos des phares : fondus additifs autour des feux bas */
+.psg-phares { position: absolute; inset: 0; }
+.psg-phares i {
+  position: absolute; top: 75.3%;
+  width: 70px; height: 70px; margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brume-claire) 95%, transparent) 0 10%, color-mix(in srgb, var(--warn) 55%, transparent) 30%, transparent 70%);
+  mix-blend-mode: screen;
+}
+.psg-phares i:first-child { left: 26%; }
+.psg-phares i:last-child { left: 74%; }
+
+/* ---------- quai : un convoi traverse le bas de l'écran à l'arrivée ---------- */
+.quai {
+  position: absolute; left: 0; right: 0;
+  bottom: max(0.6rem, env(safe-area-inset-bottom));
+  height: 22px;
+  opacity: 0;
+}
+.quai-rail {
+  position: absolute; left: 0; right: 0; bottom: 3px; height: 5px;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 55%, transparent) 0 1px, transparent 1px 4px, color-mix(in srgb, var(--accent) 55%, transparent) 4px),
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--text) 28%, transparent) 0 2px, transparent 2px 10px);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--bg-deep) 12%, var(--bg-deep) 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, var(--bg-deep) 12%, var(--bg-deep) 88%, transparent);
+}
+.quai-halo {                       /* reflet des phares sur le rail, devant le convoi */
+  position: absolute; left: 0; bottom: -4px;
+  width: 220px; height: 18px; margin-left: 40px;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--warn) 55%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+}
+.quai-convoi {
+  position: absolute; left: 0; bottom: 6px;
+  display: flex; gap: 2px;
+  margin-left: -100px;
+}
+.quai-caisse {
+  position: relative;
+  display: block; width: 22px; height: 12px;
+  border-radius: 3px;
+  background:
+    linear-gradient(to bottom, transparent 30%, color-mix(in srgb, var(--warn) 70%, var(--bg-deep)) 30% 55%, transparent 55%) 3px 0 / calc(100% - 6px) 100% no-repeat,
+    linear-gradient(to top, var(--accent) 0 1.5px, transparent 1.5px),
+    color-mix(in srgb, var(--brume-claire) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg-deep) 40%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--bg-deep) 50%, transparent);
+}
+.quai-caisse--m { width: 28px; border-radius: 3px; }
+.quai-caisse--m:first-child { border-radius: 7px 3px 3px 2px; }
+.quai-caisse--tete { border-radius: 3px 8px 2px 3px; }
+.quai-caisse--m:first-child::after {          /* feu rouge de queue */
+  content: ""; position: absolute; left: 2px; bottom: 2.5px;
+  width: 3px; height: 3px; border-radius: 50%;
+  background: var(--ko);
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--ko) 60%, transparent);
+}
+.quai-caisse--tete::after {                   /* phare + faisceau qui éclaire la voie devant */
+  content: ""; position: absolute; left: 100%; bottom: -2px;
+  width: 90px; height: 14px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--warn) 65%, transparent), transparent);
+  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 75%);
+}
+
+/* ---------- transitions de page : départ à gauche, arrivée par la droite ----------
+   (le convoi roule de gauche à droite : le paysage défile en sens inverse).
+   :root:: → plus spécifique que le recul générique de musee.css. */
+:root::view-transition-old(root) { animation: 240ms var(--ease-out) both quai-vt-depart; }
+:root::view-transition-new(root) { animation: 520ms var(--ease-spring) 40ms both quai-vt-arrivee; }
+@keyframes quai-vt-depart { to { opacity: 0; transform: translate3d(-2.5%, 0, 0); } }
+@keyframes quai-vt-arrivee { from { opacity: 0; transform: translate3d(3%, 0, 0); } }
+
+@media (max-width: 560px) {
+  .quai-caisse { width: 17px; height: 10px; }
+  .quai-caisse--m { width: 22px; }
+  .quai-caisse--tete::after { width: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .psg-2d, .psg-3d { display: none; }
+  .quai-convoi, .quai-halo { display: none; }   /* (les View Transitions sont coupées par musee.css) */
+}
+@media (prefers-contrast: more) {
+  .quai-rail { background: linear-gradient(to bottom, var(--text) 0 1px, transparent 1px 4px, var(--text) 4px); }
+}

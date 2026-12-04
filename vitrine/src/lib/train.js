@@ -14,6 +14,9 @@
      et reviennent à 0 à l'arrêt (transform seul → CLS nul).
    • Économie : rAF seulement pendant un trajet, et seulement si la voie est
      visible (IntersectionObserver + mesure au changement) ; sinon le convoi est posé à sa gare.
+   • Lumières (03/12) : phare + faisceau devant la motrice de tête, feux de
+     gabarit cyan en alternance (~3 Hz) pendant la marche, halo des phares
+     qui court sur les rails (intensité ∝ vitesse), baies éclairées.
    • prefers-reduced-motion : pas de convoi ni de travelling ; les gares
      s'allument en fondu (CSS). Zéro dépendance, couleurs = variables.css.
    ============================================================ */
@@ -40,6 +43,7 @@ export function initTrain({ voie, etapes, liste, etat }) {
     </svg>
     <span class="trv-signal"></span><span class="trv-signal"></span>
     ${etapes.map(() => '<span class="trv-gare"></span>').join('')}
+    <span class="trv-halo"></span>
     <div class="trv-convoi">
       <span class="trv-caisse trv-caisse--motrice"></span><span class="trv-caisse"></span><span class="trv-caisse"></span><span class="trv-caisse trv-caisse--motrice"></span>
     </div>
@@ -52,6 +56,7 @@ export function initTrain({ voie, etapes, liste, etat }) {
   const signaux = [...voie.querySelectorAll('.trv-signal')]
   const gares = [...voie.querySelectorAll('.trv-gare')]
   const convoi = voie.querySelector('.trv-convoi')
+  const halo = voie.querySelector('.trv-halo')   // feu de voie : reflet des phares sur les rails, ∝ vitesse
   const caisses = [...convoi.children]
   convoi.dataset.sens = 'avant'
 
@@ -148,6 +153,10 @@ export function initTrain({ voie, etapes, liste, etat }) {
     liste.style.transform = Math.abs(v) < 1 ? '' : `translate3d(${(-12 * Math.tanh(v / 1100)).toFixed(2)}px, 0, 0)`
     plan.style.transform = Math.abs(v) < 1 ? '' : `translate3d(${(-4 * Math.tanh(v / 1100)).toFixed(2)}px, 0, 0)`
     gares.forEach((g, i) => g.classList.toggle('est-passee', actif && x >= xs[i] - 2))
+    // halo devant le nez (sens de marche), intensité ∝ vitesse : la voie s'allume au passage
+    const avance = (sens > 0 ? 1 : -1) * (demi + 18)
+    halo.style.transform = `translate3d(${(x + avance).toFixed(1)}px, ${y.toFixed(1)}px, 0) scaleX(${sens > 0 ? 1 : -1})`
+    halo.style.opacity = Math.min(1, Math.abs(v) / 500).toFixed(3)
   }
 
   function pas(t) {
@@ -167,6 +176,7 @@ export function initTrain({ voie, etapes, liste, etat }) {
 
   function poser(nx) {                        // sans animation
     cancelAnimationFrame(anim); anim = 0
+    convoi.classList.remove('est-en-marche')
     x = cible = nx; v = 0
     fermerEvitement()
     y = yDe(x); vy = 0
@@ -175,6 +185,7 @@ export function initTrain({ voie, etapes, liste, etat }) {
 
   function arrivee() {
     anim = 0
+    convoi.classList.remove('est-en-marche')
     x = cible; v = 0
     const fin = apres; apres = null
     if (fin) { fin(); return }
@@ -188,6 +199,7 @@ export function initTrain({ voie, etapes, liste, etat }) {
   function rouler(nx) {
     if (mq.matches || !enVue() || !W) { poser(nx); return }
     cible = nx
+    convoi.classList.add('est-en-marche')     // feux de gabarit qui clignotent, phare allumé
     if (!anim) { prec = performance.now(); anim = requestAnimationFrame(pas) }
   }
 

@@ -783,7 +783,7 @@ export const CONFIG = {
       getlink: {
         kicker: 'Traversée hors ligne · Getlink',
         titre: 'Le réseau tombe, le site tient.',
-        texte: 'Touchez « Mode traversée » : le réseau est coupé 90 secondes et cinq événements du tunnel s\'enchaînent, le site reste lisible. Second test : coupez le réseau sur l\'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.',
+        texte: 'Touchez « Mode traversée » : le réseau est coupé 50 secondes et cinq événements du tunnel s\'enchaînent, le site reste lisible. Second test : coupez le réseau sur l\'escape game et validez une réponse, elle est gardée puis envoyée au retour du réseau.',
         bouton: 'Mode traversée',
         lien: 'Tester sur l\'escape game'
       }
@@ -874,7 +874,7 @@ export const CONFIG = {
       description: 'La Traversée, salle immersive du musée AUBE : à bord du Shuttle, le site reste utilisable sans réseau. Défi Getlink de la Nuit de l\'Info 2026.',
       kicker: 'La Traversée · Défi Getlink · Sous la Manche',
       titre: 'Le réseau tombe. Le site continue.',
-      chapo: 'Une réussite transmanche, revécue de l\'intérieur, à bord du Shuttle. Lancez la traversée : le réseau est coupé pour de faux pendant 90 secondes, et cinq événements du tunnel arrivent l\'un après l\'autre. Naviguez pendant ce temps, tout reste lisible.',
+      chapo: 'Une réussite transmanche, revécue de l\'intérieur, à bord du Shuttle. Lancez la traversée : le réseau est coupé pour de faux pendant 50 secondes, et cinq événements du tunnel arrivent l\'un après l\'autre. Naviguez pendant ce temps, tout reste lisible.',
       lancer: 'Mode traversée',
       arreter: 'Arrêter la traversée',
       etatKicker: 'Cet appareil',
@@ -1159,13 +1159,13 @@ export const CONFIG = {
      a = seconde d'arrivée de l'événement ; duree = fin de la coupure.
      ============================================================ */
   traversee: {
-    duree: 90,
+    duree: 50,   // 50 s au total (03/12 : 90 → 50, la compression vient des temps morts)
     evenements: [
-      { cle: 'remous', a: 5, titre: 'Remous sous la Manche', texte: 'L\'écran tremble un instant. Rien n\'est perdu.' },
-      { cle: 'tunnel', a: 18, titre: 'Passage dans le tunnel', texte: 'L\'interface passe en sombre jusqu\'à l\'arrivée.' },
-      { cle: 'anglais', a: 34, titre: 'Contrôle britannique', texte: 'L\'interface passe en anglais.' },
-      { cle: 'francais', a: 50, titre: 'Retour côté français', texte: 'Retour à la langue choisie.' },
-      { cle: 'famille', a: 62, titre: 'Pause en famille', texte: 'Un quiz de cinq minutes en trois catégories, jouable sans réseau.', lien: 'Lancer le quiz', href: './quiz.html' }
+      { cle: 'remous', a: 3, titre: 'Remous sous la Manche', texte: 'L\'écran tremble un instant. Rien n\'est perdu.' },
+      { cle: 'tunnel', a: 11, titre: 'Passage dans le tunnel', texte: 'L\'interface passe en sombre jusqu\'à l\'arrivée.' },
+      { cle: 'anglais', a: 21, titre: 'Contrôle britannique', texte: 'L\'interface passe en anglais.' },
+      { cle: 'francais', a: 31, titre: 'Retour côté français', texte: 'Retour à la langue choisie.' },
+      { cle: 'famille', a: 39, titre: 'Pause en famille', texte: 'Un quiz de cinq minutes en trois catégories, jouable sans réseau.', lien: 'Lancer le quiz', href: './quiz.html' }
     ],
     bandeau: {
       etiquette: 'État de la traversée',
@@ -1629,7 +1629,7 @@ export const CONFIG = {
           description: 'The Crossing, the AUBE museum\'s immersive room: aboard the Shuttle, the site stays usable without a network. Getlink challenge at the Nuit de l\'Info 2026.',
           kicker: 'The Crossing · Getlink challenge · Under the Channel',
           titre: 'The network drops. The site carries on.',
-          chapo: 'A cross-Channel achievement, relived from the inside, aboard the Shuttle. Start the crossing: the network is cut, on purpose, for 90 seconds, and five tunnel events arrive one after another. Keep browsing meanwhile, everything stays readable.',
+          chapo: 'A cross-Channel achievement, relived from the inside, aboard the Shuttle. Start the crossing: the network is cut, on purpose, for 50 seconds, and five tunnel events arrive one after another. Keep browsing meanwhile, everything stays readable.',
           lancer: 'Crossing mode',
           arreter: 'Stop the crossing',
           etatKicker: 'This device',
@@ -2151,7 +2151,7 @@ export const CONFIG = {
           getlink: {
             kicker: 'Offline crossing · Getlink',
             titre: 'The network drops. The site carries on.',
-            texte: 'Tap “Crossing mode”: the network is cut for 90 seconds and five tunnel events follow one another, the site stays readable. Second test: cut the network on the escape game and submit an answer, it is kept and sent once the network is back.',
+            texte: 'Tap “Crossing mode”: the network is cut for 50 seconds and five tunnel events follow one another, the site stays readable. Second test: cut the network on the escape game and submit an answer, it is kept and sent once the network is back.',
             bouton: 'Crossing mode',
             lien: 'Try it on the escape game'
           },
