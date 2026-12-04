@@ -184,7 +184,9 @@ function avisHtml(p, T) {
   const n = Number(p.note), a = Number(p.avis)
   if (!Number.isFinite(n)) return ''
   const compte = Number.isFinite(a) && a > 0 ? ` · ${Math.round(a).toLocaleString(langueCourante() === 'en' ? 'en-GB' : 'fr-FR')} ${esc(typo(T.avis))}` : ''
-  return `<p class="prod-avis"><strong>${note(Math.min(5, Math.max(0, n)))}</strong>/5${compte}</p>`
+  const n5 = Math.min(5, Math.max(0, n))
+  // jauge d'étoiles décorative (charte Décathlon) : la note reste dite en texte juste après
+  return `<p class="prod-avis"><span class="note-etoiles" style="--n:${(n5 / 5).toFixed(3)}" aria-hidden="true"></span><strong>${note(n5)}</strong>/5${compte}</p>`
 }
 const ctaHtml = (p, T, cls) => {
   const u = lienSur(p.url)

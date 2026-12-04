@@ -6,6 +6,80 @@
    portent la teinte du produit, donnée Decathlon).
    ============================================================ */
 
+/* ============================================================
+   CHARTE DÉCATHLON — EXCEPTION ASSUMÉE à la palette Tokyo Night
+   (directive utilisateur 04/12 : « rendre la page plus Décathlon »).
+   Portée : le <main> de la page boutique SEULEMENT. La barre, le pied
+   et toutes les autres pages restent Tokyo Night §12 strict.
+   Seul endroit du site où ces hex existent ; registre :
+   ~/CHARTES-COULEURS.md § « Nuit de l'Info — Caméléon (Décathlon) ».
+   Sources :
+   · bleu de marque : logo Décathlon 2024, Wikimedia Commons
+     « Decathlon_-_logo_(France,_2024).svg » (fill #3642B8) ;
+   · tout le reste : Vitamin, design system public de Décathlon
+     (@vtmn/css-design-tokens 1.1.3, Apache-2.0), HSL convertis en hex ;
+     typo Vitamin = Roboto → pile système (zéro fichier), boutons
+     Vitamin = graisse 700, rayon 4 px.
+   Mécanique : les variables du site sont ré-aiguillées vers --dec-*
+   dans la portée ; le CSS de la page (deux peaux) suit sans réécriture.
+   ============================================================ */
+body[data-page="boutique"] main {
+  --dec-bleu: #3642B8;        /* marque 2024 : CTA, état actif, liens, focus */
+  --dec-encre: #001018;       /* vtmn black : texte principal, étoiles */
+  --dec-encre-2: #4E5D6B;     /* vtmn grey600 : texte secondaire (6,3:1 sur fond) */
+  --dec-filet: #D9DDE1;       /* vtmn grey200 : filets, bords de cartes */
+  --dec-blanc: #FFFFFF;       /* vtmn white : cartes, fond de page */
+  --dec-fond: #F7F8F9;        /* vtmn grey50 : fond de la fiche */
+  --dec-fond-2: #EFF1F3;      /* vtmn grey100 : pistes, puces au repos */
+  --dec-jaune: #FFE928;       /* vtmn yellow400 : étiquette prix (fond seulement) */
+  --dec-vert: #23A942;        /* vtmn conifer400 : confiance (icônes, filets — pas de texte sur clair) */
+  --dec-rouge: #E32630;       /* vtmn red400 : pastille de remise (texte blanc gras) */
+  --dec-nuit: #142129;        /* vtmn grey900 : peau technique, surface */
+  --dec-nuit-2: #1A2A34;      /* vtmn grey800 : peau technique, cartes */
+  --dec-nuit-filet: #344450;  /* vtmn grey700 : peau technique, filets */
+  --dec-brume: #B3BAC3;       /* vtmn grey300 : peau technique, texte secondaire */
+  /* dérivés (pas de nouvelle teinte) */
+  --dec-bleu-ciel: color-mix(in srgb, var(--dec-bleu) 42%, var(--dec-blanc));  /* accent lisible sur nuit */
+  --dec-bleu-voile: color-mix(in srgb, var(--dec-bleu) 8%, var(--dec-blanc));  /* fond de réponse / survol */
+  --dec-bleu-fonce: color-mix(in srgb, var(--dec-bleu) 82%, var(--dec-encre)); /* CTA survolé */
+  --dec-ombre: color-mix(in srgb, var(--dec-encre) 42%, transparent);
+  --dec-police: Roboto, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --dec-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --dec-rayon: 4px;           /* vtmn radius_100 : boutons, champs */
+  --dec-rayon-carte: 16px;    /* vtmn radius_400 : cartes (peau chaleureuse) */
+
+  /* ré-aiguillage des variables du site (peau chaleureuse = clair Décathlon) */
+  --paper: var(--dec-blanc);
+  --paper-2: var(--dec-fond);
+  --ink: var(--dec-encre);
+  --ink-soft: var(--dec-encre-2);
+  --paper-line: var(--dec-filet);
+  --accent: var(--dec-bleu);
+  --accent2: var(--dec-bleu);
+  --warn: var(--dec-jaune);
+  --ok: var(--dec-vert);
+  --ko: var(--dec-rouge);
+  --font-display: var(--dec-police);
+  --font-sans: var(--dec-police);
+  --font-mono: var(--dec-police);
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+/* peau technique = nuit Décathlon (ardoise Vitamin), données en mono */
+body[data-page="boutique"] main .produit.sombre {
+  --bg: var(--dec-nuit);
+  --bg-deep: var(--dec-encre);
+  --card: var(--dec-nuit-2);
+  --border: var(--dec-nuit-filet);
+  --text: var(--dec-fond);
+  --muted: var(--dec-brume);
+  --accent: var(--dec-bleu-ciel);
+  --accent2: var(--dec-bleu-ciel);
+  --font-mono: var(--dec-mono);
+}
+
 /* ---------- sélecteur segmenté (pouce glissant) ---------- */
 .seg {
   position: relative;
@@ -793,3 +867,336 @@
   .verbatim, .sim-carte, .avantages-pastilles li, .canevas-nav a { box-shadow: inset 0 0 0 1px currentColor; }
 }
 :root[data-lecture="epuree"] #produit-root :is(.sim-carte, .canevas-nav a) { transform: none; }
+
+/* ============================================================
+   CHARTE DÉCATHLON × APPLE — habillage (portée : main de la boutique)
+   Bleu = ce qu'on touche (CTA, sélection, focus) ; jaune = le prix ;
+   vert = la confiance (garantie, seconde vie) ; encre = le texte.
+   Ressorts CSS critiques (--ease-spring), appui instantané (100 ms),
+   survols seulement si (hover: hover) ; tout se calme en reduced-motion.
+   ============================================================ */
+/* ---------- typographie : sans système, graisse = hiérarchie ---------- */
+body[data-page="boutique"] .tete-titre { font-size: clamp(2.5rem, 6.6vw, 6.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; }
+body[data-page="boutique"] .bloc-titre { font-weight: 700; letter-spacing: -0.03em; line-height: 1.04; }
+body[data-page="boutique"] .prod-titre,
+body[data-page="boutique"] .prod--tech .prod-titre { font-weight: 700; letter-spacing: -0.03em; line-height: 1.04; }
+body[data-page="boutique"] .prod-h3 { font-weight: 700; letter-spacing: -0.02em; }
+body[data-page="boutique"] .prod--simple .prod-accroche { font-size: clamp(1.125rem, 1.45vw, 1.3rem); line-height: 1.5; letter-spacing: -0.008em; }
+body[data-page="boutique"] .point-fort-texte { font-weight: 600; letter-spacing: -0.02em; }
+body[data-page="boutique"] .signaux-peau { font-weight: 800; letter-spacing: -0.05em; }
+body[data-page="boutique"] .kicker,
+body[data-page="boutique"] .prod-etiquette,
+body[data-page="boutique"] .tri-libelle,
+body[data-page="boutique"] .specs caption { font-weight: 700; letter-spacing: 0.07em; }
+body[data-page="boutique"] .prod-info > .kicker { color: var(--accent); }
+body[data-page="boutique"] .prod-sports { font-weight: 500; letter-spacing: 0.05em; }
+
+/* ---------- sélecteurs d'en-tête : pouce bleu ---------- */
+body[data-page="boutique"] .seg { background: var(--dec-fond-2); box-shadow: inset 0 0 0 1px var(--paper-line); }
+body[data-page="boutique"] .seg-pouce { background: var(--dec-bleu); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--dec-bleu) 80%, transparent); }
+body[data-page="boutique"] .seg-option { font-weight: 600; color: var(--ink); }
+body[data-page="boutique"] .seg-option[aria-pressed="true"] { color: var(--dec-blanc); }
+body[data-page="boutique"] .seg-option img { background: var(--dec-blanc); box-shadow: 0 0 0 1px var(--paper-line); }
+body[data-page="boutique"] .lecture-bascule { font-weight: 600; }
+body[data-page="boutique"] .lecture-bascule[aria-pressed="true"] .lecture-piste { background: var(--dec-bleu); }
+@media (hover: hover) {
+  body[data-page="boutique"] .seg-option[aria-pressed="false"]:hover { color: var(--dec-bleu); }
+  body[data-page="boutique"] .lecture-bascule:hover { background: var(--dec-fond-2); }
+}
+
+/* ---------- visuel produit : carte blanche, photo mise en avant ---------- */
+body[data-page="boutique"] .prod--simple .prod-media img,
+body[data-page="boutique"] .prod--simple .vue3d {
+  border-radius: var(--dec-rayon-carte);
+  background: var(--dec-blanc);
+  box-shadow: 0 0 0 1px var(--paper-line), 0 24px 48px -36px var(--dec-ombre);
+}
+body[data-page="boutique"] .prod--simple .vue3d img { box-shadow: none; }
+body[data-page="boutique"] .prod--tech .prod-media img,
+body[data-page="boutique"] .prod--tech .vue3d { border-radius: var(--dec-rayon); background: var(--dec-blanc); }
+body[data-page="boutique"] .prod--tech .vue3d img { background: var(--dec-blanc); }
+body[data-page="boutique"] .prod-badges span { border-radius: var(--dec-rayon); font-weight: 600; }
+body[data-page="boutique"] .vue3d-aide { background: color-mix(in srgb, var(--dec-blanc) 80%, transparent); color: var(--ink); font-weight: 600; }
+body[data-page="boutique"] .prod--tech .vue3d-aide { background: color-mix(in srgb, var(--dec-nuit-2) 80%, transparent); color: var(--text); }
+body[data-page="boutique"] .vue3d-bascule { border-radius: var(--dec-rayon); font-weight: 600; }
+@media (prefers-reduced-transparency: reduce) {
+  body[data-page="boutique"] .vue3d-aide { background: var(--dec-blanc); }
+  body[data-page="boutique"] .prod--tech .vue3d-aide { background: var(--dec-nuit-2); }
+}
+
+/* ---------- note : jauge d'étoiles (décor, la note est dite en texte) ---------- */
+.note-etoiles {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.5rem;
+  font: 400 1.05rem/1 var(--font-sans);
+  letter-spacing: 0.06em;
+  vertical-align: -0.08em;
+  color: var(--paper-line);
+  white-space: nowrap;
+}
+.note-etoiles::before { content: "★★★★★" / ""; }
+.note-etoiles::after {
+  content: "★★★★★" / "";
+  position: absolute; inset: 0 auto 0 0;
+  width: calc(var(--n, 0) * 100%);
+  overflow: hidden;
+  color: var(--ink);
+}
+.prod--tech .note-etoiles { color: var(--border); }
+.prod--tech .note-etoiles::after { color: var(--text); }
+body[data-page="boutique"] .prod-avis strong { font-weight: 700; }
+
+/* ---------- prix : l'étiquette jaune Décathlon ---------- */
+body[data-page="boutique"] .prix { margin-top: 1.25rem; }
+body[data-page="boutique"] .prix-ligne { gap: 0.4rem 0.8rem; }
+body[data-page="boutique"] .prix-actuel,
+body[data-page="boutique"] .prod--tech .prix-actuel {
+  display: inline-block;
+  padding: 0.12em 0.32em 0.1em;
+  border-radius: 2px;
+  background: var(--dec-jaune);
+  color: var(--dec-encre);
+  font: 800 clamp(1.9rem, 3vw, 2.5rem)/1 var(--dec-police);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+body[data-page="boutique"] .prix-initial { font-size: 1.0625rem; text-decoration-thickness: 1.5px; }
+body[data-page="boutique"] .prix-remise,
+body[data-page="boutique"] .prod--tech .prix-remise {
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--dec-rayon);
+  background: var(--dec-rouge);
+  color: var(--dec-blanc);
+  font: 700 0.875rem/1 var(--dec-police);
+}
+body[data-page="boutique"] .prix-releve { font-weight: 500; letter-spacing: 0.01em; }
+
+/* ---------- CTA : bleu plein, 4 px, ≥ 48 px ; inversé sur nuit (Vitamin « reversed ») ---------- */
+body[data-page="boutique"] .prod-cta { margin-top: 2rem; }
+body[data-page="boutique"] .prod-cta .btn {
+  min-height: 52px;
+  padding: 0.85rem 1.6rem;
+  border-radius: var(--dec-rayon);
+  background: var(--dec-bleu);
+  color: var(--dec-blanc);
+  font: 700 1.0625rem/1.1 var(--dec-police);
+  letter-spacing: 0.005em;
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--dec-bleu) 90%, transparent);
+}
+body[data-page="boutique"] .prod-cta .btn--clair { background: var(--dec-blanc); color: var(--dec-bleu); box-shadow: none; }
+body[data-page="boutique"] .prod-cta .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) {
+  body[data-page="boutique"] .prod-cta .btn:not(:disabled):hover { background: var(--dec-bleu-fonce); }
+  body[data-page="boutique"] .prod-cta .btn--clair:not(:disabled):hover { background: var(--dec-bleu-voile); }
+}
+@media (max-width: 480px) {
+  body[data-page="boutique"] .prod-cta .btn { width: 100%; }
+}
+
+/* ---------- coloris : anneau bleu sur le choix ---------- */
+body[data-page="boutique"] .pastille[aria-pressed="true"] .pastille-disque {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent), 0 0 0 3px var(--paper-2), 0 0 0 5px var(--dec-bleu);
+}
+body[data-page="boutique"] .prod--tech .pastille[aria-pressed="true"] .pastille-disque {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent), 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+}
+body[data-page="boutique"] .prod-teinte { font-weight: 600; }
+
+/* ---------- N2 guide des tailles : panneau net, réponse en carte bleutée ---------- */
+body[data-page="boutique"] .guide,
+body[data-page="boutique"] .niv {
+  border-radius: var(--dec-rayon-carte);
+  background: var(--dec-blanc);
+  box-shadow: inset 0 0 0 1px var(--paper-line), 0 18px 36px -32px var(--dec-ombre);
+}
+body[data-page="boutique"] .prod--tech .guide,
+body[data-page="boutique"] .prod--tech .niv { border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+body[data-page="boutique"] .guide > .prod-etiquette { color: var(--accent); }
+body[data-page="boutique"] .guide-libelle { font-weight: 600; color: var(--ink); }
+body[data-page="boutique"] .prod--tech .guide-libelle { color: var(--text); }
+body[data-page="boutique"] .guide-saisie { border-radius: var(--dec-rayon); background: var(--dec-blanc); border-color: var(--dec-encre-2); }
+body[data-page="boutique"] .guide-saisie:focus-visible { border-color: var(--dec-bleu); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dec-bleu) 22%, transparent); }
+body[data-page="boutique"] .prod--tech .guide-saisie { background: var(--bg-deep); border-color: var(--border); }
+body[data-page="boutique"] .prod--tech .guide-saisie:focus-visible { border-color: var(--accent); }
+body[data-page="boutique"] .guide-pilule span { border-radius: var(--dec-rayon); font-weight: 600; color: var(--ink); border-color: var(--dec-filet); background: var(--dec-blanc); }
+body[data-page="boutique"] .guide-pilule input:checked + span { background: var(--dec-bleu); border-color: var(--dec-bleu); color: var(--dec-blanc); }
+body[data-page="boutique"] .prod--tech .guide-pilule span { background: transparent; border-color: var(--border); color: var(--text); }
+body[data-page="boutique"] .prod--tech .guide-pilule input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--dec-encre); }
+@media (hover: hover) {
+  body[data-page="boutique"] .guide-pilule input:not(:checked):hover + span { border-color: var(--accent); color: var(--accent); }
+}
+body[data-page="boutique"] .guide-reponse--ok {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--dec-bleu-voile);
+  color: var(--ink);
+}
+body[data-page="boutique"] .prod--tech .guide-reponse--ok { border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); color: var(--text); }
+body[data-page="boutique"] .guide-taille { font-weight: 800; letter-spacing: -0.03em; color: var(--dec-bleu); }
+body[data-page="boutique"] .prod--tech .guide-taille { color: var(--accent); }
+
+/* ---------- N4 registre débutant / expert ---------- */
+body[data-page="boutique"] .niv-titre { font-weight: 700; }
+body[data-page="boutique"] .niv-points li::before { background: var(--dec-bleu); }
+body[data-page="boutique"] .prod--tech .niv-points li::before { background: var(--accent); }
+body[data-page="boutique"] .niv-conseil,
+body[data-page="boutique"] .niv-note { border-left: 3px solid var(--dec-jaune); padding-left: 0.85rem; }
+body[data-page="boutique"] .prod--tech .niv-note,
+body[data-page="boutique"] .prod--tech .niv-conseil { border-left-color: var(--accent); }
+body[data-page="boutique"] .niv-source { font-weight: 500; }
+
+/* ---------- sommaire de fiche : onglets nets ---------- */
+body[data-page="boutique"] .canevas-nav a {
+  border-radius: var(--dec-rayon);
+  background: var(--dec-blanc);
+  font-weight: 600;
+}
+body[data-page="boutique"] .prod--tech .canevas-nav a { background: transparent; font-weight: 500; }
+@media (hover: hover) {
+  body[data-page="boutique"] .canevas-nav a:hover { background: var(--dec-bleu-voile); color: var(--dec-bleu); box-shadow: inset 0 0 0 1px var(--dec-bleu); }
+  body[data-page="boutique"] .prod--tech .canevas-nav a:hover { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+
+/* ---------- avantages, bénéfices, confiance ---------- */
+body[data-page="boutique"] .prod-num { font-weight: 800; font-size: 1.6rem; letter-spacing: -0.03em; color: var(--dec-bleu); }
+body[data-page="boutique"] .prod-benefices h4 { font-weight: 700; }
+body[data-page="boutique"] .avantages-pastilles li {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  border-radius: var(--dec-rayon);
+  font-weight: 600;
+}
+body[data-page="boutique"] .avantages-pastilles li::before,
+body[data-page="boutique"] .garantie::before {
+  content: "✓" / "";
+  display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 1.15rem; height: 1.15rem; border-radius: 50%;
+  background: var(--dec-vert); color: var(--dec-blanc);
+  font: 800 0.7rem/1 var(--dec-police);
+}
+body[data-page="boutique"] .garantie { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; }
+body[data-page="boutique"] .prod--tech .avantages-pastilles li { border-radius: var(--dec-rayon); }
+body[data-page="boutique"] .prod--tech .avantages-pastilles li::before { background: var(--accent); color: var(--dec-encre); }
+body[data-page="boutique"] .prod--tech .garantie::before { background: var(--ok); color: var(--dec-encre); }
+
+/* N2 seconde vie / réparabilité : tuiles « confiance » */
+body[data-page="boutique"] .sv-liste li {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border-top: 0;
+  border-radius: var(--dec-rayon-carte);
+  background: var(--dec-blanc);
+  box-shadow: inset 0 0 0 1px var(--paper-line), inset 0 4px 0 var(--dec-vert);
+}
+body[data-page="boutique"] .sv-liste h4 { font-weight: 700; }
+body[data-page="boutique"] .prod--tech .sv-liste li { border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border), inset 0 3px 0 var(--ok); }
+
+/* ---------- avis clients (synthèse + verbatims) ---------- */
+body[data-page="boutique"] .avis-moyenne,
+body[data-page="boutique"] .prod--tech .avis-moyenne { font-weight: 800; letter-spacing: -0.05em; }
+body[data-page="boutique"] .rep-barre span { background: var(--dec-bleu); }
+body[data-page="boutique"] .prod--tech .rep-barre span { background: var(--accent); }
+body[data-page="boutique"] .avis-vers-tri a { color: var(--dec-bleu); font-weight: 700; }
+body[data-page="boutique"] .prod--tech .avis-vers-tri a { color: var(--accent); }
+body[data-page="boutique"] .verbatim,
+body[data-page="boutique"] .avis {
+  border-radius: var(--dec-rayon-carte);
+  background: var(--dec-blanc);
+  box-shadow: inset 0 0 0 1px var(--paper-line), 0 14px 30px -28px var(--dec-ombre);
+}
+body[data-page="boutique"] .prod--tech .verbatim { border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+body[data-page="boutique"] .avis-etoiles { color: var(--ink); letter-spacing: 0.04em; }
+body[data-page="boutique"] .prod--tech .verbatim .avis-etoiles { color: var(--text); }
+body[data-page="boutique"] .avis-etoile-vide { color: var(--paper-line); }
+body[data-page="boutique"] .verbatim h4 { font-weight: 700; }
+
+/* ---------- produits similaires : vraies cartes produit vivantes ---------- */
+body[data-page="boutique"] .sim-liste { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); max-width: 42rem; gap: 1rem; }
+body[data-page="boutique"] .sim-carte {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--dec-rayon-carte);
+  background: var(--dec-blanc);
+  box-shadow: inset 0 0 0 1px var(--paper-line);
+  transition: transform 420ms var(--ease-spring), box-shadow 320ms var(--ease-out);
+}
+body[data-page="boutique"] .sim-carte img {
+  width: 100%; height: auto; aspect-ratio: 5 / 4;
+  border-radius: 0;
+  object-fit: cover;
+  background: var(--dec-blanc);
+  transition: transform 520ms var(--ease-spring);
+}
+body[data-page="boutique"] .sim-texte { gap: 0.45rem; padding: 0.9rem 1.1rem 1.1rem; border-top: 1px solid var(--paper-line); align-content: start; }
+body[data-page="boutique"] .sim-nom { font-weight: 700; }
+body[data-page="boutique"] .sim-prix {
+  justify-self: start;
+  padding: 0.18em 0.4em 0.14em;
+  border-radius: 2px;
+  background: var(--dec-jaune);
+  color: var(--dec-encre);
+  font: 800 1.0625rem/1 var(--dec-police);
+  letter-spacing: -0.01em;
+}
+body[data-page="boutique"] .sim-voir { color: var(--dec-bleu); font-weight: 700; }
+body[data-page="boutique"] .sim-voir .btn-fleche { transition: transform var(--t-ui) var(--ease-spring); }
+body[data-page="boutique"] .prod--tech .sim-carte { border-radius: 8px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+body[data-page="boutique"] .prod--tech .sim-texte { border-top-color: var(--border); }
+body[data-page="boutique"] .prod--tech .sim-voir { color: var(--accent); }
+body[data-page="boutique"] .sim-carte:active { transform: scale(0.98); transition: transform 100ms ease-out; }
+@media (hover: hover) {
+  /* pas de translation au survol : une carte qui fuit le pointeur tremble sur son bord bas */
+  body[data-page="boutique"] .sim-carte:hover { transform: none; box-shadow: inset 0 0 0 1px var(--paper-line), 0 22px 40px -24px var(--dec-ombre); }
+  body[data-page="boutique"] .sim-carte:hover img { transform: scale(1.05); }
+  body[data-page="boutique"] .sim-carte:hover .sim-voir .btn-fleche { transform: translateX(3px); }
+  body[data-page="boutique"] .prod--tech .sim-carte:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 22px 40px -24px var(--dec-encre); }
+}
+/* téléphone : carte horizontale compacte (la photo à gauche, le prix lisible) */
+@media (max-width: 560px) {
+  body[data-page="boutique"] .sim-carte { grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; }
+  body[data-page="boutique"] .sim-carte img { width: 6.5rem; height: 6.5rem; aspect-ratio: 1; }
+  body[data-page="boutique"] .sim-texte { border-top: 0; border-left: 1px solid var(--paper-line); height: 100%; align-content: center; }
+  body[data-page="boutique"] .prod--tech .sim-texte { border-left-color: var(--border); }
+}
+
+/* ---------- N4 tri des avis : puces bleues, cartes blanches ---------- */
+body[data-page="boutique"] .tri-puce { font-weight: 600; color: var(--ink); background: var(--dec-blanc); border-color: var(--dec-filet); }
+body[data-page="boutique"] .tri-puce[aria-pressed="true"] { background: var(--dec-bleu); border-color: var(--dec-bleu); color: var(--dec-blanc); }
+@media (hover: hover) {
+  body[data-page="boutique"] .tri-puce[aria-pressed="false"]:hover { border-color: var(--dec-bleu); color: var(--dec-bleu); }
+}
+body[data-page="boutique"] .tri-select { border-radius: var(--dec-rayon); border-color: var(--dec-encre-2); background: var(--dec-blanc); font-weight: 600; }
+body[data-page="boutique"] .tri-compte { font-weight: 600; }
+body[data-page="boutique"] .avis-qui strong { font-weight: 700; }
+body[data-page="boutique"] .avis-score { background: var(--dec-bleu-voile); color: var(--dec-bleu); font-weight: 700; border-radius: var(--dec-rayon); }
+body[data-page="boutique"] .avis-raisons li { border-radius: var(--dec-rayon); font-weight: 600; }
+body[data-page="boutique"] .avis-raisons li[data-raison="terrain"] { box-shadow: inset 0 0 0 1.5px var(--dec-vert); }
+body[data-page="boutique"] .avis-raisons li[data-raison="niveau"] { box-shadow: inset 0 0 0 1.5px var(--dec-bleu); color: var(--dec-bleu); }
+
+/* ---------- sous le capot (signaux) ---------- */
+body[data-page="boutique"] .jauge { background: var(--dec-fond-2); }
+body[data-page="boutique"] .jauge-plein { background: var(--dec-bleu); }
+body[data-page="boutique"] .jauge-seuil { background: var(--dec-encre); }
+
+/* ---------- en-tête : texture du musée adoucie (le blanc Décathlon reste blanc) ---------- */
+body[data-page="boutique"] .tete > .fond-anime--pret { opacity: 0.45; }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="boutique"] .sim-carte,
+  body[data-page="boutique"] .sim-carte:hover,
+  body[data-page="boutique"] .sim-carte:active,
+  body[data-page="boutique"] .sim-carte img,
+  body[data-page="boutique"] .sim-carte:hover img,
+  body[data-page="boutique"] .sim-carte:hover .sim-voir .btn-fleche { transform: none; transition: box-shadow 120ms linear; }
+}
+@media (prefers-contrast: more) {
+  body[data-page="boutique"] .sim-carte, body[data-page="boutique"] .verbatim, body[data-page="boutique"] .avis,
+  body[data-page="boutique"] .guide, body[data-page="boutique"] .niv, body[data-page="boutique"] .sv-liste li { box-shadow: inset 0 0 0 1px currentColor; }
+  body[data-page="boutique"] .prix-actuel { outline: 1px solid var(--dec-encre); }
+}
+:root[data-lecture="epuree"] body[data-page="boutique"] .sim-carte img { transform: none; }
+/* lecture épurée : le kicker produit reste une étiquette (même corps que les autres étiquettes N3) */
+:root[data-lecture="epuree"] #produit-root .prod-info > .kicker { font-size: 0.875rem; letter-spacing: 0.06em; }
