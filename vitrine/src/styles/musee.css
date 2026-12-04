@@ -638,6 +638,63 @@ html:not(.js) .mu-poignee { left: 50%; }
 }
 
 /* ============================================================
+   BANDEAU DE LA PIÈCE AFFICHÉE (PC) — sous la grande horloge
+   • la vitrine de la pièce visée par l'horloge, en format bandeau,
+     avec une règle des années qui suit l'horloge (musee-anim.js) ;
+   • PC seulement : grand écran ET assez de hauteur pour que la
+     colonne collante reste entière à l'écran ; ailleurs, aucune
+     place prise (tablette, mobile : la frise ne change pas) ;
+   • place réservée dès le premier rendu (aucun décalage), fond
+     « nuit » en fondu pour la pièce de cette nuit.
+   ============================================================ */
+.mu-bandeau { display: none; }
+@media (min-width: 1100px) and (min-height: 760px) {
+  .mu-bandeau {
+    display: block;
+    position: relative;
+    isolation: isolate;
+    margin-top: 1rem;
+    height: clamp(7.5rem, calc(100vh - 42.5rem), 12rem);   /* la colonne collante reste entière à l'écran (1366×768 compris) */
+    border-radius: 14px;   /* coins découpés par le canvas lui-même (pas d'overflow:hidden) */
+    background: radial-gradient(120% 110% at 50% 30%, var(--paper), color-mix(in srgb, var(--paper-2) 75%, var(--paper)));
+    box-shadow: inset 0 0 0 1px var(--paper-line);
+    transition: box-shadow 300ms var(--ease-out);
+  }
+  /* fenêtre sur la nuit : calque sombre qui se croise en fondu */
+  .mu-bandeau::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: radial-gradient(130% 120% at 50% 0%, var(--card), var(--bg-deep));
+    box-shadow: inset 0 0 0 1px var(--border);
+    opacity: 0;
+    transition: opacity 300ms var(--ease-out);
+    pointer-events: none;
+  }
+  .mu-bandeau[data-nature="nuit"]::before { opacity: 1; }
+  .mu-bandeau[data-nature="fiction"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent2) 55%, var(--paper-line)); }
+}
+.mu-bandeau-toile {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+.mu-bandeau-toile--pret { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mu-bandeau, .mu-bandeau::before, .mu-bandeau-toile { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .mu-bandeau { box-shadow: inset 0 0 0 1px var(--ink); }
+}
+
+/* ============================================================
    VIE DE LA GALERIE (vague « animations »)
    • révélation : chaque pièce arrive comme un carton qu'on redresse
      (légère rotation X en perspective → à plat), en cascade quand

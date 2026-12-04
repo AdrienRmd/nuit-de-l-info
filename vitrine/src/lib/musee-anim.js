@@ -25,6 +25,9 @@
       trous noirs, ribosome, panneau solaire, miroir de Webb, repliement,
       terminal de la Nuit, batterie démontée, ferry du Détroit, portes du
       musée) ; boucle rAF unique, seulement à l'écran (cf. § 3 plus bas).
+   4. LE BANDEAU DE LA PIÈCE AFFICHÉE (PC) — sous la grande horloge, la
+      scène de la pièce visée, relayée en fondu à chaque changement de
+      pièce, et une règle des années qui suit l'horloge (cf. § 4).
    Couleurs : variables CSS (--ink, --ink-soft, --accent2, --warn,
    --accent, --ok…) lues au montage. Zéro dépendance.
    ============================================================ */
@@ -1084,6 +1087,218 @@ function initVignettes() {
   document.addEventListener('visibilitychange', lancer)
 }
 
+/* ============================================================
+   4. LE BANDEAU DE LA PIÈCE AFFICHÉE (PC) — sous la grande horloge
+   La vitrine de la pièce que vise l'horloge, en format bandeau : MÊMES
+   scènes que les vitrines du zigzag (SCENES, aucun doublon), relayées à
+   chaque changement de pièce, plus une règle des années qui glisse avec
+   l'horloge (le millésime au centre, les pièces posées à leur année).
+   • changement de pièce : fondu enchaîné ~300 ms, interruptible — chaque
+     calque part de son opacité AFFICHÉE (on peut balayer la frise d'un
+     bout à l'autre : jamais de saut, au plus 3 calques dessinés) ;
+   • la scène entrante reprend son récit au début (t = 0) ;
+   • règle : ressort critique vers l'année de l'horloge (#mu-annee) ;
+   • boucle rAF seulement si le bandeau est à l'écran (IntersectionObserver)
+     et l'onglet visible ; masqué (tablette, mobile, écran bas) = aucun coût ;
+   • prefers-reduced-motion : image fixe de la pièce (pose de sa scène),
+     redessinée net à chaque changement de pièce — jamais de bandeau mort.
+   Lecture seule de la frise : aucun ID ni contrat de musee.js modifié.
+   ============================================================ */
+const melange = (a, b, k) => { const x = a.split(','), y = b.split(','); return x.map((v, i) => Math.round(lerp(+v, +y[i], k))).join(', ') }
+function initBandeau() {
+  const el = document.getElementById('mu-bandeau')
+  const anneeEl = document.getElementById('mu-annee')
+  const legAnnee = document.getElementById('mu-legende-annee')
+  if (!el || !anneeEl || !legAnnee || el.querySelector('.mu-bandeau-toile')) return
+  const fige = reduit()
+  const C = {
+    encre: lireRgb('--ink'), encreDouce: lireRgb('--ink-soft'), papier: lireRgb('--paper'), papier2: lireRgb('--paper-2'),
+    violet: lireRgb('--accent2'), cyan: lireRgb('--accent'), nuit: lireRgb('--warn'), vert: lireRgb('--ok'), rouge: lireRgb('--ko'),
+    texte: lireRgb('--text'), fond: lireRgb('--bg-deep')
+  }
+  const teinte = { reel: C.encre, nuit: C.nuit, fiction: C.violet }
+  const pieces = ((CONFIG.musee && CONFIG.musee.pieces) || []).map((p) => ({ a: Number(p.annee), nature: p.nature })).filter((p) => Number.isFinite(p.a))
+  const natureDe = (a) => (pieces.find((p) => p.a === a) || {}).nature || 'reel'
+
+  const toile = document.createElement('canvas')
+  toile.className = 'mu-bandeau-toile'
+  el.append(toile)
+  const c = toile.getContext('2d')
+  let W = 1, H = 1, dpr = 1, rayon = 0
+
+  const FONDU = 0.3                      // s : durée du fondu enchaîné
+  const REGLE = 26                       // px : hauteur de la règle des années
+  let calques = []                       // { sc, annee, t, a, cible }
+  const regle = ressort(Number(anneeEl.textContent) || AUJ, 0.45)
+  const nuit = ressort(0, 0.35)          // 0 papier → 1 nuit (couleurs de la règle)
+  const px = ressort(0, 0.55), py = ressort(0, 0.55)
+
+  function scene(annee) {
+    const sc = SCENES[annee]
+    if (sc && sc.prep && !sc.pret) { sc.prep(); sc.pret = true }
+    return sc
+  }
+  function montrer(annee) {
+    const sc = scene(annee)
+    if (!sc) return
+    el.dataset.nature = natureDe(annee)
+    nuit.cible = el.dataset.nature === 'nuit' ? 1 : 0
+    const deja = calques.find((k) => k.annee === annee)
+    for (const k of calques) k.cible = 0
+    if (deja) deja.cible = 1                                   // retour en plein fondu : il repart de son opacité
+    else calques.push({ sc, annee, t: 0, a: fige ? 1 : 0, cible: 1, fiction: natureDe(annee) === 'fiction' })
+    if (fige) { calques = calques.filter((k) => k.cible); nuit.x = nuit.cible; return }
+    // au plus 3 calques : on lâche le plus effacé
+    while (calques.length > 3) {
+      let m = 0
+      calques.forEach((k, i) => { if (k.cible === 0 && (calques[m].cible === 1 || k.a < calques[m].a)) m = i })
+      calques.splice(m, 1)
+    }
+  }
+
+  function mesurer() {
+    const b = el.getBoundingClientRect()
+    dpr = Math.min(2, window.devicePixelRatio || 1)
+    W = Math.max(1, b.width); H = Math.max(1, b.height)
+    toile.width = Math.round(W * dpr); toile.height = Math.round(H * dpr)
+    rayon = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
+  }
+
+  function dessinerRegle(y0) {
+    const n = clamp01(nuit.x)
+    const cx = W / 2, pas = Math.max(18, W / 15), an = regle.x
+    const base = melange(C.encre, C.texte, n)                // encre sur papier → texte clair sur la nuit
+    const col = (alpha, futur) => rgba(futur ? C.violet : base, alpha)
+    const yb = y0 + 9
+    // filet de séparation scène | règle
+    c.fillStyle = col(0.08, false); c.fillRect(0, y0, W, 1)
+    const span = Math.ceil(cx / pas) + 1
+    c.font = '500 9px ui-monospace, "SF Mono", Menlo, Consolas, monospace'
+    c.textAlign = 'center'; c.textBaseline = 'top'
+    for (let a = Math.max(MIN, Math.floor(an) - span); a <= Math.min(MAX, Math.ceil(an) + span); a++) {
+      const x = cx + (a - an) * pas
+      const d = Math.abs(x - cx) / (W / 2)
+      if (d > 1) continue
+      const f = 1 - d * d                                    // les bords s'effacent
+      const rep = a % 10 === 6
+      c.fillStyle = col((rep ? 0.7 : 0.34) * f, a > AUJ)
+      c.fillRect(Math.round(x), yb - (rep ? 5 : 2.5), 1, rep ? 5 : 2.5)
+      if (rep) c.fillText(String(a), x, yb + 3)
+    }
+    // pièces : un point à leur année (teinte de leur nature)
+    for (const p of pieces) {
+      const x = cx + (p.a - an) * pas
+      const d = Math.abs(x - cx) / (W / 2)
+      if (d > 1) continue
+      const proche = 1 - clamp01(Math.abs(p.a - an) / 0.8)
+      const rgb = p.nature === 'reel' ? base : (teinte[p.nature] || base)
+      rond(c, x, yb - 1, 1.8 + proche * 1.4, rgba(rgb, (0.45 + 0.5 * proche) * (1 - d * d)))
+    }
+    // repère central : l'année de l'horloge
+    const fut = an > AUJ + 0.5
+    c.beginPath(); c.moveTo(cx - 4, y0 + 1); c.lineTo(cx + 4, y0 + 1); c.lineTo(cx, y0 + 5.5); c.closePath()
+    c.fillStyle = fut ? rgba(C.violet, 0.9) : col(0.8, false); c.fill()
+  }
+
+  // souvenir de 2046 (fiction) : un voile de papier passe lentement sur la
+  // scène et la trame se brouille un instant — le souvenir qui s'efface
+  function memoire(Hs, t) {
+    const x = ((t / 7) % 1) * (W + W * 0.6) - W * 0.3
+    const gr = c.createLinearGradient(x - W * 0.18, 0, x + W * 0.18, 0)
+    gr.addColorStop(0, rgba(C.papier, 0)); gr.addColorStop(0.5, rgba(C.papier, 0.55)); gr.addColorStop(1, rgba(C.papier, 0))
+    c.fillStyle = gr; c.fillRect(0, 0, W, Hs)
+    for (let i = 0; i < 3; i++) {
+      const y = ((t * 9 + i * Hs / 3) % Hs)
+      c.fillStyle = rgba(C.violet, 0.06); c.fillRect(0, Math.round(y), W, 1)
+    }
+  }
+
+  function dessiner() {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0)
+    c.clearRect(0, 0, W, H)
+    c.save()
+    if (rayon) { rrect(c, 0, 0, W, H, rayon); c.clip() }
+    const Hs = Math.max(1, H - REGLE)
+    c.save(); c.beginPath(); c.rect(0, 0, W, Hs); c.clip()
+    const S = Math.min(W, Hs * 1.05) * 0.94
+    for (const k of calques) {
+      const e = fige ? 1 : doux(k.a)
+      if (e <= 0.003) continue
+      const u = fige ? k.sc.pose : (k.t / k.sc.periode) % 1
+      const t = fige ? k.sc.pose * k.sc.periode : k.t
+      c.save()
+      c.globalAlpha = e
+      if (e < 0.999 && k.cible) { c.translate(W / 2, Hs / 2 + (1 - e) * 6); c.scale(0.985 + 0.015 * e, 0.985 + 0.015 * e); c.translate(-W / 2, -Hs / 2) }
+      k.sc.dessin(c, { W, H: Hs, S, cx: W / 2, cy: Hs / 2, t, u, k: 1, px: px.x, py: py.x, lw: Math.max(1, S / 240), C })
+      if (k.fiction && !fige) memoire(Hs, t)
+      c.restore()
+    }
+    c.restore()
+    dessinerRegle(Hs)
+    c.restore()
+  }
+
+  let raf = 0, dernier = 0, visible = false
+  function boucle(ts) {
+    const dt = dernier ? Math.min(0.064, (ts - dernier) / 1000) : 1 / 60
+    dernier = ts
+    regle.pas(dt); nuit.pas(dt); px.pas(dt); py.pas(dt)
+    for (const k of calques) {
+      k.t += dt
+      const d = dt / FONDU
+      k.a = k.cible ? Math.min(1, k.a + d) : Math.max(0, k.a - d)
+    }
+    calques = calques.filter((k) => k.cible || k.a > 0)
+    dessiner()
+    raf = visible && !document.hidden ? requestAnimationFrame(boucle) : 0
+    if (!raf) dernier = 0
+  }
+  const lancer = () => { if (!raf && visible && !fige && !document.hidden) { dernier = 0; raf = requestAnimationFrame(boucle) } }
+  const poserNet = () => { regle.x = regle.cible; nuit.x = nuit.cible; dessiner() }
+
+  // la frise : changement de pièce (légende) et année affichée (horloge)
+  const pieceCourante = () => {
+    const a = Number(legAnnee.textContent)
+    if (Number.isFinite(a) && !calques.some((k) => k.annee === a && k.cible)) montrer(a)
+    if (fige) poserNet()
+  }
+  const anneeCourante = () => {
+    const a = Number(anneeEl.textContent)
+    if (!Number.isFinite(a)) return
+    regle.cible = a
+    if (fige) poserNet()
+  }
+  new MutationObserver(pieceCourante).observe(legAnnee, { childList: true, characterData: true, subtree: true })
+  new MutationObserver(anneeCourante).observe(anneeEl, { childList: true, characterData: true, subtree: true })
+  anneeCourante(); regle.x = regle.cible
+  pieceCourante(); nuit.x = nuit.cible
+  for (const k of calques) k.a = 1                             // première pièce : déjà là (le canvas entre en fondu)
+
+  // parallaxe au survol (souris seulement), comme les vitrines
+  if (!fige && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return
+      const b = el.getBoundingClientRect()
+      px.cible = ((e.clientX - b.left) / b.width - 0.5) * 2
+      py.cible = ((e.clientY - b.top) / b.height - 0.5) * 2
+    })
+    el.addEventListener('pointerleave', () => { px.cible = 0; py.cible = 0 })
+  }
+
+  mesurer()
+  el.dataset.etat = fige ? 'statique' : 'pause'
+  new ResizeObserver(() => { mesurer(); dessiner() }).observe(el)
+  dessiner()
+  requestAnimationFrame(() => toile.classList.add('mu-bandeau-toile--pret'))
+  if (fige) return
+  new IntersectionObserver((en) => {
+    visible = en.some((e) => e.isIntersecting)
+    el.dataset.etat = visible ? 'anime' : 'pause'
+    lancer()
+  }, { rootMargin: '40px 0px' }).observe(el)
+  document.addEventListener('visibilitychange', lancer)
+}
+
 let fait = false
 export function initAnimationsMusee() {
   if (fait) return
@@ -1091,4 +1306,5 @@ export function initAnimationsMusee() {
   try { initAnneau() } catch (e) { console.error('[aube] anneau du hall :', e) }
   try { initInclinaison() } catch (e) { console.error('[aube] cartels :', e) }
   try { initVignettes() } catch (e) { console.error('[aube] vitrines des pièces :', e) }
+  try { initBandeau() } catch (e) { console.error('[aube] bandeau de la pièce :', e) }
 }
