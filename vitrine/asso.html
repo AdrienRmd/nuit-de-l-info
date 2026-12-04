@@ -32,6 +32,17 @@
       <h2 class="bloc-titre" id="asso-qui-titre">{{pages.asso.quiTitre}}</h2>
       <p class="bloc-texte">{{pages.asso.quiTexte}}</p>
       <svg class="asso-deco asso-onde" data-anim viewBox="0 0 240 56" aria-hidden="true" focusable="false"><path class="trace" pathLength="1" d="M2 22c19-12 38-12 58 0s39 12 59 0 39-12 59 0 39 12 60 0"/><path class="trace trace--2" pathLength="1" d="M2 40c19-12 38-12 58 0s39 12 59 0 39-12 59 0 39 12 60 0"/></svg>
+      <!-- compilateur : trois lignes se tapent, « compilent », et le build
+           s'allume en constellation. Décor (aria-hidden), code neutre (translate=no). -->
+      <div class="asso-compil" aria-hidden="true" translate="no">
+        <div class="asso-compil-barre"><span></span><span></span><span></span><b>aeic.js</b></div>
+        <div class="asso-compil-code"><span class="cl"><i class="k-violet">const</i> aeic <i class="k-gris">=</i> <i class="k-cyan">club</i>(<i class="k-vert">'Calais'</i>)</span><span class="cl">aeic.<i class="k-cyan">join</i>(<i class="k-gris">...</i>students)</span><span class="cl"><i class="k-violet">await</i> aeic.<i class="k-cyan">build</i>()</span><span class="cl cl--ok"><i class="k-vert">✓</i> <i class="k-gris">compiled · 0 errors</i></span><b class="asso-compil-curseur"></b></div>
+        <svg class="asso-compil-ciel" viewBox="0 0 320 120" focusable="false">
+          <path class="lien" pathLength="1" d="M28 86L74 52L122 70L168 30L214 58L258 24L298 64"/>
+          <path class="lien lien--b" pathLength="1" d="M122 70L150 100L214 58"/>
+          <circle class="etoile" cx="28" cy="86" r="2.6"/><circle class="etoile" cx="74" cy="52" r="3"/><circle class="etoile" cx="122" cy="70" r="2.6"/><circle class="etoile etoile--vive" cx="168" cy="30" r="4"/><circle class="etoile" cx="214" cy="58" r="3"/><circle class="etoile" cx="258" cy="24" r="2.6"/><circle class="etoile" cx="298" cy="64" r="3"/><circle class="etoile etoile--pale" cx="150" cy="100" r="2.2"/>
+        </svg>
+      </div>
     </div>
   </section>
 
@@ -85,16 +96,16 @@
       <p class="kicker">{{pages.asso.contactKicker}}</p>
       <h2 class="bloc-titre" id="asso-contact-titre">{{pages.asso.contactTitre}}</h2>
     </div>
-    <dl class="asso-contact">
+    <dl class="asso-contact" id="asso-coordonnees">
       <div class="asso-contact-ligne"><dt>{{pages.asso.contactLieuLibelle}}</dt><dd>{{pages.asso.contactLieu}}</dd></div>
-      <!-- À COMPLÉTER par l'association — ne rien inventer. Décommenter et remplir :
-      <div class="asso-contact-ligne" id="asso-email"><dt>E-mail</dt><dd><a href="mailto:"></a></dd></div>
-      <div class="asso-contact-ligne" id="asso-telephone"><dt>Téléphone</dt><dd><a href="tel:"></a></dd></div>
-      <div class="asso-contact-ligne" id="asso-reseaux"><dt>Réseaux</dt><dd><a href="" rel="noopener"></a></dd></div>
-      (puis retirer le paragraphe d'attente ci-dessous)
-      -->
+      <div class="asso-contact-ligne" id="asso-email"><dt>{{pages.asso.contactCourrielLibelle}}</dt><dd><a class="asso-courriel" href="mailto:{{pages.asso.contactCourriel}}" translate="no">{{pages.asso.contactCourriel}}</a></dd></div>
+      <div class="asso-contact-ligne" id="asso-etablissement"><dt>{{pages.asso.contactEtablissementLibelle}}</dt><dd>{{pages.asso.contactEtablissement}}</dd></div>
+      <div class="asso-contact-ligne" id="asso-bureau"><dt>{{pages.asso.contactBureauLibelle}}</dt><dd>{{pages.asso.contactBureau}}</dd></div>
+      <div class="asso-contact-ligne asso-contact-ecrire" id="asso-ecrire"><dt>{{pages.asso.contactEcrireLibelle}}</dt><dd><a class="btn btn--trait" href="mailto:{{pages.asso.contactCourriel}}"><span>{{pages.asso.contactEcrireBouton}}</span> <span aria-hidden="true">→</span></a> <a class="asso-contact-equipe" href="./a-propos.html">{{pages.asso.contactEquipeLien}}</a></dd></div>
+      <!-- Téléphone / réseaux : non publiés (aucune donnée vérifiée). -->
     </dl>
-    <p class="note asso-attente" id="asso-attente">{{pages.asso.contactAttente}}</p>
+    <!-- repli : affiché par asso.js si le courriel manque au runtime -->
+    <p class="note asso-attente" id="asso-attente" hidden>{{pages.asso.contactAttente}}</p>
   </section>
   <!--aube:visite-fin:asso-->
 </main>
