@@ -141,4 +141,4 @@ Le retheme narratif est deploye (commits 0b351f3 + merge 1f29bb3) : hall d'entre
 
 Branche : `lane-pc-defis`
 Base : `cbc19ab1f8eb1d4b763438fa0dfe04f752b94b2c`
-SHA du commit de ce rapport : _a remplir apres push_
+SHA du commit de ce rapport : `387ca19`
