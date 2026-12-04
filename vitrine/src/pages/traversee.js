@@ -6,6 +6,7 @@
    ============================================================ */
 import { demarrerPage } from '../commun.js'
 import { texte, etatTraversee, lancerTraversee, infoSW } from '../lib/traversee.js'
+import { initTrain } from '../lib/train.js'
 
 const $ = (s) => document.querySelector(s)
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -14,6 +15,8 @@ demarrerPage(() => {
   const bouton = $('#traversee-bouton')
   const etapes = [...document.querySelectorAll('.trv-etape-btn')]
   let sw = { support: 'serviceWorker' in navigator, actif: false, version: null }
+  // la frise devient une voie : convoi décoratif (aria-hidden), état lisible sans lui
+  const train = initTrain({ voie: $('.trv-voie'), etapes, liste: $('.trv-etapes'), etat: etatTraversee })
 
   function ligne(cle, valeur, ton) {
     const n = $(`[data-etat-${cle}]`)
@@ -45,6 +48,7 @@ demarrerPage(() => {
       if (courant) b.setAttribute('aria-current', 'step')
       else b.removeAttribute('aria-current')
     })
+    train.maj()
   }
 
   async function lireSW() { sw = await infoSW(); rendre() }

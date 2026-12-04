@@ -82,6 +82,30 @@
   transform: scaleX(0);
   transition: transform 250ms linear;
 }
+/* mini-convoi : roule en tête de la barre de progression, sur toutes les pages,
+   pendant la traversée seulement (le temps fait foi : même place d'une page à l'autre) */
+.trav-rame {
+  position: absolute; left: 0; right: 0; bottom: 2px; height: 5px;
+  transform: translate3d(0, 0, 0);
+  transition: transform 250ms linear;
+  pointer-events: none;
+  opacity: 0;
+}
+.trav-rame-convoi { position: absolute; right: 100%; bottom: 0; display: flex; gap: 1px; }
+.trav-rame-convoi i {
+  display: block; width: 8px; height: 5px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--text) 72%, transparent);
+}
+.trav-rame-convoi i:last-child { width: 10px; border-radius: 1.5px 4px 1px 1.5px; position: relative; }
+.trav-rame-convoi i:last-child::after {   /* feu avant */
+  content: ""; position: absolute; right: 1px; bottom: 1px;
+  width: 2px; height: 2px; border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 4px 1px color-mix(in srgb, var(--warn) 70%, transparent);
+}
+html.traversee-active .trav-rame { opacity: 1; transition: transform 250ms linear, opacity 300ms var(--ease-out); }
+.trav--reel .trav-rame { display: none; }
 @media (max-width: 560px) {
   .trav { grid-template-columns: auto minmax(0, 1fr); padding-right: 1rem; }
   .trav-actions { grid-column: 1 / -1; justify-content: flex-start; padding-left: 1.45rem; }
@@ -118,6 +142,7 @@ html.traversee-remous body > main { animation: aube-remous 1.2s var(--ease-out) 
   .trav { transform: translate(-50%, 0); filter: none; transition: opacity 200ms ease; }
   .trav.trav--visible { transform: translate(-50%, 0); }
   .trav-progres span { transition: none; }
+  .trav-rame { display: none; }
   html.traversee-remous body > main { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
