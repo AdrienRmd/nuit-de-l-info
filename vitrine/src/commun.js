@@ -23,6 +23,7 @@ import { initMusee } from './lib/musee.js'
 import './styles/musee.css'   // signalétique du musée (cartels, hall, transitions de salle)
 import { initFaille } from './lib/faille.js'
 import { initMenu } from './lib/menu.js'
+import { initReplie, corpsTexte } from './lib/replie.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // seuil du menu mobile (même valeur que site.css)
@@ -58,7 +59,8 @@ export async function chargerContenu() {
   // textes de page déjà rendus au build : on ne réécrit que s'ils ont changé
   document.querySelectorAll('[data-t]').forEach((n) => {
     const v = lire(CONFIG, n.dataset.t)
-    if (typeof v === 'string' && n.textContent !== typo(v)) n.textContent = typo(v)
+    const c = corpsTexte(n)   // bloc replié : le texte vit dans .replie-corps
+    if (typeof v === 'string' && c.textContent !== typo(v)) c.textContent = typo(v)
   })
   const page = document.body.dataset.page
   const titre = page && CONFIG.pages?.[page]?.titreOnglet
@@ -194,6 +196,7 @@ export function initCommun() {
   initBarreJoueur() // espace joueur : pseudo dans la barre si connecté
   initAudience()    // bandeau de mesure d'audience (consentement) + compteur maison si « oui »
   initMusee()       // musée : exposition éphémère (état), grande horloge de l'accueil
+  initReplie()      // blocs descriptifs longs : « Lire la suite / Réduire » (texte intégral dans le DOM)
   // filet : si un script échoue, rien ne doit rester invisible
   setTimeout(() => document.querySelectorAll('.revele:not(.dedans)').forEach((e) => e.classList.add('dedans')), 2500)
 }
