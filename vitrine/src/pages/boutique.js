@@ -84,6 +84,9 @@ function completer(p) {
   if (!ref) return p
   const o = { ...p }
   for (const k of CANEVAS) if (o[k] == null && ref[k] != null) o[k] = ref[k]
+  // JSON servi antérieur au libellé d'unité : on reprend celui de l'embarqué si le prix unitaire est le même
+  const pr = o.prix, rp = ref.prix
+  if (pr && typeof pr === 'object' && pr.uniteLibelle == null && rp && rp.uniteLibelle && Number(pr.parUnite) === Number(rp.parUnite)) o.prix = { ...pr, uniteLibelle: rp.uniteLibelle }
   return o
 }
 function completerEn(p) {
@@ -353,7 +356,10 @@ function prixHtml(p) {
   const remise = Number.isFinite(i) && i > v
     ? `<s class="prix-initial"><span class="sr">${esc(typo(C.initial || ''))} </span>${euros(i)}</s><span class="prix-remise">${esc(remplir(C.remise, { n: Math.round((1 - v / i) * 100) }))}</span>`
     : ''
-  const unite = Number.isFinite(u) && u > 0 ? `<span class="prix-unite">${esc(remplir(C.unite, { p: euros(u) }))}</span>` : ''
+  /* unité de vente PROPRE à la fiche (données prix.uniteLibelle, ex. « paire ») → gabarit dédié
+     (pages.boutique.canevas.prix.unites, FR + EN) ; sinon repli générique « l'unité ». */
+  const gabarit = (C.unites && typeof x.uniteLibelle === 'string' && C.unites[x.uniteLibelle]) || C.unite
+  const unite = Number.isFinite(u) && u > 0 ? `<span class="prix-unite">${esc(remplir(gabarit, { p: euros(u) }))}</span>` : ''
   return `<div class="prix"><p class="prix-ligne"><span class="sr">${esc(typo(C.libelle || ''))} </span><strong class="prix-actuel">${euros(v)}</strong>${remise}${unite}</p>
     ${d ? `<p class="prix-releve">${esc(typo(remplir(C.releve, { d })))}</p>` : ''}</div>`
 }

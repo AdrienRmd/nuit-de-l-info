@@ -212,6 +212,7 @@
   "prix": {
    "valeur": 3.99,
    "parUnite": 1.33,
+   "uniteLibelle": "paire",
    "releve": "2026-12-03"
   },
   "pastilles": [
@@ -684,6 +685,7 @@
   "prix": {
    "valeur": 7.99,
    "parUnite": 2.67,
+   "uniteLibelle": "paire",
    "releve": "2026-12-03"
   },
   "pastilles": [
