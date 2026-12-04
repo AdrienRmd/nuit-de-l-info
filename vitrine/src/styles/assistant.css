@@ -1,0 +1,263 @@
+/* ============================================================
+   GUIDE DU MUSÉE (lib/assistant.js) — bulle « i' » + panneau.
+   Couleurs : variables.css UNIQUEMENT (Tokyo Night §12 + crème),
+   variations par color-mix(… transparent) / opacité / états.
+   • Bulle : bulle de dialogue sombre (--bg-deep), « i » crème,
+     point d'or (--warn), liseré cyan : lisible sur papier ET sur nuit.
+   • Panneau : matériau sombre translucide (skill §12), surgit DE la
+     bulle (transform-origin bas-droite), apparition matérialisée
+     (flou + échelle + translation, ressort CSS interruptible).
+   • ≤ 600 px : feuille pleine largeur collée en bas (390 px OK).
+   • reduced-motion : fondu seul ; reduced-transparency : matériau
+     plein ; contrast more : bords francs.
+   ============================================================ */
+.llm-bulle {
+  position: fixed;
+  z-index: 845;                 /* sous la barre (850), le bandeau traversée (860) et le bandeau d'audience (870) */
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--bg-deep) 45%, transparent));
+  transition: transform var(--t-ui) var(--ease-spring), opacity var(--t-ui) var(--ease-out);
+}
+.llm-bulle:hover { transform: translateY(-2px); }
+.llm-bulle:active { transform: scale(0.92); transition: transform 100ms ease-out; }
+.llm-bulle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.llm-icone { display: block; width: 100%; height: 100%; overflow: visible; }
+.llm-icone-bulle {
+  fill: color-mix(in srgb, var(--bg-deep) 94%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 70%, transparent);
+  stroke-width: 1.5;
+}
+.llm-icone-i { fill: currentColor; }
+.llm-icone-point { fill: var(--warn); }
+/* panneau ouvert : la bulle s'efface doucement (le panneau en sort) */
+.llm-actif .llm-bulle { transform: scale(0.9); opacity: 0.6; }
+
+/* ---------- panneau ---------- */
+.llm-panneau {
+  position: fixed;
+  z-index: 880;                 /* ouvert à la demande : au-dessus de la barre et des bandeaux */
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 72px);
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: min(38rem, calc(100dvh - var(--barre-h) - 104px));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  background: color-mix(in srgb, var(--bg-deep) 86%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent),
+              0 0 0 1px color-mix(in srgb, var(--border) 80%, transparent),
+              0 24px 60px -16px color-mix(in srgb, var(--bg-deep) 60%, transparent);
+  transform-origin: calc(100% - 30px) calc(100% + 42px);   /* la bulle */
+  opacity: 0;
+  transform: translateY(10px) scale(0.92);
+  filter: blur(6px);
+  transition: opacity 220ms var(--ease-out), transform 460ms var(--ease-spring), filter 300ms var(--ease-out);
+  pointer-events: none;
+}
+.llm-panneau[hidden] { display: none; }
+.llm-panneau--ouvert { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+
+.llm-tete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 1rem 0.85rem 0.85rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.llm-tete-icone { width: 34px; height: 34px; color: var(--paper); }
+.llm-titres { min-width: 0; }
+.llm-titre {
+  margin: 0;
+  font: 600 1.0625rem/1.25 var(--font-sans);
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.llm-titre:focus { outline: none; }
+.llm-titre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.llm-sous-titre {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+.llm-fermer {
+  width: 40px;
+  height: 40px;
+  margin: -4px -2px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font: 400 1.5rem/1 var(--font-sans);
+  cursor: pointer;
+  transition: background-color var(--t-rapide) var(--ease-out), transform 100ms ease-out;
+}
+.llm-fermer:hover { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.llm-fermer:active { transform: scale(0.92); }
+
+/* ---------- fil ---------- */
+.llm-fil {
+  flex: 1 1 auto;
+  min-height: 7rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem 1rem 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.llm-msg { max-width: 88%; min-width: 0; }
+.llm-msg-texte {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 16px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+.llm-msg--guide { align-self: flex-start; }
+.llm-msg--guide .llm-msg-texte {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-bottom-left-radius: 6px;
+}
+.llm-msg--vous { align-self: flex-end; }
+.llm-msg--vous .llm-msg-texte {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-bottom-right-radius: 6px;
+}
+.llm-msg--attente .llm-msg-texte { color: var(--muted); animation: llm-souffle 1.6s ease-in-out infinite; }
+.llm-msg--erreur .llm-msg-texte { border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.llm-msg--note .llm-msg-texte { color: var(--muted); }
+@keyframes llm-souffle { 50% { opacity: 0.55; } }
+
+/* ---------- questions fréquentes ---------- */
+.llm-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem 0.6rem;
+  max-height: 9.5rem;
+  overflow-y: auto;
+}
+.llm-chip {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--text);
+  font: 500 0.8125rem/1.25 var(--font-sans);
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--t-rapide) var(--ease-out), border-color var(--t-rapide) var(--ease-out), transform 100ms ease-out;
+}
+.llm-chip:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+.llm-chip:active:not(:disabled) { transform: scale(0.96); }
+.llm-chip:disabled { opacity: 0.5; cursor: default; }
+.llm-panneau :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- saisie ---------- */
+.llm-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px)) 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.llm-champ {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--text);
+  font: 400 16px/1.3 var(--font-sans);   /* ≥ 16 px : pas de zoom iOS (L11) */
+}
+.llm-champ::placeholder { color: var(--muted); opacity: 1; }
+.llm-champ:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.llm-envoyer {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg-deep);
+  cursor: pointer;
+  transition: transform 100ms ease-out, opacity var(--t-rapide) var(--ease-out);
+}
+.llm-envoyer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.llm-envoyer:active:not(:disabled) { transform: scale(0.92); }
+.llm-envoyer:disabled { opacity: 0.45; cursor: default; }
+
+.llm-cache {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- mobile : feuille pleine largeur ---------- */
+@media (max-width: 600px) {
+  .llm-bulle { width: 56px; height: 56px; }
+  .llm-panneau {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: calc(100dvh - var(--barre-h) - 8px);
+    border-radius: 22px 22px 0 0;
+    transform-origin: 50% 100%;
+    transform: translateY(24px);
+  }
+  .llm-panneau--ouvert { transform: none; }
+  .llm-chip { min-height: 40px; }
+}
+
+/* ---------- accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .llm-bulle, .llm-bulle:hover, .llm-bulle:active, .llm-actif .llm-bulle { transform: none; transition: opacity 150ms linear; }
+  .llm-panneau, .llm-panneau--ouvert { transform: none; filter: none; transition: opacity 160ms linear; }
+  .llm-msg--attente .llm-msg-texte { animation: none; }
+  .llm-chip, .llm-envoyer, .llm-fermer { transition: none; transform: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .llm-panneau { background: var(--bg-deep); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .llm-panneau { background: var(--bg-deep); box-shadow: 0 0 0 2px var(--text); }
+  .llm-chip, .llm-champ { border-color: var(--text); }
+  .llm-sous-titre { color: var(--text); }
+}
+@media print { .llm-bulle, .llm-panneau { display: none !important; } }
