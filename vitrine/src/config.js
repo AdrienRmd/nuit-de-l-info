@@ -201,7 +201,37 @@ export const CONFIG = {
       noms: { fr: 'FR, français', en: 'EN, English' }
     },
     // bouton menu mobile (≤ 900 px, lib/menu.js) : aria-label selon l'état
-    menu: { ouvrir: 'Ouvrir le menu', fermer: 'Fermer le menu' }
+    menu: { ouvrir: 'Ouvrir le menu', fermer: 'Fermer le menu' },
+    // guide du musée : bulle « i' » en bas à droite (lib/assistant.js → api/llm.php,
+    // LLM sur le GPU du PC de l'équipe). Questions = chips ; la réponse vient du modèle.
+    assistant: {
+      bulle: 'Poser une question au guide du musée',
+      titre: 'Le guide du musée',
+      sousTitre: 'Une IA répond depuis l\'ordinateur de l\'équipe : elle peut se tromper. Rien n\'est conservé.',
+      fermer: 'Fermer le guide',
+      accueil: 'Bonjour, je suis le guide d\'AUBE. Choisissez une question ou posez la vôtre.',
+      suggestions: 'Questions fréquentes',
+      questions: {
+        nuit: 'C\'est quoi la Nuit de l\'Info ?',
+        musee: 'C\'est quoi ce musée ?',
+        quiz: 'Comment jouer au quiz ?',
+        boutique: 'Que trouve-t-on à la boutique ?',
+        equipe: 'Qui est l\'équipe ?',
+        salles: 'Comment naviguer entre les salles ?'
+      },
+      fil: 'Conversation avec le guide',
+      champ: 'Votre question au guide',
+      placeholder: 'Posez votre question…',
+      envoyer: 'Envoyer',
+      vous: 'Vous',
+      guide: 'Guide',
+      attente: 'Le guide cherche la réponse…',
+      erreurs: {
+        indispo: 'Le guide fait une pause : son ordinateur est peut-être éteint. Réessayez dans un instant, ou poursuivez la visite par le menu.',
+        tropVite: 'Beaucoup de questions d\'un coup : réessayez dans une minute.',
+        vide: 'Écrivez d\'abord une question.'
+      }
+    }
   },
 
   /* ============================================================
@@ -1564,6 +1594,34 @@ export const CONFIG = {
         },
         langue: { libelle: 'Site language' },
         menu: { ouvrir: 'Open menu', fermer: 'Close menu' },
+        assistant: {
+          bulle: 'Ask the museum guide a question',
+          titre: 'The museum guide',
+          sousTitre: 'An AI answers from the team\'s computer: it can be wrong. Nothing is kept.',
+          fermer: 'Close the guide',
+          accueil: 'Hello, I am the AUBE guide. Pick a question or ask your own.',
+          suggestions: 'Frequently asked questions',
+          questions: {
+            nuit: 'What is the Nuit de l\'Info?',
+            musee: 'What is this museum?',
+            quiz: 'How do I play the quiz?',
+            boutique: 'What can I find in the shop?',
+            equipe: 'Who is the team?',
+            salles: 'How do I move between rooms?'
+          },
+          fil: 'Conversation with the guide',
+          champ: 'Your question for the guide',
+          placeholder: 'Ask your question…',
+          envoyer: 'Send',
+          vous: 'You',
+          guide: 'Guide',
+          attente: 'The guide is looking for the answer…',
+          erreurs: {
+            indispo: 'The guide is taking a break: its computer may be switched off. Try again in a moment, or keep visiting through the menu.',
+            tropVite: 'Lots of questions at once: try again in a minute.',
+            vide: 'Type a question first.'
+          }
+        },
         navLabel: 'Rooms menu',
         compteDe: '{pseudo}\'s account',
         audience: {

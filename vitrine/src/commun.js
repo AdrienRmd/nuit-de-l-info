@@ -10,6 +10,7 @@
  • Service worker + « Mode traversée » (lib/traversee.js).
  • Langue FR | EN : bascule de la barre (lib/langue.js), choix gardé localement.
  • Mesure d'audience : bandeau Accepter/Refuser + compteur maison (lib/audience.js).
+ • Guide du musée : bulle « i' » + questions, réponses LLM (lib/assistant.js).
    Zéro dépendance.
    ============================================================ */
 import { CONFIG } from './config.js'
@@ -23,6 +24,7 @@ import { initMusee } from './lib/musee.js'
 import './styles/musee.css'   // signalétique du musée (cartels, hall, transitions de salle)
 import { initFaille } from './lib/faille.js'
 import { initMenu } from './lib/menu.js'
+import { initAssistant } from './lib/assistant.js'
 
 export const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // seuil du menu mobile (même valeur que site.css)
@@ -194,6 +196,7 @@ export function initCommun() {
   initBarreJoueur() // espace joueur : pseudo dans la barre si connecté
   initAudience()    // bandeau de mesure d'audience (consentement) + compteur maison si « oui »
   initMusee()       // musée : exposition éphémère (état), grande horloge de l'accueil
+  initAssistant()   // guide du musée : bulle « i' » bas-droite, réponses LLM (api/llm.php, GPU du PC)
   // filet : si un script échoue, rien ne doit rester invisible
   setTimeout(() => document.querySelectorAll('.revele:not(.dedans)').forEach((e) => e.classList.add('dedans')), 2500)
 }
