@@ -895,6 +895,74 @@ export const CONFIG = {
       ],
       note: 'La simulation coupe le réseau dans ce navigateur seulement. L\'administration et l\'API ne sont jamais mises en cache.'
     },
+    /* Salle 02, après le clic : SIMULATION pédagogique d'hameçonnage
+       (confirmation-don.html, src/pages/piege.js). Champs verrouillés,
+       rien n'est lu, gardé ni transmis. AUBE est fictif. */
+    piege: {
+      titreOnglet: 'Connexion · Trésorerie AUBE',
+      titreRevele: 'Simulation d\'hameçonnage · La Salle forte · AUBE',
+      description: 'Simulation pédagogique d\'hameçonnage (salle 02 du Cyber Escape) : la fausse page où menait le mail de la trésorerie, puis la leçon. Rien n\'est saisi, rien n\'est envoyé.',
+      kicker: 'La Salle forte · Salle 02 · Messagerie',
+      titre: 'Ce que cachait le bouton',
+      chapo: 'Voici la page où menait « Confirmer sur aube-asso.fr ». Regardez-la comme la trésorière l\'a vue hier soir, à 23 h, pressée par l\'heure.',
+      fenetre: {
+        libelle: 'Fenêtre de navigateur simulée',
+        onglet: 'Connexion · Trésorerie AUBE',
+        marque: 'Trésorerie',
+        titre: 'Confirmez la réception de votre don',
+        texte: 'Un virement de 500,00 € est en attente pour votre association. Pour le débloquer, identifiez-vous et confirmez le compte bénéficiaire.',
+        montant: 'Don en attente',
+        statut: 'Suspendu',
+        compteur: 'Annulation automatique dans',
+        email: 'Identifiant (adresse e-mail)',
+        mdp: 'Mot de passe',
+        iban: 'IBAN du compte bénéficiaire',
+        bouton: 'Confirmer et débloquer le don',
+        securise: 'Connexion sécurisée · Paiement 100 % protégé'
+      },
+      revele: {
+        bandeau: 'Simulation pédagogique : rien n\'a été saisi, rien n\'a été envoyé.',
+        titre: 'Stop. C\'était le piège.',
+        actionChamp: 'Vous alliez écrire dans le champ « {champ} ».',
+        actionBouton: 'Vous avez cliqué sur « {bouton} ».',
+        texte: 'Si vous aviez tapé vos identifiants ici, ils seraient partis vers confirmation-don.co dès la validation, sans rien d\'anormal à l\'écran : souvent, la page vous renvoie ensuite vers le vrai site, pour que vous ne vous doutiez de rien.',
+        garantie: 'Ici, les champs sont verrouillés : aucun caractère n\'a été lu, gardé ni transmis. Cette page n\'a pas de formulaire et n\'envoie rien.',
+        adresse: {
+          titre: 'Lire l\'adresse, de droite à gauche',
+          texte: 'Le propriétaire d\'une adresse se lit juste avant le premier « / » : les deux derniers morceaux du nom. Tout ce qui est écrit avant lui appartient aussi.',
+          libelle: 'Adresse découpée',
+          protocole: { nom: 'Protocole', texte: 'Le cadenas prouve que la liaison est chiffrée, pas que le site est honnête : un faux site obtient son certificat en quelques minutes.' },
+          leurre: { nom: 'Sous-domaine leurre', texte: '« aube-asso.fr » n\'est ici qu\'une étiquette : le propriétaire de confirmation-don.co peut écrire ce qu\'il veut devant son nom.' },
+          domaine: { nom: 'Le vrai domaine', texte: 'confirmation-don.co : c\'est lui qui contrôle la page. Acheté quelques euros, il n\'a aucun lien avec AUBE.' },
+          chemin: { nom: 'Chemin', texte: 'Une page parmi d\'autres sur ce même site. Il ne dit rien du propriétaire.' },
+          mobile: 'Sur téléphone, la barre d\'adresse coupe souvent la fin : on ne voit que « aube-asso.fr… ». C\'est exactement ce que l\'escroc espère.'
+        },
+        signaux: {
+          titre: 'Les quatre signaux du message',
+          urgence: { nom: 'L\'urgence', texte: '« URGENT », « avant minuit », « sinon annulé » : la pression du temps sert à vous empêcher de vérifier.' },
+          expediteur: { nom: 'L\'expéditeur', texte: '« Trésorerie AUBE <tresorerie@aube-asso.fr> » s\'écrit librement ; la réponse part vers confirmation-don.co et le contrôle SPF échoue.' },
+          donnees: { nom: 'Les données demandées', texte: 'Identifiants et coordonnées bancaires par mail : aucun organisme sérieux ne les demande ainsi, et recevoir un don n\'exige jamais votre mot de passe.' },
+          lien: { nom: 'Le lien ≠ son libellé', texte: 'Le bouton affiche « aube-asso.fr », la barre d\'état montre une autre adresse. On survole avant de cliquer.' }
+        },
+        chrono: {
+          titre: 'Chronologie d\'une arnaque ordinaire',
+          etapes: [
+            { quand: 'J − 3', texte: 'L\'escroc achète confirmation-don.co pour quelques euros, sous un faux nom.' },
+            { quand: 'Veille, 22 h 14', texte: 'Le message part vers contact@aube-asso.fr, adresse publique trouvée sur le site du musée.' },
+            { quand: 'Veille, 23 h 02', texte: 'Clic sur « Confirmer », puis saisie de l\'identifiant et du mot de passe de la messagerie.' },
+            { quand: 'Veille, 23 h 03', texte: 'Les identifiants arrivent chez l\'escroc ; la page renvoie vers le vrai site. Rien ne paraît anormal.' },
+            { quand: 'Cette nuit, 22 h 10', texte: 'ECLIPSE se connecte avec le mot de passe volé et verrouille le musée.' }
+          ]
+        },
+        signaler: {
+          titre: 'Pourquoi le signaler',
+          texte: 'Un signalement fait bloquer le domaine plus vite par les messageries et les navigateurs : il protège les prochains destinataires. En France : signal-spam.fr pour les courriels, le 33700 pour les SMS, cybermalveillance.gouv.fr pour être aidé. Au musée, on prévient le référent, même après avoir cliqué.',
+          clique: 'Déjà saisi un mot de passe ? Changez-le tout de suite, partout où il servait, et activez la double authentification.'
+        },
+        retour: 'Retour à la salle 02',
+        rejouer: 'Revoir la page piégée'
+      }
+    },
     /* Cyber Escape (défi Aman Technologies) : six énigmes vérifiées dans le
        navigateur (src/pages/cyber.js), un fil rouge (le rançongiciel ECLIPSE
        verrouille le musée, on reprend les salles une à une), distinctes du
@@ -991,11 +1059,34 @@ export const CONFIG = {
           deValeur: 'Trésorerie AUBE <tresorerie@aube-asso.fr>',
           aValeur: 'contact@aube-asso.fr',
           objetValeur: 'URGENT : don de 500 € bloqué, action requise avant minuit',
-          corps: 'Bonjour, un donateur a tenté de vous verser 500 €, mais le virement est suspendu. Confirmez vos identifiants et vos coordonnées bancaires avant minuit, sans quoi le don sera annulé.',
+          date: 'Date',
+          dateValeur: 'Hier, 22 h 14',
+          /* corps découpé : les signaux (urgence, données) s'allument séparément */
+          corpsDebut: 'Bonjour, un donateur a tenté de vous verser 500 €, mais le virement est suspendu. Confirmez',
+          corpsDonnees: 'vos identifiants et vos coordonnées bancaires',
+          corpsUrgence: 'avant minuit, sans quoi le don sera annulé',
+          deAide: 'Afficher les en-têtes complets du message',
+          entetes: {
+            titre: 'En-têtes complets',
+            repondre: 'Répondre à',
+            envoye: 'Envoyé par',
+            spf: 'Contrôle SPF',
+            spfValeur: 'échec : aube-asso.fr n\'autorise pas ce serveur',
+            note: 'Le nom et l\'adresse « De » s\'écrivent librement, comme au dos d\'une enveloppe. Les en-têtes, eux, trahissent le vrai serveur.'
+          },
+          lienSr: '(ouvre une simulation pédagogique, rien n\'est envoyé)',
           bouton: 'Confirmer sur aube-asso.fr',
           signature: 'Le service trésorerie',
           barre: 'Le lien mène vers',
           barreVide: 'Survolez ou touchez le bouton du message.'
+        },
+        signaux: {
+          titre: 'Repérer les signaux',
+          aide: 'Touchez un signal : il s\'allume dans le message.',
+          urgence: { nom: 'Urgence', texte: '« URGENT », « avant minuit », « sans quoi le don sera annulé » : un compte à rebours fabriqué pour vous faire agir avant de réfléchir. Un vrai don ne disparaît pas à minuit.' },
+          expediteur: { nom: 'Expéditeur', texte: 'Le nom affiché et l\'adresse « De » s\'écrivent librement. Les en-têtes complets trahissent le vrai serveur : survolez ou touchez l\'expéditeur.' },
+          donnees: { nom: 'Données demandées', texte: 'Identifiants et coordonnées bancaires par message : aucune banque, aucune association ne les demande ainsi. Pour recevoir un don, personne n\'a besoin de votre mot de passe.' },
+          lien: { nom: 'Lien ≠ libellé', texte: 'Le bouton affiche « aube-asso.fr », la barre d\'état révèle une autre adresse. Seule l\'adresse réelle compte.' }
         },
         question: 'À quel nom de domaine ce bouton mène-t-il vraiment ?',
         placeholder: 'exemple.fr',
@@ -2168,6 +2259,71 @@ export const CONFIG = {
             lien: 'Open the escape game'
           }
         },
+        piege: {
+          titreOnglet: 'Sign in · AUBE Treasury',
+          titreRevele: 'Phishing simulation · The Strongroom · AUBE',
+          description: 'Phishing training simulation (room 02 of the Cyber Escape): the fake page the treasury email led to, then the lesson. Nothing is typed, nothing is sent.',
+          kicker: 'The Strongroom · Room 02 · Mailroom',
+          titre: 'What the button was hiding',
+          chapo: 'This is the page “Confirm on aube-asso.fr” led to. Look at it the way the treasurer saw it last night at 11 pm, in a hurry.',
+          fenetre: {
+            libelle: 'Simulated browser window',
+            onglet: 'Sign in · AUBE Treasury',
+            marque: 'Treasury',
+            titre: 'Confirm receipt of your donation',
+            texte: 'A €500.00 transfer is pending for your charity. To release it, sign in and confirm the receiving account.',
+            montant: 'Pending donation',
+            statut: 'On hold',
+            compteur: 'Automatic cancellation in',
+            email: 'Login (email address)',
+            mdp: 'Password',
+            iban: 'IBAN of the receiving account',
+            bouton: 'Confirm and release the donation',
+            securise: 'Secure connection · 100% protected payment'
+          },
+          revele: {
+            bandeau: 'Training simulation: nothing was typed, nothing was sent.',
+            titre: 'Stop. That was the trap.',
+            actionChamp: 'You were about to type in the “{champ}” field.',
+            actionBouton: 'You clicked “{bouton}”.',
+            texte: 'Had you typed your login here, it would have gone to confirmation-don.co the moment you confirmed, with nothing odd on screen: often the page then sends you on to the real site, so you suspect nothing.',
+            garantie: 'Here, the fields are locked: not a single character was read, kept or sent. This page has no form and sends nothing.',
+            adresse: {
+              titre: 'Read the address right to left',
+              texte: 'The owner of an address is read just before the first “/”: the last two parts of the name. Everything written in front of it belongs to them too.',
+              libelle: 'Address, broken down',
+              protocole: { nom: 'Protocol', texte: 'The padlock proves the connection is encrypted, not that the site is honest: a fake site gets its certificate in minutes.' },
+              leurre: { nom: 'Decoy subdomain', texte: '“aube-asso.fr” is just a label here: whoever owns confirmation-don.co can write anything they like in front of it.' },
+              domaine: { nom: 'The real domain', texte: 'confirmation-don.co: this is what controls the page. Bought for a few euros, it has nothing to do with AUBE.' },
+              chemin: { nom: 'Path', texte: 'One page among others on that same site. It says nothing about the owner.' },
+              mobile: 'On a phone, the address bar often cuts the end off: all you see is “aube-asso.fr…”. That is exactly what the scammer is counting on.'
+            },
+            signaux: {
+              titre: 'The four signals in the message',
+              urgence: { nom: 'Urgency', texte: '“URGENT”, “before midnight”, “or cancelled”: time pressure is there to stop you checking.' },
+              expediteur: { nom: 'The sender', texte: '“AUBE Treasury <tresorerie@aube-asso.fr>” can be written freely; replies go to confirmation-don.co and the SPF check fails.' },
+              donnees: { nom: 'The data requested', texte: 'Login and bank details by email: no serious organisation asks for them this way, and receiving a donation never requires your password.' },
+              lien: { nom: 'Link ≠ label', texte: 'The button says “aube-asso.fr”, the status bar shows another address. Hover before you click.' }
+            },
+            chrono: {
+              titre: 'Timeline of an ordinary scam',
+              etapes: [
+                { quand: 'D − 3', texte: 'The scammer buys confirmation-don.co for a few euros, under a false name.' },
+                { quand: 'Last night, 22:14', texte: 'The message goes out to contact@aube-asso.fr, a public address found on the museum’s site.' },
+                { quand: 'Last night, 23:02', texte: 'Click on “Confirm”, then the mailbox login and password are typed in.' },
+                { quand: 'Last night, 23:03', texte: 'The login reaches the scammer; the page forwards to the real site. Nothing looks wrong.' },
+                { quand: 'Tonight, 22:10', texte: 'ECLIPSE signs in with the stolen password and locks the museum down.' }
+              ]
+            },
+            signaler: {
+              titre: 'Why report it',
+              texte: 'A report gets the domain blocked faster by mail services and browsers: it protects the next people on the list. In France: signal-spam.fr for emails, 33700 for text messages, cybermalveillance.gouv.fr for help. At the museum, tell the person in charge, even after clicking.',
+              clique: 'Already typed a password? Change it right away, everywhere it was used, and turn on two-factor authentication.'
+            },
+            retour: 'Back to room 02',
+            rejouer: 'See the trap page again'
+          }
+        },
         cyber: {
           titreOnglet: 'The Strongroom · AUBE',
           description: 'Cyber Escape: ransomware has locked the AUBE museum. Six rooms to take back, six cybersecurity puzzles (password, phishing, rogue Wi-Fi, social engineering, data leak, alarm code), checked in your browser. Aman Technologies challenge, Nuit de l\'Info 2026.',
@@ -2258,11 +2414,33 @@ export const CONFIG = {
               deValeur: 'AUBE Treasury <tresorerie@aube-asso.fr>',
               aValeur: 'contact@aube-asso.fr',
               objetValeur: 'URGENT: €500 donation blocked, action required before midnight',
-              corps: 'Hello, a donor tried to send you €500, but the transfer is on hold. Confirm your login and bank details before midnight, or the donation will be cancelled.',
+              date: 'Date',
+              dateValeur: 'Yesterday, 22:14',
+              corpsDebut: 'Hello, a donor tried to send you €500, but the transfer is on hold. Confirm',
+              corpsDonnees: 'your login and bank details',
+              corpsUrgence: 'before midnight, or the donation will be cancelled',
+              deAide: 'Show the full message headers',
+              entetes: {
+                titre: 'Full headers',
+                repondre: 'Reply-To',
+                envoye: 'Sent by',
+                spf: 'SPF check',
+                spfValeur: 'fail: aube-asso.fr does not authorise this server',
+                note: 'The display name and the “From” address can be written freely, like the return address on an envelope. The headers give away the real server.'
+              },
+              lienSr: '(opens a training simulation, nothing is sent)',
               bouton: 'Confirm on aube-asso.fr',
               signature: 'The treasury team',
               barre: 'This link goes to',
               barreVide: 'Hover or tap the button in the message.'
+            },
+            signaux: {
+              titre: 'Spot the signals',
+              aide: 'Tap a signal: it lights up in the message.',
+              urgence: { nom: 'Urgency', texte: '“URGENT”, “before midnight”, “or the donation will be cancelled”: a made-up countdown to make you act before you think. A real donation does not vanish at midnight.' },
+              expediteur: { nom: 'Sender', texte: 'The display name and the “From” address can be written freely. The full headers give away the real server: hover or tap the sender.' },
+              donnees: { nom: 'Data requested', texte: 'Login and bank details by email: no bank and no charity asks for them this way. Nobody needs your password to send you a donation.' },
+              lien: { nom: 'Link ≠ label', texte: 'The button says “aube-asso.fr”, the status bar shows another address. Only the real address counts.' }
             },
             question: 'Which domain name does this button really lead to?',
             placeholder: 'example.com',

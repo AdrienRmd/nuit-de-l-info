@@ -15,8 +15,8 @@ const ok = (c, msg) => { console.log((c ? '  OK ' : '  KO ') + msg); if (!c) ech
 
 mkdirSync('/tmp/cyber-lane', { recursive: true })
 const browser = await chromium.launch()
-async function ouvrir({ vp = { width: 1280, height: 900 }, langue, mouvement } = {}) {
-  const ctx = await browser.newContext({ viewport: vp, serviceWorkers: 'block', reducedMotion: mouvement || 'no-preference' })
+async function ouvrir({ vp = { width: 1280, height: 900 }, langue, mouvement, page = 'cyber.html', tactile = false, js = true } = {}) {
+  const ctx = await browser.newContext({ viewport: vp, serviceWorkers: 'block', reducedMotion: mouvement || 'no-preference', hasTouch: tactile, isMobile: tactile, javaScriptEnabled: js })
   await ctx.route('**/*', async (route) => {
     const u = new URL(route.request().url())
     if (u.host !== 'aube.test' || !u.pathname.startsWith('/ndi2026/')) return route.abort()
@@ -27,11 +27,11 @@ async function ouvrir({ vp = { width: 1280, height: 900 }, langue, mouvement } =
       route.fulfill({ status: 200, body, contentType: TYPES[extname(rel)] || 'application/octet-stream' })
     } catch { route.fulfill({ status: 404, body: '' }) }
   })
-  if (langue) await ctx.addInitScript((l) => localStorage.setItem('aube.langue', l), langue)
+  if (langue && js) await ctx.addInitScript((l) => localStorage.setItem('aube.langue', l), langue)
   const p = await ctx.newPage()
   const erreurs = []
   p.on('pageerror', (e) => erreurs.push(e.message))
-  await p.goto(BASE + 'cyber.html', { waitUntil: 'load' })
+  await p.goto(BASE + page, { waitUntil: 'load' })
   await p.waitForTimeout(300)
   return { ctx, p, erreurs }
 }
@@ -50,6 +50,8 @@ async function ouvrir({ vp = { width: 1280, height: 900 }, langue, mouvement } =
 }
 
 const RECORD = 'aube.cyber.record'
+// textes typographiés (espaces fines/insécables, apostrophe ’) → forme simple pour comparer
+const norm = (x) => String(x || '').replace(/[\u00a0\u202f\s]+/g, ' ').replace(/’/g, "'").trim()
 try {
   console.log('1. FR : parcours complet des six salles (échecs, indices, solution, réussites, score)')
   {
@@ -171,9 +173,10 @@ try {
     ok(/^Why/.test(await p.getAttribute('#cy-e1-expl', 'data-verdict')) && /Four unrelated words/.test(await p.textContent('#cy-e1-expl')), 'explication EN')
     ok(await p.textContent('#cy-e1-suite') === 'Next room' && /2 stars out of 3/.test(await p.getAttribute('#cy-e1-etoiles', 'aria-label')), 'suite + étoiles EN')
     ok(await p.getAttribute('#cy-e2-champ', 'placeholder') === 'example.com', 'placeholder EN')
-    ok(await p.textContent('#cy-mail-btn') === 'Confirm on aube-asso.fr' && /Hover or tap/.test(await p.textContent('#cy-mail-barre-lib')), 'mail EN')
-    await p.click('#cy-mail-btn')
-    ok(await p.textContent('#cy-mail-barre-lib') === 'This link goes to', 'barre d’état épinglée au toucher (EN)')
+    ok(await p.textContent('#cy-mail-btn-lib') === 'Confirm on aube-asso.fr' && /Hover or tap/.test(await p.textContent('#cy-mail-barre-lib')), 'mail EN')
+    await p.click('.cy-signal[data-signal="lien"]')
+    ok(await p.textContent('#cy-mail-barre-lib') === 'This link goes to' && /only the real address/i.test(await p.textContent('#cy-signal-texte')), 'signal « lien » : barre d’état + texte (EN)')
+    await p.click('.cy-signal[data-signal="lien"]')
     await p.fill('#cy-e2-champ', 'confirmation-don.co'); await p.click('#cy-e2-valider')
     ok(/Protected · WPA2/.test(await p.textContent('#cy-e3-options .cy-reseau[data-opt="2"]')), 'réseaux EN')
     await p.click('#cy-e3-options .cy-reseau[data-opt="1"]')
@@ -234,6 +237,116 @@ try {
     ok(await p.locator('.nuit-nav a[href="./cyber.html"]').count() === 1, 'nav de la scène nocturne')
     await ctx.close()
   }
+  console.log('5. salle 02 enrichie : signaux, en-têtes de l’expéditeur, lien vers la simulation')
+  {
+    const { ctx, p, erreurs } = await ouvrir()
+    await p.click('#cy-e1-options .cy-mdp-opt[data-opt="3"]')   // ouvre la salle 02
+    ok(norm(await p.textContent('.cy-mail-objet')) === 'URGENT : don de 500 € bloqué, action requise avant minuit' && /Trésorerie AUBE <tresorerie@aube-asso\.fr>/.test(await p.textContent('#cy-mail-de')), 'mail-exemple conforme (expéditeur, objet)')
+    ok(/Confirmez vos identifiants et vos coordonnées bancaires avant minuit, sans quoi le don sera annulé\./.test(norm(await p.textContent('.cy-mail-corps p'))), 'corps conforme (phrase recomposée)')
+    ok(await p.getAttribute('#cy-mail-btn', 'href') === './confirmation-don.html', 'CTA = vrai lien interne vers la simulation')
+    await p.click('.cy-signal[data-signal="urgence"]')
+    ok(await p.getAttribute('#cy-mail', 'data-signal') === 'urgence' && await p.getAttribute('.cy-signal[data-signal="urgence"]', 'aria-pressed') === 'true', 'signal « urgence » actif')
+    const surligne = await p.$$eval('[data-signal-cible~="urgence"]', (els) => els.map((e) => getComputedStyle(e).backgroundColor))
+    ok(surligne.length === 2 && surligne.every((c) => c !== 'rgba(0, 0, 0, 0)'), `objet + corps surlignés (${surligne.join(' / ')})`)
+    ok(/compte à rebours/.test(await p.textContent('#cy-signal-texte')), 'explication du signal')
+    await p.click('.cy-signal[data-signal="donnees"]')
+    ok(await p.getAttribute('#cy-mail', 'data-signal') === 'donnees' && await p.getAttribute('.cy-signal[data-signal="urgence"]', 'aria-pressed') === 'false', 'un seul signal à la fois')
+    await p.click('.cy-signal[data-signal="donnees"]')
+    ok(await p.getAttribute('#cy-mail', 'data-signal') === null && await p.textContent('#cy-signal-texte') === '', 'second appui : signal éteint')
+    await p.hover('#cy-mail-de')
+    ok(await p.isVisible('#cy-mail-entetes') && /tresorerie@confirmation-don\.co/.test(await p.textContent('#cy-mail-entetes')), 'survol expéditeur → vraie adresse (Répondre à)')
+    await p.screenshot({ path: '/tmp/cyber-lane/expediteur.png', clip: await p.locator('#cy-mail').boundingBox() })
+    await p.mouse.move(5, 5)
+    ok(await p.isHidden('#cy-mail-entetes'), 'quitter le survol referme')
+    await p.click('#cy-mail-de')
+    ok(await p.isVisible('#cy-mail-entetes') && await p.getAttribute('#cy-mail-de', 'aria-expanded') === 'true', 'appui → en-têtes ouverts (aria-expanded)')
+    await p.keyboard.press('Escape')
+    ok(await p.isHidden('#cy-mail-entetes'), 'Échap referme')
+    await p.hover('#cy-mail-btn')
+    ok(/confirmation-don\.co\/connexion/.test(await p.textContent('#cy-mail-url')), 'survol CTA → barre d’état')
+    const erreursAvant = [...erreurs]
+    await Promise.all([p.waitForURL(/confirmation-don\.html$/), p.click('#cy-mail-btn')])
+    ok(true, 'clic souris → page simulation')
+    ok(erreursAvant.length === 0, `aucune erreur JS (${erreursAvant.join(' | ')})`)
+    await ctx.close()
+  }
+  {
+    // tactile : 1er appui épingle l'adresse, 2e appui suit le lien
+    const { ctx, p } = await ouvrir({ vp: { width: 390, height: 844 }, tactile: true })
+    await p.tap('#cy-e1-options .cy-mdp-opt[data-opt="3"]')
+    await p.locator('#cy-mail-btn').scrollIntoViewIfNeeded()
+    await p.tap('#cy-mail-btn'); await p.waitForTimeout(250)
+    ok(/cyber\.html/.test(p.url()) && await p.textContent('#cy-mail-barre-lib') === 'Le lien mène vers', 'tactile : 1er appui = adresse épinglée, on reste')
+    await Promise.all([p.waitForURL(/confirmation-don\.html$/), p.tap('#cy-mail-btn')])
+    ok(true, 'tactile : 2e appui = simulation')
+    await ctx.close()
+  }
+
+  console.log('6. page simulation (confirmation-don.html) : piège, révélation, leçon, ZÉRO COLLECTE')
+  {
+    const { CONFIG } = await import('./src/config.js')
+    const feuilles = (o, pref = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' ? feuilles(v, `${pref}${k}.`) : [`${pref}${k}`])
+    const lire = (o, c) => c.split('.').reduce((x, k) => (x == null ? x : x[k]), o)
+    const fr = feuilles(CONFIG.pages.piege)
+    const manquants = fr.filter((c) => typeof lire(CONFIG.i18n.en.pages.piege, c) !== 'string')
+    ok(manquants.length === 0, `pages.piege : ${fr.length} clés FR, toutes en anglais ${manquants.join(', ')}`)
+    const src = await readFile(new URL('./src/pages/piege.js', import.meta.url), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    ok(!/fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|\.value\b|FormData/.test(code), 'piege.js : ni réseau, ni stockage, ni lecture de .value')
+
+    for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const { ctx, p, erreurs } = await ouvrir({ vp, page: 'confirmation-don.html' })
+      const n = vp.width
+      ok(await p.title() === CONFIG.pages.piege.titreOnglet, `${n} : onglet imite l’arnaque`)
+      ok(await p.locator('form').count() === 0, `${n} : aucun <form>`)
+      const champs = await p.$$eval('#pg-site input', (els) => els.map((e) => ({ ro: e.readOnly, name: e.getAttribute('name'), ac: e.autocomplete })))
+      ok(champs.length === 3 && champs.every((c) => c.ro && c.name === null && c.ac === 'off'), `${n} : 3 champs readonly, sans name, autocomplete=off`)
+      ok(await p.isHidden('#pg-revele') && await p.$eval('.pg-tampon', (e) => getComputedStyle(e).opacity) === '0', `${n} : leçon cachée avant le piège`)
+      ok(/^\d\d:\d\d:\d\d$/.test(await p.textContent('#pg-compteur')), `${n} : compte à rebours jusqu’à minuit`)
+      ok(/aube-asso\.fr\.confirmation-don\.co\/connexion/.test(await p.textContent('#pg-url')), `${n} : barre d’adresse simulée`)
+      await p.screenshot({ path: `/tmp/cyber-lane/piege-${n}.png`, fullPage: false })
+      const stock0 = await p.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]))
+      const requetes = []
+      p.on('request', (r) => requetes.push(r.method() + ' ' + r.url()))
+      await p.click('#pg-mdp')
+      await p.keyboard.type('hunter2-secret')
+      await p.waitForTimeout(700)
+      ok(await p.getAttribute('body', 'data-etat') === 'revele' && await p.isVisible('#pg-revele'), `${n} : saisie → révélation`)
+      const vals = await p.$$eval('#pg-site input', (els) => els.map((e) => e.value))
+      ok(vals.every((v) => v === ''), `${n} : aucun caractère entré dans les champs`)
+      ok(/« Mot de passe »/.test(norm(await p.textContent('#pg-action'))), `${n} : la leçon nomme le champ visé`)
+      ok(norm(await p.title()) === norm(CONFIG.pages.piege.titreRevele) && /Simulation pédagogique/.test(await p.textContent('.pg-bandeau')), `${n} : marquée simulation (onglet + bandeau)`)
+      ok(await p.evaluate(() => document.getElementById('pg-fenetre').inert), `${n} : faux site inerte après révélation`)
+      ok(requetes.length === 0, `${n} : 0 requête réseau pendant la saisie (${requetes.join(', ')})`)
+      const stock1 = await p.evaluate(() => JSON.stringify([Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]))
+      ok(stock0 === stock1 && !/hunter2/.test(await p.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))), `${n} : rien stocké`)
+      ok(await p.locator('.pg-seg').count() === 4 && await p.locator('.pg-signal').count() === 4 && await p.locator('.pg-etape').count() === 5, `${n} : dissection (4) + signaux (4) + chronologie (5)`)
+      const deb = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+      ok(!deb, `${n} : 0 débordement horizontal`)
+      await p.waitForTimeout(500)
+      await p.screenshot({ path: `/tmp/cyber-lane/revele-${n}.png`, fullPage: true })
+      await p.click('#pg-rejouer'); await p.waitForTimeout(300)
+      ok(await p.isHidden('#pg-revele') && await p.title() === CONFIG.pages.piege.titreOnglet, `${n} : « Revoir » remet le piège`)
+      await p.click('#pg-confirmer'); await p.waitForTimeout(300)
+      ok(/Confirmer et débloquer le don/.test(await p.textContent('#pg-action')), `${n} : bouton Confirmer → révélation`)
+      ok(erreurs.length === 0, `${n} : aucune erreur JS (${erreurs.join(' | ')})`)
+      await ctx.close()
+    }
+    {
+      const { ctx, p, erreurs } = await ouvrir({ langue: 'en', page: 'confirmation-don.html' })
+      ok(await p.title() === 'Sign in · AUBE Treasury' && await p.textContent('.pg-site-titre') === 'Confirm receipt of your donation', 'EN : fausse page')
+      await p.click('#pg-email'); await p.waitForTimeout(300)
+      ok(/“Login \(email address\)” field/.test(await p.textContent('#pg-action')) && /Stop\. That was the trap\./.test(await p.textContent('#pg-revele-titre')), 'EN : leçon')
+      ok(erreurs.length === 0, `EN : aucune erreur JS (${erreurs.join(' | ')})`)
+      await ctx.close()
+    }
+    {
+      const { ctx, p } = await ouvrir({ js: false, page: 'confirmation-don.html' })
+      ok(await p.isVisible('#pg-revele'), 'sans JS : la leçon est lisible d’emblée')
+      await ctx.close()
+    }
+  }
+
   {
     const { ctx, p } = await ouvrir()
     await p.screenshot({ path: '/tmp/cyber-lane/desktop.png', fullPage: true })

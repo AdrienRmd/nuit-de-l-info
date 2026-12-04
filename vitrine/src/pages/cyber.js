@@ -308,26 +308,59 @@ demarrerPage(() => {
   }
 
   /* ---------- 02 · hameçonnage ---------- */
+  // Le bouton du mail est un VRAI lien vers la simulation (confirmation-don.html,
+  // page interne au site, rien n'y est saisi ni envoyé). Survol / focus : la
+  // barre d'état simulée montre l'adresse réelle. Au toucher (pas de survol
+  // possible), le premier appui épingle l'adresse, le second suit le lien.
+  const mail = $('cy-mail')
   const mailBtn = $('cy-mail-btn')
   const barreLib = $('cy-mail-barre-lib')
   const barreUrl = $('cy-mail-url')
   const barre = $('cy-mail-barre')
+  const de = $('cy-mail-de')
+  const entetes = $('cy-mail-entetes')
+  const signaux = [...document.querySelectorAll('#cy-signaux .cy-signal')]
   let survol = false
-  let epingle = false   // touché / cliqué : l'adresse reste affichée
+  let epingle = false   // touché : l'adresse reste affichée
+  let signal = ''       // signal surligné dans le mail ('' | urgence | expediteur | donnees | lien)
+  let deSurvol = false, deOuvert = false
   function rendreE2() {
-    const vue = survol || epingle || !!etat.e2.fin
+    const vue = survol || epingle || signal === 'lien' || !!etat.e2.fin
     barre.classList.toggle('est-visible', vue)
     barreLib.textContent = vue ? t('e2.mail.barre') : t('e2.mail.barreVide')
     barreUrl.textContent = vue ? E2_URL : ''
-    mailBtn.textContent = t('e2.mail.bouton')
+    $('cy-mail-btn-lib').textContent = t('e2.mail.bouton')
+    // en-têtes complets de l'expéditeur
+    const ouvert = deSurvol || deOuvert
+    entetes.hidden = !ouvert
+    de.setAttribute('aria-expanded', String(deOuvert))
+    // signaux
+    if (signal) mail.dataset.signal = signal
+    else delete mail.dataset.signal
+    signaux.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.signal === signal)))
+    $('cy-signal-texte').textContent = signal ? t(`e2.signaux.${signal}.texte`) : ''
   }
   const montrer = (v) => { survol = v; rendreE2() }
-  mailBtn.addEventListener('pointerenter', () => montrer(true))
-  mailBtn.addEventListener('pointerleave', () => montrer(false))
+  let tactile = false
+  mailBtn.addEventListener('pointerdown', (e) => { tactile = e.pointerType === 'touch' || e.pointerType === 'pen' })
+  mailBtn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') montrer(true) })
+  mailBtn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') montrer(false) })
   mailBtn.addEventListener('focus', () => montrer(true))
   mailBtn.addEventListener('blur', () => montrer(false))
-  // le bouton ne mène nulle part : on montre la destination, sans jamais y aller
-  mailBtn.addEventListener('click', () => { epingle = true; rendreE2() })
+  mailBtn.addEventListener('click', (e) => {
+    if (tactile && !epingle) { e.preventDefault(); epingle = true; rendreE2() }
+    tactile = false
+  })
+  // expéditeur : survol (souris) ou appui / Entrée (bascule)
+  de.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { deSurvol = true; rendreE2() } })
+  de.closest('dd').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { deSurvol = false; rendreE2() } })
+  de.addEventListener('click', () => { deOuvert = !deOuvert; deSurvol = false; rendreE2() })
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (deOuvert || deSurvol)) { deOuvert = deSurvol = false; rendreE2(); de.focus() } })
+  document.addEventListener('pointerdown', (e) => { if (deOuvert && !de.closest('dd').contains(e.target)) { deOuvert = false; rendreE2() } })
+  signaux.forEach((b) => b.addEventListener('click', () => {
+    signal = signal === b.dataset.signal ? '' : b.dataset.signal
+    rendreE2()
+  }))
 
   /* ---------- saisies libres : 02, 04, 05, 06 ---------- */
   function formulaire(k, verifier) {
@@ -533,6 +566,8 @@ demarrerPage(() => {
     etat = vierge()
     for (const k of ORDRE) retours[k] = null
     epingle = false
+    signal = ''
+    deOuvert = deSurvol = false
     for (const k of ['e2', 'e4', 'e5', 'e6']) $(`cy-${k}-champ`).value = ''
     try { sessionStorage.removeItem(CLE) } catch { /* rien */ }
     battre()
