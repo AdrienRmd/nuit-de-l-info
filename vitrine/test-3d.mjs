@@ -5,6 +5,8 @@
    • reduced-motion : aucune dérive (2 captures identiques), drag OK ;
    • mobile tactile : 1 doigt = rotation, 2 doigts = zoom ;
    • score caméléon inchangé (jauge vélo 20/20, chaussettes 6,3) ;
+   • modèles vivants (tente, sac, ballon, montre) : gabarits distincts, garde perf
+     cohérente (data-perf / data-fps), drag, reduced-motion statique, mobile densité ≤ 1,5 ;
    • coloris : pastilles = boutons aria-pressed ≥ 44 px, clic/clavier/tap recolore
      le modèle (data-teinte + rendu changé), libellé annoncé (aria-live),
      photo inchangée, vélo (1 coloris) sans erreur ; captures shots-pivot/couleurs-*.png.
@@ -197,6 +199,51 @@ try {
   await p.locator('#produit-root .prod-une').screenshot({ path: SHOTS + 'couleurs-mobile.png' })
   await p.screenshot({ path: SHOTS + 'boutique-3d-mobile.png' })
   verif(p.erreurs.length === 0, `mobile : 0 erreur JS ${p.erreurs.join(' | ')}`)
+  await p.context().close()
+
+  // ---------- 5. modèles vivants (ajout 04/12) : tente, sac, ballon, montre ----------
+  const VIVANTS = { tente: 'tente-2s-easy', sac: 'sac-arpenaz-100', ballon: 'ballon-training', montre: 'montre-race-500' }
+  const ouvrir = async (q, id) => {
+    await q.click('#sw-' + id); await pause(300)
+    await q.locator('#produit-root .prod-media').scrollIntoViewIfNeeded()
+    return q.waitForFunction((m) => document.querySelector('#produit-root .vue3d-pret')?.dataset.modele === m, VIVANTS[id], { timeout: 20000 }).then(() => true, () => false)
+  }
+  const etat = (q) => q.evaluate(() => { const c = document.querySelector('#produit-root .vue3d'); return c ? { ...c.dataset, aria: c.getAttribute('aria-label') } : {} })
+  p = await neuve(); await charge(p)
+  const empreintes = new Set()
+  for (const id of Object.keys(VIVANTS)) {
+    const pret = await ouvrir(p, id)
+    const e = await etat(p)
+    verif(pret && e.modele === VIVANTS[id] && /3D/.test(e.aria || ''), `${id} : modèle vivant ${e.modele} (${e.empreinte}), aria-label 3D`)
+    empreintes.add(e.empreinte)
+    // garde perf cohérente : soit pleine/allégée, soit repli mesuré < 50 i/s
+    await p.waitForFunction(() => document.querySelector('#produit-root .vue3d')?.dataset.fps, null, { timeout: 30000 }).catch(() => {})
+    const g = await etat(p)
+    verif(['plein', 'allege', 'densite-1', 'statique-fps'].includes(g.perf) && (!/statique|densite/.test(g.perf) || Number(g.fps) < 50), `${id} : garde perf ${g.perf} (${g.fps} i/s mesurés)`)
+    const bx = await p.locator('#produit-root .vue3d').boundingBox()
+    const c0 = await capture(p)
+    await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down(); await p.mouse.move(bx.x + bx.width / 2 + 140, bx.y + bx.height / 2, { steps: 6 }); await p.mouse.up()
+    await pause(900)
+    verif(await capture(p) !== c0, `${id} : drag = rotation`)
+    verif(await p.locator('canvas.vue3d-canvas').count() === 1, `${id} : 1 seul canvas`)
+  }
+  verif(empreintes.size === 4, `4 empreintes géométriques distinctes (${[...empreintes].join(' · ')})`)
+  verif(p.externes.length === 0 && p.erreurs.length === 0, `modèles vivants : 0 requête externe, 0 erreur JS ${p.erreurs.join(' | ')}`)
+  await p.context().close()
+  // reduced-motion : pose finale statique (tente déployée, tracé complet), aucune rotation auto
+  p = await neuve({ reduit: true }); await charge(p)
+  for (const id of ['tente', 'montre']) {
+    await ouvrir(p, id); await pause(400)
+    const r1 = await capture(p); await pause(1500); const r2 = await capture(p)
+    verif(r1 === r2 && (await etat(p)).perf === 'statique-reduit', `reduced-motion ${id} : rendu statique (${(await etat(p)).perf})`)
+  }
+  await p.context().close()
+  // mobile 390 : version allégée (densité ≤ 1,5 malgré DPR 2)
+  p = await neuve({ tactile: true, viewport: { width: 390, height: 844 } }); await charge(p)
+  await ouvrir(p, 'ballon')
+  const dens = await p.evaluate(() => { const c = document.querySelector('canvas.vue3d-canvas'); return c.width / c.clientWidth })
+  verif(dens <= 1.5 + 1e-6, `mobile ballon : densité de rendu ${dens.toFixed(2)} ≤ 1,5 (DPR 2)`)
+  verif(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'mobile ballon : pas de débordement horizontal')
   await browser.close()
 } finally { srv.kill() }
 console.log(`\n${ok} OK, ${ko} KO`)

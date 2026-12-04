@@ -7,7 +7,10 @@
      bande de cheville, médio-pied, aération) — balayage d'anneaux lisse le long
      d'une courbe, tricot sheen ; vélos gravel low-poly Apex (1×12, 45C à crampons,
      hydraulique, 2 bidons) et Discover (1×8, 38C, éclairage, sonnette, inserts) ;
-     roller junior Swerve (coque ajustable, manchette, platine, 4 roues 72 mm).
+     roller junior Swerve (coque ajustable, manchette, platine, 4 roues 72 mm) ;
+     + 4 modèles VIVANTS (04/12) : tente 2 Seconds Easy, sac Arpenaz 100,
+     ballon Training (icosaèdre tronqué), montre GPS Race 500 (tracé GPS) —
+     rotation lente auto, garde perf < 50 i/s → densité 1 puis repli statique.
      Zéro fichier, zéro requête.
    • Couleurs : variables Tokyo Night de variables.css lues au
      runtime (getComputedStyle) — aucune teinte hors palette.
@@ -29,7 +32,7 @@ import {
   MeshStandardMaterial, LineBasicMaterial, LineSegments, BufferGeometry, Float32BufferAttribute,
   CylinderGeometry, TorusGeometry, SphereGeometry, BoxGeometry, TubeGeometry, CatmullRomCurve3,
   DirectionalLight, AmbientLight, SRGBColorSpace, MeshPhysicalMaterial, MeshBasicMaterial, PlaneGeometry,
-  CanvasTexture, BackSide, DoubleSide, ACESFilmicToneMapping, NoToneMapping
+  CanvasTexture, BackSide, DoubleSide, IcosahedronGeometry, Raycaster, ACESFilmicToneMapping, NoToneMapping
 } from 'three'
 
 let renderer = null   // unique pour la page
@@ -432,10 +435,298 @@ function roller(P) {
   return { nom: 'roller-swerve', objet: g, ombre, teindre, lacet: -0.6, tangage: 0.14, cadrage: 0.92, rendu: { tonal: true, key: 2.8, contreJour: 1 } }
 }
 
+/* ============================================================
+   AJOUT 04/12 — tente, sac, ballon, montre : modèles VIVANTS
+   (crochet `anime` : pas(s, dt) à chaque image, fin() = état final
+   = pose statique de reduced-motion ; `tourne` = rotation lente
+   automatique en rad/s, suspendue au contact, reprise en ressort).
+   Matériaux : charte Décathlon de la page (--dec-*, lues sur le cadre),
+   lumières/écran : Tokyo Night. Low-poly à facettes (flatShading).
+   ============================================================ */
+function paletteDec(cadre) {
+  const s = getComputedStyle(cadre)
+  const c = (n, repli) => new Color((s.getPropertyValue(n) || '').trim() || repli)
+  return {
+    bleu: c('--dec-bleu', '#3642B8'), encre: c('--dec-encre', '#001018'), encre2: c('--dec-encre-2', '#4E5D6B'),
+    filet: c('--dec-filet', '#D9DDE1'), blanc: c('--dec-blanc', '#FFFFFF'), fond2: c('--dec-fond-2', '#EFF1F3'),
+    jaune: c('--dec-jaune', '#FFE928'), vert: c('--dec-vert', '#23A942'), rouge: c('--dec-rouge', '#E32630'),
+    nuit: c('--dec-nuit', '#142129'), nuit2: c('--dec-nuit-2', '#1A2A34'), nuitFilet: c('--dec-nuit-filet', '#344450'), brume: c('--dec-brume', '#B3BAC3')
+  }
+}
+/* réponse indicielle d'un ressort amorti (0 → 1, dépassement si z < 1) */
+function ressort(t, w = 9, z = 0.55) {
+  if (t <= 0) return 0
+  const wd = w * Math.sqrt(1 - z * z)
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t))
+}
+const borne01 = (x) => Math.min(1, Math.max(0, x))
+/* boîte à coins arrondis : sommets d'une boîte subdivisée repoussés sur une sphère de rayon r autour du noyau */
+function boiteArrondie(w, h, d, r, seg = 6) {
+  const g = new BoxGeometry(w, h, d, seg, seg, seg), p = g.getAttribute('position'), v = new Vector3(), n = new Vector3()
+  const hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i)
+    const cx = Math.max(-hx, Math.min(hx, v.x)), cy = Math.max(-hy, Math.min(hy, v.y)), cz = Math.max(-hz, Math.min(hz, v.z))
+    n.set(v.x - cx, v.y - cy, v.z - cz).normalize().multiplyScalar(r)
+    p.setXYZ(i, cx + n.x, cy + n.y, cz + n.z)
+  }
+  g.computeVertexNormals()
+  return g
+}
+/* tube dont le tracé se déploie (drawRange par segment) */
+function tubeProgressif(pts, r, m, seg = 64, rad = 6) {
+  const geo = new TubeGeometry(new CatmullRomCurve3(pts), seg, r, rad, false)
+  const o = new Mesh(geo, m), parSeg = rad * 6
+  o.deployer = (k) => geo.setDrawRange(0, Math.round(borne01(k) * seg) * parSeg)
+  return o
+}
+
+/* ---------- TENTE 2 SECONDS EASY (2 places) : dôme à facettes, double toit blanc,
+   bas de toit au coloris (bleu canard), porte ouverte sur la chambre sombre, 2 arceaux croisés.
+   Animation : les arceaux se tracent (0 → 0,9 s) puis la toile jaillit en ressort (« 2 secondes »). */
+function tente(P, D) {
+  const RX = 0.78, RY = 0.6, RZ = 0.62, PORTE = 1.15   // demi-axes du dôme, ouverture de porte (rad)
+  const M = {
+    toile: mat(D.blanc.clone().lerp(D.filet, 0.25), { roughness: 0.7 }),
+    chambre: mat(D.nuit2, { roughness: 0.95, side: BackSide }),
+    sol: mat(D.nuit, { roughness: 1 }),
+    bande: mat(P.ink, { roughness: 0.65, side: DoubleSide }),
+    arceau: mat(D.encre2, { roughness: 0.4, metalness: 0.3, flatShading: false }),
+    piquet: mat(P.gris, { roughness: 0.35, metalness: 0.6 })
+  }
+  const g = new Group(), toile = new Group()
+  const debut = Math.PI / 2 + PORTE / 2   // porte centrée sur +z (face caméra)
+  const dome = new SphereGeometry(1, 14, 6, debut, Math.PI * 2 - PORTE, 0, Math.PI / 2)
+  const ext = new Mesh(dome, M.toile), int = new Mesh(dome, M.chambre)
+  for (const o of [ext, int]) o.scale.set(RX, RY, RZ)
+  int.scale.multiplyScalar(0.985)
+  // bas de toit au coloris : couronne basse du même dôme (bande de 0,13 de haut)
+  const bande = new Mesh(new SphereGeometry(1.012, 14, 1, debut, Math.PI * 2 - PORTE, Math.PI / 2 - 0.23, 0.23), M.bande)
+  bande.scale.set(RX, RY, RZ)
+  // auvent : rabat de porte relevé au coloris
+  const auvent = new Mesh(new SphereGeometry(1.03, 4, 2, Math.PI / 2 - PORTE / 2, PORTE, 0.32, 0.5), M.bande)
+  auvent.scale.set(RX, RY, RZ)
+  toile.add(ext, int, bande, auvent)
+  // tapis de sol
+  const sol = new Mesh(new CylinderGeometry(1, 1, 0.01, 18), M.sol); sol.scale.set(RX * 0.98, 1, RZ * 0.98); sol.position.y = 0.005
+  // deux arceaux croisés en diagonale, posés sur la toile
+  const arceaux = []
+  for (const s of [1, -1]) {
+    const dx = Math.SQRT1_2, dz = s * Math.SQRT1_2, r = 1.03 / Math.hypot(dx / RX, dz / RZ), pts = []
+    for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI; pts.push(v3(dx * r * Math.cos(a), RY * 1.03 * Math.sin(a), dz * r * Math.cos(a))) }
+    const a = tubeProgressif(pts, 0.011, M.arceau)
+    arceaux.push(a); g.add(a)
+    for (const k of [1, -1]) {   // piquets aux pieds d'arceau
+      const p = new Mesh(new CylinderGeometry(0.008, 0.002, 0.09, 5), M.piquet)
+      p.position.set(k * dx * r * 1.06, 0.02, k * dz * r * 1.06); g.add(p)
+    }
+  }
+  g.add(toile, sol)
+  function pose(s) {   // s en secondes depuis le montage
+    const kA = lisse(borne01(s / 0.9))
+    for (const a of arceaux) a.deployer(kA)
+    const kT = Math.max(0.02, ressort(s - 0.55, 10, 0.42))
+    toile.scale.set(0.82 + 0.18 * kT, kT, 0.82 + 0.18 * kT)
+    toile.visible = s > 0.55
+  }
+  function teindre(c) { M.bande.color.copy(c) }
+  const ombre = ombreContact(P, g, 2.1, 1.7, 0)
+  return { nom: 'tente-2s-easy', objet: g, ombre, teindre, lacet: 0.5, tangage: 0.3, cadrage: 1.02, tourne: 0.2,
+    rendu: { tonal: true, key: 2.6, contreJour: 1 },
+    anime: { pas: (s) => { pose(s); return s < 3.2 }, fin: () => pose(10) } }
+}
+
+/* ---------- SAC ARPENAZ 100 (20 L) : volume arrondi bicolore (haut clair, bas au coloris),
+   poche frontale, zip, poignée, bretelles galbées dos, sangle de poitrine, poche filet latérale. */
+function sac(P, D) {
+  const M = {
+    corps: mat(P.ink, { roughness: 0.85, flatShading: false, vertexColors: true }),
+    poche: mat(P.ink, { roughness: 0.8, flatShading: false }),
+    bretelle: mat(D.nuit2, { roughness: 0.9, flatShading: false }),
+    zip: mat(D.encre, { roughness: 0.5 }), detail: mat(D.brume, { roughness: 0.4, metalness: 0.2 }),
+    filet: mat(D.nuitFilet, { roughness: 1, wireframe: true })
+  }
+  const g = new Group()
+  // corps : boîte arrondie, effilée vers le haut ; deux tons par couleur de sommet (le coloris multiplie)
+  const geo = boiteArrondie(0.62, 0.95, 0.32, 0.15, 8), pos = geo.getAttribute('position'), cols = []
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i), haut = rampe(y, 0.02, 0.1)
+    pos.setX(i, pos.getX(i) * (1 - 0.14 * borne01((y + 0.1) / 0.6)))
+    pos.setZ(i, pos.getZ(i) * (1 - 0.18 * borne01((y + 0.1) / 0.6)))
+    const f = 0.5 + 0.5 * haut; cols.push(f, f, f)
+  }
+  geo.setAttribute('color', new Float32BufferAttribute(cols, 3)); geo.computeVertexNormals()
+  const corps = new Mesh(geo, M.corps); corps.position.y = 0.475
+  // poche frontale + zip en arc
+  const poche = new Mesh(boiteArrondie(0.46, 0.4, 0.09, 0.07, 5), M.poche); poche.position.set(0, 0.29, 0.16)
+  const zipPts = []
+  corps.updateMatrixWorld()
+  const rayon = new Raycaster()
+  const surfaceZ = (x, y) => {   // avant du corps au droit de (x, y) : lancer de rayon depuis l'avant
+    rayon.set(v3(x, y, 2), v3(0, 0, -1))
+    const [hit] = rayon.intersectObject(corps)
+    return (hit ? hit.point.z : 0.15) + 0.008
+  }
+  for (let i = 0; i <= 20; i++) { const a = Math.PI * (0.1 + 0.8 * i / 20), x = Math.cos(a) * 0.22, y = 0.5 + Math.sin(a) * 0.3; zipPts.push(v3(x, y, surfaceZ(x, y))) }
+  const zip = new Mesh(new TubeGeometry(new CatmullRomCurve3(zipPts), 32, 0.009, 5), M.zip)
+  const tirette = new Mesh(new BoxGeometry(0.025, 0.05, 0.01), M.detail); tirette.position.copy(zipPts[3]).add(v3(0, -0.03, 0.006)); tirette.rotation.z = 0.5
+  // logo : pastille ronde sur la poche
+  const logo = new Mesh(new CylinderGeometry(0.03, 0.03, 0.006, 16), M.detail); logo.rotation.x = Math.PI / 2; logo.position.set(0.14, 0.4, 0.207)
+  // poignée de portage
+  const poignee = new Mesh(new TorusGeometry(0.06, 0.011, 6, 16, Math.PI), M.bretelle); poignee.position.set(0, 0.93, -0.06)
+  // bretelles galbées côté dos (−z) : ruban aplati
+  for (const s of [-1, 1]) {
+    const pts = [v3(s * 0.08, 0.9, -0.12), v3(s * 0.15, 0.82, -0.25), v3(s * 0.2, 0.55, -0.27), v3(s * 0.23, 0.25, -0.22), v3(s * 0.26, 0.08, -0.15)]
+    const b = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), 24, 0.03, 6), M.bretelle); b.scale.set(1.25, 1, 0.55); b.position.z = -0.05
+    g.add(b)
+  }
+  const poitrine = new Mesh(new BoxGeometry(0.42, 0.018, 0.01), M.zip); poitrine.position.set(0, 0.6, -0.205)
+  // poche filet latérale (+x)
+  const filet = new Mesh(new CylinderGeometry(0.1, 0.09, 0.26, 10, 3, true, 0, Math.PI), M.filet); filet.position.set(0.22, 0.2, 0)
+  g.add(corps, poche, zip, tirette, logo, poignee, poitrine, filet)
+  /* haut du corps = coloris adouci vers la brume Décathlon (gris-vert de la photo),
+     bas = même teinte ×0,5 (couleur de sommet) ; poche = ton du bas */
+  function teindre(c) {
+    M.corps.color.copy(c).lerp(D.brume, 0.5)
+    M.poche.color.copy(M.corps.color).multiplyScalar(0.55)
+  }
+  const ombre = ombreContact(P, g, 1.1, 0.8, 0)
+  return { nom: 'sac-arpenaz-100', objet: g, ombre, teindre, lacet: 0.55, tangage: 0.12, cadrage: 0.95, tourne: 0.22,
+    rendu: { tonal: true, key: 2.8, contreJour: 1.1 }, anime: { pas: () => true, fin: () => {} } }
+}
+
+/* ---------- BALLON TRAINING BALL : sphère géodésique à facettes découpée selon le
+   panneau classique (icosaèdre tronqué : 12 pentagones encre, 20 hexagones au coloris,
+   coutures en creux). Le rayon d'un point vise la face qui maximise n·p / d (plans exacts).
+   Animation : roule sur son axe horizontal en continu. */
+function ballon(P, D) {
+  const f = (1 + Math.sqrt(5)) / 2
+  const ico = [[-1, f, 0], [1, f, 0], [-1, -f, 0], [1, -f, 0], [0, -1, f], [0, 1, f], [0, -1, -f], [0, 1, -f], [f, 0, -1], [f, 0, 1], [-f, 0, -1], [-f, 0, 1]].map(([x, y, z]) => v3(x, y, z).normalize())
+  const pent = ico, hex = []
+  for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) {
+    const a = ico[i], b = ico[j], c = ico[k]
+    if (a.dot(b) > 0.4 && a.dot(c) > 0.4 && b.dot(c) > 0.4) hex.push(new Vector3().add(a).add(b).add(c).normalize())
+  }
+  const faces = pent.map((n) => ({ n, d: 0.9395, p: true })).concat(hex.map((n) => ({ n, d: 0.9149, p: false })))
+  const classe = (p) => {   // [indice face, marge à la 2e] — marge faible = couture
+    let b = -1, s1 = -Infinity, s2 = -Infinity
+    for (let i = 0; i < faces.length; i++) { const s = p.dot(faces[i].n) / faces[i].d; if (s > s1) { s2 = s1; s1 = s; b = i } else if (s > s2) s2 = s }
+    return [b, s1 - s2]
+  }
+  const src = new IcosahedronGeometry(1, 4), pos = src.getAttribute('position'), n = pos.count
+  const geo = new BufferGeometry(), out = new Float32Array(n * 3)
+  const v = new Vector3(), cen = new Vector3()
+  const groupes = [[], [], []]   // hexagones, pentagones, coutures
+  for (let t = 0; t < n; t += 3) {
+    cen.set(0, 0, 0)
+    for (let k = 0; k < 3; k++) cen.add(v.fromBufferAttribute(pos, t + k))
+    cen.normalize()
+    const [fi, marge] = classe(cen)
+    groupes[marge < 0.012 ? 2 : faces[fi].p ? 1 : 0].push(t)
+  }
+  // réordonne les triangles par groupe ; sommets : creusés près des coutures
+  let o = 0
+  groupes.forEach((liste, gi) => {
+    geo.addGroup(o / 3, liste.length * 3, gi)
+    for (const t of liste) for (let k = 0; k < 3; k++) {
+      v.fromBufferAttribute(pos, t + k).normalize()
+      const [, marge] = classe(v), r = 1 - 0.022 * (1 - borne01(marge / 0.02))
+      out[o++] = v.x * r; out[o++] = v.y * r; out[o++] = v.z * r
+    }
+  })
+  geo.setAttribute('position', new Float32BufferAttribute(out, 3)); geo.computeVertexNormals()
+  const M = { hex: mat(P.paper, { roughness: 0.42 }), pent: mat(D.encre, { roughness: 0.5 }), couture: mat(D.encre2, { roughness: 0.9 }) }
+  const balle = new Mesh(geo, [M.hex, M.pent, M.couture]); balle.scale.setScalar(0.5)
+  const roule = new Group(); roule.add(balle); roule.position.y = 0.5
+  roule.rotation.set(0.35, 0.2, 0)
+  const g = new Group(); g.add(roule)
+  function teindre(c) { M.hex.color.copy(c) }
+  const ombre = ombreContact(P, g, 1.25, 1.25, 0)
+  return { nom: 'ballon-training', objet: g, ombre, teindre, lacet: 0.3, tangage: 0.18, cadrage: 1.05, tourne: 0.12,
+    rendu: { tonal: true, key: 2.7, contreJour: 1.2 },
+    anime: { pas: (s, dt) => { balle.rotation.x += dt * 0.9; return true }, fin: () => { balle.rotation.x = 0 } } }
+}
+
+/* ---------- MONTRE GPS RACE 500 : boîtier cylindrique au coloris, lunette métal, verre nuit,
+   2 poussoirs, bracelet bouclé derrière le boîtier (posé debout comme en vitrine).
+   Écran : un parcours de course se trace (ruban Tokyo Night) avec un point de tête,
+   jauge de distance qui se remplit, puis le tracé recommence. */
+function montre(P, D) {
+  const M = {
+    boitier: mat(P.ink, { roughness: 0.45, metalness: 0.2 }),
+    lunette: mat(P.gris, { roughness: 0.3, metalness: 0.7, flatShading: false }),
+    verre: new MeshStandardMaterial({ color: D.nuit, roughness: 0.15, metalness: 0.1 }),
+    bracelet: mat(P.ink, { roughness: 0.9, flatShading: false }),
+    trace: new MeshBasicMaterial({ color: P.accent }), tete: new MeshBasicMaterial({ color: D.jaune }),
+    jauge: new MeshBasicMaterial({ color: D.vert }), repere: new MeshBasicMaterial({ color: D.nuitFilet })
+  }
+  const g = new Group(), R = 0.34
+  // bracelet : ruban refermé en boucle ovale (plan y-z, plus haute que profonde), fermoir au dos
+  const RB = 0.42, RZ = 0.3, OUV = 0.22, L = RB * (Math.PI * 2 - OUV), bg = new BoxGeometry(0.26, L, 0.035, 1, 56, 1), bp = bg.getAttribute('position')
+  for (let i = 0; i < bp.count; i++) {
+    const s = bp.getY(i), e = bp.getZ(i), a = (s / L) * (Math.PI * 2 - OUV)
+    bp.setXYZ(i, bp.getX(i) * (1 - 0.1 * Math.abs(s) / L), (RB - e) * Math.sin(a), (RZ - e) * Math.cos(a) - RZ)
+  }
+  bg.computeVertexNormals()
+  const bracelet = new Mesh(bg, M.bracelet)
+  const fermoir = new Mesh(new BoxGeometry(0.28, 0.06, 0.05), M.lunette); fermoir.position.set(0, 0, -2 * RZ - 0.01)
+  g.add(fermoir)
+  // boîtier (axe z, face +z) + lunette + verre
+  const boitier = new Mesh(new CylinderGeometry(R, R * 0.96, 0.12, 40), M.boitier); boitier.rotation.x = Math.PI / 2; boitier.position.z = 0.06
+  const lunette = new Mesh(new TorusGeometry(R * 0.96, 0.025, 8, 48), M.lunette); lunette.position.z = 0.12
+  const verre = new Mesh(new CylinderGeometry(R * 0.9, R * 0.9, 0.012, 40), M.verre); verre.rotation.x = Math.PI / 2; verre.position.z = 0.122
+  g.add(bracelet, boitier, lunette, verre)
+  for (const [a, l] of [[0.5, 0.05], [-0.5, 0.05]]) {   // poussoirs côté droit
+    const b = new Mesh(new CylinderGeometry(0.022, 0.022, l, 10), M.lunette)
+    b.position.set(Math.cos(a) * (R + 0.02), Math.sin(a) * (R + 0.02), 0.06); b.rotation.z = a + Math.PI / 2; g.add(b)
+  }
+  // repères de minutes sur le pourtour de l'écran
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2, t = new Mesh(new BoxGeometry(0.008, i % 3 ? 0.02 : 0.035, 0.002), M.repere)
+    t.position.set(Math.cos(a) * R * 0.8, Math.sin(a) * R * 0.8, 0.13); t.rotation.z = a + Math.PI / 2; g.add(t)
+  }
+  // parcours : boucle irrégulière (déterministe) en ruban plat, tracé par drawRange
+  const N = 90, route = []
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2, r = 0.17 + 0.035 * Math.sin(3 * a + 0.6) + 0.02 * Math.cos(5 * a)
+    route.push([Math.cos(a) * r * 1.05 - 0.01, Math.sin(a) * r * 0.85 + 0.015])
+  }
+  const rub = [], idx = [], W = 0.009
+  route.forEach(([x, y], i) => {
+    const [x2, y2] = route[Math.min(N, i + 1)], [x0, y0] = route[Math.max(0, i - 1)]
+    const tx = x2 - x0, ty = y2 - y0, l = Math.hypot(tx, ty) || 1, nx = -ty / l * W, ny = tx / l * W
+    rub.push(x + nx, y + ny, 0.131, x - nx, y - ny, 0.131)
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) }
+  })
+  const rg = new BufferGeometry(); rg.setAttribute('position', new Float32BufferAttribute(rub, 3)); rg.setIndex(idx)
+  const trace = new Mesh(rg, M.trace)
+  const tete = new Mesh(new CylinderGeometry(0.016, 0.016, 0.004, 16), M.tete); tete.rotation.x = Math.PI / 2
+  // jauge de distance : arc qui se remplit sur le haut de l'écran
+  const jauge = new Mesh(new TorusGeometry(R * 0.72, 0.006, 4, 48, 1), M.jauge); jauge.position.z = 0.131
+  g.add(trace, tete, jauge)
+  const CYCLE = 6.5, TRACE = 4.2
+  let dernierI = -1
+  function pose(s) {
+    const k = lisse(borne01((s % CYCLE) / TRACE)), i = Math.round(k * N)
+    if (i === dernierI) return
+    dernierI = i
+    rg.setDrawRange(0, i * 6)
+    const [x, y] = route[i]; tete.position.set(x, y, 0.133)
+    jauge.geometry.dispose(); jauge.geometry = new TorusGeometry(R * 0.72, 0.006, 4, 48, Math.max(0.001, k * 1.6))
+    jauge.rotation.z = Math.PI / 2 - k * 0.8
+  }
+  function teindre(c) { M.boitier.color.copy(c); M.bracelet.color.copy(c).offsetHSL(0, 0, 0.04) }
+  const ombre = ombreContact(P, g, 0.9, 1.25, 0); ombre.position.z = -RZ + 0.06   // sous la boucle, pas sous le boîtier
+  return { nom: 'montre-race-500', objet: g, ombre, teindre, lacet: -0.32, tangage: 0.06, cadrage: 0.96, tourne: 0.16,
+    rendu: { tonal: true, key: 2.6, contreJour: 1.3 },
+    anime: { pas: (s) => { pose(s); return true }, fin: () => pose(TRACE) } }
+}
+
 /* un modèle DISTINCT par produit (jamais deux fiches sur le même gabarit) */
 const MODELES = {
   chaussettes: (P) => chaussette(P, RS100), rs500: (P) => chaussette(P, RS500),
-  velo: (P) => velo(P, APEX), grlvl: (P) => velo(P, DISCOVER), roller
+  velo: (P) => velo(P, APEX), grlvl: (P) => velo(P, DISCOVER), roller,
+  tente, sac, ballon, montre
 }
 export const MODELES_IDS = Object.keys(MODELES)
 
@@ -447,7 +738,6 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
     try {
       renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
     } catch { renderer = null; return null }
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
     renderer.outputColorSpace = SRGBColorSpace
     renderer.setClearColor(0x000000, 0)
     renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -456,10 +746,16 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
       if (v) { v.detruire(); v.echec() }
     })
   }
+  /* version allégée mobile (écran étroit OU pointeur grossier) : densité de pixels
+     plafonnée à 1,5 (au lieu de 2). Aucune shadow map nulle part : l'ombre est un
+     quad texturé (ombre de contact) — l'allègement porte donc sur la résolution. */
+  const leger = matchMedia('(max-width: 600px), (pointer: coarse)').matches
+  let ratio = Math.min(devicePixelRatio || 1, leger ? 1.5 : 2)
+  renderer.setPixelRatio(ratio)
   const P = palette()
   const scene = new Scene()
   const camera = new PerspectiveCamera(28, 1, 0.05, 20)
-  const { nom, objet, ombre, teindre: teindreModele, lacet: lacet0, tangage: tangage0, cadrage, rendu = {} } = MODELES[id](P)
+  const { nom, objet, ombre, teindre: teindreModele, lacet: lacet0, tangage: tangage0, cadrage, rendu = {}, anime = null, tourne = 0 } = MODELES[id](P, paletteDec(cadre))
   // sondes de test (non stylées) : gabarit monté + empreinte géométrique (maillages:sommets)
   let nMaillages = 0, nSommets = 0
   objet.traverse((x) => { if (x.geometry) { nMaillages++; nSommets += x.geometry.getAttribute('position').count } })
@@ -478,6 +774,8 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
     scene.add(dos)
   }
 
+  // modèle vivant : cadrage calculé sur l'état FINAL (tente déployée), puis retour au début
+  if (anime) anime.fin()
   // centrer l'objet sur l'origine (pivot = centre de la boîte englobante)
   const boite = new Box3().setFromObject(objet)
   const centre = boite.getCenter(new Vector3())
@@ -485,6 +783,7 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
   const pivot = new Group(); pivot.add(objet); scene.add(pivot)
   if (ombre) { ombre.position.sub(centre); pivot.add(ombre) }   // hors boîte : n'influe pas sur le cadrage
   const rayonObj = boite.getBoundingSphere(new Sphere()).radius
+  if (anime && !reduit) anime.pas(0, 0)
 
   const canvas = renderer.domElement
   canvas.className = 'vue3d-canvas'
@@ -495,7 +794,33 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
   let lacet = lacet0 - (reduit ? 0 : 0.45), tangage = tangage0, zoom = 1
   let cLacet = lacet, cTangage = tangage0, cZoom = 1
   let vLacet = 0
-  let derive = reduit ? 0 : 0.5   // dérive d'invitation : 0,5 rad sur ≤ 4 s, stoppée au 1er contact
+  let derive = reduit || tourne ? 0 : 0.5   // dérive d'invitation : 0,5 rad sur ≤ 4 s, stoppée au 1er contact (modèles vivants : rotation lente à la place)
+  /* modèles vivants : animation propre (anime.pas) + rotation lente automatique.
+     `elan` (0–1) module la rotation : coupé net à la saisie (interruptible),
+     repris en ressort critique 2,5 s après le dernier geste. reduced-motion :
+     ni l'un ni l'autre (pose finale, meilleur angle). */
+  let vif = !!anime && !reduit, elan = 1, dernierGeste = -1e9, s0 = 0
+  /* garde de performance (images continues seulement) : mesure sur 2 s après
+     0,6 s de chauffe. < 50 i/s → palier 1 : densité 1 ; toujours < 50 → palier 2 :
+     repli STATIQUE (pose finale, plus d'animation ni de rotation auto ; le drag
+     reste). Choisi plutôt que la photo : le modèle reste manipulable, et la
+     bascule Photo/3D existe déjà pour qui préfère la 2D. État sondé : data-perf / data-fps. */
+  const FPS_MIN = 50
+  let mesure = { debut: 0, images: 0 }
+  if (anime) cadre.dataset.perf = reduit ? 'statique-reduit' : leger ? 'allege' : 'plein'
+  function garde(t) {
+    if (!mesure.debut) { mesure = { debut: t + 600, images: 0 }; return }
+    if (t < mesure.debut) return
+    mesure.images++
+    const ecoule = t - mesure.debut
+    if (ecoule < 2000) return
+    const fps = Math.round((mesure.images / ecoule) * 1000)
+    cadre.dataset.fps = String(fps)
+    mesure = { debut: 0, images: 0 }
+    if (fps >= FPS_MIN) { garde.ok = true; return }
+    if (ratio > 1) { ratio = 1; renderer.setPixelRatio(1); taille(); cadre.dataset.perf = 'densite-1' }
+    else { vif = false; anime.fin(); cadre.dataset.perf = 'statique-fps' }
+  }
   const deriveFin = performance.now() + 3600
   let visible = true, raf = 0, dernier = 0, detruit = false, premier = true
   const ZMIN = 0.8, ZMAX = 1.6, TMIN = -0.45, TMAX = 0.7
@@ -516,13 +841,22 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
     renderer.render(scene, camera)
     if (premier) { premier = false; canvas.style.opacity = '1'; surPret() }
   }
-  const enMouvement = () => glisse || (tAff && !tAff.equals(tCible)) || Math.abs(vLacet) > 1e-4 || Math.abs(cLacet - lacet) > 1e-4 ||
+  const enMouvement = () => vif || glisse || (tAff && !tAff.equals(tCible)) || Math.abs(vLacet) > 1e-4 || Math.abs(cLacet - lacet) > 1e-4 ||
     Math.abs(cTangage - tangage) > 1e-4 || Math.abs(cZoom - zoom) > 1e-4 || derive > 0
   function pas(t) {
     raf = 0
     if (detruit) return
     const dt = Math.min(0.05, dernier ? (t - dernier) / 1000 : 1 / 60)
     dernier = t
+    if (vif) {
+      if (!s0) s0 = t
+      anime.pas((t - s0) / 1000, dt)
+      // rotation lente : coupée pendant la saisie / l'inertie, reprise douce après 2,5 s d'inactivité
+      const cible = !glisse && !vLacet && t - dernierGeste > 2500 ? 1 : 0
+      elan = cible ? elan + (1 - elan) * (1 - Math.exp(-dt * 1.6)) : 0
+      const d = tourne * elan * dt; cLacet += d; lacet += d
+      if (!garde.ok) garde(t)
+    }
     if (derive > 0) {
       if (t > deriveFin) derive = 0
       else { const d = 0.5 * dt / 3.6 * Math.min(1, (deriveFin - t) / 900); cLacet += d; lacet += d }
@@ -545,7 +879,7 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
     else dernier = 0
   }
   function planifier() { if (!raf && visible && !document.hidden && !detruit) raf = requestAnimationFrame(pas) }
-  const arreterDerive = () => { if (derive) { derive = 0; cLacet = lacet } }
+  const arreterDerive = () => { dernierGeste = performance.now(); elan = 0; if (derive) { derive = 0; cLacet = lacet } }
 
   /* --- pointeurs : 1 = rotation, 2 = pincer --- */
   const pts = new Map()
@@ -585,6 +919,7 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
     if (pts.size === 1) { glisse = true; histo = [{ x: [...pts.values()][0].x, t: performance.now() }]; return }
     if (pts.size) return
     glisse = false
+    dernierGeste = performance.now()
     cadre.classList.remove('vue3d-saisie')
     const a = histo[0], b = histo[histo.length - 1]
     if (!reduit && a && b && b.t - a.t > 0 && performance.now() - b.t < 80) {
@@ -624,11 +959,11 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
   cadre.addEventListener('keydown', clavier)
 
   /* pause hors viewport / onglet caché */
-  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) planifier() })
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; mesure = { debut: 0, images: 0 }; dernier = 0; if (visible) planifier() })
   io.observe(cadre)
   const ro = new ResizeObserver(() => { taille(); if (!detruit && visible) dessiner() })
   ro.observe(cadre)
-  const surVis = () => { if (!document.hidden) { dernier = 0; planifier() } }
+  const surVis = () => { mesure = { debut: 0, images: 0 }; if (!document.hidden) { dernier = 0; planifier() } }
   document.addEventListener('visibilitychange', surVis)
 
   taille()
@@ -659,7 +994,10 @@ export function monterVue(cadre, id, { reduit = false, teinte = null, surPret = 
       canvas.removeEventListener('pointercancel', haut)
       canvas.removeEventListener('wheel', molette)
       cadre.removeEventListener('keydown', clavier)
-      scene.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose?.() })
+      scene.traverse((o) => {   // matériau seul ou tableau (ballon : hexagones / pentagones / coutures)
+        o.geometry?.dispose()
+        for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose() }
+      })
       canvas.remove()
       if (actif === vue) actif = null
     }

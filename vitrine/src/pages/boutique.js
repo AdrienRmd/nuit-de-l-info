@@ -42,12 +42,13 @@ let choixNiveau = lireNiveau()
 
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
-/* catalogue : 9 fiches (ids = contrat des boutons #sw-<id>). Les 5 premières
-   ont SON modèle 3D procédural (lib/produit-3d.js : jamais deux fiches sur le
-   même gabarit) ; tente, sac, ballon et montre (ajout du 04/12) restent en
-   photo seule tant qu'elles n'ont pas de gabarit dédié. */
+/* catalogue : 9 fiches (ids = contrat des boutons #sw-<id>). Chacune a SON
+   modèle 3D procédural (lib/produit-3d.js : jamais deux fiches sur le même
+   gabarit). Tente, sac, ballon et montre (04/12) sont « vivants » : arceaux qui
+   se déploient, ballon qui roule, tracé GPS — sur la fiche seulement (un seul
+   renderer par page ; les vignettes du sélecteur restent des photos, par sobriété). */
 const IDS = ['chaussettes', 'rs500', 'velo', 'grlvl', 'roller', 'tente', 'sac', 'ballon', 'montre']
-const AVEC_3D = new Set(['chaussettes', 'rs500', 'velo', 'grlvl', 'roller'])
+const AVEC_3D = new Set(IDS)
 let CATALOGUE = EMBARQUE   // données courantes (servies ou embarquées), lues par le cross-sell
 
 /* données servies : ids historiques exigés ; une fiche absente du JSON servi
