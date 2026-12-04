@@ -336,6 +336,8 @@ export const CONFIG = {
       vue3d: { label: 'Modèle 3D interactif', aide: 'Glisser pour faire tourner', photo: 'Photo', modele: '3D' },
       /* Caméléon N3 : lecture épurée (anti-surcharge cognitive), choix gardé localement */
       lecture: { libelle: 'Lecture épurée', aide: 'Sans 3D ni animation, texte plus grand et plus contrasté.' },
+      /* Caméléon N3b : synthèse audio du produit (Web Speech API speechSynthesis) */
+      audio: { libelle: 'Écouter la fiche', aide: 'Synthèse vocale de la description du produit.', stop: 'Arrêter la lecture', encours: 'Lecture en cours…' },
       /* Canevas marketing Decathlon (fiche de référence : roller Rollerblade Swerve) :
          Avantages · Caractéristiques · Utilisation et entretien · Avis clients,
          prix public affiché, puis produits similaires (cross-sell interne). */
@@ -1721,6 +1723,7 @@ export const CONFIG = {
           kicker: 'Museum Shop · Sport for everyone · Decathlon Digital', titre: 'The chameleon product page', chapo: 'Sport for everyone, an achievement worth passing on. Socks, a gravel bike and inline skates do not sell with the same page: switch products, the page switches too.',
           vue3d: { label: 'Interactive 3D model', aide: 'Drag to rotate', photo: 'Photo', modele: '3D' },
           lecture: { libelle: 'Focused reading', aide: 'No 3D, no animation, larger text with more contrast.' },
+          audio: { libelle: 'Listen to the sheet', aide: 'Text-to-speech for the product description.', stop: 'Stop reading', encours: 'Reading aloud…' },
           canevas: {
             sommaire: 'Product sheet contents',
             avantages: 'Benefits', caracteristiques: 'Specifications', usage: 'Use and care', avis: 'Customer reviews',

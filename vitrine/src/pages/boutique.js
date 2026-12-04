@@ -643,6 +643,7 @@ demarrerPage(() => {
   function affiche(id, immediat = false) {
     const brut = PRODUITS.find((x) => x.id === id)
     if (!brut) return
+    if (audioActif) arreterAudio()
     courant = id
     const s = analyse(brut)          // le score se calcule sur les données FRANÇAISES (même peau en EN)
     const p = localiser(brut)        // le rendu, lui, suit la langue (surcouche « en » des données)
@@ -877,6 +878,65 @@ demarrerPage(() => {
   lecture?.addEventListener('click', () => appliquerLecture(!epuree, true))
   addEventListener('storage', (e) => { if (e.key === CLE_LECTURE || e.key === null) { const v = lireLecture(); if (v !== epuree) appliquerLecture(v, false) } })
   lecture?.setAttribute('aria-pressed', String(epuree))
+
+  /* ---------- Caméléon N3b : synthèse audio du produit (Web Speech API) ----------
+     Bouton #audio-produit : lit à voix haute le texte de la fiche produit
+     (titre, accroche, avantages, caractéristiques) via speechSynthesis.
+     Langue FR ou EN selon la langue courante. Arrêt au clic ou au changement
+     de produit. L'API est absente de certains navigateurs : le bouton est masqué
+     si elle n'est pas disponible. */
+  const audioBtn = document.getElementById('audio-produit')
+  const audioAide = document.getElementById('audio-aide')
+  const synthDisponible = 'speechSynthesis' in window
+  if (audioBtn && !synthDisponible) { audioBtn.hidden = true; if (audioAide) audioAide.hidden = true }
+  let audioActif = false
+  function texteALire() {
+    const el = root.querySelector('.prod')
+    if (!el) return ''
+    const parties = []
+    const titre = el.querySelector('.prod-titre')
+    if (titre) parties.push(titre.textContent.trim())
+    const accroche = el.querySelector('.prod-accroche')
+    if (accroche) parties.push(accroche.textContent.trim())
+    const pour = el.querySelector('.prod-ligne')
+    if (pour) parties.push(pour.textContent.trim())
+    el.querySelectorAll('.canevas-bloc').forEach((bloc) => {
+      const h = bloc.querySelector('.canevas-titre')
+      if (h) parties.push(h.textContent.trim())
+      bloc.querySelectorAll('p, li, td, dd, blockquote').forEach((n) => {
+        const t = n.textContent.trim()
+        if (t && t.length > 2) parties.push(t)
+      })
+    })
+    return parties.join('. ').replace(/\.{2,}/g, '.').replace(/\s{2,}/g, ' ')
+  }
+  function arreterAudio() {
+    if (!synthDisponible) return
+    speechSynthesis.cancel()
+    audioActif = false
+    audioBtn?.setAttribute('aria-pressed', 'false')
+    const lib = audioBtn?.querySelector('.lecture-libelle')
+    if (lib) lib.textContent = texte('pages.boutique.audio.libelle')
+  }
+  function lancerAudio() {
+    if (!synthDisponible || !audioBtn) return
+    arreterAudio()
+    const contenu = texteALire()
+    if (!contenu) return
+    const utt = new SpeechSynthesisUtterance(contenu)
+    utt.lang = langueCourante() === 'en' ? 'en-GB' : 'fr-FR'
+    utt.rate = 0.95
+    utt.onend = () => arreterAudio()
+    utt.onerror = () => arreterAudio()
+    speechSynthesis.speak(utt)
+    audioActif = true
+    audioBtn.setAttribute('aria-pressed', 'true')
+    const lib = audioBtn.querySelector('.lecture-libelle')
+    if (lib) lib.textContent = texte('pages.boutique.audio.stop')
+  }
+  audioBtn?.addEventListener('click', () => { if (audioActif) arreterAudio(); else lancerAudio() })
+  document.addEventListener('aube:langue', () => { if (audioActif) arreterAudio() })
+
   /* fiche dans l'URL (?p=<id>) : partageable, et lien des produits similaires */
   const noterUrl = (id) => {
     try {
