@@ -1,5 +1,5 @@
 /* ============================================================
-   MENU MOBILE (≤ 760 px, même seuil que site.css) — bouton en haut
+   MENU MOBILE (≤ 900 px, même seuil que site.css) — bouton en haut
    à droite de la barre, panneau qui descend de sous la barre.
    • Le panneau EST la nav existante (nav.barre-nav, mêmes liens,
      même aria-current, même badge « connecté ») : seul son habit
@@ -23,7 +23,7 @@ export function initMenu() {
   const nav = barre && barre.querySelector('.barre-nav')
   const voile = barre && barre.querySelector('.menu-voile')
   if (!btn || !nav || !voile) return
-  const mobile = window.matchMedia('(max-width: 760px)')
+  const mobile = window.matchMedia('(max-width: 900px)')
   let ouvert = false
 
   const etiqueter = () => {

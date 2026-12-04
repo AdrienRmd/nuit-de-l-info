@@ -200,7 +200,7 @@ export const CONFIG = {
       codes: { fr: 'FR', en: 'EN' },
       noms: { fr: 'FR, français', en: 'EN, English' }
     },
-    // bouton menu mobile (≤ 760 px, lib/menu.js) : aria-label selon l'état
+    // bouton menu mobile (≤ 900 px, lib/menu.js) : aria-label selon l'état
     menu: { ouvrir: 'Ouvrir le menu', fermer: 'Fermer le menu' }
   },
 
