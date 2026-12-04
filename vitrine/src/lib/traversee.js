@@ -17,6 +17,7 @@
 import { CONFIG } from '../config.js'
 import { texte, imposerLangue } from './langue.js'
 import '../styles/traversee.css'
+import { initPassage } from './passage.js'
 
 const CLE = 'aube.traversee'
 const racine = document.documentElement
@@ -294,6 +295,7 @@ export function initTraversee() {
   addEventListener('online', () => etatReel(true))
   // reprise d'une traversée commencée sur une autre page
   debut = lireDebut()
+  initPassage({ etat: etatTraversee })   // identité train : passage aux événements + quai entre pages
   if (debut) {
     dernierT = (Date.now() - debut) / 1000   // pas de remous rejoué au changement de page
     signalerSW(debut + T().duree * 1000)

@@ -215,8 +215,58 @@ html:not(.js) .trv-voie { display: none; }
   background: var(--warn); opacity: 1;
   box-shadow: 0 0 6px 1px color-mix(in srgb, var(--warn) 70%, transparent);
 }
+/* phare + faisceau devant la motrice de tête (sens de marche), allumé en marche */
+.trv-caisse--motrice::after {
+  content: ""; position: absolute; bottom: 1px;
+  width: 64px; height: 12px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--warn) 55%, transparent), transparent);
+  clip-path: polygon(0 55%, 100% 0, 100% 100%, 0 85%);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+  pointer-events: none;
+}
+.trv-caisse--motrice:last-child::after { left: 100%; }
+.trv-caisse--motrice:first-child::after { right: 100%; transform: scaleX(-1); }
+.trv-voie--active .trv-convoi[data-sens="avant"] .trv-caisse--motrice:last-child::after,
+.trv-voie--active .trv-convoi[data-sens="arriere"] .trv-caisse--motrice:first-child::after,
+.trv-convoi.est-en-marche[data-sens="avant"] .trv-caisse--motrice:last-child::after,
+.trv-convoi.est-en-marche[data-sens="arriere"] .trv-caisse--motrice:first-child::after { opacity: 1; }
+.trv-convoi.est-en-marche .trv-caisse--motrice::after { transition-duration: 120ms; }
+/* feux de gabarit (cyan) sur le toit des voitures : alternance ~3 Hz en marche (petits, localisés) */
+.trv-caisse:not(.trv-caisse--motrice)::after {
+  content: ""; position: absolute; top: -2px; left: 50%;
+  width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+}
+.trv-convoi.est-en-marche .trv-caisse:not(.trv-caisse--motrice)::after {
+  animation: trv-gabarit 333ms steps(1) infinite;
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--accent) 65%, transparent);
+}
+.trv-convoi.est-en-marche .trv-caisse:nth-child(3)::after { animation-delay: -166ms; }
+@keyframes trv-gabarit { 0% { opacity: 1; } 50% { opacity: 0.12; } }
+/* baies éclairées quand la traversée roule */
+.trv-voie--active .trv-caisse {
+  background:
+    linear-gradient(to bottom, transparent 28%, color-mix(in srgb, var(--warn) 62%, var(--ink)) 28% 52%, transparent 52%) 3px 0 / calc(100% - 6px) 100% no-repeat,
+    linear-gradient(to top, var(--accent) 0 1.5px, transparent 1.5px),
+    color-mix(in srgb, var(--paper) 58%, transparent);
+}
+/* halo des phares sur les rails (lib/train.js : position + opacité ∝ vitesse) */
+.trv-halo {
+  position: absolute; left: 0; top: 0;
+  width: 120px; height: 16px; margin: -8px 0 0 -10px;
+  transform-origin: 10px 50%;
+  background:
+    radial-gradient(ellipse 45% 50% at 22% 50%, color-mix(in srgb, var(--warn) 60%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in srgb, var(--warn) 35%, transparent), transparent 85%) 0 50% / 100% 3px no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
 @media (max-width: 560px) {
   .trv-voie { height: 3.25rem; }
+  .trv-caisse--motrice::after { width: 40px; }
   .trv-convoi { --h: 13px; }
   .trv-caisse { width: 16px; }
   .trv-caisse--motrice { width: 21px; }
@@ -256,7 +306,7 @@ html:not(.js) .trv-voie { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   /* pas de convoi ni de travelling : les gares s'allument en fondu */
-  .trv-convoi, .trv-signal, .trv-evitement { display: none; }
+  .trv-convoi, .trv-signal, .trv-evitement, .trv-halo { display: none; }
   .trv-gare.est-arrivee::after { animation: none; }
   .trv-etapes, .trv-voie-plan { transform: none !important; }
   .trv-etape-btn { transition: background-color var(--t-ui) ease, border-color var(--t-ui) ease, opacity var(--t-ui) ease; }
