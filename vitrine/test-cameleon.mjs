@@ -126,8 +126,8 @@ try {
      caractéristiques, comme la prod du 03/12) : les 5 fiches doivent quand même afficher LEUR prix. */
   const gl = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
   const PRIX = {
-    fr: { chaussettes: ['3,99 €', null, null, '1,33 €'], rs500: ['7,99 €', null, null, '2,67 €'], velo: ['1 149,99 €', '1 349,99 €', '−15 %', null], grlvl: ['749,99 €', null, null, null], roller: ['69,99 €', '99,99 €', '−30 %', null] },
-    en: { chaussettes: ['€3.99', null, null, '€1.33'], rs500: ['€7.99', null, null, '€2.67'], velo: ['€1,149.99', '€1,349.99', '−15%', null], grlvl: ['€749.99', null, null, null], roller: ['€69.99', '€99.99', '−30%', null] }
+    fr: { chaussettes: ['3,99 €', null, null, '1,33 € la paire'], rs500: ['7,99 €', null, null, '2,67 € la paire'], velo: ['1 149,99 €', '1 349,99 €', '−15 %', null], grlvl: ['749,99 €', null, null, null], roller: ['69,99 €', '99,99 €', '−30 %', null] },
+    en: { chaussettes: ['€3.99', null, null, '€1.33 per pair'], rs500: ['€7.99', null, null, '€2.67 per pair'], velo: ['€1,149.99', '€1,349.99', '−15%', null], grlvl: ['€749.99', null, null, null], roller: ['€69.99', '€99.99', '−30%', null] }
   }
   const MODELES = { chaussettes: 'chaussette-rs100', rs500: 'chaussette-rs500', velo: 'velo-apex', grlvl: 'velo-discover', roller: 'roller-swerve' }
   const norm = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').trim()
