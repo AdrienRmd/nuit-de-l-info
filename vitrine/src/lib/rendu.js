@@ -372,6 +372,9 @@ export function hall(cfg) {
   const recit = h.recit.paragraphes.map((p, i) => `<p class="revele" data-t="musee.hall.recit.paragraphes.${i}">${t(p)}</p>`).join('\n        ')
   const points = pieces.map((p, i) => `<span class="mu-frise-pt mu-frise-pt--${esc(p.nature)}" style="--x:${pos(p.annee)}" data-i="${i}"></span>`).join('')
   const reperes = [2006, 2016, 2026, 2036, 2046].map((a) => `<span class="mu-frise-repere${a === 2026 ? ' mu-frise-repere--auj' : ''}" style="--x:${pos(a)}">${a}</span>`).join('')
+  // bandeau animé (PC) : sous l'horloge, la vitrine de la pièce affichée,
+  // relayée à chaque changement de pièce (lib/musee-anim.js → initBandeau) ;
+  // place réservée dès le HTML (aucun décalage), décor pur (aria-hidden)
   // zigzag : chaque pièce = un cartel (texte) + une vitrine animée en face
   // (décor pur, aria-hidden, dessiné par lib/musee-anim.js ; place réservée
   // dès le HTML → aucun décalage de mise en page à l'arrivée du module)
@@ -431,6 +434,7 @@ export function hall(cfg) {
           <p class="mu-legende-titre" id="mu-legende-titre" data-t="musee.pieces.${p0}.titre">${t(p.titre)}</p>
         </div>
         <p class="mu-horloge-aide" data-t="musee.hall.horloge.aide">${t(h.horloge.aide)}</p>
+        <div class="mu-bandeau" id="mu-bandeau" data-nature="${esc(p.nature)}" aria-hidden="true"></div>
       </div>
 
       <div class="mu-collections">
