@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { balayer } from './balayage-en.mjs'
 import { spawn, execFileSync } from 'node:child_process'
 const ICI = new URL('./', import.meta.url).pathname
-const PORT = 8094
+const PORT = Number(process.env.AUBE_PORT) || 8094   // AUBE_PORT : port libre si une autre lane occupe le défaut
 const BASE = `http://127.0.0.1:${PORT}/ndi2026/`
 execFileSync(ICI + 'banc.sh', ['--preparer'], { stdio: 'inherit' })
 const php = spawn('php', ['-d', `sys_temp_dir=${ICI}.banc/tmp`, '-S', `127.0.0.1:${PORT}`, '-t', ICI + '.banc'], { stdio: 'ignore' })

@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .banc/
+.banc-llm/
+.tmp-tests/
