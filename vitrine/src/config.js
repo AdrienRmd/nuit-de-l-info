@@ -36,8 +36,8 @@ export const CONFIG = {
         lieu: 'IUT du Littoral Côte d\'Opale · Calais',
         horaire: '16h39 → 08h01',
         // 16h39 : remplir puis `npm run og && npm run build` (vide = non dessiné)
-        equipe: '',   // nom d'équipe → ajouté au surtitre (≤ 24 car.)
-        sujet: ''     // mot-clé du sujet → après l'horaire, en accent (≤ 26 car.)
+        equipe: 'Équipe AEIC',
+        sujet: 'Réussites de l\'Humanité'
       }
     }
   },
@@ -1349,6 +1349,7 @@ export const CONFIG = {
         clavier: 'Clavier du boîtier d\'alarme',
         usee: 'touche usée',
         effacer: 'Effacer',
+        placeholder: '····',
         question: 'Quel est le code à quatre chiffres ?',
         horsTouches: 'Le boîtier bipe : ce code passe par des touches qui ne sont pas usées.',
         bonnesTouches: 'Les bonnes touches, mais pas le bon code.',
@@ -2395,80 +2396,80 @@ export const CONFIG = {
             },
             liste: {
               chaussettes: [
-                { texte: 'I am new to tennis: after three months at two sessions a week, not a single blister and the heel has not moved. They stay put in the shoe.' },
-                { texte: 'Great, nothing to add!' },
-                { texte: 'Padel four times a week for six months. The reinforced heel holds up, but the cotton stays damp in matches over an hour and a half: I keep them for training.' },
-                { texte: 'Comfortable, however after about forty washes the terry under the forefoot has flattened and the cuff is loosening.' },
-                { texte: 'Very soft, my son wears them for badminton at school. The pack of 3 is handy.' },
-                { texte: 'They run small: I am a 43 and took the 43–46, they squeeze the calf. Easy exchange in store.' },
-                { texte: 'Competitive squash: good hold and no irritation over two hours, but they dry slowly after washing, allow a night.' },
-                { texte: 'Perfect to get started, cheap and comfortable.' }
+                { note: 5, auteur: 'Camille', niveau: 'debutant', date: '2026-10', utile: 41, texte: 'I am new to tennis: after three months at two sessions a week, not a single blister and the heel has not moved. They stay put in the shoe.' },
+                { note: 5, auteur: 'Hugo', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Great, nothing to add!' },
+                { note: 4, auteur: 'Inès', niveau: 'expert', date: '2026-08', utile: 27, texte: 'Padel four times a week for six months. The reinforced heel holds up, but the cotton stays damp in matches over an hour and a half: I keep them for training.' },
+                { note: 3, auteur: 'Marc', niveau: 'expert', date: '2026-06', utile: 18, texte: 'Comfortable, however after about forty washes the terry under the forefoot has flattened and the cuff is loosening.' },
+                { note: 5, auteur: 'Léa', niveau: 'debutant', date: '2026-09', utile: 9, texte: 'Very soft, my son wears them for badminton at school. The pack of 3 is handy.' },
+                { note: 2, auteur: 'Thomas', niveau: 'debutant', date: '2026-03', utile: 6, texte: 'They run small: I am a 43 and took the 43–46, they squeeze the calf. Easy exchange in store.' },
+                { note: 4, auteur: 'Sofia', niveau: 'expert', date: '2025-12', utile: 14, texte: 'Competitive squash: good hold and no irritation over two hours, but they dry slowly after washing, allow a night.' },
+                { note: 5, auteur: 'Nadia', niveau: 'debutant', date: '2026-11', utile: 0, texte: 'Perfect to get started, cheap and comfortable.' }
               ],
               velo: [
-                { texte: 'My first gravel bike: 1,200 km in four months, from forest tracks to back roads. One shifter, I never have to think, and steep climbs stay seated.' },
-                { texte: 'Five days of bikepacking in the Vercors with 18 kg of bags. Hydraulic brakes flawless downhill, but the gaps between sprockets show on the flat in a group.' },
-                { texte: 'Went tubeless in the first week: 3,000 km without a puncture. The alloy frame is stiff, but the 45 mm tyres filter vibrations well.' },
-                { texte: 'Good value for money, however the 10.9 kg shows on long climbs and the wheels deserve an upgrade.' },
-                { texte: 'Gorgeous bike, lovely colour.' },
-                { texte: 'Twenty km of commuting a day since winter, with mudguards and rack: nothing to report, just a cable adjustment at 500 km.' },
-                { texte: 'Between two sizes, I took the M without trying: too long for me, I had to change the stem. Try before you buy.' },
-                { texte: 'Excellent.' }
+                { note: 5, auteur: 'Julien', niveau: 'debutant', date: '2026-09', utile: 33, texte: 'My first gravel bike: 1,200 km in four months, from forest tracks to back roads. One shifter, I never have to think, and steep climbs stay seated.' },
+                { note: 4, auteur: 'Claire', niveau: 'expert', date: '2026-07', utile: 29, texte: 'Five days of bikepacking in the Vercors with 18 kg of bags. Hydraulic brakes flawless downhill, but the gaps between sprockets show on the flat in a group.' },
+                { note: 5, auteur: 'Romain', niveau: 'expert', date: '2026-10', utile: 21, texte: 'Went tubeless in the first week: 3,000 km without a puncture. The alloy frame is stiff, but the 45 mm tyres filter vibrations well.' },
+                { note: 3, auteur: 'Bastien', niveau: 'expert', date: '2026-04', utile: 15, texte: 'Good value for money, however the 10.9 kg shows on long climbs and the wheels deserve an upgrade.' },
+                { note: 5, auteur: 'Emma', niveau: 'debutant', date: '2026-11', utile: 4, texte: 'Gorgeous bike, lovely colour.' },
+                { note: 4, auteur: 'Karim', niveau: 'debutant', date: '2026-05', utile: 11, texte: 'Twenty km of commuting a day since winter, with mudguards and rack: nothing to report, just a cable adjustment at 500 km.' },
+                { note: 2, auteur: 'Pauline', niveau: 'debutant', date: '2026-02', utile: 8, texte: 'Between two sizes, I took the M without trying: too long for me, I had to change the stem. Try before you buy.' },
+                { note: 5, auteur: 'Yanis', niveau: 'expert', date: '2025-11', utile: 3, texte: 'Excellent.' }
               ],
               rs500: [
-                { texte: 'Tennis three times a week for eight months: the full terry really cushions footwork and the reinforced toe has not budged. One drawback, they are warm in summer.' },
-                { texte: 'In a tournament, two matches in one day without a single blister. But they are thicker than my old RS 100: I had to loosen my laces.' },
-                { texte: 'Comfortable and tough.' },
-                { texte: 'After about fifty washes at 40 °C, the top band loosens a little. The heel is intact.' },
-                { texte: 'I wear them for padel and the gym, the foot breathes well thanks to the ventilated top.' },
-                { texte: 'True to size: I am a 39, took the 39–42, perfect. The pack of 3 is good value.' }
+                { note: 5, auteur: 'Antoine', niveau: 'expert', date: '2026-10', utile: 36, texte: 'Tennis three times a week for eight months: the full terry really cushions footwork and the reinforced toe has not budged. One drawback, they are warm in summer.' },
+                { note: 4, auteur: 'Chloé', niveau: 'expert', date: '2026-07', utile: 22, texte: 'In a tournament, two matches in one day without a single blister. But they are thicker than my old RS 100: I had to loosen my laces.' },
+                { note: 5, auteur: 'Lucas', niveau: 'debutant', date: '2026-11', utile: 3, texte: 'Comfortable and tough.' },
+                { note: 3, auteur: 'Paul', niveau: 'expert', date: '2026-05', utile: 12, texte: 'After about fifty washes at 40 °C, the top band loosens a little. The heel is intact.' },
+                { note: 5, auteur: 'Manon', niveau: 'debutant', date: '2026-09', utile: 8, texte: 'I wear them for padel and the gym, the foot breathes well thanks to the ventilated top.' },
+                { note: 4, auteur: 'Yasmine', niveau: 'debutant', date: '2026-02', utile: 5, texte: 'True to size: I am a 39, took the 39–42, perfect. The pack of 3 is good value.' }
               ],
               grlvl: [
-                { texte: 'First gravel bike: 800 km in three months between commuting and towpaths. Eight gears are enough, but very steep climbs need standing on the pedals.' },
-                { texte: 'Good bike for the price. The mechanical brakes need adjusting after bedding in, but then they stop well even in the rain.' },
-                { texte: 'Lovely green, I love it.' },
-                { texte: 'Went tubeless after two weeks: fewer punctures, but the 11.5 kg and 8 gears hold you back on 100 km rides.' },
-                { texte: 'Delivered with lights and bell, I rode it the same day. Assembly with the supplied key takes twenty minutes.' },
-                { texte: 'Between two sizes, I took the M: a bit long for me. The guide recommends the smaller one for gravel, I should have listened.' }
+                { note: 5, auteur: 'Mehdi', niveau: 'debutant', date: '2026-10', utile: 31, texte: 'First gravel bike: 800 km in three months between commuting and towpaths. Eight gears are enough, but very steep climbs need standing on the pedals.' },
+                { note: 4, auteur: 'Sarah', niveau: 'expert', date: '2026-08', utile: 24, texte: 'Good bike for the price. The mechanical brakes need adjusting after bedding in, but then they stop well even in the rain.' },
+                { note: 5, auteur: 'Louis', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Lovely green, I love it.' },
+                { note: 3, auteur: 'Nicolas', niveau: 'expert', date: '2026-04', utile: 17, texte: 'Went tubeless after two weeks: fewer punctures, but the 11.5 kg and 8 gears hold you back on 100 km rides.' },
+                { note: 5, auteur: 'Élodie', niveau: 'debutant', date: '2026-06', utile: 9, texte: 'Delivered with lights and bell, I rode it the same day. Assembly with the supplied key takes twenty minutes.' },
+                { note: 2, auteur: 'Mathis', niveau: 'debutant', date: '2026-01', utile: 6, texte: 'Between two sizes, I took the M: a bit long for me. The guide recommends the smaller one for gravel, I should have listened.' }
               ],
               roller: [
-                { texte: 'My 8-year-old daughter has worn them for six months: we have already extended the shell by one size, she has two left.' },
-                { texte: 'Good support thanks to the 45° strap, but the 80A wheels wear fast on rough tarmac: rotated after two months.' },
-                { texte: 'Great skates, my son is delighted!' },
-                { texte: 'My 7-year-old son took three sessions to dare use the brake. On the other hand the closure is simple and the ankle well supported.' },
-                { texte: 'At the skatepark all summer: sturdy alloy frame, and the ABEC 7 bearings still spin well.' },
-                { texte: 'Size adjustment in two minutes. A bit heavy for my daughter at first.' }
+                { note: 5, auteur: 'Zoé', niveau: 'debutant', date: '2026-10', utile: 27, texte: 'My 8-year-old daughter has worn them for six months: we have already extended the shell by one size, she has two left.' },
+                { note: 4, auteur: 'Samir', niveau: 'expert', date: '2026-09', utile: 18, texte: 'Good support thanks to the 45° strap, but the 80A wheels wear fast on rough tarmac: rotated after two months.' },
+                { note: 5, auteur: 'Jade', niveau: 'debutant', date: '2026-11', utile: 1, texte: 'Great skates, my son is delighted!' },
+                { note: 3, auteur: 'Olivier', niveau: 'debutant', date: '2026-03', utile: 11, texte: 'My 7-year-old son took three sessions to dare use the brake. On the other hand the closure is simple and the ankle well supported.' },
+                { note: 5, auteur: 'Céline', niveau: 'expert', date: '2026-07', utile: 7, texte: 'At the skatepark all summer: sturdy alloy frame, and the ABEC 7 bearings still spin well.' },
+                { note: 4, auteur: 'Malik', niveau: 'debutant', date: '2026-05', utile: 4, texte: 'Size adjustment in two minutes. A bit heavy for my daughter at first.' }
               ],
               tente: [
-                { texte: 'Three weeks of family camping this summer: up in two seconds, folded in two minutes once you get the knack. In the morning it is still night inside, the kids sleep until 9.' },
-                { texte: 'A night-long storm in the Ardèche without a drop inside, guy lines tight. However 4.9 kg and a 59 cm bag: it is a car-boot tent, not a hiking one.' },
-                { texte: 'Brilliant, I recommend it!' },
-                { texte: 'Folding takes two or three tries, but then it is quick. On the other hand, condensation on waking if you close all the vents.' },
-                { texte: 'Four-day festival at 30 °C: Fresh & Black changes everything, you do not suffocate at 8 am.' },
-                { texte: 'Roomy for two with 65 cm self-inflating mattresses. A thick air mattress does not fit well.' }
+                { note: 5, auteur: 'Aurélie', niveau: 'debutant', date: '2026-08', utile: 34, texte: 'Three weeks of family camping this summer: up in two seconds, folded in two minutes once you get the knack. In the morning it is still night inside, the kids sleep until 9.' },
+                { note: 4, auteur: 'Vincent', niveau: 'expert', date: '2026-07', utile: 23, texte: 'A night-long storm in the Ardèche without a drop inside, guy lines tight. However 4.9 kg and a 59 cm bag: it is a car-boot tent, not a hiking one.' },
+                { note: 5, auteur: 'Lina', niveau: 'debutant', date: '2026-11', utile: 1, texte: 'Brilliant, I recommend it!' },
+                { note: 3, auteur: 'Franck', niveau: 'expert', date: '2026-06', utile: 15, texte: 'Folding takes two or three tries, but then it is quick. On the other hand, condensation on waking if you close all the vents.' },
+                { note: 5, auteur: 'Maëlle', niveau: 'debutant', date: '2026-09', utile: 9, texte: 'Four-day festival at 30 °C: Fresh & Black changes everything, you do not suffocate at 8 am.' },
+                { note: 4, auteur: 'Thierry', niveau: 'expert', date: '2026-04', utile: 6, texte: 'Roomy for two with 65 cm self-inflating mattresses. A thick air mattress does not fit well.' }
               ],
               sac: [
-                { texte: 'I have used it for six months for work and weekend walks: the 15-inch laptop fits in the divider, and the padded straps do not dig into my shoulders.' },
-                { texte: 'Perfect for three-hour hikes. But with no hip belt, beyond 5 kg you feel the weight on your shoulders.' },
-                { texte: 'Great bag for the price.' },
-                { texte: 'Practical, however one bottle pocket came unstitched after two months. Exchanged in store without fuss.' },
-                { texte: 'Caught in a downpour: the inside was wet. It is water-repellent, not waterproof, bring a cover.' },
-                { texte: 'My son takes it on school trips, five pockets, he finds everything.' }
+                { note: 5, auteur: 'Clément', niveau: 'debutant', date: '2026-10', utile: 26, texte: 'I have used it for six months for work and weekend walks: the 15-inch laptop fits in the divider, and the padded straps do not dig into my shoulders.' },
+                { note: 4, auteur: 'Rania', niveau: 'expert', date: '2026-08', utile: 19, texte: 'Perfect for three-hour hikes. But with no hip belt, beyond 5 kg you feel the weight on your shoulders.' },
+                { note: 5, auteur: 'Noé', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Great bag for the price.' },
+                { note: 3, auteur: 'Gaëlle', niveau: 'debutant', date: '2026-05', utile: 12, texte: 'Practical, however one bottle pocket came unstitched after two months. Exchanged in store without fuss.' },
+                { note: 4, auteur: 'Hamid', niveau: 'expert', date: '2026-03', utile: 8, texte: 'Caught in a downpour: the inside was wet. It is water-repellent, not waterproof, bring a cover.' },
+                { note: 5, auteur: 'Juliette', niveau: 'debutant', date: '2026-07', utile: 5, texte: 'My son takes it on school trips, five pockets, he finds everything.' }
               ],
               ballon: [
-                { texte: 'U13 coach: twelve balls bought in September, three sessions a week on artificial turf. The seams hold, just a top-up every ten days.' },
-                { texte: 'Good ball for playing in the park with my kids. It loses a little pressure in a week, but the product page says so.' },
-                { texte: 'Great ball!' },
-                { texte: 'After two months on a hard gravel pitch, the cover is scuffed and a panel is peeling. For grass yes, for hard ground no.' },
-                { texte: 'Consistent bounce, it does not fly off at an angle when you kick it. Perfect for learning.' },
-                { texte: 'Size 5 for my 11-year-old son: a bit heavy, size 4 would have been better at his age.' }
+                { note: 5, auteur: 'Mickaël', niveau: 'expert', date: '2026-10', utile: 29, texte: 'U13 coach: twelve balls bought in September, three sessions a week on artificial turf. The seams hold, just a top-up every ten days.' },
+                { note: 4, auteur: 'Ines', niveau: 'debutant', date: '2026-09', utile: 14, texte: 'Good ball for playing in the park with my kids. It loses a little pressure in a week, but the product page says so.' },
+                { note: 5, auteur: 'Adam', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Great ball!' },
+                { note: 2, auteur: 'Serge', niveau: 'expert', date: '2026-02', utile: 11, texte: 'After two months on a hard gravel pitch, the cover is scuffed and a panel is peeling. For grass yes, for hard ground no.' },
+                { note: 5, auteur: 'Kenza', niveau: 'debutant', date: '2026-06', utile: 7, texte: 'Consistent bounce, it does not fly off at an angle when you kick it. Perfect for learning.' },
+                { note: 4, auteur: 'Patrick', niveau: 'expert', date: '2026-04', utile: 5, texte: 'Size 5 for my 11-year-old son: a bit heavy, size 4 would have been better at his age.' }
               ],
               montre: [
-                { texte: 'Two months of marathon training, five runs a week: the dual-frequency GPS track hugs the buildings in town, and the training load spared me an injury.' },
-                { texte: 'I am new to running: 36 g, I forget it is on my wrist. However the app takes a while to fully understand.' },
-                { texte: 'Very nice watch.' },
-                { texte: 'Battery as stated, twelve days with three GPS runs. But in the pool the lap count is wrong one time in ten.' },
-                { texte: '40 km mountain trail: the barometric elevation is accurate, and there was battery left at the finish.' },
-                { texte: 'Automatic sync with Strava. The screen is readable in the sun, less colourful than a pricier watch.' }
+                { note: 5, auteur: 'Bertrand', niveau: 'expert', date: '2026-11', utile: 21, texte: 'Two months of marathon training, five runs a week: the dual-frequency GPS track hugs the buildings in town, and the training load spared me an injury.' },
+                { note: 4, auteur: 'Alice', niveau: 'debutant', date: '2026-10', utile: 13, texte: 'I am new to running: 36 g, I forget it is on my wrist. However the app takes a while to fully understand.' },
+                { note: 5, auteur: 'Ethan', niveau: 'debutant', date: '2026-11', utile: 1, texte: 'Very nice watch.' },
+                { note: 3, auteur: 'Laure', niveau: 'expert', date: '2026-09', utile: 10, texte: 'Battery as stated, twelve days with three GPS runs. But in the pool the lap count is wrong one time in ten.' },
+                { note: 5, auteur: 'Rémi', niveau: 'expert', date: '2026-10', utile: 6, texte: '40 km mountain trail: the barometric elevation is accurate, and there was battery left at the finish.' },
+                { note: 4, auteur: 'Sonia', niveau: 'debutant', date: '2026-08', utile: 4, texte: 'Automatic sync with Strava. The screen is readable in the sun, less colourful than a pricier watch.' }
               ]
             }
           }
@@ -2476,9 +2477,9 @@ export const CONFIG = {
         equipe: { titreOnglet: 'The curators · AUBE', titre: 'Team AEIC',
           description: 'The curators of the AUBE museum: team AEIC from IUT du Littoral Côte d\'Opale (Calais), back from 2046 for the Nuit de l\'Info 2026.',
           faits: [
-            { unite: '→ 8:01 am', texte: 'From sunset to sunrise in Mulhouse, on 3 and 4 December. Twentieth edition since 2007.' },
-            { unite: 'students', texte: '903 teams and 79 sites in 2025, all on the same brief, revealed at sunset.' },
-            { unite: 'in 2025', texte: 'The IUT team “Les guignols de l\'info” finished second in the “Clean up the web” challenge. We are aiming higher.' }
+            { chiffre: '4:39 pm', unite: '→ 8:01 am', texte: 'From sunset to sunrise in Mulhouse, on 3 and 4 December. Twentieth edition since 2007.' },
+            { chiffre: '6,177', unite: 'students', texte: '903 teams and 79 sites in 2025, all on the same brief, revealed at sunset.' },
+            { chiffre: '2nd', unite: 'in 2025', texte: 'The IUT team “Les guignols de l\'info” finished second in the “Clean up the web” challenge. We are aiming higher.' }
           ], journalKicker: 'Night log', journalTitre: 'What we actually did, hour by hour.', ndiKicker: 'The Nuit de l\'Info',
           kicker: 'The curators · Team AEIC', chapo: 'They saw 2046 and came back to tell the tale: four students from IUT du Littoral Côte d\'Opale, in Calais, keeping the museum for one night.',
           assoLien: 'AEIC, the society behind the team' },
@@ -2564,7 +2565,8 @@ export const CONFIG = {
             kicker: 'Your numbers', parties: 'Games played', partiesDetail: 'escape game and quiz',
             temps: 'Best time', tempsDetail: 'escape game, penalties included',
             quiz: 'Best quiz', quizDetail: 'right answers',
-            acquises: 'Questions earned', acquisesDetail: 'each one pays out once'
+            acquises: 'Questions earned', acquisesDetail: 'each one pays out once',
+            aucun: '\u2014'
           },
           historique: { kicker: 'Recently', titre: 'Latest activity', vide: 'Nothing yet. Start a game: it will show up here.' },
           actions: { jeu: 'Play the escape game', quiz: 'Take the quiz', deconnexion: 'Sign out' },
@@ -2876,6 +2878,7 @@ export const CONFIG = {
             clavier: 'Alarm keypad',
             usee: 'worn key',
             effacer: 'Clear',
+            placeholder: '····',
             question: 'What is the four-digit code?',
             horsTouches: 'The keypad beeps: this code uses keys that are not worn.',
             bonnesTouches: 'Right keys, wrong code.',
