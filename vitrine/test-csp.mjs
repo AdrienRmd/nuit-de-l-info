@@ -12,7 +12,7 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs'
 
 const ICI = new URL('.', import.meta.url).pathname
 const BANC = ICI + '.banc', APA = BANC + '/apache'
-const PORT = 8096, BASE = `http://127.0.0.1:${PORT}/ndi2026/`
+const PORT = Number(process.env.AUBE_PORT) || 8096, BASE = `http://127.0.0.1:${PORT}/ndi2026/`
 const ADMIN = { username: 'csp', password: 'banc-csp-local' }
 const PAGES = ['index.html', 'a-propos.html', 'asso.html', 'boutique.html', 'connexion.html', 'espace.html',
   'jeu.html', 'jury.html', 'mentions-legales.html', 'quiz.html', 'traversee.html', 'cyber.html', 'stats.html', 'interdite.html', 'admin/']
