@@ -114,7 +114,8 @@ function bandeau() {
     <a class="btn btn--petit btn--clair trav-lien" hidden></a>
     <button type="button" class="btn btn--petit btn--trait-clair trav-quitter"></button>
   </div>
-  <span class="trav-progres" aria-hidden="true"><span></span></span>`
+  <span class="trav-progres" aria-hidden="true"><span></span></span>
+  <span class="trav-rame" aria-hidden="true"><span class="trav-rame-convoi"><i></i><i></i><i></i></span></span>`
   document.body.appendChild(el)
   b = {
     el,
@@ -124,7 +125,8 @@ function bandeau() {
     msg: el.querySelector('.trav-msg'),
     lien: el.querySelector('.trav-lien'),
     quitter: el.querySelector('.trav-quitter'),
-    barre: el.querySelector('.trav-progres span')
+    barre: el.querySelector('.trav-progres span'),
+    rame: el.querySelector('.trav-rame')
   }
   b.quitter.addEventListener('click', () => arreterTraversee())
   el.addEventListener('transitionend', (e) => {
@@ -185,6 +187,7 @@ function pas() {
   x.quitter.hidden = false
   x.temps.textContent = `${mmss(e.t)} / ${mmss(e.duree)}`
   x.barre.style.transform = `scaleX(${Math.min(1, e.t / e.duree).toFixed(4)})`
+  x.rame.style.transform = `translate3d(${(Math.min(1, e.t / e.duree) * 100).toFixed(3)}%, 0, 0)`   // le mini-convoi roule en tête de la barre
   if (e.index !== indexAnnonce) {
     indexAnnonce = e.index
     dire(e.index < 0 ? texte('traversee.bandeau.depart')
@@ -225,6 +228,7 @@ function arriver() {
   x.temps.textContent = ''
   x.coupe.textContent = ''
   x.barre.style.transform = 'scaleX(1)'
+  x.rame.style.transform = 'translate3d(100%, 0, 0)'
   dire(texte('traversee.bandeau.arrivee'))
   setTimeout(() => { if (!debut) etatReel() }, 3500)
   document.dispatchEvent(new CustomEvent('aube:traversee', { detail: etatTraversee() }))
@@ -261,6 +265,7 @@ function etatReel(retour = false) {
     x.quitter.hidden = true
     x.lien.hidden = true
     x.barre.style.transform = 'scaleX(0)'
+    x.rame.style.transform = 'translate3d(0, 0, 0)'
     dire(texte('traversee.bandeau.horsLigneTexte'))
     montrer(true)
   } else if (retour) {
