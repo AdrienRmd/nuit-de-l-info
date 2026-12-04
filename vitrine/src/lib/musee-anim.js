@@ -997,6 +997,7 @@ function initVignettes() {
     v.dpr = Math.min(2, window.devicePixelRatio || 1)
     v.W = Math.max(1, b.width); v.H = Math.max(1, b.height)
     v.toile.width = Math.round(v.W * v.dpr); v.toile.height = Math.round(v.H * v.dpr)
+    v.rayon = parseFloat(getComputedStyle(v.el).borderTopLeftRadius) || 0
   }
   function dessiner(v) {
     const { c, W, H, sc } = v
@@ -1005,11 +1006,18 @@ function initVignettes() {
     const t = fige ? sc.pose * sc.periode : v.t
     c.setTransform(v.dpr, 0, 0, v.dpr, 0, 0)
     c.clearRect(0, 0, W, H)
+    // coins arrondis de la vitrine : découpés ICI (clip 2D, quasi gratuit)
+    // plutôt que par overflow:hidden + border-radius sur la boîte, qui
+    // impose au compositeur un masque à chaque image du canvas animé
+    // (intégration lanes 2 : galerie 59 → 28-51 i/s sans ce déplacement)
+    c.save()
+    if (v.rayon) { rrect(c, 0, 0, W, H, v.rayon); c.clip() }
     const e = v.entree.x
     c.globalAlpha = clamp01(e)
     if (e < 0.999) { c.translate(W / 2, H / 2 + (1 - e) * 10); c.scale(0.97 + 0.03 * e, 0.97 + 0.03 * e); c.translate(-W / 2, -H / 2) }
     sc.dessin(c, { W, H, S, cx: W / 2, cy: H / 2, t, u, k: clamp01(v.eveil.x), px: v.px.x, py: v.py.x, lw: Math.max(1, S / 240), C })
     c.globalAlpha = 1
+    c.restore()
   }
 
   let raf = 0, dernier = 0
