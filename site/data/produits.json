@@ -1434,5 +1434,1140 @@
     }
    ]
   }
+ },
+ {
+  "id": "tente",
+  "type": "technique",
+  "label": "Tente de camping instantanée 2 places, 2 Seconds easy Fresh & Black",
+  "catchline": "Nous avons conçu cette tente 2 personnes, aussi rapide à installer qu'à replier, avec la technologie Fresh&Black qui vous apporte fraicheur et obscurité pour dormir en toute sérénité.",
+  "description": "Envie d'improviser une sortie ?\nOffrez-vous le top de l'instantanéité avec la nouvelle génération de nos tentes 2 Seconds.",
+  "designedFor": "Envie d'improviser une sortie ?\nOffrez-vous le top de l'instantanéité avec la nouvelle génération de nos tentes 2 Seconds.",
+  "pointFort": "Aussi rapide au montage qu'au repliage !",
+  "marque": "QUECHUA",
+  "url": "https://www.decathlon.fr/p/tente-de-camping-instantanee-2-places-2-seconds-easy-fresh-and-black/308355/c227c98c340m8553541",
+  "images": [
+   "https://contents.mediadecathlon.com/p2579590/k$3a45835c60d271eed886b117a8a4c318/picture.jpg",
+   "https://contents.mediadecathlon.com/p2068557/k$1a8f6c42d878331771f606108c739293/picture.jpg",
+   "https://contents.mediadecathlon.com/p1812962/k$addddd2113b179b2cebe75eed430cd79/picture.jpg",
+   "https://contents.mediadecathlon.com/p2302841/k$5f55449c04eea06b4bd23f483fee9b6e/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "blanc ultra, bleu canard et bleu cendré",
+    "hex": "#0070B1"
+   }
+  ],
+  "note": 4.68,
+  "avis": 961,
+  "repartition": [
+   787,
+   102,
+   31,
+   22,
+   19
+  ],
+  "niveau": [
+   "tous niveaux"
+  ],
+  "benefices": [
+   {
+    "label": "facilité de montage / démontage",
+    "valeur": "Structure autoportante. Montage et repliage EASY (technologie exclusive brevetée)."
+   },
+   {
+    "label": "habitabilité",
+    "valeur": "Chambre 145 × 205 cm, hauteur maximale utile 110 cm. 2 zones de stockage chaussures."
+   },
+   {
+    "label": "facilité de transport",
+    "valeur": "Housse de 59 × 20 × 20 cm (24 L). Poids : 4,9 kg."
+   },
+   {
+    "label": "réduction de la chaleur",
+    "valeur": "Double toit, ventilations mécaniques et tissu Fresh & Black pour bien dormir."
+   },
+   {
+    "label": "obscurité",
+    "valeur": "Tissu Fresh & Black extérieur breveté : 99 % d'obscurité même en plein jour."
+   },
+   {
+    "label": "résistance au vent",
+    "valeur": "Résiste à des vents de 50 km/h (force 6) : validé en soufflerie sur plateau tournant."
+   },
+   {
+    "label": "imperméabilité",
+    "valeur": "Double toit > 2 000 mm, tapis de sol > 5 000 mm (Schmerber)."
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "Montage et démontage",
+    "valeur": "Technologie EASY et son bouton pressoir : la tente se monte en une minute. Autoportante, elle se déplace une fois montée pour trouver le bon emplacement. Une fois la tension relâchée, elle se rassemble dans sa housse."
+   },
+   {
+    "titre": "Fresh & Black",
+    "valeur": "Technologie brevetée Decathlon : des matériaux qui réfléchissent les rayons du soleil et isolent la lumière. Moins de chaleur, plus d'obscurité. Pensez à ventiler la tente le soir pour en profiter au maximum."
+   },
+   {
+    "titre": "Ventilation et condensation",
+    "valeur": "2 portes latérales, chambre intérieure en mesh respirant et ventilations mécaniques. Un espace entre le double toit et le sol, sur tout le tour, laisse l'air circuler et limite la condensation."
+   },
+   {
+    "titre": "Matelas compatibles",
+    "valeur": "Matelas autogonflants ou de trek de 70 cm de large au maximum. Les matelas gonflables de plus de 8 cm d'épaisseur sont déconseillés : ils réduisent le volume et favorisent la condensation."
+   }
+  ],
+  "entretien": [
+   "Ne ranger la tente qu'après un séchage parfait, pour éviter odeurs et moisissures.",
+   "Ne pas laver, ne pas nettoyer à sec, ne pas repasser.",
+   "Pas de sèche-linge ni d'assouplissant, blanchiment exclu.",
+   "Usage ponctuel (environ 4 semaines par an) : ne pas la laisser dehors en permanence, les UV abîment le textile."
+  ],
+  "composition": "Tissu principal : 100 % polyester · Structure : 50 % polyoxyméthylène, 50 % fibre de verre",
+  "garantie": "5",
+  "maintenance": "Sécher parfaitement avant de ranger (odeurs, moisissures). Ne pas laver ni repasser, pas de sèche-linge. Toutes les pièces (arceaux, double toit, chambre) sont réparables à l'atelier Decathlon, pièces détachées disponibles 10 ans.",
+  "tests": "Nos laboratoires partenaires, ainsi que nos propres laboratoires, contribuent à l'innovation et au développement de nos tentes Quechua.\nImperméabilité : tente entière sous une douche de 200 litres d'eau par heure pendant 3 heures (pluie tropicale).\nRésistance au vent : soufflerie sur plateau tournant, chaque face exposée ; la tente haubanée doit rester habitable à 50 km/h (force 6).",
+  "poids": "4.9 kg",
+  "sports": [
+   "camping"
+  ],
+  "categorie": "Tentes de camping",
+  "nbVariantes": 1,
+  "prix": {
+   "valeur": 109.99,
+   "releve": "2026-12-04"
+  },
+  "pastilles": [
+   "Montage en 2 secondes",
+   "99 % d'obscurité",
+   "Vent 50 km/h (force 6)",
+   "Garantie 5 ans"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Nombre de personnes",
+    "v": "2 personnes"
+   },
+   {
+    "k": "Type de montage",
+    "v": "instantané, autoportante"
+   },
+   {
+    "k": "Chambre",
+    "v": "1 chambre de 145 × 205 cm, hauteur utile 110 cm"
+   },
+   {
+    "k": "Forme",
+    "v": "dôme, 2 portes latérales"
+   },
+   {
+    "k": "Saisons",
+    "v": "2 saisons, temps chaud, pluie forte"
+   },
+   {
+    "k": "Imperméabilité",
+    "v": "double toit > 2 000 mm, tapis de sol > 5 000 mm"
+   },
+   {
+    "k": "Arceaux",
+    "v": "fibre de verre"
+   },
+   {
+    "k": "Housse",
+    "v": "59 × 20 × 20 cm (24 L)"
+   },
+   {
+    "k": "Contenu",
+    "v": "chambre pré-assemblée, double toit, 12 sardines, 6 haubans, housse"
+   },
+   {
+    "k": "Poids",
+    "v": "4,9 kg"
+   },
+   {
+    "k": "Garantie",
+    "v": "5 ans, pièces détachées 10 ans"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Hyper facile",
+    "texte": "Grasse matinée assurée, grâce à l'obscurité intérieure ! Montage et démontage ultra faciles et rapides.",
+    "auteur": "STEPH",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Simple",
+    "texte": "Tente facile à monter et démonter. Assez spacieuse, protège bien du vent et du froid : utilisée en montagne à 2 300 m d'altitude, −4 °C pendant la nuit avec du vent. Vraiment surpris et très satisfait.",
+    "auteur": "Anthony",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Camping",
+    "texte": "Très bonne conception !",
+    "auteur": "Jean-Louis",
+    "pays": "France",
+    "note": 5
+   }
+  ],
+  "en": {
+   "label": "Instant camping tent for 2, 2 Seconds Easy Fresh & Black",
+   "catchline": "We designed this 2-person tent to be as quick to pitch as to fold away, with Fresh&Black technology that keeps you cool and in the dark so you sleep soundly.",
+   "description": "Fancy an impromptu trip?\nTreat yourself to the ultimate in instant pitching with the new generation of our 2 Seconds tents.",
+   "designedFor": "Fancy an impromptu trip?\nTreat yourself to the ultimate in instant pitching with the new generation of our 2 Seconds tents.",
+   "pointFort": "As quick to pitch as to fold away!",
+   "couleurs": [
+    {
+     "label": "ultra white, teal blue and ash blue"
+    }
+   ],
+   "niveau": [
+    "all levels"
+   ],
+   "benefices": [
+    {
+     "label": "easy pitching / striking",
+     "valeur": "Freestanding structure. EASY pitching and folding (exclusive patented technology)."
+    },
+    {
+     "label": "living space",
+     "valeur": "Bedroom 145 × 205 cm, max. usable height 110 cm. 2 shoe storage areas."
+    },
+    {
+     "label": "easy to carry",
+     "valeur": "Carry bag 59 × 20 × 20 cm (24 L). Weight: 4.9 kg."
+    },
+    {
+     "label": "heat reduction",
+     "valeur": "Flysheet, mechanical vents and Fresh & Black fabric for a good night’s sleep."
+    },
+    {
+     "label": "darkness",
+     "valeur": "Patented Fresh & Black outer fabric: 99% darkness even in broad daylight."
+    },
+    {
+     "label": "wind resistance",
+     "valeur": "Withstands 50 km/h winds (force 6): validated in a wind tunnel on a turntable."
+    },
+    {
+     "label": "waterproofing",
+     "valeur": "Flysheet > 2,000 mm, groundsheet > 5,000 mm (Schmerber)."
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "Pitching and striking",
+     "valeur": "EASY technology and its push button: the tent goes up in one minute. Freestanding, it can be moved once pitched to find the right spot. Once the tension is released, it gathers back into its bag."
+    },
+    {
+     "titre": "Fresh & Black",
+     "valeur": "Patented Decathlon technology: materials that reflect sunlight and block out light. Less heat, more darkness. Remember to ventilate the tent in the evening to get the most out of it."
+    },
+    {
+     "titre": "Ventilation and condensation",
+     "valeur": "2 side doors, breathable mesh inner tent and mechanical vents. A gap between flysheet and ground, all the way round, lets air circulate and limits condensation."
+    },
+    {
+     "titre": "Compatible mattresses",
+     "valeur": "Self-inflating or trekking mattresses up to 70 cm wide. Air mattresses thicker than 8 cm are not recommended: they reduce the volume and encourage condensation."
+    }
+   ],
+   "entretien": [
+    "Only pack the tent away once it is completely dry, to avoid odours and mould.",
+    "Do not wash, dry-clean or iron.",
+    "No tumble dryer or fabric softener, do not bleach.",
+    "Occasional use (about 4 weeks a year): do not leave it outdoors permanently, UV damages the fabric."
+   ],
+   "composition": "Main fabric: 100% polyester · Structure: 50% polyoxymethylene, 50% fibreglass",
+   "maintenance": "Dry completely before storing (odours, mould). Do not wash or iron, no tumble dryer. Every part (poles, flysheet, inner tent) can be repaired in the Decathlon workshop, spare parts available for 10 years.",
+   "tests": "Our partner laboratories, as well as our own, contribute to the innovation and development of our Quechua tents.\nWaterproofing: the whole tent under a shower of 200 litres of water per hour for 3 hours (tropical rain).\nWind resistance: wind tunnel on a turntable, every side exposed; the guyed tent must stay habitable at 50 km/h (force 6).",
+   "sports": [
+    "camping"
+   ],
+   "categorie": "Camping tents",
+   "pastilles": [
+    "Pitches in 2 seconds",
+    "99% darkness",
+    "50 km/h wind (force 6)",
+    "5-year warranty"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Number of people",
+     "v": "2 people"
+    },
+    {
+     "k": "Pitching",
+     "v": "instant, freestanding"
+    },
+    {
+     "k": "Bedroom",
+     "v": "1 bedroom 145 × 205 cm, usable height 110 cm"
+    },
+    {
+     "k": "Shape",
+     "v": "dome, 2 side doors"
+    },
+    {
+     "k": "Seasons",
+     "v": "2 seasons, warm weather, heavy rain"
+    },
+    {
+     "k": "Waterproofing",
+     "v": "flysheet > 2,000 mm, groundsheet > 5,000 mm"
+    },
+    {
+     "k": "Poles",
+     "v": "fibreglass"
+    },
+    {
+     "k": "Carry bag",
+     "v": "59 × 20 × 20 cm (24 L)"
+    },
+    {
+     "k": "Contents",
+     "v": "pre-assembled bedroom, flysheet, 12 pegs, 6 guy lines, carry bag"
+    },
+    {
+     "k": "Weight",
+     "v": "4.9 kg"
+    },
+    {
+     "k": "Warranty",
+     "v": "5 years, spare parts 10 years"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "Super easy",
+     "texte": "Lie-ins guaranteed, thanks to the darkness inside! Pitching and striking are ultra easy and quick."
+    },
+    {
+     "titre": "Simple",
+     "texte": "Tent easy to pitch and strike. Fairly roomy, protects well from wind and cold: used in the mountains at 2,300 m, −4 °C at night with wind. Really surprised and very satisfied."
+    },
+    {
+     "titre": "Camping",
+     "texte": "Very well designed!"
+    }
+   ]
+  }
+ },
+ {
+  "id": "sac",
+  "type": "simple",
+  "label": "Sac à dos 20L, Arpenaz 100 vert",
+  "catchline": "Alliez nature et ville avec ce sac à dos de 18L. Ses multiples compartiments, dont une poche ordinateur dédiée, gardent vos essentiels organisés au quotidien comme en randonnée.",
+  "description": "Ce sac à dos, pensé pour vos sorties occasionnelles en plaine, forêt ou bord de mer, est confortable pour explorer, respirer et profiter de la nature.",
+  "designedFor": "Ce sac à dos, pensé pour vos sorties occasionnelles en plaine, forêt ou bord de mer, est confortable pour explorer, respirer et profiter de la nature.",
+  "pointFort": "18 L : simple et efficace.",
+  "marque": "QUECHUA",
+  "url": "https://www.decathlon.fr/p/sac-a-dos-20l-arpenaz-100-vert/368816/c328c277m8955894",
+  "images": [
+   "https://contents.mediadecathlon.com/p3096265/k$bafe8536fba4ad8b2f6e383a29b629ca/picture.jpg",
+   "https://contents.mediadecathlon.com/p3078144/k$6ed9239d1194dd5f97a5ea25af83b8f3/picture.jpg",
+   "https://contents.mediadecathlon.com/p3078160/k$e1347a8d6bf872d2330e3b7ea4df8d68/picture.jpg",
+   "https://contents.mediadecathlon.com/p3096272/k$da9c3ca1df512ad3c8f6781bd1dd8369/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "vert abysse et vert cendré",
+    "hex": "#00883F"
+   }
+  ],
+  "note": 4.82,
+  "avis": 2569,
+  "repartition": [
+   2198,
+   315,
+   40,
+   9,
+   7
+  ],
+  "niveau": [
+   "débutant"
+  ],
+  "benefices": [
+   {
+    "label": "confort de portage",
+    "valeur": "Dos et bretelles moussés + ceinture pectorale."
+   },
+   {
+    "label": "compartimentage",
+    "valeur": "5 poches astucieuses dont un séparateur PC 15\", pour organiser vos affaires."
+   },
+   {
+    "label": "contenance",
+    "valeur": "18 L de capacité dans un format compact. Poids : 0,44 kg."
+   },
+   {
+    "label": "résistance au frottement",
+    "valeur": "Composants résistants à l'abrasion, testés en laboratoire et sur le terrain."
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "Bien organisé",
+    "valeur": "Un grand compartiment, deux poches zippées pour les objets de valeur, deux porte-gourdes et un séparateur intérieur pour une poche à eau ou un ordinateur 15 pouces. Un point d'accroche permet d'ajouter une lumière pour rentrer tard."
+   },
+   {
+    "titre": "Et sous la pluie ?",
+    "valeur": "Déperlant mais pas imperméable : il résiste un temps à une petite pluie fine, sans housse de pluie fournie. Prévoyez-en une si la météo est incertaine."
+   }
+  ],
+  "entretien": [
+   "Lavage à la main, 40 °C maximum.",
+   "Laisser sécher à l'air libre.",
+   "Pas de sèche-linge, ne pas repasser ni nettoyer à sec, blanchiment exclu.",
+   "Ranger dans un endroit sec."
+  ],
+  "composition": "Tissu principal et doublure : 100 % polyester · Sangle : 100 % polypropylène · Enduction : 100 % polyuréthane · Mousse : 100 % polyéthylène",
+  "garantie": "10",
+  "maintenance": "Lavage à la main à 40 °C maximum, séchage à l'air libre. Ranger au sec.",
+  "tests": "C'est en France, au pied du Mont-Blanc, que notre équipe de conception imagine, pense et dessine les produits Quechua.\nCe sac à dos a été testé et amélioré par des randonneuses et randonneurs dans différentes conditions climatiques et différents environnements.",
+  "poids": "0.44 kg",
+  "sports": [
+   "randonnée",
+   "randonnée nature"
+  ],
+  "categorie": "Sacs à dos de randonnée",
+  "nbVariantes": 1,
+  "prix": {
+   "valeur": 9.99,
+   "releve": "2026-12-04"
+  },
+  "pastilles": [
+   "18 L, 0,44 kg",
+   "5 poches dont séparateur PC 15\"",
+   "Dos et bretelles moussés",
+   "Garantie 10 ans"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "débutant"
+   },
+   {
+    "k": "Fréquence",
+    "v": "occasionnelle"
+   },
+   {
+    "k": "Volume",
+    "v": "18 L"
+   },
+   {
+    "k": "Poches",
+    "v": "5 poches, dont séparateur PC 15\" et 2 porte-gourdes"
+   },
+   {
+    "k": "Fermeture",
+    "v": "zip"
+   },
+   {
+    "k": "Portage",
+    "v": "dos et bretelles moussés, ceinture pectorale, passe-pouces"
+   },
+   {
+    "k": "Pluie",
+    "v": "déperlant, non imperméable, housse non fournie"
+   },
+   {
+    "k": "Poids",
+    "v": "440 g"
+   },
+   {
+    "k": "Garantie",
+    "v": "10 ans"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Sac à dos 20 L, grenat",
+    "texte": "Parfait pour petites randonnées et pour voyages.",
+    "auteur": "EXOPTO",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Fait son job",
+    "texte": "Seul problème, les poches sur le côté pour mettre la bouteille ont déjà craqué ! Sinon tout le reste est OK.",
+    "auteur": "Pascale",
+    "pays": "France",
+    "note": 4
+   },
+   {
+    "titre": "Sac à dos",
+    "texte": "Pratique et volume spacieux pour la taille.",
+    "auteur": "olivier",
+    "pays": "France",
+    "note": 5
+   }
+  ],
+  "en": {
+   "label": "20L backpack, Arpenaz 100 green",
+   "catchline": "Combine nature and city with this 18L backpack. Its many compartments, including a dedicated laptop sleeve, keep your essentials organised every day as well as on the trail.",
+   "description": "This backpack, designed for occasional outings in the countryside, forest or by the sea, is comfortable for exploring, breathing and enjoying nature.",
+   "designedFor": "This backpack, designed for occasional outings in the countryside, forest or by the sea, is comfortable for exploring, breathing and enjoying nature.",
+   "pointFort": "18 L: simple and effective.",
+   "couleurs": [
+    {
+     "label": "abyss green and ash green"
+    }
+   ],
+   "niveau": [
+    "beginner"
+   ],
+   "benefices": [
+    {
+     "label": "carrying comfort",
+     "valeur": "Padded back and shoulder straps + chest strap."
+    },
+    {
+     "label": "compartments",
+     "valeur": "5 clever pockets including a 15\" laptop divider, to organise your things."
+    },
+    {
+     "label": "capacity",
+     "valeur": "18 L capacity in a compact format. Weight: 0.44 kg."
+    },
+    {
+     "label": "abrasion resistance",
+     "valeur": "Abrasion-resistant components, tested in the lab and in the field."
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "Well organised",
+     "valeur": "One main compartment, two zipped pockets for valuables, two bottle holders and an inner divider for a hydration bladder or a 15-inch laptop. An attachment point lets you clip on a light for late returns."
+    },
+    {
+     "titre": "What about rain?",
+     "valeur": "Water-repellent but not waterproof: it withstands light drizzle for a while, with no rain cover supplied. Bring one if the weather is uncertain."
+    }
+   ],
+   "entretien": [
+    "Hand wash, 40 °C max.",
+    "Leave to dry in the open air.",
+    "No tumble dryer, do not iron or dry-clean, do not bleach.",
+    "Store in a dry place."
+   ],
+   "composition": "Main fabric and lining: 100% polyester · Strap: 100% polypropylene · Coating: 100% polyurethane · Foam: 100% polyethylene",
+   "maintenance": "Hand wash at 40 °C max, air dry. Store in a dry place.",
+   "tests": "Our design team imagines, thinks up and draws Quechua products in France, at the foot of Mont Blanc.\nThis backpack was tested and improved by hikers in different climates and environments.",
+   "sports": [
+    "hiking",
+    "nature hiking"
+   ],
+   "categorie": "Hiking backpacks",
+   "pastilles": [
+    "18 L, 0.44 kg",
+    "5 pockets incl. 15\" laptop divider",
+    "Padded back and straps",
+    "10-year warranty"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "beginner"
+    },
+    {
+     "k": "Frequency",
+     "v": "occasional"
+    },
+    {
+     "k": "Volume",
+     "v": "18 L"
+    },
+    {
+     "k": "Pockets",
+     "v": "5 pockets, incl. 15\" laptop divider and 2 bottle holders"
+    },
+    {
+     "k": "Closure",
+     "v": "zip"
+    },
+    {
+     "k": "Carrying",
+     "v": "padded back and straps, chest strap, thumb loops"
+    },
+    {
+     "k": "Rain",
+     "v": "water-repellent, not waterproof, no cover supplied"
+    },
+    {
+     "k": "Weight",
+     "v": "440 g"
+    },
+    {
+     "k": "Warranty",
+     "v": "10 years"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "20 L backpack, garnet",
+     "texte": "Perfect for short hikes and for travelling."
+    },
+    {
+     "titre": "Does the job",
+     "texte": "Only problem, the side pockets for the bottle have already split! Otherwise everything else is fine."
+    },
+    {
+     "titre": "Backpack",
+     "texte": "Practical, and roomy for its size."
+    }
+   ]
+  }
+ },
+ {
+  "id": "ballon",
+  "type": "simple",
+  "label": "Ballon de football cousu machine TRAINING BALL taille 5 blanc",
+  "catchline": "Vous cherchez un ballon adapté à votre club ? Le TRAINING BALL vous offre une résistance optimale grâce à son revêtement extérieur robuste, idéal pour accompagner les premiers pas des footballeurs.",
+  "description": "Nous avons conçu et développé le TRAINING BALL pour les joueurs et joueuses qui débutent le football en club ou pratiquent de manière occasionnelle.",
+  "designedFor": "Nous avons conçu et développé le TRAINING BALL pour les joueurs et joueuses qui débutent le football en club ou pratiquent de manière occasionnelle.",
+  "pointFort": "Un ballon à petit prix et résistant.",
+  "marque": "KIPSTA",
+  "url": "https://www.decathlon.fr/p/ballon-de-football-cousu-machine-training-ball-taille-5-blanc/331004/c227m8789910",
+  "images": [
+   "https://contents.mediadecathlon.com/p3159888/k$77c220e6380d5debbced85a644be8580/picture.jpg",
+   "https://contents.mediadecathlon.com/p3159887/k$68a80f9896b809dc8d73dafebcbf365e/picture.jpg",
+   "https://contents.mediadecathlon.com/p3159924/k$329e2fb1324c599810fcec0c919a8f6e/picture.jpg",
+   "https://contents.mediadecathlon.com/p3159917/k$062aa2245ba01e5b0909306230b6cd10/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "blanc ultra",
+    "hex": "#FFFFFF"
+   }
+  ],
+  "note": 4.68,
+  "avis": 4959,
+  "repartition": [
+   4049,
+   575,
+   128,
+   54,
+   153
+  ],
+  "niveau": [
+   "débutant",
+   "tous niveaux"
+  ],
+  "benefices": [
+   {
+    "label": "résistance",
+    "valeur": "Enveloppe externe en TPU pour une bonne résistance."
+   },
+   {
+    "label": "tenue en pression",
+    "valeur": "Vessie optimisée pour une bonne rétention d'air."
+   },
+   {
+    "label": "qualité du rebond",
+    "valeur": "Ballon répondant aux exigences internationales de football en termes de rebond."
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "Un ballon à sa taille",
+    "valeur": "Taille 4 entre 9 et 12 ans, taille 5 au-delà de 12 ans. En taille 5 : 410 à 450 g pour 68 à 70 cm de circonférence."
+   },
+   {
+    "titre": "Pression contrôlée",
+    "valeur": "Gonflé à 0,8 bar, il ne doit pas perdre plus de 15 % en 72 heures (environ 0,7 bar restant). Une légère perte après quelques jours est normale : regonflez régulièrement."
+   },
+   {
+    "titre": "Le shoot en machine",
+    "valeur": "2 500 tirs à 50 km/h contre un plan incliné en béton à 2,5 m. Après le test, les coutures doivent tenir, la circonférence ne pas gagner plus de 1,5 cm et la pression ne pas baisser de plus de 12,5 %."
+   }
+  ],
+  "entretien": [
+   "Après utilisation, rentrer le ballon dans un endroit sec et aéré.",
+   "Humecter l'aiguille avant de regonfler.",
+   "Gonfler à 0,8 bar et contrôler la pression régulièrement.",
+   "Éviter le contact avec des objets ou matières épineuses."
+  ],
+  "composition": "Partie principale : 70 % éthylène-acétate de vinyle, 30 % polyuréthane thermoplastique · Vessie : caoutchouc (dont butyle)",
+  "garantie": "2",
+  "maintenance": "Rentrer au sec après usage. Humecter l'aiguille, gonfler à 0,8 bar.",
+  "tests": "Conforme aux exigences des fédérations internationales.\nSphéricité mesurée en 4 500 points (écart moyen ≤ 1,8 %, norme FIFA Basic), rebond contrôlé de 125 à 155 cm après une chute de 2 m, absorption d'eau ≤ 15 % après 250 compressions dans 2 cm d'eau.",
+  "poids": "0.43 kg",
+  "sports": [
+   "football",
+   "football à 11"
+  ],
+  "categorie": "Ballons de football",
+  "nbVariantes": 3,
+  "prix": {
+   "valeur": 9.99,
+   "releve": "2026-12-04"
+  },
+  "pastilles": [
+   "Taille 5, dès 12 ans",
+   "Enveloppe TPU résistante",
+   "Testé à 2 500 tirs",
+   "Rebond homologué"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "débutant, tous niveaux"
+   },
+   {
+    "k": "Taille",
+    "v": "5 (existe en 3 et 4)"
+   },
+   {
+    "k": "Circonférence",
+    "v": "68 à 70 cm"
+   },
+   {
+    "k": "Poids",
+    "v": "410 à 450 g"
+   },
+   {
+    "k": "Finition",
+    "v": "cousu machine, 32 panneaux"
+   },
+   {
+    "k": "Matière",
+    "v": "TPU, vessie standard"
+   },
+   {
+    "k": "Terrain",
+    "v": "herbe, gazon synthétique"
+   },
+   {
+    "k": "Pratique",
+    "v": "entraînement, match, compétition"
+   },
+   {
+    "k": "Pression",
+    "v": "0,8 bar"
+   },
+   {
+    "k": "Garantie",
+    "v": "2 ans"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Pour mes U11",
+    "texte": "Commande reçue : 16 ballons pour mes U11. Ils vont être super contents. En espérant qu'ils tiennent dans le temps.",
+    "auteur": "Toure",
+    "pays": "France",
+    "note": 5
+   },
+   {
+    "titre": "Parfait",
+    "texte": "Parfait pour l'entraînement ou le loisir.",
+    "auteur": "Céline",
+    "pays": "France",
+    "note": 5
+   }
+  ],
+  "en": {
+   "label": "Machine-stitched football TRAINING BALL size 5 white",
+   "catchline": "Looking for a ball suited to your club? The TRAINING BALL offers great durability thanks to its tough outer cover, ideal for footballers’ first steps.",
+   "description": "We designed and developed the TRAINING BALL for players who are starting club football or play occasionally.",
+   "designedFor": "We designed and developed the TRAINING BALL for players who are starting club football or play occasionally.",
+   "pointFort": "An affordable, tough ball.",
+   "couleurs": [
+    {
+     "label": "ultra white"
+    }
+   ],
+   "niveau": [
+    "beginner",
+    "all levels"
+   ],
+   "benefices": [
+    {
+     "label": "durability",
+     "valeur": "TPU outer cover for good durability."
+    },
+    {
+     "label": "pressure retention",
+     "valeur": "Optimised bladder for good air retention."
+    },
+    {
+     "label": "bounce quality",
+     "valeur": "Ball meeting international football bounce requirements."
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "The right size",
+     "valeur": "Size 4 between 9 and 12 years old, size 5 from 12 upwards. In size 5: 410 to 450 g for a 68 to 70 cm circumference."
+    },
+    {
+     "titre": "Controlled pressure",
+     "valeur": "Inflated to 0.8 bar, it must not lose more than 15% in 72 hours (about 0.7 bar left). A slight loss after a few days is normal: top it up regularly."
+    },
+    {
+     "titre": "The kicking machine",
+     "valeur": "2,500 kicks at 50 km/h against a sloping concrete wall 2.5 m away. After the test, the seams must hold, the circumference must not grow by more than 1.5 cm and the pressure must not drop by more than 12.5%."
+    }
+   ],
+   "entretien": [
+    "After use, bring the ball inside to a dry, ventilated place.",
+    "Moisten the needle before inflating.",
+    "Inflate to 0.8 bar and check the pressure regularly.",
+    "Keep away from thorny objects or materials."
+   ],
+   "composition": "Main part: 70% ethylene-vinyl acetate, 30% thermoplastic polyurethane · Bladder: rubber (incl. butyl)",
+   "maintenance": "Store dry after use. Moisten the needle, inflate to 0.8 bar.",
+   "tests": "Complies with international federation requirements.\nSphericity measured at 4,500 points (mean deviation ≤ 1.8%, FIFA Basic standard), bounce checked at 125 to 155 cm after a 2 m drop, water uptake ≤ 15% after 250 compressions in 2 cm of water.",
+   "sports": [
+    "football",
+    "11-a-side football"
+   ],
+   "categorie": "Footballs",
+   "pastilles": [
+    "Size 5, ages 12+",
+    "Tough TPU cover",
+    "Tested over 2,500 kicks",
+    "Approved bounce"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "beginner, all levels"
+    },
+    {
+     "k": "Size",
+     "v": "5 (also in 3 and 4)"
+    },
+    {
+     "k": "Circumference",
+     "v": "68 to 70 cm"
+    },
+    {
+     "k": "Weight",
+     "v": "410 to 450 g"
+    },
+    {
+     "k": "Finish",
+     "v": "machine-stitched, 32 panels"
+    },
+    {
+     "k": "Material",
+     "v": "TPU, standard bladder"
+    },
+    {
+     "k": "Surface",
+     "v": "grass, artificial turf"
+    },
+    {
+     "k": "Use",
+     "v": "training, match, competition"
+    },
+    {
+     "k": "Pressure",
+     "v": "0.8 bar"
+    },
+    {
+     "k": "Warranty",
+     "v": "2 years"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "For my U11s",
+     "texte": "Order received: 16 balls for my U11s. They are going to be thrilled. Hoping they last."
+    },
+    {
+     "titre": "Perfect",
+     "texte": "Perfect for training or for fun."
+    }
+   ]
+  }
+ },
+ {
+  "id": "montre",
+  "type": "technique",
+  "label": "Montre connectée sport GPS RACE 500",
+  "catchline": "Propulsez vos performances grâce au GPS double fréquence ultra-précis, charge d'entraînement et analyse multisport (running, vélo, triathlon) dans une montre légère (36g).",
+  "description": "Propulsez vos performances grâce au GPS double fréquence ultra-précis, charge d'entraînement et analyse multisport (triathlon etc) dans une montre légère (36g).",
+  "designedFor": "Propulsez vos performances grâce au GPS double fréquence ultra-précis, charge d'entraînement et analyse multisport (triathlon etc) dans une montre légère (36g).",
+  "pointFort": "Montre GPS multisport légère.",
+  "marque": "DECATHLON",
+  "url": "https://www.decathlon.fr/p/montre-connectee-sport-gps-race-500/378313/c1m8989337",
+  "images": [
+   "https://contents.mediadecathlon.com/p3218516/k$234b0830edb13e2bb0798863354bdec6/picture.jpg",
+   "https://contents.mediadecathlon.com/p3218513/k$6226bff75bc5904abf31f68a0ff74caf/picture.jpg",
+   "https://contents.mediadecathlon.com/p3237367/k$7e4e7b9d285810d9b846abfb6782a761/picture.jpg",
+   "https://contents.mediadecathlon.com/p3219265/k$765756c99dd5638094a67dfd81469745/picture.jpg"
+  ],
+  "couleurs": [
+   {
+    "label": "noir",
+    "hex": "#000000"
+   }
+  ],
+  "note": 4.57,
+  "avis": 23,
+  "repartition": [
+   17,
+   3,
+   2,
+   1,
+   0
+  ],
+  "niveau": [
+   "confirmé"
+  ],
+  "benefices": [
+   {
+    "label": "légèreté",
+    "valeur": "L'une des montres les plus légères : 36 g (bracelet nylon) et 45 g (silicone)."
+   },
+   {
+    "label": "étanchéité",
+    "valeur": "5 ATM (permet de nager en surface)."
+   },
+   {
+    "label": "autonomie",
+    "valeur": "Jusqu'à 14 jours en mode montre et 20 heures en GPS."
+   },
+   {
+    "label": "coaching",
+    "valeur": "Séances et intervalles paramétrables en temps et en distance."
+   }
+  ],
+  "fonctionnalites": [
+   {
+    "titre": "Multisport",
+    "valeur": "Running, natation en piscine et en eau libre, vélo, triathlon, marche, fitness : chaque activité est mesurée, analysée et enregistrée."
+   },
+   {
+    "titre": "Analyse des séances",
+    "valeur": "Distance, vitesse, allure, fréquence cardiaque et zones. Données avancées : cadence, longueur de foulée, variabilité cardiaque nocturne. En natation : allure au tour, nombre de mouvements, SWOLF."
+   },
+   {
+    "titre": "Coach",
+    "valeur": "VO2 max, charge d'entraînement, niveau de fatigue et temps de récupération conseillé entre deux séances."
+   },
+   {
+    "titre": "Dénivelé",
+    "valeur": "Altimètre barométrique : altitude, cumul positif et négatif, profil en trail et en randonnée."
+   },
+   {
+    "titre": "Decathlon Hub",
+    "valeur": "Plans et séances préparés dans l'application, puis suivis depuis la montre ; partage automatique vers Strava ou Apple Santé. iOS et Android, pas de connexion à un ordinateur."
+   }
+  ],
+  "entretien": [
+   "Rincer à l'eau douce après la piscine ou la mer.",
+   "Recharger avec le câble USB fourni.",
+   "Changer de bracelet selon l'usage : nylon (36 g) ou silicone (45 g), tous deux livrés.",
+   "Ce n'est pas un appareil de surveillance médicale."
+  ],
+  "composition": "Boîtier : 90 % ABS, 10 % électronique (PCBA) · Bracelet : 90 % silicone, 10 % acier inoxydable",
+  "garantie": "2",
+  "maintenance": "Rincer à l'eau douce après la nage. Recharge USB. Deux bracelets fournis (nylon, silicone). Ce n'est pas un appareil de surveillance médicale.",
+  "tests": "GPS double fréquence, altimètre barométrique, cardio au poignet.\nÉtanchéité 5 ATM : nage en surface.\nAutonomie annoncée : 14 jours en mode montre, 20 heures en GPS.",
+  "poids": "0.036 kg",
+  "sports": [
+   "running",
+   "trail",
+   "triathlon",
+   "natation",
+   "cyclisme",
+   "randonnée"
+  ],
+  "categorie": "Montres GPS",
+  "nbVariantes": 1,
+  "prix": {
+   "valeur": 139.99,
+   "releve": "2026-12-04"
+  },
+  "pastilles": [
+   "36 g",
+   "GPS double fréquence",
+   "20 h en GPS",
+   "Étanche 5 ATM"
+  ],
+  "caracteristiques": [
+   {
+    "k": "Niveau de pratique",
+    "v": "confirmé"
+   },
+   {
+    "k": "GPS",
+    "v": "double fréquence"
+   },
+   {
+    "k": "Capteurs",
+    "v": "cardio poignet, altimètre barométrique"
+   },
+   {
+    "k": "Autonomie",
+    "v": "14 jours en mode montre, 20 h en GPS"
+   },
+   {
+    "k": "Étanchéité",
+    "v": "5 ATM"
+   },
+   {
+    "k": "Écran",
+    "v": "MIP, verre Gorilla®"
+   },
+   {
+    "k": "Boîtier",
+    "v": "44 mm, bracelet 22 mm"
+   },
+   {
+    "k": "Fonctions connectées",
+    "v": "notifications, appels, commande vocale"
+   },
+   {
+    "k": "Poids",
+    "v": "36 g (nylon), 45 g (silicone)"
+   },
+   {
+    "k": "Garantie",
+    "v": "2 ans"
+   }
+  ],
+  "verbatims": [
+   {
+    "titre": "Légère, bonne autonomie mais…",
+    "texte": "Légère, bonne autonomie mais pas pratique d'usage, notamment en natation. Un peu déçu, du coup j'utilise toujours le modèle d'avant, la Kiprun by Coros.",
+    "auteur": "Nicolas",
+    "pays": "France",
+    "note": 3
+   }
+  ],
+  "en": {
+   "label": "RACE 500 GPS sports smartwatch",
+   "catchline": "Boost your performance with ultra-precise dual-frequency GPS, training load and multisport analysis (running, cycling, triathlon) in a light watch (36g).",
+   "description": "Boost your performance with ultra-precise dual-frequency GPS, training load and multisport analysis (triathlon, etc.) in a light watch (36g).",
+   "designedFor": "Boost your performance with ultra-precise dual-frequency GPS, training load and multisport analysis (triathlon, etc.) in a light watch (36g).",
+   "pointFort": "Light multisport GPS watch.",
+   "couleurs": [
+    {
+     "label": "black"
+    }
+   ],
+   "niveau": [
+    "experienced"
+   ],
+   "benefices": [
+    {
+     "label": "lightness",
+     "valeur": "One of the lightest watches: 36 g (nylon strap) and 45 g (silicone)."
+    },
+    {
+     "label": "water resistance",
+     "valeur": "5 ATM (surface swimming)."
+    },
+    {
+     "label": "battery life",
+     "valeur": "Up to 14 days in watch mode and 20 hours with GPS."
+    },
+    {
+     "label": "coaching",
+     "valeur": "Workouts and intervals you can set by time and distance."
+    }
+   ],
+   "fonctionnalites": [
+    {
+     "titre": "Multisport",
+     "valeur": "Running, pool and open-water swimming, cycling, triathlon, walking, fitness: every activity is measured, analysed and recorded."
+    },
+    {
+     "titre": "Workout analysis",
+     "valeur": "Distance, speed, pace, heart rate and zones. Advanced data: cadence, stride length, overnight heart-rate variability. Swimming: lap pace, stroke count, SWOLF."
+    },
+    {
+     "titre": "Coach",
+     "valeur": "VO2 max, training load, fatigue level and recommended recovery time between two workouts."
+    },
+    {
+     "titre": "Elevation",
+     "valeur": "Barometric altimeter: altitude, total ascent and descent, profile on trails and hikes."
+    },
+    {
+     "titre": "Decathlon Hub",
+     "valeur": "Plans and workouts prepared in the app, then followed from the watch; automatic sharing to Strava or Apple Health. iOS and Android, no connection to a computer."
+    }
+   ],
+   "entretien": [
+    "Rinse in fresh water after the pool or the sea.",
+    "Charge with the supplied USB cable.",
+    "Swap straps to suit: nylon (36 g) or silicone (45 g), both included.",
+    "This is not a medical monitoring device."
+   ],
+   "composition": "Case: 90% ABS, 10% electronics (PCBA) · Strap: 90% silicone, 10% stainless steel",
+   "maintenance": "Rinse in fresh water after swimming. USB charging. Two straps supplied (nylon, silicone). This is not a medical monitoring device.",
+   "tests": "Dual-frequency GPS, barometric altimeter, wrist heart rate.\nWater resistance 5 ATM: surface swimming.\nStated battery life: 14 days in watch mode, 20 hours with GPS.",
+   "sports": [
+    "running",
+    "trail",
+    "triathlon",
+    "swimming",
+    "cycling",
+    "hiking"
+   ],
+   "categorie": "GPS watches",
+   "pastilles": [
+    "36 g",
+    "Dual-frequency GPS",
+    "20 h with GPS",
+    "Water-resistant 5 ATM"
+   ],
+   "caracteristiques": [
+    {
+     "k": "Skill level",
+     "v": "experienced"
+    },
+    {
+     "k": "GPS",
+     "v": "dual-frequency"
+    },
+    {
+     "k": "Sensors",
+     "v": "wrist heart rate, barometric altimeter"
+    },
+    {
+     "k": "Battery life",
+     "v": "14 days in watch mode, 20 h with GPS"
+    },
+    {
+     "k": "Water resistance",
+     "v": "5 ATM"
+    },
+    {
+     "k": "Display",
+     "v": "MIP, Gorilla® glass"
+    },
+    {
+     "k": "Case",
+     "v": "44 mm, 22 mm strap"
+    },
+    {
+     "k": "Smart features",
+     "v": "notifications, calls, voice commands"
+    },
+    {
+     "k": "Weight",
+     "v": "36 g (nylon), 45 g (silicone)"
+    },
+    {
+     "k": "Warranty",
+     "v": "2 years"
+    }
+   ],
+   "verbatims": [
+    {
+     "titre": "Light, good battery but…",
+     "texte": "Light, good battery life but not practical to use, especially for swimming. A bit disappointed, so I still use the previous model, the Kiprun by Coros."
+    }
+   ]
+  }
  }
 ]

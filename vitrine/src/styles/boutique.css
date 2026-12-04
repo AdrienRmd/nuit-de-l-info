@@ -709,19 +709,146 @@ body[data-page="boutique"] main .produit.sombre {
    uniquement ; la peau (papier / nuit) habille le même canevas.
    ============================================================ */
 
-/* sélecteur à 5 produits : le segment défile s'il manque de place
-   (défilement natif, aimanté ; le pouce défile avec ses options) */
-.tete-actions .seg:not(.seg--niveau) {
+/* ---------- sélecteur de produits : un rayon de vignettes ----------
+   9 produits : une pastille segmentée ne suffit plus. Le choix devient un
+   rayon (vignette + nom + famille de sport), d'une seule ligne : il tient
+   en entier sur grand écran, et défile au doigt sur téléphone (défilement
+   natif à inertie, aimanté à chaque vignette, fondus de bord tant qu'il
+   reste des produits hors champ). Le pouce devient un halo qui glisse,
+   en ressort, vers la vignette active ; le nom passe en bleu et en gras.
+   Cibles ≥ 44 px, retour visuel à l'appui (scale 0.97, 100 ms). */
+.choix { flex: 1 1 100%; min-width: 0; }
+.choix-libelle {
+  margin: 0 0 0.6rem;
+  font: 600 0.8125rem/1.3 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+}
+.tete-actions .seg--produits {
+  --fondu-debut: 0px; --fondu-fin: 0px;
+  display: flex;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 4px;
+  border-radius: 24px;
   overflow-x: auto; overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, var(--dec-encre) var(--fondu-debut), var(--dec-encre) calc(100% - var(--fondu-fin)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, var(--dec-encre) var(--fondu-debut), var(--dec-encre) calc(100% - var(--fondu-fin)), transparent 100%);
 }
-.tete-actions .seg:not(.seg--niveau)::-webkit-scrollbar { display: none; }
-.tete-actions .seg:not(.seg--niveau) .seg-option { flex: 0 0 auto; scroll-snap-align: center; }
-@media (max-width: 480px) {
-  .tete-actions .seg:not(.seg--niveau) .seg-option { flex: 0 0 auto; padding-right: 0.9rem; }
+.tete-actions .seg--produits::-webkit-scrollbar { display: none; }
+.tete-actions .seg--produits.bord-debut { --fondu-debut: 2rem; }
+.tete-actions .seg--produits.bord-fin { --fondu-fin: 2.5rem; }
+body[data-page="boutique"] .tete-actions .seg--produits { background: transparent; box-shadow: none; }
+.seg--produits .seg-pouce {
+  top: 0; bottom: auto; height: 0;
+  border-radius: 20px;
 }
+body[data-page="boutique"] .seg--produits .seg-pouce {
+  background: var(--dec-bleu-voile);
+  box-shadow: inset 0 0 0 2px var(--dec-bleu), 0 10px 24px -18px var(--dec-bleu);
+}
+.seg--produits.pret .seg-pouce { transition: transform 460ms var(--ease-spring), width 460ms var(--ease-spring), height 460ms var(--ease-spring); }
+.tete-actions .seg--produits .seg-option {
+  flex: 1 0 7.25rem;
+  max-width: 10rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 0.5rem 0.75rem;
+  border-radius: 20px;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.seg--produits .seg-vignette {
+  display: block;
+  width: 64px; height: 64px;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--dec-blanc);
+  box-shadow: 0 0 0 1px var(--paper-line);
+  transition: transform var(--t-ui) var(--ease-spring), box-shadow var(--t-ui) var(--ease-out);
+}
+body[data-page="boutique"] .seg--produits .seg-option img {
+  display: block; width: 100%; height: 100%;
+  border-radius: 0; object-fit: cover;
+  background: var(--dec-blanc); box-shadow: none;
+}
+.seg--produits .seg-option img[hidden] { display: none; }
+.tete-actions .seg--produits .seg-option span.seg-texte {
+  display: flex; flex-direction: column; gap: 0.15rem;
+  width: 100%; min-width: 0;
+  overflow: visible; white-space: normal;
+}
+.tete-actions .seg--produits .seg-option span.seg-nom {
+  font: 600 0.8125rem/1.25 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: normal;
+  overflow-wrap: normal;
+  hyphens: manual;
+  text-wrap: balance;
+}
+.tete-actions .seg--produits .seg-option span.seg-famille {
+  font: 500 0.75rem/1.2 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+body[data-page="boutique"] .tete-actions .seg--produits .seg-option[aria-pressed="true"] span.seg-nom { color: var(--dec-bleu); font-weight: 700; }
+.seg--produits .seg-option[aria-pressed="true"] .seg-vignette { box-shadow: 0 0 0 1px var(--dec-bleu), 0 8px 18px -12px var(--dec-ombre); }
+.seg--produits .seg-option:focus-visible { outline: 2px solid var(--dec-bleu); outline-offset: -2px; }
+@media (hover: hover) {
+  body[data-page="boutique"] .seg--produits .seg-option[aria-pressed="false"]:hover { background: var(--dec-fond-2); }
+  body[data-page="boutique"] .seg--produits .seg-option[aria-pressed="false"]:hover span.seg-nom { color: var(--dec-bleu); }
+  .seg--produits .seg-option:hover .seg-vignette { transform: translateY(-2px); }
+}
+
+/* niveau de lecture + lecture épurée : une ligne de réglages sous le rayon */
+.reglages {
+  flex: 1 1 100%;
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.75rem 1.25rem;
+  min-width: 0;
+  padding-top: 0.25rem;
+}
+.reglage-niveau { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.reglage-niveau .choix-libelle { margin: 0; white-space: nowrap; }
+
+/* téléphone : rayon pleine largeur (bord à bord), 3 vignettes et demie
+   visibles — la vignette coupée invite à faire défiler */
+@media (max-width: 640px) {
+  .tete-actions .seg--produits {
+    width: auto; max-width: none;
+    margin-inline: calc(-1 * clamp(1.25rem, 5vw, 4.5rem));
+    padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+    scroll-padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+  }
+  .tete-actions .seg--produits .seg-option { flex: 0 0 6.5rem; max-width: none; padding: 0.6rem 0.25rem 0.7rem; gap: 0.45rem; }
+  .seg--produits .seg-vignette { width: 56px; height: 56px; border-radius: 14px; }
+  .tete-actions .seg--produits .seg-option::after { content: none; }
+  .choix-libelle { margin-bottom: 0.35rem; }
+  .reglages { gap: 0.6rem; }
+  .reglage-niveau { flex: 1 1 100%; }
+  .reglage-niveau .seg--niveau { flex: 1 1 auto; display: flex; }
+  .reglage-niveau .seg--niveau .seg-option { flex: 1 1 50%; justify-content: center; }
+  .lecture-bascule { flex: 0 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg--produits.pret .seg-pouce, .seg--produits .seg-vignette { transition: none; }
+  .seg--produits .seg-option:hover .seg-vignette { transform: none; }
+}
+@media (prefers-contrast: more) {
+  body[data-page="boutique"] .seg--produits .seg-pouce { box-shadow: inset 0 0 0 3px var(--dec-bleu); }
+  .tete-actions .seg--produits .seg-option span.seg-famille { color: var(--ink); }
+}
+:root[data-lecture="epuree"] .tete-actions .seg--produits .seg-option span.seg-famille { color: var(--ink); }
 #produit-root, .canevas-bloc, #tri-bloc { scroll-margin-top: calc(var(--barre-h) + 0.75rem); }
 
 /* ---------- prix ---------- */

@@ -23,7 +23,23 @@ export const IMAGES_LOCALES = {
   "https://contents.mediadecathlon.com/p3201637/k$da300623092397ca8a0754eb2f4ff922/picture.jpg": 'produits/roller-1.webp',
   "https://contents.mediadecathlon.com/p3201638/k$c1e93d67e9fcbffad6446f1318697b14/picture.jpg": 'produits/roller-2.webp',
   "https://contents.mediadecathlon.com/p3201635/k$60d1068cbbf99e72f48dfdce8932a46c/picture.jpg": 'produits/roller-3.webp',
-  "https://contents.mediadecathlon.com/p3201639/k$c16d43a606a1039b89347c52bedd7053/picture.jpg": 'produits/roller-4.webp'
+  "https://contents.mediadecathlon.com/p3201639/k$c16d43a606a1039b89347c52bedd7053/picture.jpg": 'produits/roller-4.webp',
+  "https://contents.mediadecathlon.com/p2579590/k$3a45835c60d271eed886b117a8a4c318/picture.jpg": 'produits/tente-1.webp',
+  "https://contents.mediadecathlon.com/p2068557/k$1a8f6c42d878331771f606108c739293/picture.jpg": 'produits/tente-2.webp',
+  "https://contents.mediadecathlon.com/p1812962/k$addddd2113b179b2cebe75eed430cd79/picture.jpg": 'produits/tente-3.webp',
+  "https://contents.mediadecathlon.com/p2302841/k$5f55449c04eea06b4bd23f483fee9b6e/picture.jpg": 'produits/tente-4.webp',
+  "https://contents.mediadecathlon.com/p3096265/k$bafe8536fba4ad8b2f6e383a29b629ca/picture.jpg": 'produits/sac-1.webp',
+  "https://contents.mediadecathlon.com/p3078144/k$6ed9239d1194dd5f97a5ea25af83b8f3/picture.jpg": 'produits/sac-2.webp',
+  "https://contents.mediadecathlon.com/p3078160/k$e1347a8d6bf872d2330e3b7ea4df8d68/picture.jpg": 'produits/sac-3.webp',
+  "https://contents.mediadecathlon.com/p3096272/k$da9c3ca1df512ad3c8f6781bd1dd8369/picture.jpg": 'produits/sac-4.webp',
+  "https://contents.mediadecathlon.com/p3159888/k$77c220e6380d5debbced85a644be8580/picture.jpg": 'produits/ballon-1.webp',
+  "https://contents.mediadecathlon.com/p3159887/k$68a80f9896b809dc8d73dafebcbf365e/picture.jpg": 'produits/ballon-2.webp',
+  "https://contents.mediadecathlon.com/p3159924/k$329e2fb1324c599810fcec0c919a8f6e/picture.jpg": 'produits/ballon-3.webp',
+  "https://contents.mediadecathlon.com/p3159917/k$062aa2245ba01e5b0909306230b6cd10/picture.jpg": 'produits/ballon-4.webp',
+  "https://contents.mediadecathlon.com/p3218516/k$234b0830edb13e2bb0798863354bdec6/picture.jpg": 'produits/montre-1.webp',
+  "https://contents.mediadecathlon.com/p3218513/k$6226bff75bc5904abf31f68a0ff74caf/picture.jpg": 'produits/montre-2.webp',
+  "https://contents.mediadecathlon.com/p3237367/k$7e4e7b9d285810d9b846abfb6782a761/picture.jpg": 'produits/montre-3.webp',
+  "https://contents.mediadecathlon.com/p3219265/k$765756c99dd5638094a67dfd81469745/picture.jpg": 'produits/montre-4.webp'
 }
 
 export const imageLocale = (url) => (typeof url === 'string' && IMAGES_LOCALES[url.trim()]) || url
