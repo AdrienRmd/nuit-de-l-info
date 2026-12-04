@@ -1,0 +1,255 @@
+/* ============================================================
+   PIÈGE — simulation d'hameçonnage (confirmation-don.html).
+   Palette variables.css uniquement (+ color-mix de ces variables).
+   Le faux site est en « papier » (une page web ordinaire dans une
+   fenêtre sombre) ; la révélation éteint la fenêtre, pose le tampon
+   SIMULATION et fait monter la leçon (ressorts CSS, --ease-spring).
+   prefers-reduced-motion : fondus seuls, aucun déplacement.
+   ============================================================ */
+html, body.pg-page { background: var(--bg-deep); color: var(--text); }
+.pg-page .tete { padding-bottom: clamp(1.5rem, 5vh, 3rem); }
+.pg-page .tete .kicker { color: var(--muted); border-bottom-color: var(--border); }
+.pg-page .tete-chapo { color: var(--muted); }
+.pg-page ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* ---------- la fenêtre de navigateur simulée ---------- */
+.pg-scene { padding-bottom: clamp(2.5rem, 8vh, 5rem); }
+.pg-fenetre {
+  position: relative;
+  max-width: 46rem;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--bg-deep) 95%, transparent), 0 0 0 1px color-mix(in srgb, var(--text) 4%, transparent);
+  min-width: 0;
+  transition: transform 600ms var(--ease-spring), filter 600ms var(--ease-out), opacity 600ms var(--ease-out);
+}
+.pg-chrome { padding: 0.6rem 0.75rem 0.7rem; display: grid; gap: 0.55rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+.pg-onglets { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.pg-feux { display: inline-flex; gap: 6px; flex: none; }
+.pg-feux i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.pg-onglet {
+  min-width: 0;
+  max-width: 16rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 8px 8px 0 0;
+  background: var(--card);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pg-adresse {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font: 400 0.875rem/1.3 var(--font-mono);
+}
+.pg-cadenas { flex: none; color: var(--muted); }
+/* comme une vraie barre d'adresse : une ligne, la fin coupée sur petit écran */
+.pg-url { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-url-leurre { color: var(--text); }
+.pg-url-vrai, .pg-url-chemin { color: var(--muted); }
+body[data-etat="revele"] .pg-url-vrai { color: var(--ko); }
+
+/* le faux site (papier) */
+.pg-site {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.5rem, 5vw, 2.75rem) clamp(1.25rem, 5vw, 3rem) clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--paper);
+  color: var(--ink);
+  min-width: 0;
+}
+.pg-marque { display: flex; align-items: center; gap: 0.5rem; font: 600 0.9375rem/1 var(--font-sans); letter-spacing: 0.02em; }
+.pg-marque-logo { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 40%, var(--warn) 0 38%, transparent 40%), var(--bg); flex: none; }
+.pg-marque-sous { font-weight: 400; color: var(--ink-soft); }
+.pg-site-titre { font: 400 clamp(1.5rem, 3.6vw, 2.1rem)/1.1 var(--font-display); letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+.pg-site-texte { color: var(--ink-soft); line-height: 1.55; overflow-wrap: break-word; max-width: 34rem; }
+.pg-don {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--paper-line);
+  border-radius: 10px;
+  background: var(--paper-2);
+}
+.pg-don-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; min-width: 0; color: var(--ink-soft); font-size: 0.9375rem; }
+.pg-don-montant { font: 600 1.25rem/1 var(--font-sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pg-don-statut { justify-self: end; padding: 0.2rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--warn) 30%, var(--paper)); font: 600 0.75rem/1.4 var(--font-sans); color: var(--ink); }
+.pg-compteur { grid-column: 1 / -1; font-size: 0.875rem; color: var(--ink-soft); }
+.pg-compteur b { color: var(--ko); font: 600 0.9375rem/1 var(--font-mono); font-variant-numeric: tabular-nums; filter: brightness(0.8); }
+.pg-champs { display: grid; gap: 0.75rem; }
+.pg-champ { display: grid; gap: 0.3rem; min-width: 0; }
+.pg-champ-lib { font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); }
+.pg-saisie {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.3 var(--font-sans);   /* ≥ 16 px : pas de zoom iOS (L11) */
+  cursor: text;
+  transition: border-color var(--t-rapide) var(--ease-out), box-shadow var(--t-rapide) var(--ease-out);
+}
+.pg-saisie:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.pg-confirmer {
+  min-height: 52px;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg-deep);
+  font: 600 1rem/1.2 var(--font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--t-ui) var(--ease-spring), background-color var(--t-ui) var(--ease-out);
+}
+.pg-confirmer:active { transform: scale(0.97); transition: transform 100ms ease-out; }
+@media (hover: hover) { .pg-confirmer:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); } }
+.pg-confirmer:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pg-securise { display: flex; align-items: center; justify-content: center; gap: 0.4rem; font-size: 0.8125rem; color: var(--ink-soft); text-align: center; }
+
+/* tampon SIMULATION (posé à la révélation) */
+.pg-tampon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 0.35em 0.8em;
+  border: 3px solid var(--ko);
+  border-radius: 8px;
+  color: var(--ko);
+  background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+  font: 700 clamp(1.4rem, 5vw, 2.6rem)/1 var(--font-mono);
+  letter-spacing: 0.18em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1.25);
+  transition: opacity 260ms var(--ease-out), transform 520ms var(--ease-spring);
+}
+body[data-etat="revele"] .pg-fenetre { transform: scale(0.97); }
+body[data-etat="revele"] .pg-site, body[data-etat="revele"] .pg-chrome { filter: saturate(0.35); opacity: 0.55; transition: filter 600ms var(--ease-out), opacity 600ms var(--ease-out); }
+body[data-etat="revele"] .pg-tampon { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+
+/* ---------- la leçon ---------- */
+/* sans JS : la leçon est visible d'emblée ; avec JS : après le piège */
+.js body:not([data-etat="revele"]) .pg-revele { display: none; }
+.pg-revele {
+  padding-bottom: clamp(3rem, 10vh, 6rem);
+  max-width: calc(46rem + 2 * clamp(1.25rem, 5vw, 4.5rem));
+  outline: none;
+  scroll-margin-top: calc(var(--barre-h) + 1rem);
+}
+body[data-etat="revele"] .pg-revele { animation: pg-monte 640ms var(--ease-spring) both; }
+@keyframes pg-monte { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.pg-bandeau {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: var(--ok);
+  font: 500 0.875rem/1.4 var(--font-sans);
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+.pg-bandeau::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.pg-titre { margin-top: 1.25rem; font: 400 clamp(2rem, 5.5vw, 3.6rem)/1 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: break-word; }
+.pg-action { margin-top: 1rem; font: 500 1.0625rem/1.5 var(--font-sans); color: var(--warn); overflow-wrap: break-word; }
+.pg-lead { margin-top: 1rem; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; text-wrap: pretty; overflow-wrap: break-word; }
+.pg-garantie { margin-top: 0.9rem; padding: 0.9rem 1rem; border-left: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); border-radius: 0 8px 8px 0; color: var(--text); line-height: 1.55; overflow-wrap: break-word; }
+.pg-bloc { margin-top: clamp(2.25rem, 6vh, 3.5rem); padding-top: clamp(1.5rem, 4vh, 2rem); border-top: 1px solid var(--border); min-width: 0; }
+.pg-h3 { font: 500 0.75rem/1.5 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.pg-texte { margin-top: 0.75rem; line-height: 1.6; color: var(--text); overflow-wrap: break-word; text-wrap: pretty; }
+.pg-texte--fort { color: var(--warn); }
+.pg-note { margin-top: 1rem; font-size: 0.9375rem; line-height: 1.55; color: var(--muted); overflow-wrap: break-word; }
+
+/* adresse découpée */
+.pg-dissection {
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font: 500 clamp(0.9375rem, 2.2vw, 1.25rem)/1.6 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.pg-seg-t { padding-bottom: 2px; border-bottom: 3px solid; }
+.pg-seg-t--protocole, .pg-seg-t--chemin { color: var(--muted); border-color: var(--border); }
+.pg-seg-t--leurre { color: var(--warn); border-color: var(--warn); }
+.pg-seg-t--domaine { color: var(--ko); border-color: var(--ko); }
+.pg-segs { display: grid; gap: 0.9rem; margin-top: 1.1rem; }
+.pg-seg { display: grid; gap: 0.25rem; min-width: 0; }
+.pg-seg dt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; }
+.pg-seg code { font: 500 0.9375rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.pg-seg-nom { font-size: 0.875rem; color: var(--muted); }
+.pg-seg dd { margin: 0; padding-left: 1.1rem; line-height: 1.55; color: var(--text); overflow-wrap: break-word; }
+.pg-seg-pastille { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.pg-seg--domaine .pg-seg-pastille { background: var(--ko); }
+.pg-seg--domaine code { color: var(--ko); }
+.pg-seg--leurre .pg-seg-pastille { background: var(--warn); }
+.pg-seg--leurre code { color: var(--warn); }
+.pg-seg--protocole .pg-seg-pastille, .pg-seg--chemin .pg-seg-pastille { background: var(--muted); }
+
+/* les quatre signaux */
+.pg-signaux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; list-style: none; padding: 0; }
+.pg-signal { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); min-width: 0; }
+.pg-signal h4 { font: 600 1rem/1.3 var(--font-sans); color: var(--warn); }
+.pg-signal p { margin-top: 0.4rem; line-height: 1.55; color: var(--text); font-size: 0.9375rem; overflow-wrap: break-word; }
+
+/* chronologie */
+.pg-chrono { margin-top: 1.1rem; padding: 0; list-style: none; display: grid; }
+.pg-etape { position: relative; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1rem; padding: 0 0 1.1rem 1.4rem; min-width: 0; }
+.pg-etape::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 9px; height: 9px; border-radius: 50%; background: var(--card); border: 2px solid var(--muted); }
+.pg-etape::after { content: ''; position: absolute; left: 5px; top: calc(0.45em + 13px); bottom: 0; width: 1px; background: var(--border); }
+.pg-etape:last-child { padding-bottom: 0; }
+.pg-etape:last-child::after { display: none; }
+.pg-etape:last-child::before { border-color: var(--ko); background: var(--ko); }
+.pg-etape:nth-child(3)::before, .pg-etape:nth-child(4)::before { border-color: var(--warn); }
+.pg-etape-quand { font: 500 0.875rem/1.55 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pg-etape-texte { line-height: 1.55; overflow-wrap: break-word; }
+
+.pg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: clamp(2.25rem, 6vh, 3.5rem); }
+
+/* ---------- mobile ---------- */
+@media (max-width: 640px) {
+  .pg-signaux { grid-template-columns: minmax(0, 1fr); }
+  .pg-etape { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .pg-onglet { max-width: 11rem; }
+  .pg-don { grid-template-columns: minmax(0, 1fr); }
+  .pg-don-statut { justify-self: start; }
+}
+
+/* ---------- accessibilité ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pg-fenetre, .pg-tampon { transition: opacity 200ms linear; }
+  body[data-etat="revele"] .pg-fenetre { transform: none; }
+  .pg-tampon, body[data-etat="revele"] .pg-tampon { transform: translate(-50%, -50%) rotate(-8deg); }
+  body[data-etat="revele"] .pg-revele { animation: pg-fondu 200ms linear both; }
+  .pg-confirmer:active { transform: none; }
+}
+@keyframes pg-fondu { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-contrast: more) {
+  .pg-page .tete-chapo, .pg-note, .pg-seg-nom, .pg-etape-quand { color: var(--text); }
+  body[data-etat="revele"] .pg-site, body[data-etat="revele"] .pg-chrome { opacity: 0.75; }
+}
+@media (forced-colors: active) {
+  .pg-tampon { border-color: CanvasText; color: CanvasText; }
+}

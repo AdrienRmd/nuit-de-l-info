@@ -287,6 +287,91 @@
 .cy-mail-url { color: var(--ink); overflow-wrap: anywhere; font-size: 0.9375rem; }
 .cy-mail-barre.est-visible .cy-mail-url { animation: cy-fondu 220ms var(--ease-out); }
 
+/* le bouton est un vrai lien (vers la simulation) */
+a.cy-mail-btn { text-decoration: none; }
+/* expéditeur : nom cliquable → en-têtes complets (survol, focus, appui) */
+.cy-mail-de-dd { position: relative; }
+.cy-mail-de {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: help;
+  text-decoration: underline dotted color-mix(in srgb, var(--ink-soft) 60%, transparent);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+.cy-mail-de:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.cy-mail-entetes {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: min(26rem, calc(100vw - 3rem));
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 16px 40px -16px color-mix(in srgb, var(--bg-deep) 90%, transparent);
+  font: 400 0.8125rem/1.5 var(--font-mono);
+  transform-origin: 1.5rem 0;
+  animation: cy-pop 260ms var(--ease-spring);
+}
+.cy-mail-entetes[hidden] { display: none; }
+@keyframes cy-pop { from { opacity: 0; transform: scale(0.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+.cy-mail-entetes-titre { font: 600 0.6875rem/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cy-mail-entetes-l { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem; }
+.cy-mail-entetes-k { color: var(--muted); }
+.cy-mail-entetes-v { overflow-wrap: anywhere; }
+.cy-mail-entetes-v mark { background: none; color: var(--warn); }
+.cy-mail-entetes-ko { color: var(--ko); }
+.cy-mail-entetes-note { margin-top: 0.35rem; padding-top: 0.6rem; border-top: 1px solid var(--border); font-family: var(--font-sans); font-size: 0.875rem; color: var(--muted); overflow-wrap: break-word; }
+/* signaux surlignés (un seul surligneur : l'or) */
+.cy-mail-marque, .cy-mail-de-dd, .cy-mail-btn, .cy-mail-barre {
+  transition: background-color var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+}
+.cy-mail-marque { border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.cy-mail[data-signal="urgence"] .cy-mail-marque[data-signal-cible~="urgence"],
+.cy-mail[data-signal="donnees"] .cy-mail-marque[data-signal-cible~="donnees"],
+.cy-mail[data-signal="expediteur"] .cy-mail-de-dd {
+  background: color-mix(in srgb, var(--warn) 45%, var(--paper));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 45%, var(--paper));
+}
+.cy-mail[data-signal="expediteur"] .cy-mail-de-dd { border-radius: 4px; }
+.cy-mail[data-signal="lien"] .cy-mail-btn { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--warn); }
+.cy-mail[data-signal="lien"] .cy-mail-barre { background: color-mix(in srgb, var(--warn) 30%, var(--paper-2)); }
+/* rangée de signaux sous le mail */
+.cy-signaux { margin-top: 1.1rem; min-width: 0; }
+.cy-signaux-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; font: 500 0.6875rem/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cy-signaux-aide { font: 400 0.875rem/1.5 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.cy-signaux-liste { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.cy-signal {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 500 0.9375rem/1.2 var(--font-sans);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color var(--t-ui) var(--ease-out), border-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out), transform var(--t-ui) var(--ease-spring);
+}
+.cy-signal:active { transform: scale(0.96); transition: transform 100ms ease-out; }
+@media (hover: hover) { .cy-signal:hover { border-color: var(--warn); } }
+.cy-signal[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: var(--bg-deep); }
+.cy-signal:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cy-signal-texte { margin-top: 0.6rem; max-width: 42rem; color: var(--text); line-height: 1.55; overflow-wrap: break-word; min-height: 0; }
+.cy-signal-texte:empty { display: none; }
+
 /* ---------- 03 · boîtier d'alarme + post-it ---------- */
 .cy-alarme {
   display: flex;
@@ -586,11 +671,14 @@
   .cy-postit { transform: rotate(-1.2deg); }
   .cy-indice { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
   .cy-mail-tete div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cy-mail-entetes { width: auto; right: 0; }
+  .cy-mail-entetes-l { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
 /* ---------- accessibilité ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .cy-entre, .cy-refus, .cy-mail-barre.est-visible .cy-mail-url { animation: none; }
+  .cy-entre, .cy-refus, .cy-mail-barre.est-visible .cy-mail-url, .cy-mail-entetes { animation: none; }
+  .cy-signal:active { transform: none; }
   .cy-plan-salle:active { transform: none; }
   .cy-piste-barre { transition: none; }
   .cy-mdp-opt:active:not(:disabled), .cy-touche:active:not(:disabled), .cy-mail-btn:active { transform: none; }
