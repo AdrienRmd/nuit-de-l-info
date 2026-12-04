@@ -110,19 +110,39 @@
             <p class="cy-verrou" data-t="pages.cyber.verrouTexte">{{pages.cyber.verrouTexte}}</p>
             <div class="cy-contenu">
               <p class="cy-recit" data-t="pages.cyber.e2.recit">{{pages.cyber.e2.recit}}</p>
-              <figure class="cy-mail" data-t-aria="pages.cyber.e2.mail.libelle" aria-label="{{pages.cyber.e2.mail.libelle}}">
+              <figure class="cy-mail" id="cy-mail" data-t-aria="pages.cyber.e2.mail.libelle" aria-label="{{pages.cyber.e2.mail.libelle}}">
                 <dl class="cy-mail-tete">
-                  <div><dt data-t="pages.cyber.e2.mail.de">{{pages.cyber.e2.mail.de}}</dt><dd data-t="pages.cyber.e2.mail.deValeur">{{pages.cyber.e2.mail.deValeur}}</dd></div>
+                  <div class="cy-mail-de-ligne"><dt data-t="pages.cyber.e2.mail.de">{{pages.cyber.e2.mail.de}}</dt><dd class="cy-mail-de-dd" data-signal-cible="expediteur">
+                    <button class="cy-mail-de" id="cy-mail-de" type="button" aria-expanded="false" aria-controls="cy-mail-entetes"><span data-t="pages.cyber.e2.mail.deValeur">{{pages.cyber.e2.mail.deValeur}}</span><span class="sr" data-t="pages.cyber.e2.mail.deAide">{{pages.cyber.e2.mail.deAide}}</span></button>
+                    <span class="cy-mail-entetes" id="cy-mail-entetes" hidden>
+                      <span class="cy-mail-entetes-titre" data-t="pages.cyber.e2.mail.entetes.titre">{{pages.cyber.e2.mail.entetes.titre}}</span>
+                      <span class="cy-mail-entetes-l"><span class="cy-mail-entetes-k" data-t="pages.cyber.e2.mail.entetes.repondre">{{pages.cyber.e2.mail.entetes.repondre}}</span> <span class="cy-mail-entetes-v" translate="no">tresorerie@<mark>confirmation-don.co</mark></span></span>
+                      <span class="cy-mail-entetes-l"><span class="cy-mail-entetes-k" data-t="pages.cyber.e2.mail.entetes.envoye">{{pages.cyber.e2.mail.entetes.envoye}}</span> <span class="cy-mail-entetes-v" translate="no">relais.<mark>confirmation-don.co</mark></span></span>
+                      <span class="cy-mail-entetes-l"><span class="cy-mail-entetes-k" data-t="pages.cyber.e2.mail.entetes.spf">{{pages.cyber.e2.mail.entetes.spf}}</span> <span class="cy-mail-entetes-v cy-mail-entetes-ko" data-t="pages.cyber.e2.mail.entetes.spfValeur">{{pages.cyber.e2.mail.entetes.spfValeur}}</span></span>
+                      <span class="cy-mail-entetes-note" data-t="pages.cyber.e2.mail.entetes.note">{{pages.cyber.e2.mail.entetes.note}}</span>
+                    </span>
+                  </dd></div>
                   <div><dt data-t="pages.cyber.e2.mail.a">{{pages.cyber.e2.mail.a}}</dt><dd data-t="pages.cyber.e2.mail.aValeur">{{pages.cyber.e2.mail.aValeur}}</dd></div>
-                  <div><dt data-t="pages.cyber.e2.mail.objet">{{pages.cyber.e2.mail.objet}}</dt><dd class="cy-mail-objet" data-t="pages.cyber.e2.mail.objetValeur">{{pages.cyber.e2.mail.objetValeur}}</dd></div>
+                  <div><dt data-t="pages.cyber.e2.mail.date">{{pages.cyber.e2.mail.date}}</dt><dd data-t="pages.cyber.e2.mail.dateValeur">{{pages.cyber.e2.mail.dateValeur}}</dd></div>
+                  <div><dt data-t="pages.cyber.e2.mail.objet">{{pages.cyber.e2.mail.objet}}</dt><dd class="cy-mail-objet"><span class="cy-mail-marque" data-signal-cible="urgence" data-t="pages.cyber.e2.mail.objetValeur">{{pages.cyber.e2.mail.objetValeur}}</span></dd></div>
                 </dl>
                 <div class="cy-mail-corps">
-                  <p data-t="pages.cyber.e2.mail.corps">{{pages.cyber.e2.mail.corps}}</p>
-                  <p><button class="cy-mail-btn" id="cy-mail-btn" type="button" aria-describedby="cy-mail-barre" data-t="pages.cyber.e2.mail.bouton">{{pages.cyber.e2.mail.bouton}}</button></p>
+                  <p><span data-t="pages.cyber.e2.mail.corpsDebut">{{pages.cyber.e2.mail.corpsDebut}}</span> <span class="cy-mail-marque" data-signal-cible="donnees" data-t="pages.cyber.e2.mail.corpsDonnees">{{pages.cyber.e2.mail.corpsDonnees}}</span> <span class="cy-mail-marque" data-signal-cible="urgence" data-t="pages.cyber.e2.mail.corpsUrgence">{{pages.cyber.e2.mail.corpsUrgence}}</span>.</p>
+                  <p><a class="cy-mail-btn" id="cy-mail-btn" href="./confirmation-don.html" aria-describedby="cy-mail-barre" data-signal-cible="lien"><span id="cy-mail-btn-lib" data-t="pages.cyber.e2.mail.bouton">{{pages.cyber.e2.mail.bouton}}</span><span class="sr" data-t="pages.cyber.e2.mail.lienSr">{{pages.cyber.e2.mail.lienSr}}</span></a></p>
                   <p class="cy-mail-sign" data-t="pages.cyber.e2.mail.signature">{{pages.cyber.e2.mail.signature}}</p>
                 </div>
-                <p class="cy-mail-barre" id="cy-mail-barre" aria-live="polite"><span class="cy-mail-barre-lib" id="cy-mail-barre-lib" data-t="pages.cyber.e2.mail.barreVide">{{pages.cyber.e2.mail.barreVide}}</span> <span class="cy-mail-url" id="cy-mail-url"></span></p>
+                <p class="cy-mail-barre" id="cy-mail-barre" aria-live="polite" data-signal-cible="lien"><span class="cy-mail-barre-lib" id="cy-mail-barre-lib" data-t="pages.cyber.e2.mail.barreVide">{{pages.cyber.e2.mail.barreVide}}</span> <span class="cy-mail-url" id="cy-mail-url" translate="no"></span></p>
               </figure>
+              <div class="cy-signaux" id="cy-signaux">
+                <p class="cy-signaux-titre"><span data-t="pages.cyber.e2.signaux.titre">{{pages.cyber.e2.signaux.titre}}</span><span class="cy-signaux-aide" data-t="pages.cyber.e2.signaux.aide">{{pages.cyber.e2.signaux.aide}}</span></p>
+                <div class="cy-signaux-liste" role="group" data-t-aria="pages.cyber.e2.signaux.titre" aria-label="{{pages.cyber.e2.signaux.titre}}">
+                  <button class="cy-signal" type="button" data-signal="urgence" aria-pressed="false" aria-controls="cy-signal-texte"><span data-t="pages.cyber.e2.signaux.urgence.nom">{{pages.cyber.e2.signaux.urgence.nom}}</span></button>
+                  <button class="cy-signal" type="button" data-signal="expediteur" aria-pressed="false" aria-controls="cy-signal-texte"><span data-t="pages.cyber.e2.signaux.expediteur.nom">{{pages.cyber.e2.signaux.expediteur.nom}}</span></button>
+                  <button class="cy-signal" type="button" data-signal="donnees" aria-pressed="false" aria-controls="cy-signal-texte"><span data-t="pages.cyber.e2.signaux.donnees.nom">{{pages.cyber.e2.signaux.donnees.nom}}</span></button>
+                  <button class="cy-signal" type="button" data-signal="lien" aria-pressed="false" aria-controls="cy-signal-texte"><span data-t="pages.cyber.e2.signaux.lien.nom">{{pages.cyber.e2.signaux.lien.nom}}</span></button>
+                </div>
+                <p class="cy-signal-texte" id="cy-signal-texte" aria-live="polite"></p>
+              </div>
               <p class="cy-question" data-t="pages.cyber.e2.question">{{pages.cyber.e2.question}}</p>
               <form class="cy-reponse" id="cy-e2-form" novalidate>
                 <label class="sr" for="cy-e2-champ" data-t="pages.cyber.repondre">{{pages.cyber.repondre}}</label>
