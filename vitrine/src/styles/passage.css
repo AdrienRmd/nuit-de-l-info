@@ -132,6 +132,108 @@
   clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 75%);
 }
 
+/* ---------- train de navigation (1 chance sur 5, lib/train-tirage.js) ----------
+   Variante du quai : le Shuttle de la traversée (même gabarit que lib/train.js :
+   motrice – voiture – voiture – motrice) traverse l'écran sur une bande de voie
+   discrète, phare + faisceau devant, feu rouge derrière, gabarits cyan ~3 Hz,
+   halo des phares sur les rails. Calque propre dans la View Transition
+   (view-transition-name) : il passe PAR-DESSUS la page qui glisse.
+   Couleurs : variables.css seules (dérivés color-mix). */
+.quai--train {
+  --h: 30px; --wm: 48px; --wv: 37px;
+  top: 63%; bottom: auto;
+  opacity: 1;                    /* le quai anime son conteneur ; ici voie et convoi s'animent seuls */
+  height: calc(var(--h) + 26px);
+  view-transition-name: psg-train;
+}
+::view-transition-group(psg-train) { animation: none; }
+::view-transition-new(psg-train) { animation: none; }
+::view-transition-old(psg-train) { display: none; }
+.tnv-voie {                        /* bande de voie : rails + traverses, matériau translucide, bords fondus */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 20px;
+  background:
+    linear-gradient(to bottom, transparent 6px, color-mix(in srgb, var(--ink) 36%, transparent) 6px 7px, transparent 7px 12px, color-mix(in srgb, var(--ink) 36%, transparent) 12px 13px, transparent 13px),
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--ink) 16%, transparent) 0 3px, transparent 3px 14px) 0 4px / 100% 11px no-repeat,
+    color-mix(in srgb, var(--paper) 52%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, var(--ink) 14%, var(--ink) 86%, transparent);
+}
+.tnv-convoi {
+  position: absolute; left: 0; bottom: 10px;
+  display: flex; gap: 3px;
+  height: var(--h);
+  will-change: transform;
+}
+.tnv-caisse {
+  position: relative; display: block;
+  width: var(--wv); height: 100%;
+  border-radius: 6px;
+  background:
+    linear-gradient(to bottom, transparent 28%, color-mix(in srgb, var(--warn) 62%, var(--ink)) 28% 52%, transparent 52%) 5px 0 / calc(100% - 10px) 100% no-repeat,
+    linear-gradient(to top, var(--accent) 0 2.5px, transparent 2.5px),
+    color-mix(in srgb, var(--paper) 80%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(170%);
+  backdrop-filter: blur(8px) saturate(170%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 75%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--ink) 50%, transparent);
+  animation: tnv-roulis 260ms ease-in-out infinite alternate;   /* suspension : les caisses respirent, déphasées */
+}
+.tnv-caisse:nth-child(2) { animation-delay: -90ms; }
+.tnv-caisse:nth-child(3) { animation-delay: -170ms; }
+.tnv-caisse:nth-child(4) { animation-delay: -60ms; }
+@keyframes tnv-roulis { to { transform: translateY(-1px); } }
+.tnv-caisse--m { width: var(--wm); }
+.tnv-caisse--m:first-child { border-radius: 16px 6px 6px 5px; }
+.tnv-caisse--tete { border-radius: 6px 16px 5px 6px; }
+.tnv-caisse--m:first-child::before {          /* feu rouge de queue */
+  content: ""; position: absolute; left: 4px; bottom: 6px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--ko);
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--ko) 60%, transparent);
+}
+.tnv-caisse--tete::before {                    /* phare */
+  content: ""; position: absolute; right: 4px; bottom: 6px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 9px 3px color-mix(in srgb, var(--warn) 75%, transparent);
+}
+.tnv-caisse--tete::after {                     /* faisceau devant la motrice de tête */
+  content: ""; position: absolute; left: 100%; bottom: 1px;
+  width: 140px; height: 22px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--warn) 55%, transparent), transparent);
+  clip-path: polygon(0 55%, 100% 0, 100% 100%, 0 85%);
+}
+.tnv-caisse:not(.tnv-caisse--m)::after {       /* feux de gabarit cyan, alternance ~3 Hz */
+  content: ""; position: absolute; top: -3px; left: 50%;
+  width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--accent) 65%, transparent);
+  animation: trv-gabarit-nav 333ms steps(1) infinite;
+}
+.tnv-caisse:nth-child(3)::after { animation-delay: -166ms; }
+@keyframes trv-gabarit-nav { 0% { opacity: 1; } 50% { opacity: 0.12; } }
+.tnv-halo {                        /* reflet des phares sur les rails, devant le nez */
+  position: absolute; left: 100%; bottom: -12px;
+  width: 220px; height: 18px; margin-left: -10px;
+  background:
+    radial-gradient(ellipse 40% 50% at 18% 50%, color-mix(in srgb, var(--warn) 60%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in srgb, var(--warn) 38%, transparent), transparent 85%) 0 50% / 100% 3px no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 560px) {
+  .quai--train { --h: 22px; --wm: 35px; --wv: 27px; top: 68%; }
+  .tnv-caisse--tete::after { width: 90px; height: 16px; }
+  .tnv-halo { width: 150px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tnv-caisse, .tnv-voie { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tnv-caisse { background-color: var(--paper); }
+}
+
 /* ---------- transitions de page : départ à gauche, arrivée par la droite ----------
    (le convoi roule de gauche à droite : le paysage défile en sens inverse).
    :root:: → plus spécifique que le recul générique de musee.css. */
@@ -148,6 +250,7 @@
 @media (prefers-reduced-motion: reduce) {
   .psg-2d, .psg-3d { display: none; }
   .quai-convoi, .quai-halo { display: none; }   /* (les View Transitions sont coupées par musee.css) */
+  .quai--train { display: none; }               /* jamais de train (le tirage le refuse déjà, ceinture + bretelles) */
 }
 @media (prefers-contrast: more) {
   .quai-rail { background: linear-gradient(to bottom, var(--text) 0 1px, transparent 1px 4px, var(--text) 4px); }

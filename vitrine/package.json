@@ -24,7 +24,8 @@
     "test:conforme": "node test-conforme.mjs",
     "pdf:registre": "node registre-pdf.mjs",
     "test:faille": "node test-faille.mjs",
-    "test:anim": "node test-anim-musee.mjs"
+    "test:anim": "node test-anim-musee.mjs",
+    "test:train": "node test-train-tirage.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
