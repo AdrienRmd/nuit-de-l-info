@@ -2,7 +2,9 @@
 // Usage : node test-traversee.mjs [base]   (défaut : banc local php -S, dist + backend)
 // Code de sortie 1 si un test échoue. Captures dans ../shots-pivot/traversee-*.png
 import { chromium } from 'playwright'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+// pages du build (toutes pré-cachées par sw.js) : compté, pas figé (11 → 14 avec cyber/interdite/jury)
+const PAGES_HTML = readdirSync(new URL('./dist/', import.meta.url)).filter((f) => f.endsWith('.html')).length
 const BASE = process.argv[2] || 'http://127.0.0.1:8099/ndi2026/'
 const OUT = new URL('../shots-pivot/', import.meta.url).pathname
 const DATA_QUIZ = new URL('./.banc/ndi2026/data/quiz.json', import.meta.url).pathname
@@ -40,7 +42,7 @@ console.log('1. service worker')
     return { noms, nom, cles }
   })
   ok(!!c.nom, `cache versionné présent (${c.nom})`)
-  ok(c.cles.filter((p) => p.endsWith('.html')).length === 11, `11 pages HTML (dont stats.html) pré-cachées (${c.cles.filter((p) => p.endsWith('.html')).length})`)
+  ok(c.cles.filter((p) => p.endsWith('.html')).length === PAGES_HTML, `${PAGES_HTML} pages HTML (toutes celles du build, dont stats.html) pré-cachées (${c.cles.filter((p) => p.endsWith('.html')).length})`)
   ok(c.cles.some((p) => p.endsWith('.woff2')), 'polices pré-cachées')
   ok(c.cles.some((p) => p.endsWith('/data/quiz.json')), 'data/quiz.json en cache')
   ok(!c.cles.some((p) => /\/(api|admin)\//.test(p)), 'aucune entrée api/ ni admin/')
