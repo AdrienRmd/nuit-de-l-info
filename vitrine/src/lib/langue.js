@@ -13,6 +13,7 @@
    ============================================================ */
 import { CONFIG } from '../config.js'
 import { typo, lire } from './typo.js'
+import { corpsTexte } from './replie.js'
 
 const CLE = 'aube.langue'
 const LANGUES = ['fr', 'en']
@@ -43,7 +44,8 @@ function appliquerLangue(l) {
   racine.lang = l
   document.querySelectorAll('[data-t]').forEach((n) => {
     const v = texte(n.dataset.t)
-    if (typeof v === 'string' && n.textContent !== v) n.textContent = v
+    const c = corpsTexte(n)   // bloc replié (lib/replie.js) : le texte vit dans son corps
+    if (typeof v === 'string' && c.textContent !== v) c.textContent = v
   })
   document.querySelectorAll('[data-t-aria]').forEach((n) => {
     const v = texte(n.dataset.tAria)
