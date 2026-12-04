@@ -525,6 +525,22 @@ body[data-page="boutique"] main .produit.sombre {
   .lecture-aide { color: inherit; }
 }
 
+/* ---------- N3b : synthèse audio du produit ---------- */
+.audio-bascule { gap: 0.5rem; }
+.audio-icone {
+  flex: 0 0 auto; width: 1.25rem; height: 1.25rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8.5v7a4.47 4.47 0 0 0 2.5-3.5zM14 3.23v2.06a7.007 7.007 0 0 1 0 13.42v2.06A9.009 9.009 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8.5v7a4.47 4.47 0 0 0 2.5-3.5zM14 3.23v2.06a7.007 7.007 0 0 1 0 13.42v2.06A9.009 9.009 0 0 0 14 3.23z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.audio-bascule[aria-pressed="true"] .audio-icone {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8.5v7a4.47 4.47 0 0 0 2.5-3.5z'/%3E%3Crect x='18' y='7' width='2' height='10' rx='1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8.5v7a4.47 4.47 0 0 0 2.5-3.5z'/%3E%3Crect x='18' y='7' width='2' height='10' rx='1'/%3E%3C/svg%3E");
+}
+.audio-bascule[aria-pressed="true"] { background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent)); }
+.audio-aide { flex: 1 1 14rem; min-width: 0; max-width: 24rem; font-size: 0.875rem; line-height: 1.45; color: var(--ink-soft); overflow-wrap: break-word; }
+body[data-page="boutique"] .audio-bascule[aria-pressed="true"] { background: color-mix(in srgb, var(--dec-bleu) 12%, transparent); }
+
 /* contrastes : les tons « doux » prennent la valeur pleine (portée : fiche + signaux) */
 :root[data-lecture="epuree"] :is(#produit-root, .signaux-bloc, .tete) {
   --ink-soft: var(--ink);
