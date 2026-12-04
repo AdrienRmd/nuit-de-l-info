@@ -43,7 +43,7 @@
   text-decoration: none;
   color: inherit;
 }
-.barre-nav { min-width: 0; justify-self: center; }
+.barre-nav { min-width: 0; max-width: 100%; justify-self: center; }   /* bornée à sa piste : au-delà, la liste défile (overflow-x) au lieu de chevaucher marque et compte à rebours */
 .barre-nav ul {
   list-style: none;
   display: flex;
@@ -68,6 +68,17 @@
 .barre-nav a[aria-current="page"] {
   color: inherit;
   background: color-mix(in srgb, currentColor 9%, transparent);
+}
+/* largeurs moyennes (desktop étroit, tablette paysage) : pilules resserrées
+   pour que les sept salles tiennent sans défilement jusqu'à ~1000 px ;
+   plus étroit, la liste défile dans sa piste (cf. .barre-nav) */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .barre-in { gap: 1rem; }
+  .barre-nav ul { gap: 0.1rem; }
+  .barre-nav a { padding: 0.5rem 0.55rem; }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .barre-nav a { padding: 0.5rem 0.35rem; font-size: 0.8125rem; }
 }
 .barre-temps {
   display: flex;

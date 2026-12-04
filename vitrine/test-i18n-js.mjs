@@ -217,7 +217,7 @@ try {
         groupe: document.querySelector('.langue').getAttribute('aria-label'),
         cle: localStorage.getItem('aube.langue')
       }))
-      ok(avant === 'fr' && r.lang === 'en' && r.nav === 'The team' && r.en === 'true' && r.fr === 'false' && r.groupe === 'Site language' && r.cle === 'en',
+      ok(avant === 'fr' && r.lang === 'en' && r.nav === 'Curators' && r.en === 'true' && r.fr === 'false' && r.groupe === 'Site language' && r.cle === 'en',
         `${nom} : FR → EN (${r.titre})`)
       await p.reload({ waitUntil: 'load' })
       await attendre(300)
@@ -225,7 +225,7 @@ try {
       await p.click('[data-langue-choix="fr"]')
       await attendre(150)
       const f = await p.evaluate(() => [document.documentElement.lang, document.querySelector('[data-t="site.nav.3.libelle"]')?.textContent, localStorage.getItem('aube.langue')])
-      ok(f[0] === 'fr' && f[1] === 'L’équipe' && f[2] === null, `${nom} : EN → FR (${f.join(' · ')})`)
+      ok(f[0] === 'fr' && f[1] === 'Conservateurs' && f[2] === null, `${nom} : EN → FR (${f.join(' · ')})`)
     }
     // accueil : sections construites en JS traduites aussi
     await p.goto(BASE + 'index.html?nosw=1', { waitUntil: 'load' })
@@ -253,7 +253,7 @@ try {
     await p.click('.trav-quitter')
     await attendre(400)
     ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'reste en anglais après la traversée (choix EN)')
-    ok(await p.textContent('[data-t="site.nav.3.libelle"]') === 'The team', 'nav toujours en anglais')
+    ok(await p.textContent('[data-t="site.nav.3.libelle"]') === 'Curators', 'nav toujours en anglais')
     ok(erreurs.length === 0, 'aucune erreur JS')
     await ctx.close()
   }
