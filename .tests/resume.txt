@@ -1,7 +1,0 @@
-traversee exit 0 :: TOUT OK
-nav exit 0 :: 103/103 tests OK
-test : créneau navigateur pris, reprise 1
-test : créneau navigateur pris, reprise 2
-test : créneau navigateur pris, reprise 3
---- passage 3 (timeout lancement 900 s)
-test exit 1 :: 87/88 tests OK
