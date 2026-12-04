@@ -367,7 +367,11 @@ export function hall(cfg) {
   const recit = h.recit.paragraphes.map((p, i) => `<p class="revele" data-t="musee.hall.recit.paragraphes.${i}">${t(p)}</p>`).join('\n        ')
   const points = pieces.map((p, i) => `<span class="mu-frise-pt mu-frise-pt--${esc(p.nature)}" style="--x:${pos(p.annee)}" data-i="${i}"></span>`).join('')
   const reperes = [2006, 2016, 2026, 2036, 2046].map((a) => `<span class="mu-frise-repere${a === 2026 ? ' mu-frise-repere--auj' : ''}" style="--x:${pos(a)}">${a}</span>`).join('')
+  // zigzag : chaque pièce = un cartel (texte) + une vitrine animée en face
+  // (décor pur, aria-hidden, dessiné par lib/musee-anim.js ; place réservée
+  // dès le HTML → aucun décalage de mise en page à l'arrivée du module)
   const cartes = pieces.map((p, i) => `<li class="mu-piece revele" data-annee="${Number(p.annee)}" data-nature="${esc(p.nature)}" data-i="${i}">
+          <div class="mu-vignette" aria-hidden="true"></div>
           <article class="mu-piece-in" tabindex="0" aria-labelledby="mu-piece-${i}">
             <p class="mu-piece-tete"><span class="mu-piece-annee">${Number(p.annee)}</span>${p.nature === 'fiction' ? nature(m, 'fiction') : nature(m, p.nature)}</p>
             <p class="mu-piece-chiffre"><span data-t="${kp(i, 'chiffre')}">${t(p.chiffre)}</span> <span class="mu-piece-unite" data-t="${kp(i, 'unite')}">${t(p.unite)}</span></p>
