@@ -2,7 +2,7 @@
 // Usage : node test-traversee.mjs [base]   (défaut : banc local php -S, dist + backend)
 // Code de sortie 1 si un test échoue. Captures dans ../shots-pivot/traversee-*.png
 import { chromium } from 'playwright'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 const BASE = process.argv[2] || 'http://127.0.0.1:8099/ndi2026/'
 const OUT = new URL('../shots-pivot/', import.meta.url).pathname
 const DATA_QUIZ = new URL('./.banc/ndi2026/data/quiz.json', import.meta.url).pathname
@@ -40,7 +40,9 @@ console.log('1. service worker')
     return { noms, nom, cles }
   })
   ok(!!c.nom, `cache versionné présent (${c.nom})`)
-  ok(c.cles.filter((p) => p.endsWith('.html')).length === 11, `11 pages HTML (dont stats.html) pré-cachées (${c.cles.filter((p) => p.endsWith('.html')).length})`)
+  // toutes les pages du build (le site en compte 14 depuis cyber/asso/interdite : on compte le banc plutôt qu'un nombre figé)
+  const nbPages = readdirSync(new URL('./.banc/ndi2026/', import.meta.url).pathname).filter((f) => f.endsWith('.html')).length
+  ok(c.cles.filter((p) => p.endsWith('.html')).length === nbPages && c.cles.some((p) => p.endsWith('/stats.html')), `${nbPages} pages HTML (dont stats.html) pré-cachées (${c.cles.filter((p) => p.endsWith('.html')).length})`)
   ok(c.cles.some((p) => p.endsWith('.woff2')), 'polices pré-cachées')
   ok(c.cles.some((p) => p.endsWith('/data/quiz.json')), 'data/quiz.json en cache')
   ok(!c.cles.some((p) => /\/(api|admin)\//.test(p)), 'aucune entrée api/ ni admin/')
@@ -94,6 +96,10 @@ console.log('3. mode traversée')
   await page.waitForSelector('.trav.trav--visible')
   ok(await page.evaluate(() => document.documentElement.classList.contains('traversee-active')), 'départ : traversée active')
   ok((await page.textContent('#traversee-bouton')).includes('Arrêter'), 'bouton → « Arrêter la traversée »')
+  ok(/\/ 0:50/.test(await page.textContent('.trav-temps')), `durée totale 50 s (bandeau « ${(await page.textContent('.trav-temps')).trim()} »)`)
+  // passage du convoi devant l'écran : décor pur, jamais un piège à clic ni à focus
+  const psg = await page.evaluate(() => { const p = document.querySelector('.psg'); return p && { cache: p.getAttribute('aria-hidden') === 'true', pe: getComputedStyle(p).pointerEvents, focus: p.querySelectorAll('a,button,[tabindex]').length } })
+  ok(psg && psg.cache && psg.pe === 'none' && psg.focus === 0, `passage du convoi au départ : décor (aria-hidden, pointer-events none, rien de focusable) ${JSON.stringify(psg)}`)
   await attendre(200)
   const coupe = await page.evaluate(() => fetch('api/score.php', { cache: 'no-store' }).then(() => 'joint', () => 'coupé'))
   ok(coupe === 'coupé', 'api/ coupée pendant la simulation')
@@ -137,10 +143,12 @@ console.log('3. mode traversée')
   await attendre(2200)
   ok(await page.evaluate(() => !document.querySelector('.trv-voie').classList.contains('trv-voie--aiguillage') && document.querySelector('.trv-etapes').style.transform === ''), 'train : à l\'arrivée, aiguillage refermé et frise au repos')
   ok(await page.$eval('.trav-lien', (a) => !a.hidden && a.getAttribute('href') === './quiz.html'), 'pause famille : quiz proposé dans le bandeau')
-  // l'état suit la navigation
+  // l'état suit la navigation (+ quai : un convoi traverse le bas de l'écran à l'arrivée)
+  await page.addInitScript(() => new MutationObserver(() => { if (document.querySelector('.quai')) window.__quai = true }).observe(document, { childList: true, subtree: true }))
   await page.click('.trav-lien')
   await page.waitForLoadState('load')
   ok(await page.evaluate(() => document.documentElement.classList.contains('traversee-tunnel') && !!document.querySelector('.trav.trav--visible')), 'navigation : la traversée continue sur le quiz (cache)')
+  ok(await page.evaluate(() => window.__quai === true), 'navigation : convoi d\'arrivée (quai) joué sur la page suivante')
   await page.waitForSelector('#q-options .quiz-opt, #q-options button', { timeout: 5000 }).catch(() => {})
   ok(await page.$$eval('#q-options .quiz-opt, #q-options button', (n) => n.length) > 0, 'quiz jouable pendant la traversée')
   // quitter
@@ -167,6 +175,7 @@ console.log('4. reduced-motion')
   await allerA(page, 'famille')
   await attendre(60)
   ok(await page.evaluate(() => getComputedStyle(document.querySelector('.trv-convoi')).display === 'none' && document.querySelector('.trv-etapes').style.transform === '' && document.querySelectorAll('.trv-gare.est-passee').length === 5), 'reduced-motion : pas de convoi ni de travelling, gares allumées')
+  ok(await page.evaluate(() => !document.querySelector('.psg-2d--on, .psg-3d--on')), 'reduced-motion : pas de passage du convoi devant l\'écran')
   await allerA(page, 'remous')
   await attendre(1500)
   ok((await page.textContent('.trav-msg')).includes('Remous'), 'remous annoncé quand même (message)')
