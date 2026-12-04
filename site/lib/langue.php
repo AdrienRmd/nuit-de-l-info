@@ -89,6 +89,13 @@ const AUBE_EN = [
     'Réponses invalides.' => 'Invalid answers.',
     'Session expirée : reconnectez-vous.' => 'Session expired: sign in again.',
     'Mot de passe incorrect.' => 'Wrong password.',
+    // guide du musée (api/llm.php)
+    'Corps trop volumineux (4 Kio max)' => 'Body too large (4 KiB max)',
+    'Objet {question, …} attendu' => 'Object {question, …} expected',
+    'Question vide ou trop longue (500 caractères max)' => 'Question empty or too long (500 characters max)',
+    'Trop de questions : patientez un instant.' => 'Too many questions: please wait a moment.',
+    'Le guide est indisponible pour le moment.' => 'The guide is unavailable right now.',
+    'Le guide n\'a pas trouvé de réponse.' => 'The guide could not find an answer.',
     // historique (stocké en français dans data/.joueurs.json)
     'Compte créé' => 'Account created',
     // niveaux (lib/joueur.php JOUEUR_NIVEAUX)
