@@ -105,4 +105,4 @@ Les 3 bloquants sont tous dans `config.js` (bloc `i18n.en`) : un diff de quelque
 
 ---
 
-> SHA du commit : `b4c67b0`
+> SHA du commit : `8d09447`
