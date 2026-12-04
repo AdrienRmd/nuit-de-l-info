@@ -3,31 +3,31 @@
  "membres": [
   {
    "prenom": "Thibault Frappart",
-   "ligne": "Team lead",
+   "ligne": "Président",
    "lead": true,
    "en": {
-    "ligne": "Team lead"
+    "ligne": "President"
    }
   },
   {
    "prenom": "Ella Mahieu",
-   "ligne": "Membre AEIC",
+   "ligne": "Responsable écologique",
    "en": {
-    "ligne": "AEIC member"
+    "ligne": "Sustainability officer"
    }
   },
   {
    "prenom": "Adrien Remond",
-   "ligne": "Membre AEIC",
+   "ligne": "Trésorier",
    "en": {
-    "ligne": "AEIC member"
+    "ligne": "Treasurer"
    }
   },
   {
    "prenom": "Florian Senicourt",
-   "ligne": "Membre AEIC",
+   "ligne": "Vice-président",
    "en": {
-    "ligne": "AEIC member"
+    "ligne": "Vice-president"
    }
   }
  ],
