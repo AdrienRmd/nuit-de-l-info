@@ -328,7 +328,9 @@ export const CONFIG = {
       titre: 'La page produit caméléon',
       chapo: 'Le sport pour tous, une réussite qui se transmet. Des chaussettes, un vélo gravel et un roller ne se vendent pas avec la même page : changez de produit, la page change avec.',
       choixLabel: 'Choix du produit',
-      produits: { chaussettes: 'Chaussettes RS 100', rs500: 'Chaussettes RS 500', velo: 'Gravel GRVL AF Apex', grlvl: 'Gravel AF Discover', roller: 'Roller Swerve junior' },
+      produits: { chaussettes: 'Chaussettes RS 100', rs500: 'Chaussettes RS 500', velo: 'Gravel GRVL AF Apex', grlvl: 'Gravel AF Discover', roller: 'Roller Swerve junior', tente: 'Tente 2 Seconds Easy', sac: 'Sac Arpenaz 100', ballon: 'Ballon Training Ball', montre: 'Montre GPS Race 500' },
+      /* sous-titre du sélecteur (famille de sport), une ligne sous le nom */
+      familles: { chaussettes: 'Tennis', rs500: 'Tennis', velo: 'Gravel', grlvl: 'Gravel', roller: 'Roller', tente: 'Camping', sac: 'Randonnée', ballon: 'Football', montre: 'Running' },
       peaux: { chaleureuse: 'chaleureuse', technique: 'technique' },
       simple: { avis: 'avis de sportifs contents', pour: 'Pensées pour', couleur: 'Ta couleur', cta: 'Voir chez Decathlon', aime: 'Ce qu\'on aime tout de suite', matiere: 'La matière, simplement', durent: 'Pour qu\'elles durent' },
       tech: { avis: 'retours terrain', fiche: 'Fiche technique', couleur: 'Coloris', cta: 'Fiche constructeur', conception: 'Conception détaillée', labo: 'Labo et terrain', entretien: 'Entretien et garantie', donnees: 'Données constructeur',
@@ -359,7 +361,7 @@ export const CONFIG = {
         titre: 'Produits similaires',
         texte: 'Dans la même boutique, deux fiches à comparer.',
         voir: 'Voir la fiche',
-        liens: { chaussettes: ['rs500', 'roller'], rs500: ['chaussettes', 'grlvl'], velo: ['grlvl', 'rs500'], grlvl: ['velo', 'roller'], roller: ['grlvl', 'chaussettes'] }
+        liens: { chaussettes: ['rs500', 'roller'], rs500: ['chaussettes', 'grlvl'], velo: ['grlvl', 'rs500'], grlvl: ['velo', 'roller'], roller: ['grlvl', 'chaussettes'], tente: ['sac', 'montre'], sac: ['tente', 'ballon'], ballon: ['sac', 'chaussettes'], montre: ['velo', 'tente'] }
       },
       /* Caméléon N2 : guide des tailles (repères indicatifs, grilles éditables ici) */
       tailles: {
@@ -463,6 +465,26 @@ export const CONFIG = {
           { titre: 'Il grandit', texte: 'Quatre pointures dans une seule coque : moins de rollers achetés pendant la croissance.' },
           { titre: 'Pièces', texte: 'Roues, roulements et frein s\'usent et se remplacent : le reste du roller continue.' },
           { titre: 'Revendez', texte: 'Devenu trop petit ? Decathlon Seconde Vie reprend le matériel de sport, et le roller passe à un autre enfant.' }
+        ],
+        tente: [
+          { titre: 'Réparez', texte: 'Arceau cassé, double toit déchiré : chaque pièce se remplace à l\'atelier Decathlon, pièces détachées disponibles 10 ans.' },
+          { titre: 'Faites-la durer', texte: 'Séchée avant d\'être rangée et jamais laissée dehors tout l\'été : les UV sont son premier ennemi. Garantie 5 ans.' },
+          { titre: 'Revendez', texte: 'Plus de camping en vue ? Decathlon Seconde Vie reprend le matériel de sport, et la tente repart pour d\'autres nuits.' }
+        ],
+        sac: [
+          { titre: 'Garanti 10 ans', texte: 'Zip, coutures, bretelles : un défaut hors usure normale, et Decathlon répare, remplace ou rembourse.' },
+          { titre: 'Lavez-le à la main', texte: 'Eau à 40 °C maximum, séchage à l\'air libre : la mousse du dos garde sa forme.' },
+          { titre: 'Transmettez', texte: 'Un sac de 0,44 kg qui passe d\'un enfant à l\'autre, de la randonnée au cartable.' }
+        ],
+        ballon: [
+          { titre: 'Regonflez', texte: 'Une légère perte de pression en quelques jours est normale : l\'aiguille humectée, 0,8 bar, et il repart.' },
+          { titre: 'Au sec', texte: 'Rentré dans un endroit sec et aéré après le match : l\'enveloppe et la vessie durent plus longtemps.' },
+          { titre: 'Recyclé', texte: 'Avec l\'abonnement club Play Unlimited, les ballons usés sont remplacés et 100 % collectés en France.' }
+        ],
+        montre: [
+          { titre: 'Rechargez bien', texte: 'Batterie rechargeable en USB : 14 jours en mode montre, inutile de la recharger tous les soirs.' },
+          { titre: 'Deux bracelets', texte: 'Nylon pour courir léger, silicone pour nager : un bracelet usé se change, la montre reste.' },
+          { titre: 'Revendez', texte: 'Passé à un autre modèle ? Decathlon Seconde Vie reprend l\'électronique de sport contrôlée.' }
         ]
       },
       /* Caméléon N4 : lecture adaptée au niveau (moteur déterministe, front, sans LLM).
@@ -613,6 +635,112 @@ export const CONFIG = {
             ],
             note: '72 mm en 80 A : un compromis stabilité et accroche pour apprendre. Des roues plus grandes iraient plus vite, mais demandent plus d\'équilibre.'
           }
+        },
+        tente: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Vous la sortez de la housse : elle se déplie toute seule.',
+              'Deux personnes dorment dedans, avec la place pour les chaussures.',
+              'Il fait sombre et plus frais dedans, même en plein soleil.',
+              'Elle tient sous une grosse pluie et dans le vent.',
+              'Pour la replier, un bouton et un pliage guidé.'
+            ],
+            conseil: 'Plantez toutes les sardines et tendez les haubans dès le premier soir, même par beau temps.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Structure', v: 'Dôme autoportant, arceaux fibre de verre, montage EASY à bouton pressoir' },
+              { k: 'Chambre', v: '145 × 205 cm, hauteur utile 110 cm ; couchage 70 cm maximum par personne' },
+              { k: 'Toile', v: 'Polyester enduit PU, Fresh & Black : 99 % d\'obscurité' },
+              { k: 'Colonne d\'eau', v: 'Double toit > 2 000 mm, tapis de sol > 5 000 mm, coutures thermocollées' },
+              { k: 'Vent', v: '50 km/h (force 6) en soufflerie, haubanée' },
+              { k: 'Ventilation', v: '2 portes, chambre mesh, aérations mécaniques, jour au sol sur tout le tour' },
+              { k: 'Masse, volume', v: '4,9 kg ; housse 59 × 20 × 20 cm (24 L)' },
+              { k: 'Garantie', v: '5 ans, pièces détachées 10 ans' }
+            ],
+            note: 'Pensée pour le camping (environ 4 semaines par an), pas le trek : à 4,9 kg et 59 cm de housse, elle voyage en voiture plutôt que sur le dos.'
+          }
+        },
+        sac: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Assez grand pour une journée : pique-nique, gourde, veste.',
+              'Léger : 440 grammes à vide.',
+              'Le dos et les bretelles sont rembourrés.',
+              'Cinq poches pour ne rien chercher, dont une pour l\'ordinateur.',
+              'Il supporte une petite pluie, pas une averse.'
+            ],
+            conseil: 'Le plus lourd au fond et contre le dos, la veste de pluie sur le dessus.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Volume', v: '18 L utiles (gamme « 20 L »)' },
+              { k: 'Masse', v: '440 g' },
+              { k: 'Portage', v: 'Dos et bretelles moussés, ceinture pectorale, passe-pouces ; pas de ceinture ventrale' },
+              { k: 'Rangement', v: '5 poches : compartiment principal, 2 poches zippées, 2 porte-gourdes, séparateur PC 15″ ou poche à eau' },
+              { k: 'Toile', v: 'Polyester enduit PU, déperlant, non imperméable, sans housse de pluie' },
+              { k: 'Garantie', v: '10 ans hors usure normale' }
+            ],
+            note: 'Sans ceinture ventrale, le poids repose sur les épaules : au-delà de 5 kg ou d\'une demi-journée de marche, un sac à dos de randonnée à ceinture sera plus confortable.'
+          }
+        },
+        ballon: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Le ballon des entraînements de club, à petit prix.',
+              'Taille 5 à partir de 12 ans ; taille 4 entre 9 et 12 ans.',
+              'Son enveloppe résiste aux frappes répétées.',
+              'Il rebondit comme un ballon de match.',
+              'Il perd un peu d\'air en quelques jours : c\'est normal.'
+            ],
+            conseil: 'Humectez l\'aiguille avant de gonfler, sinon vous abîmez la valve.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'Taille 5', v: '410 à 450 g, circonférence 68 à 70 cm' },
+              { k: 'Construction', v: 'Cousu machine, 32 panneaux, enveloppe TPU et EVA' },
+              { k: 'Sphéricité', v: 'Écart moyen ≤ 1,8 % sur 4 500 points (FIFA Basic)' },
+              { k: 'Rebond', v: '125 à 155 cm après chute de 2 m, écart ≤ 10 cm' },
+              { k: 'Rétention', v: '0,8 bar, perte ≤ 15 % en 72 h' },
+              { k: 'Endurance', v: '2 500 tirs à 50 km/h : circonférence + 1,5 cm maximum, pression − 12,5 % maximum' },
+              { k: 'Eau', v: 'Absorption ≤ 15 % après 250 compressions' },
+              { k: 'Garantie', v: '2 ans' }
+            ],
+            note: 'Un ballon d\'entraînement normé FIFA Basic, pas un ballon de match haut de gamme : le cousu machine encaisse mieux qu\'un thermocollé les terrains synthétiques usés.'
+          }
+        },
+        montre: {
+          debutant: {
+            titre: 'En clair',
+            points: [
+              'Elle mesure vos sorties : distance, vitesse, cœur.',
+              'Très légère : 36 grammes, on l\'oublie au poignet.',
+              'Deux semaines sans recharge en usage courant.',
+              'Elle va sous l\'eau : piscine et nage en surface.',
+              'L\'application Decathlon prépare vos séances.'
+            ],
+            conseil: 'Commencez par la course libre : les plans d\'entraînement viendront après quelques semaines de données.'
+          },
+          expert: {
+            titre: 'Fiche expert',
+            lignes: [
+              { k: 'GNSS', v: 'Double fréquence' },
+              { k: 'Capteurs', v: 'Cardio optique au poignet, altimètre barométrique ; ceinture cardio compatible' },
+              { k: 'Autonomie', v: '14 jours (montre), 20 h (GPS)' },
+              { k: 'Étanchéité', v: '5 ATM' },
+              { k: 'Écran', v: 'MIP transflectif, verre Gorilla® ; boîtier 44 mm' },
+              { k: 'Métriques', v: 'VO2 max, charge, fatigue, récupération, VFC nocturne, cadence, foulée, SWOLF' },
+              { k: 'Écosystème', v: 'Decathlon Hub (iOS, Android) ; export Strava, Apple Santé' },
+              { k: 'Masse', v: '36 g (nylon), 45 g (silicone)' }
+            ],
+            note: 'L\'écran MIP se lit en plein soleil et économise la batterie, au prix de couleurs moins vives qu\'un AMOLED. Ce n\'est pas un appareil médical.'
+          }
         }
       },
       /* Caméléon N4 : tri intelligent des avis (moteur lib/moteur-avis.js).
@@ -639,7 +767,9 @@ export const CONFIG = {
         niveaux: { debutant: 'Débutant', expert: 'Confirmé' },
         sujets: {
           confort: 'Confort', durabilite: 'Durabilité', taille: 'Taille', lavage: 'Lavage',
-          freinage: 'Freinage', transmission: 'Vitesses', poids: 'Poids', pneus: 'Pneus', maintien: 'Maintien', roues: 'Roues'
+          freinage: 'Freinage', transmission: 'Vitesses', poids: 'Poids', pneus: 'Pneus', maintien: 'Maintien', roues: 'Roues',
+          montage: 'Montage', obscurite: 'Obscurité', pluie: 'Pluie', vent: 'Vent', portage: 'Portage', poches: 'Poches',
+          rebond: 'Rebond', pression: 'Pression', gps: 'GPS', autonomie: 'Autonomie', nage: 'Natation', appli: 'Application'
         },
         liste: {
           chaussettes: [
@@ -685,6 +815,38 @@ export const CONFIG = {
             { note: 3, auteur: 'Olivier', niveau: 'debutant', date: '2026-03', utile: 11, texte: 'Mon fils de 7 ans a mis trois séances à oser se servir du frein. Par contre le serrage est simple et la cheville bien tenue.' },
             { note: 5, auteur: 'Céline', niveau: 'expert', date: '2026-07', utile: 7, texte: 'Au skatepark tout l\'été : platine alu solide, et les roulements ABEC 7 tournent encore bien.' },
             { note: 4, auteur: 'Malik', niveau: 'debutant', date: '2026-05', utile: 4, texte: 'Réglage de la taille en deux minutes. Un peu lourds pour ma fille au début.' }
+          ],
+          tente: [
+            { note: 5, auteur: 'Aurélie', niveau: 'debutant', date: '2026-08', utile: 34, texte: 'Trois semaines de camping en famille cet été : montée en deux secondes, repliée en deux minutes une fois le geste compris. Le matin, il fait encore nuit dedans, les enfants dorment jusqu\'à 9 h.' },
+            { note: 4, auteur: 'Vincent', niveau: 'expert', date: '2026-07', utile: 23, texte: 'Un orage d\'une nuit en Ardèche sans une goutte à l\'intérieur, haubans tendus. Par contre 4,9 kg et une housse de 59 cm : c\'est une tente de coffre, pas de randonnée.' },
+            { note: 5, auteur: 'Lina', niveau: 'debutant', date: '2026-11', utile: 1, texte: 'Géniale, je recommande !' },
+            { note: 3, auteur: 'Franck', niveau: 'expert', date: '2026-06', utile: 15, texte: 'Le repliage demande deux ou trois essais, mais ensuite ça va vite. En revanche de la condensation au réveil si on ferme toutes les aérations.' },
+            { note: 5, auteur: 'Maëlle', niveau: 'debutant', date: '2026-09', utile: 9, texte: 'Festival de quatre jours sous 30 °C : le Fresh & Black change tout, on n\'étouffe pas à 8 h du matin.' },
+            { note: 4, auteur: 'Thierry', niveau: 'expert', date: '2026-04', utile: 6, texte: 'Spacieuse pour deux avec des matelas autogonflants de 65 cm. Un matelas gonflable épais ne rentre pas bien.' }
+          ],
+          sac: [
+            { note: 5, auteur: 'Clément', niveau: 'debutant', date: '2026-10', utile: 26, texte: 'Je l\'utilise depuis six mois pour le travail et les balades du week-end : l\'ordinateur 15 pouces rentre dans le séparateur, et les bretelles moussées ne scient pas les épaules.' },
+            { note: 4, auteur: 'Rania', niveau: 'expert', date: '2026-08', utile: 19, texte: 'Parfait pour des randonnées de trois heures. Mais sans ceinture ventrale, au-delà de 5 kg on sent le poids sur les épaules.' },
+            { note: 5, auteur: 'Noé', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Super sac pour le prix.' },
+            { note: 3, auteur: 'Gaëlle', niveau: 'debutant', date: '2026-05', utile: 12, texte: 'Pratique, par contre une poche porte-gourde s\'est décousue au bout de deux mois. Échangé sans souci en magasin.' },
+            { note: 4, auteur: 'Hamid', niveau: 'expert', date: '2026-03', utile: 8, texte: 'Pris sous une averse : l\'intérieur était mouillé. Il est déperlant, pas imperméable, prévoyez une housse.' },
+            { note: 5, auteur: 'Juliette', niveau: 'debutant', date: '2026-07', utile: 5, texte: 'Mon fils l\'emmène en classe verte, cinq poches, il retrouve tout.' }
+          ],
+          ballon: [
+            { note: 5, auteur: 'Mickaël', niveau: 'expert', date: '2026-10', utile: 29, texte: 'Éducateur U13 : douze ballons achetés en septembre, trois séances par semaine sur synthétique. Les coutures tiennent, juste un regonflage tous les dix jours.' },
+            { note: 4, auteur: 'Ines', niveau: 'debutant', date: '2026-09', utile: 14, texte: 'Bon ballon pour jouer au parc avec mes enfants. Il perd un peu de pression en une semaine, mais c\'est indiqué sur la fiche.' },
+            { note: 5, auteur: 'Adam', niveau: 'debutant', date: '2026-11', utile: 2, texte: 'Top ballon !' },
+            { note: 2, auteur: 'Serge', niveau: 'expert', date: '2026-02', utile: 11, texte: 'Après deux mois sur un terrain stabilisé, l\'enveloppe est râpée et un panneau se décolle. Pour du gazon oui, pour du dur non.' },
+            { note: 5, auteur: 'Kenza', niveau: 'debutant', date: '2026-06', utile: 7, texte: 'Rebond régulier, il ne part pas de travers quand on frappe. Parfait pour apprendre.' },
+            { note: 4, auteur: 'Patrick', niveau: 'expert', date: '2026-04', utile: 5, texte: 'Taille 5 pour mon fils de 11 ans : un peu lourd, la taille 4 aurait été mieux à son âge.' }
+          ],
+          montre: [
+            { note: 5, auteur: 'Bertrand', niveau: 'expert', date: '2026-11', utile: 21, texte: 'Deux mois de préparation marathon, cinq sorties par semaine : la trace GPS double fréquence colle aux bâtiments en ville, et la charge d\'entraînement m\'a évité une blessure.' },
+            { note: 4, auteur: 'Alice', niveau: 'debutant', date: '2026-10', utile: 13, texte: 'Je débute la course : 36 g, je l\'oublie au poignet. Par contre l\'application demande un peu de temps pour tout comprendre.' },
+            { note: 5, auteur: 'Ethan', niveau: 'debutant', date: '2026-11', utile: 1, texte: 'Très belle montre.' },
+            { note: 3, auteur: 'Laure', niveau: 'expert', date: '2026-09', utile: 10, texte: 'Autonomie conforme, douze jours avec trois sorties GPS. Mais en piscine le comptage des longueurs se trompe une fois sur dix.' },
+            { note: 5, auteur: 'Rémi', niveau: 'expert', date: '2026-10', utile: 6, texte: 'Trail de 40 km en montagne : le dénivelé du baromètre est juste, et il restait de la batterie à l\'arrivée.' },
+            { note: 4, auteur: 'Sonia', niveau: 'debutant', date: '2026-08', utile: 4, texte: 'Synchronisation avec Strava automatique. L\'écran est lisible au soleil, moins coloré qu\'une montre plus chère.' }
           ]
         }
       },
@@ -1815,7 +1977,8 @@ export const CONFIG = {
         boutique: { titreOnglet: 'Museum Shop · AUBE', signauxKicker: 'Under the hood',
           description: 'The AUBE museum shop, sport for everyone. Decathlon Digital challenge: a product page that transforms itself to suit the item: socks, gravel bikes, inline skates.',
           choixLabel: 'Choose a product',
-          produits: { chaussettes: 'RS 100 socks', rs500: 'RS 500 socks', velo: 'GRVL AF Apex gravel', grlvl: 'AF Discover gravel', roller: 'Swerve junior skates' },
+          produits: { chaussettes: 'RS 100 socks', rs500: 'RS 500 socks', velo: 'GRVL AF Apex gravel', grlvl: 'AF Discover gravel', roller: 'Swerve junior skates', tente: '2 Seconds Easy tent', sac: 'Arpenaz 100 backpack', ballon: 'Training Ball football', montre: 'Race 500 GPS watch' },
+          familles: { chaussettes: 'Tennis', rs500: 'Tennis', velo: 'Gravel', grlvl: 'Gravel', roller: 'Skating', tente: 'Camping', sac: 'Hiking', ballon: 'Football', montre: 'Running' },
           peaux: { chaleureuse: 'warm', technique: 'technical' },
           simple: { avis: 'reviews from happy athletes', pour: 'Designed for', couleur: 'Your colour', cta: 'See it at Decathlon', aime: 'What you will love straight away', matiere: 'The material, simply', durent: 'To make them last' },
           tech: { avis: 'field reviews', fiche: 'Spec sheet', couleur: 'Colour', cta: 'Manufacturer sheet', conception: 'Detailed design', labo: 'Lab and field', entretien: 'Care and warranty', donnees: 'Manufacturer data',
@@ -1930,6 +2093,26 @@ export const CONFIG = {
               { titre: 'It grows', texte: 'Four sizes in a single shell: fewer skates bought while the child grows.' },
               { titre: 'Parts', texte: 'Wheels, bearings and brake wear out and get replaced: the rest of the skate carries on.' },
               { titre: 'Resell', texte: 'Outgrown? Decathlon Second Life takes back sports gear, and the skate moves on to another child.' }
+            ],
+            tente: [
+              { titre: 'Repair', texte: 'Broken pole, torn flysheet: every part can be replaced in the Decathlon workshop, spare parts available for 10 years.' },
+              { titre: 'Make it last', texte: 'Dried before packing and never left outside all summer: UV is its worst enemy. 5-year warranty.' },
+              { titre: 'Resell', texte: 'No more camping planned? Decathlon Second Life takes back sports gear, and the tent heads off for more nights.' }
+            ],
+            sac: [
+              { titre: '10-year warranty', texte: 'Zip, seams, straps: a defect outside normal wear, and Decathlon repairs, replaces or refunds.' },
+              { titre: 'Hand wash it', texte: 'Water at 40 °C max, air drying: the back foam keeps its shape.' },
+              { titre: 'Pass it on', texte: 'A 0.44 kg bag that goes from one child to the next, from hiking to school.' }
+            ],
+            ballon: [
+              { titre: 'Top it up', texte: 'A slight pressure loss over a few days is normal: moistened needle, 0.8 bar, and it is back in play.' },
+              { titre: 'Keep it dry', texte: 'Brought into a dry, ventilated place after the match: the cover and bladder last longer.' },
+              { titre: 'Recycled', texte: 'With the Play Unlimited club subscription, worn balls are replaced and 100% collected in France.' }
+            ],
+            montre: [
+              { titre: 'Charge smart', texte: 'USB rechargeable battery: 14 days in watch mode, no need to charge it every night.' },
+              { titre: 'Two straps', texte: 'Nylon to run light, silicone to swim: a worn strap gets swapped, the watch stays.' },
+              { titre: 'Resell', texte: 'Moved to another model? Decathlon Second Life takes back checked sports electronics.' }
             ]
           },
           niveau: {
@@ -2077,6 +2260,112 @@ export const CONFIG = {
                 ],
                 note: '72 mm at 80A: a stability and grip compromise for learning. Bigger wheels would be faster, but call for more balance.'
               }
+            },
+            tente: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'Take it out of the bag: it unfolds by itself.',
+                  'Two people sleep inside, with room for shoes.',
+                  'It is dark and cooler inside, even in full sun.',
+                  'It holds up in heavy rain and wind.',
+                  'To fold it, a button and guided folding.'
+                ],
+                conseil: 'Put in every peg and tension the guy lines from the first night, even in fine weather.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Structure', v: 'Freestanding dome, fibreglass poles, EASY push-button pitching' },
+                  { k: 'Bedroom', v: '145 × 205 cm, usable height 110 cm; sleeping width 70 cm max per person' },
+                  { k: 'Fabric', v: 'PU-coated polyester, Fresh & Black: 99% darkness' },
+                  { k: 'Hydrostatic head', v: 'Flysheet > 2,000 mm, groundsheet > 5,000 mm, heat-taped seams' },
+                  { k: 'Wind', v: '50 km/h (force 6) in a wind tunnel, guyed' },
+                  { k: 'Ventilation', v: '2 doors, mesh inner, mechanical vents, ground gap all the way round' },
+                  { k: 'Weight, volume', v: '4.9 kg; bag 59 × 20 × 20 cm (24 L)' },
+                  { k: 'Warranty', v: '5 years, spare parts 10 years' }
+                ],
+                note: 'Built for camping (about 4 weeks a year), not trekking: at 4.9 kg with a 59 cm bag, it travels by car rather than on your back.'
+              }
+            },
+            sac: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'Big enough for a day out: picnic, bottle, jacket.',
+                  'Light: 440 grams empty.',
+                  'The back and straps are padded.',
+                  'Five pockets so you never search, one of them for a laptop.',
+                  'It copes with light rain, not a downpour.'
+                ],
+                conseil: 'Heaviest items at the bottom against your back, the rain jacket on top.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Volume', v: '18 L usable (“20 L” range)' },
+                  { k: 'Weight', v: '440 g' },
+                  { k: 'Carrying', v: 'Padded back and straps, chest strap, thumb loops; no hip belt' },
+                  { k: 'Storage', v: '5 pockets: main compartment, 2 zipped pockets, 2 bottle holders, 15″ laptop or bladder divider' },
+                  { k: 'Fabric', v: 'PU-coated polyester, water-repellent, not waterproof, no rain cover' },
+                  { k: 'Warranty', v: '10 years outside normal wear' }
+                ],
+                note: 'With no hip belt, the weight sits on your shoulders: beyond 5 kg or half a day of walking, a hiking pack with a belt will be more comfortable.'
+              }
+            },
+            ballon: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'The club training ball, at a small price.',
+                  'Size 5 from age 12; size 4 between 9 and 12.',
+                  'Its cover stands up to repeated kicks.',
+                  'It bounces like a match ball.',
+                  'It loses a little air over a few days: that is normal.'
+                ],
+                conseil: 'Moisten the needle before inflating, or you will damage the valve.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'Size 5', v: '410 to 450 g, circumference 68 to 70 cm' },
+                  { k: 'Construction', v: 'Machine-stitched, 32 panels, TPU and EVA cover' },
+                  { k: 'Sphericity', v: 'Mean deviation ≤ 1.8% over 4,500 points (FIFA Basic)' },
+                  { k: 'Bounce', v: '125 to 155 cm after a 2 m drop, spread ≤ 10 cm' },
+                  { k: 'Retention', v: '0.8 bar, loss ≤ 15% in 72 h' },
+                  { k: 'Endurance', v: '2,500 kicks at 50 km/h: circumference + 1.5 cm max, pressure − 12.5% max' },
+                  { k: 'Water', v: 'Uptake ≤ 15% after 250 compressions' },
+                  { k: 'Warranty', v: '2 years' }
+                ],
+                note: 'A FIFA Basic training ball, not a top-end match ball: machine stitching copes better than thermo-bonding with worn artificial pitches.'
+              }
+            },
+            montre: {
+              debutant: {
+                titre: 'In plain words',
+                points: [
+                  'It measures your workouts: distance, speed, heart rate.',
+                  'Very light: 36 grams, you forget it is on your wrist.',
+                  'Two weeks without charging in everyday use.',
+                  'It goes in the water: pool and surface swimming.',
+                  'The Decathlon app prepares your workouts.'
+                ],
+                conseil: 'Start with free runs: training plans will come after a few weeks of data.'
+              },
+              expert: {
+                titre: 'Expert sheet',
+                lignes: [
+                  { k: 'GNSS', v: 'Dual-frequency' },
+                  { k: 'Sensors', v: 'Optical wrist heart rate, barometric altimeter; chest strap compatible' },
+                  { k: 'Battery', v: '14 days (watch), 20 h (GPS)' },
+                  { k: 'Water resistance', v: '5 ATM' },
+                  { k: 'Display', v: 'Transflective MIP, Gorilla® glass; 44 mm case' },
+                  { k: 'Metrics', v: 'VO2 max, load, fatigue, recovery, overnight HRV, cadence, stride, SWOLF' },
+                  { k: 'Ecosystem', v: 'Decathlon Hub (iOS, Android); export to Strava, Apple Health' },
+                  { k: 'Weight', v: '36 g (nylon), 45 g (silicone)' }
+                ],
+                note: 'The MIP display reads in full sun and saves battery, at the cost of duller colours than AMOLED. This is not a medical device.'
+              }
             }
           },
           avis: {
@@ -2100,7 +2389,9 @@ export const CONFIG = {
             niveaux: { debutant: 'Beginner', expert: 'Experienced' },
             sujets: {
               confort: 'Comfort', durabilite: 'Durability', taille: 'Size', lavage: 'Washing',
-              freinage: 'Braking', transmission: 'Gears', poids: 'Weight', pneus: 'Tyres', maintien: 'Support', roues: 'Wheels'
+              freinage: 'Braking', transmission: 'Gears', poids: 'Weight', pneus: 'Tyres', maintien: 'Support', roues: 'Wheels',
+              montage: 'Pitching', obscurite: 'Darkness', pluie: 'Rain', vent: 'Wind', portage: 'Carrying', poches: 'Pockets',
+              rebond: 'Bounce', pression: 'Pressure', gps: 'GPS', autonomie: 'Battery', nage: 'Swimming', appli: 'App'
             },
             liste: {
               chaussettes: [
@@ -2146,6 +2437,38 @@ export const CONFIG = {
                 { texte: 'My 7-year-old son took three sessions to dare use the brake. On the other hand the closure is simple and the ankle well supported.' },
                 { texte: 'At the skatepark all summer: sturdy alloy frame, and the ABEC 7 bearings still spin well.' },
                 { texte: 'Size adjustment in two minutes. A bit heavy for my daughter at first.' }
+              ],
+              tente: [
+                { texte: 'Three weeks of family camping this summer: up in two seconds, folded in two minutes once you get the knack. In the morning it is still night inside, the kids sleep until 9.' },
+                { texte: 'A night-long storm in the Ardèche without a drop inside, guy lines tight. However 4.9 kg and a 59 cm bag: it is a car-boot tent, not a hiking one.' },
+                { texte: 'Brilliant, I recommend it!' },
+                { texte: 'Folding takes two or three tries, but then it is quick. On the other hand, condensation on waking if you close all the vents.' },
+                { texte: 'Four-day festival at 30 °C: Fresh & Black changes everything, you do not suffocate at 8 am.' },
+                { texte: 'Roomy for two with 65 cm self-inflating mattresses. A thick air mattress does not fit well.' }
+              ],
+              sac: [
+                { texte: 'I have used it for six months for work and weekend walks: the 15-inch laptop fits in the divider, and the padded straps do not dig into my shoulders.' },
+                { texte: 'Perfect for three-hour hikes. But with no hip belt, beyond 5 kg you feel the weight on your shoulders.' },
+                { texte: 'Great bag for the price.' },
+                { texte: 'Practical, however one bottle pocket came unstitched after two months. Exchanged in store without fuss.' },
+                { texte: 'Caught in a downpour: the inside was wet. It is water-repellent, not waterproof, bring a cover.' },
+                { texte: 'My son takes it on school trips, five pockets, he finds everything.' }
+              ],
+              ballon: [
+                { texte: 'U13 coach: twelve balls bought in September, three sessions a week on artificial turf. The seams hold, just a top-up every ten days.' },
+                { texte: 'Good ball for playing in the park with my kids. It loses a little pressure in a week, but the product page says so.' },
+                { texte: 'Great ball!' },
+                { texte: 'After two months on a hard gravel pitch, the cover is scuffed and a panel is peeling. For grass yes, for hard ground no.' },
+                { texte: 'Consistent bounce, it does not fly off at an angle when you kick it. Perfect for learning.' },
+                { texte: 'Size 5 for my 11-year-old son: a bit heavy, size 4 would have been better at his age.' }
+              ],
+              montre: [
+                { texte: 'Two months of marathon training, five runs a week: the dual-frequency GPS track hugs the buildings in town, and the training load spared me an injury.' },
+                { texte: 'I am new to running: 36 g, I forget it is on my wrist. However the app takes a while to fully understand.' },
+                { texte: 'Very nice watch.' },
+                { texte: 'Battery as stated, twelve days with three GPS runs. But in the pool the lap count is wrong one time in ten.' },
+                { texte: '40 km mountain trail: the barometric elevation is accurate, and there was battery left at the finish.' },
+                { texte: 'Automatic sync with Strava. The screen is readable in the sun, less colourful than a pricier watch.' }
               ]
             }
           }

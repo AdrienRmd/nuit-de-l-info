@@ -47,6 +47,32 @@ export const THEMES = {
     roues: mot('roues?|roulements?|platine'),
     freinage: mot('freins?|freinage'),
     poids: mot('lourds?|légers?|poids')
+  },
+  tente: {
+    montage: mot('mont\\p{L}*|repli\\p{L}*|pliage|geste|deux secondes'),
+    obscurite: mot('nuit|obscurité|sombre|fresh & black|étouffe|°C'),
+    pluie: mot('orages?|pluie|goutte|condensation|aérations?'),
+    vent: mot('vent|haubans?'),
+    taille: mot('spacieuse|matelas|housse|kg|coffre')
+  },
+  sac: {
+    portage: mot('bretelles?|épaules?|ceinture ventrale|poids|dos'),
+    poches: mot('poches?|séparateur|ordinateur|porte-gourdes?'),
+    pluie: mot('averse|pluie|mouillé|déperlant|imperméable|housse'),
+    durabilite: mot('décousue?|craqué\\p{L}*|échangé|tien\\p{L}*')
+  },
+  ballon: {
+    rebond: mot('rebond\\p{L}*|frappe|travers'),
+    pression: mot('pression|regonfl\\p{L}*|gonfl\\p{L}*'),
+    durabilite: mot('coutures?|enveloppe|râpée|décolle|tiennent'),
+    taille: mot('taille ?\\d|lourd|âge')
+  },
+  montre: {
+    gps: mot('gps|trace|dénivelé|baromètre'),
+    autonomie: mot('autonomie|batterie|jours'),
+    nage: mot('piscine|natation|longueurs'),
+    appli: mot('application|strava|synchronisation'),
+    poids: mot('\\d+\\s?g|poignet|légère')
   }
 }
 /* même famille, même dictionnaire : RS 500 ⇄ chaussettes, AF Discover ⇄ vélo */

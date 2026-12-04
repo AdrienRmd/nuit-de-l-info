@@ -24,21 +24,33 @@
       <h1 class="tete-titre" data-t="pages.boutique.titre">{{pages.boutique.titre}}</h1>
       <p class="tete-chapo" data-t="pages.boutique.chapo">{{pages.boutique.chapo}}</p>
       <div class="tete-actions">
-        <div class="seg" role="group" aria-label="{{pages.boutique.choixLabel}}">
+        <div class="choix">
+        <p class="choix-libelle" id="choix-produit-lib" data-t="pages.boutique.choixLabel">{{pages.boutique.choixLabel}}</p>
+        <div class="seg seg--produits" role="group" aria-labelledby="choix-produit-lib">
           <span class="seg-pouce" aria-hidden="true"></span>
-          <button class="seg-option" id="sw-chaussettes" type="button" aria-pressed="true"><img id="img-chaussettes" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.chaussettes}}</span></button>
-          <button class="seg-option" id="sw-rs500" type="button" aria-pressed="false"><img id="img-rs500" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.rs500}}</span></button>
-          <button class="seg-option" id="sw-velo" type="button" aria-pressed="false"><img id="img-velo" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.velo}}</span></button>
-          <button class="seg-option" id="sw-grlvl" type="button" aria-pressed="false"><img id="img-grlvl" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.grlvl}}</span></button>
-          <button class="seg-option" id="sw-roller" type="button" aria-pressed="false"><img id="img-roller" alt="" width="36" height="36" hidden><span>{{pages.boutique.produits.roller}}</span></button>
+          <button class="seg-option" id="sw-chaussettes" type="button" aria-pressed="true"><span class="seg-vignette" aria-hidden="true"><img id="img-chaussettes" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.chaussettes">{{pages.boutique.produits.chaussettes}}</span><span class="seg-famille" data-t="pages.boutique.familles.chaussettes">{{pages.boutique.familles.chaussettes}}</span></span></button>
+          <button class="seg-option" id="sw-rs500" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-rs500" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.rs500">{{pages.boutique.produits.rs500}}</span><span class="seg-famille" data-t="pages.boutique.familles.rs500">{{pages.boutique.familles.rs500}}</span></span></button>
+          <button class="seg-option" id="sw-velo" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-velo" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.velo">{{pages.boutique.produits.velo}}</span><span class="seg-famille" data-t="pages.boutique.familles.velo">{{pages.boutique.familles.velo}}</span></span></button>
+          <button class="seg-option" id="sw-grlvl" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-grlvl" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.grlvl">{{pages.boutique.produits.grlvl}}</span><span class="seg-famille" data-t="pages.boutique.familles.grlvl">{{pages.boutique.familles.grlvl}}</span></span></button>
+          <button class="seg-option" id="sw-roller" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-roller" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.roller">{{pages.boutique.produits.roller}}</span><span class="seg-famille" data-t="pages.boutique.familles.roller">{{pages.boutique.familles.roller}}</span></span></button>
+          <button class="seg-option" id="sw-tente" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-tente" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.tente">{{pages.boutique.produits.tente}}</span><span class="seg-famille" data-t="pages.boutique.familles.tente">{{pages.boutique.familles.tente}}</span></span></button>
+          <button class="seg-option" id="sw-sac" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-sac" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.sac">{{pages.boutique.produits.sac}}</span><span class="seg-famille" data-t="pages.boutique.familles.sac">{{pages.boutique.familles.sac}}</span></span></button>
+          <button class="seg-option" id="sw-ballon" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-ballon" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.ballon">{{pages.boutique.produits.ballon}}</span><span class="seg-famille" data-t="pages.boutique.familles.ballon">{{pages.boutique.familles.ballon}}</span></span></button>
+          <button class="seg-option" id="sw-montre" type="button" aria-pressed="false" tabindex="-1"><span class="seg-vignette" aria-hidden="true"><img id="img-montre" alt="" width="64" height="64" hidden></span><span class="seg-texte"><span class="seg-nom" data-t="pages.boutique.produits.montre">{{pages.boutique.produits.montre}}</span><span class="seg-famille" data-t="pages.boutique.familles.montre">{{pages.boutique.familles.montre}}</span></span></button>
         </div>
+        </div>
+        <div class="reglages">
+        <div class="reglage-niveau">
+        <span class="choix-libelle" aria-hidden="true" data-t="pages.boutique.niveau.libelle">{{pages.boutique.niveau.libelle}}</span>
         <div class="seg seg--niveau" id="niv-choix" role="group" aria-label="{{pages.boutique.niveau.libelle}}" data-t-aria="pages.boutique.niveau.libelle">
           <span class="seg-pouce" aria-hidden="true"></span>
           <button class="seg-option" id="niv-debutant" type="button" aria-pressed="true" data-niveau="debutant"><span data-t="pages.boutique.niveau.debutant">{{pages.boutique.niveau.debutant}}</span></button>
           <button class="seg-option" id="niv-expert" type="button" aria-pressed="false" data-niveau="expert"><span data-t="pages.boutique.niveau.expert">{{pages.boutique.niveau.expert}}</span></button>
         </div>
+        </div>
         <button class="lecture-bascule" id="lecture-epuree" type="button" aria-pressed="false" aria-describedby="lecture-aide"><span class="lecture-piste" aria-hidden="true"><span class="lecture-pouce"></span></span><span class="lecture-libelle" data-t="pages.boutique.lecture.libelle">{{pages.boutique.lecture.libelle}}</span></button>
         <span class="lecture-aide" id="lecture-aide" data-t="pages.boutique.lecture.aide">{{pages.boutique.lecture.aide}}</span>
+        </div>
       </div>
     </div>
   </header>

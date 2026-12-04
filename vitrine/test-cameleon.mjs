@@ -74,9 +74,14 @@ try {
       rs500: { prix: /7,99\s€/, guide: ['44', /Taille 43–46/], verbatims: 3 },
       velo: { prix: /1\s149,99\s€/, guide: ['175', /Cadre M/] },
       grlvl: { prix: /749,99\s€/, guide: ['166', /Cadre S/], verbatims: 3 },
-      roller: { prix: /69,99\s€/, guide: ['34', /Modèle 32–35/], verbatims: 1 }
+      roller: { prix: /69,99\s€/, guide: ['34', /Modèle 32–35/], verbatims: 1 },
+      // ajout 04/12 : 4 fiches sans guide des tailles (pas de gabarit de taille pertinent)
+      tente: { prix: /109,99\s€/, verbatims: 3 },
+      sac: { prix: /9,99\s€/, verbatims: 3 },
+      ballon: { prix: /9,99\s€/, verbatims: 2 },
+      montre: { prix: /139,99\s€/, verbatims: 1 }
     }
-    verif(await p.locator('.seg:not(.seg--niveau) .seg-option').count() === 5, `${nom} : sélecteur à 5 produits`)
+    verif(await p.locator('.seg:not(.seg--niveau) .seg-option').count() === 9, `${nom} : sélecteur à 9 produits`)
     for (const [id, F] of Object.entries(FICHES)) {
       await p.locator('#sw-' + id).click(); await p.waitForTimeout(450)
       verif(await p.locator('#sw-' + id).getAttribute('aria-pressed') === 'true', `${nom} ${id} : bouton actif`)
@@ -88,8 +93,10 @@ try {
       verif(await p.locator('#produit-root #c-usage .seconde-vie li').count() === 3, `${nom} ${id} : utilisation et entretien + seconde vie`)
       if (F.verbatims) verif(await p.locator('#produit-root .verbatim').count() === F.verbatims && await p.locator('#produit-root .repartition li').count() === 5, `${nom} ${id} : ${F.verbatims} verbatim(s) réel(s) + répartition`)
       const g = p.locator('#produit-root .guide')
-      await g.locator('input[type=number]').fill(F.guide[0])
-      verif(F.guide[1].test(await g.locator('.guide-reponse').innerText()), `${nom} ${id} : guide ${F.guide[0]} → ${(await g.locator('.guide-reponse').innerText()).split('\n')[0]}`)
+      if (F.guide) {
+        await g.locator('input[type=number]').fill(F.guide[0])
+        verif(F.guide[1].test(await g.locator('.guide-reponse').innerText()), `${nom} ${id} : guide ${F.guide[0]} → ${(await g.locator('.guide-reponse').innerText()).split('\n')[0]}`)
+      }
       const sim = p.locator('#produit-root .sim-carte')
       verif(await sim.count() === 2, `${nom} ${id} : 2 produits similaires`)
       verif(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nom} ${id} : pas de débordement`)

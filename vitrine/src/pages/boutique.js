@@ -42,10 +42,12 @@ let choixNiveau = lireNiveau()
 
 const SCORE_MAX = 20, SEUIL_TECH = 12   // chaussettes ≈ 6,3 · vélo = 20 (plafonné)
 
-/* catalogue : 5 fiches (ids = contrat des boutons #sw-<id>) ; chacune a SON
-   modèle 3D procédural (lib/produit-3d.js : jamais deux fiches sur le même gabarit) */
-const IDS = ['chaussettes', 'rs500', 'velo', 'grlvl', 'roller']
-const AVEC_3D = new Set(IDS)
+/* catalogue : 9 fiches (ids = contrat des boutons #sw-<id>). Les 5 premières
+   ont SON modèle 3D procédural (lib/produit-3d.js : jamais deux fiches sur le
+   même gabarit) ; tente, sac, ballon et montre (ajout du 04/12) restent en
+   photo seule tant qu'elles n'ont pas de gabarit dédié. */
+const IDS = ['chaussettes', 'rs500', 'velo', 'grlvl', 'roller', 'tente', 'sac', 'ballon', 'montre']
+const AVEC_3D = new Set(['chaussettes', 'rs500', 'velo', 'grlvl', 'roller'])
 let CATALOGUE = EMBARQUE   // données courantes (servies ou embarquées), lues par le cross-sell
 
 /* données servies : ids historiques exigés ; une fiche absente du JSON servi
@@ -631,20 +633,46 @@ demarrerPage(() => {
     guet3d.observe(cadre)
   }
 
-  /* le pouce du segment glisse vers l'option active ; une transition CSS
-     repart de la position affichée, donc un double clic rapide s'inverse
-     en douceur (interruptible) */
+  /* rayon de produits : le pouce (halo de l'option active) glisse vers la
+     vignette choisie ; une transition CSS repart de la position affichée,
+     donc un double clic rapide s'inverse en douceur (interruptible).
+     Le rayon défile s'il manque de place (mobile) : l'option active est
+     recentrée, et des fondus de bord disent qu'il reste des produits. */
   function placerPouce() {
     const b = sw[courant]
     if (!b || !pouce) return
     pouce.style.width = b.offsetWidth + 'px'
-    pouce.style.transform = `translateX(${b.offsetLeft}px)`
-    // 5 produits : sur mobile le segment défile ; l'option active reste à l'écran
+    pouce.style.height = b.offsetHeight + 'px'
+    pouce.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`
     if (seg.scrollWidth > seg.clientWidth + 1) {
       const cible = Math.max(0, Math.min(b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, seg.scrollWidth - seg.clientWidth))
       if (Math.abs(seg.scrollLeft - cible) > 1) seg.scrollTo({ left: cible, behavior: reduit || !seg.classList.contains('pret') ? 'auto' : 'smooth' })
     }
+    bords()
   }
+  function bords() {
+    const max = seg.scrollWidth - seg.clientWidth
+    seg.classList.toggle('bord-debut', max > 1 && seg.scrollLeft > 1)
+    seg.classList.toggle('bord-fin', max > 1 && seg.scrollLeft < max - 1)
+  }
+  seg.addEventListener('scroll', bords, { passive: true })
+  /* clavier : un seul arrêt de tabulation pour tout le rayon (l'option
+     active) ; flèches ←/→, Début/Fin pour parcourir, Entrée/Espace choisit */
+  const ordre = IDS.filter((id) => sw[id])
+  function tabulable(id) { ordre.forEach((k) => { sw[k].tabIndex = k === id ? 0 : -1 }) }
+  seg.addEventListener('keydown', (e) => {
+    const i = ordre.indexOf(e.target.id?.replace(/^sw-/, ''))
+    if (i < 0) return
+    const j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: ordre.length - 1 }[e.key]
+    if (j === undefined) return
+    e.preventDefault()
+    const id = ordre[(j + ordre.length) % ordre.length]
+    tabulable(id)
+    sw[id].focus({ preventScroll: true })
+    sw[id].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduit ? 'auto' : 'smooth' })
+  })
+  // le focus qui quitte le rayon rend l'arrêt de tabulation à l'option active
+  seg.addEventListener('focusout', (e) => { if (!seg.contains(e.relatedTarget)) tabulable(courant) })
 
   function affiche(id, immediat = false) {
     const brut = PRODUITS.find((x) => x.id === id)
@@ -671,6 +699,7 @@ demarrerPage(() => {
     if (!root.dataset.peau || reduit || epuree || immediat) pose()                     // 1er rendu : synchrone, sans CLS
     else { root.classList.add('mue'); minuteur = setTimeout(() => { minuteur = null; pose() }, 240) }
     Object.keys(sw).forEach((k) => sw[k].setAttribute('aria-pressed', String(k === id)))
+    tabulable(id)
     placerPouce()
     signaux.innerHTML = rendSignaux(s, P, p)
     proposeNiveau = tech ? 'expert' : 'debutant'
