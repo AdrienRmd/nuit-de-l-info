@@ -95,3 +95,264 @@
   .asso-contact dt, .asso-contact dd { grid-column: 1 / -1; }
 }
 
+
+/* ============================================================
+   ANIMATIONS D'ACCOMPAGNEMENT (src/pages/asso.js)
+   Décor seul (aria-hidden) : aucune information n'est portée par
+   le mouvement. Ressort = linear() d'un ressort critiquement amorti
+   (damping 1.0, response 0.45 s → ~660 ms, pas de rebond : rien n'a
+   été lancé par le geste). États masqués UNIQUEMENT sous html.asso-anim
+   (posée par le JS, jamais en reduced-motion) → sans JS / en
+   mouvement réduit, tout est à l'état final, statique.
+   Transitions CSS = interruptibles (repartent de la valeur affichée).
+   ============================================================ */
+body[data-page="asso"] {
+  --asso-ressort: cubic-bezier(0.25, 1, 0.5, 1);
+  --asso-ressort: linear(0, 0.002 0.7%, 0.017 2.2%, 0.056 4.1%, 0.122 6.5%, 0.213 9.3%, 0.319 12.5%, 0.433 16%, 0.544 19.8%, 0.646 23.9%, 0.734 28.3%, 0.806 33%, 0.863 37.9%, 0.906 43.1%, 0.937 48.5%, 0.959 54.2%, 0.974 60.1%, 0.984 66.2%, 0.99 72.5%, 0.994 79.1%, 0.997 85.9%, 0.998 92.8%, 1);
+  --asso-t: 660ms;
+}
+
+/* ---------- respiration : filet d'amorce des kickers de section ---------- */
+.bloc-tete .kicker::before {
+  content: "";
+  display: block;
+  width: 1.75rem;
+  height: 1px;
+  margin-bottom: 0.85rem;
+  background: var(--accent);
+  transform-origin: left center;
+}
+.bloc-tete { row-gap: 1.25rem; }
+.bloc-texte { text-wrap: pretty; }
+
+/* ---------- titres : les mots montent un à un ---------- */
+.mot { display: inline-block; }
+html.asso-anim .decoupe .mot {
+  opacity: 0;
+  transform: translateY(0.38em);
+}
+html.asso-anim .decoupe.vu .mot {
+  opacity: 1;
+  transform: none;
+  transition: opacity 420ms var(--ease-out) calc(var(--i) * 42ms),
+              transform var(--asso-t) var(--asso-ressort) calc(var(--i) * 42ms);
+}
+
+/* ---------- paragraphes : balayage de lecture (masque qui descend) ---------- */
+html.asso-anim .lecture {
+  -webkit-mask-image: linear-gradient(180deg, var(--ink) 0 40%, transparent 60% 100%);
+  mask-image: linear-gradient(180deg, var(--ink) 0 40%, transparent 60% 100%);
+  -webkit-mask-size: 100% 250%;
+  mask-size: 100% 250%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0 100%;
+  mask-position: 0 100%;
+}
+html.asso-anim .lecture.vu {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  transition: -webkit-mask-position 1100ms var(--ease-out) 180ms, mask-position 1100ms var(--ease-out) 180ms;
+}
+/* en-tête (premier écran) : rien ne clignote avant le découpage ;
+   secours CSS si le module ne tourne jamais (rendu final à 2 s) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js body[data-page="asso"] .tete-titre:not(.decoupe),
+  html.js body[data-page="asso"] .tete-chapo:not(.lecture) { opacity: 0; animation: asso-secours 1ms linear 2s forwards; }
+}
+@keyframes asso-secours { to { opacity: 1; } }
+
+/* kicker : le filet se trace quand le bloc entre */
+html.asso-anim .bloc-tete .kicker::before { transform: scaleX(0); }
+html.asso-anim .bloc-tete:has(.vu) .kicker::before {
+  transform: none;
+  transition: transform 900ms var(--ease-out);
+}
+
+/* ---------- tracés communs : pathLength=1 → dash 1 ---------- */
+.trace {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+html.asso-anim [data-anim] .trace { stroke-dashoffset: 1; }
+html.asso-anim [data-anim].vu .trace {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 900ms var(--ease-out) var(--d, 0ms);
+}
+
+/* qui : l'onde du littoral (Côte d'Opale), deux traits */
+.asso-deco { display: block; width: 100%; height: auto; overflow: visible; }
+.asso-onde, .asso-quatre {
+  grid-column: 1 / span 3;
+  grid-row: 2 / span 2;
+  align-self: start;
+  max-width: 12rem;
+  margin-top: 0.4rem;
+}
+.asso-onde { color: var(--accent); }
+.asso-onde .trace { stroke-width: 1.4; }
+.asso-onde .trace--2 { stroke: var(--ink-soft); opacity: 0.35; --d: 220ms; }
+html.asso-anim .asso-onde.vu .trace { transition-duration: 1600ms; }
+
+/* lien : quatre points (les quatre membres) qui se relient */
+.asso-quatre { color: var(--ink-soft); }
+.asso-quatre .trace { stroke-width: 1.2; opacity: 0.6; --d: 360ms; }
+.asso-quatre .point { fill: var(--paper); stroke: var(--ink); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; }
+.asso-quatre .point:nth-of-type(2) { fill: var(--accent); stroke: var(--accent); }
+html.asso-anim .asso-quatre .point { transform: scale(0); }
+html.asso-anim .asso-quatre.vu .point {
+  transform: none;
+  transition: transform var(--asso-t) var(--asso-ressort) calc(var(--p, 0) * 90ms);
+}
+.asso-quatre .point:nth-of-type(2) { --p: 1; }
+.asso-quatre .point:nth-of-type(3) { --p: 2; }
+.asso-quatre .point:nth-of-type(4) { --p: 3; }
+@media (max-width: 760px) {
+  .asso-onde, .asso-quatre { grid-column: 1 / -1; grid-row: auto; max-width: 9.5rem; margin-top: 0.5rem; }
+}
+
+/* ---------- activités : pictogramme au trait + filet qui se trace ---------- */
+.asso-activite {
+  position: relative;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 1.1rem;
+}
+.asso-activite-titre, .asso-activite-texte { grid-column: 2; }
+.asso-picto {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: 0.1rem;
+  color: var(--ink-soft);
+  overflow: visible;
+}
+.asso-picto .trace { stroke-width: 1.5; }
+.asso-picto .vapeur, .asso-picto .trace--accent { color: var(--accent); }
+.asso-picto .eclat { color: var(--accent2); }
+.asso-picto .eclat--d { opacity: 0.55; }
+/* ordre de tracé : contour d'abord, détail ensuite */
+.asso-picto .trace:nth-child(2) { --d: 120ms; }
+.asso-picto .trace:nth-child(3) { --d: 260ms; }
+.asso-picto .trace:nth-child(4) { --d: 340ms; }
+.asso-picto .trace:nth-child(5) { --d: 420ms; }
+.asso-picto .trace:nth-child(n+6) { --d: 480ms; }
+/* barres de gestion : les coefficients montent (bas → haut) */
+.asso-picto .barre { stroke-width: 5; stroke-linecap: butt; color: var(--ink-soft); opacity: 0.85; }
+.asso-picto .barre--2 { opacity: 0.6; }
+.asso-picto .barre--3 { opacity: 0.4; }
+html.asso-anim .asso-activite.vu .barre { transition: stroke-dashoffset var(--asso-t) var(--asso-ressort) var(--d); }
+
+/* filet bas : se trace de gauche à droite */
+html.asso-anim .asso-activite { border-bottom-color: transparent; }
+html.asso-anim .asso-activite::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 1px;
+  background: var(--paper-line);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+html.asso-anim .asso-activite.vu::after {
+  transform: none;
+  transition: transform 1000ms var(--ease-out) 120ms;
+}
+@media (max-width: 760px) {
+  .asso-activite { grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: 0.9rem; }
+  .asso-picto { width: 2.25rem; height: 2.25rem; }
+}
+
+/* ---------- outil : un écran de code qui s'écrit ---------- */
+@media (min-width: 900px) {
+  .asso-outil { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: clamp(2rem, 5vw, 5rem); }
+  .asso-outil > * { grid-column: 1; }
+  .asso-outil .kicker { grid-column: 1 / -1; }
+  .asso-outil .asso-ecran { grid-column: 2; grid-row: 3 / span 3; align-self: center; }
+}
+.asso-ecran {
+  justify-self: stretch;
+  width: 100%;
+  max-width: 24rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--card), rgba(13, 18, 32, 0.6));
+  box-shadow: 0 1px 0 rgba(215, 224, 242, 0.06) inset, 0 24px 60px -24px rgba(8, 11, 20, 0.9);
+  overflow: hidden;
+}
+.asso-ecran-barre {
+  display: flex;
+  justify-content: center;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.asso-ecran-barre span { width: 4.5rem; height: 0.4rem; border-radius: 999px; background: var(--border); }
+.asso-ecran-code { display: grid; gap: 0.7rem; padding: 1.25rem 1.25rem 1.4rem; }
+.asso-ecran .l { display: flex; align-items: center; gap: 0.45rem; height: 0.5rem; min-width: 0; }
+.asso-ecran .l--in { padding-left: 1.4rem; }
+.asso-ecran i { display: block; height: 100%; width: 5.5rem; border-radius: 999px; transform-origin: left center; flex: 0 1 auto; min-width: 0; }
+.asso-ecran i.c-court { width: 1.6rem; }
+.asso-ecran .l:nth-child(3) i:nth-child(2), .asso-ecran .l:nth-child(4) i:nth-child(2) { width: 7.5rem; }
+.c-or { background: var(--warn); opacity: 0.85; }
+.c-gris { background: var(--muted); opacity: 0.45; }
+.c-violet { background: var(--accent2); opacity: 0.85; }
+.c-cyan { background: var(--accent); opacity: 0.85; }
+.c-vert { background: var(--ok); opacity: 0.75; }
+.c-texte { background: var(--text); opacity: 0.55; }
+.asso-curseur { display: block; width: 0.45rem; height: 0.95rem; border-radius: 2px; background: var(--accent); }
+
+/* matérialisation (opacité + échelle + flou ensemble), puis frappe ligne à ligne */
+html.asso-anim .asso-ecran { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); }
+html.asso-anim .asso-ecran.vu {
+  opacity: 1; transform: none; filter: none;
+  transition: opacity 500ms var(--ease-out), transform var(--asso-t) var(--asso-ressort), filter 500ms var(--ease-out);
+}
+html.asso-anim .asso-ecran i { transform: scaleX(0); }
+html.asso-anim .asso-ecran.vu i { transform: none; transition: transform 380ms var(--ease-out) calc(300ms + var(--k, 0) * 150ms); }
+.asso-ecran .l:nth-child(2) { --k: 1; }
+.asso-ecran .l:nth-child(3) { --k: 2; }
+.asso-ecran .l:nth-child(4) { --k: 3; }
+.asso-ecran .l:nth-child(5) { --k: 4; }
+.asso-ecran .l:nth-child(6) { --k: 5; }
+.asso-ecran .l:nth-child(7) { --k: 6; }
+html.asso-anim .asso-curseur { opacity: 0; }
+html.asso-anim .asso-ecran.vu .asso-curseur {
+  opacity: 1;
+  transition: opacity 200ms linear 1300ms;
+  animation: asso-clignote 1.1s steps(1, end) 1.5s infinite;
+  animation-play-state: paused;
+}
+html.asso-anim .asso-ecran.vu.en-vue .asso-curseur { animation-play-state: running; }
+@keyframes asso-clignote { 50% { opacity: 0; } }
+@media (max-width: 899px) {
+  .asso-ecran { margin-top: 0.75rem; max-width: 22rem; }
+}
+
+/* ---------- contact : l'épingle se pose sur le lieu ---------- */
+.asso-contact-ligne:first-child dd::before {
+  content: "";
+  display: inline-block;
+  width: 0.72em;
+  height: 0.9em;
+  margin-right: 0.45em;
+  vertical-align: -0.06em;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 0a8 8 0 0 0-8 8c0 5.6 8 12 8 12s8-6.4 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 0a8 8 0 0 0-8 8c0 5.6 8 12 8 12s8-6.4 8-12a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform-origin: 50% 100%;
+}
+html.asso-anim #asso-contact .asso-contact-ligne:first-child dd::before { opacity: 0; transform: translateY(-0.5em); }
+html.asso-anim #asso-contact .bloc-tete:has(.vu) ~ .asso-contact .asso-contact-ligne:first-child dd::before {
+  opacity: 1; transform: none;
+  transition: opacity 300ms var(--ease-out) 400ms, transform var(--asso-t) var(--asso-ressort) 400ms;
+}
+
+/* ---------- mouvement réduit : état final, rien ne bouge ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .asso-curseur { animation: none !important; }
+}
