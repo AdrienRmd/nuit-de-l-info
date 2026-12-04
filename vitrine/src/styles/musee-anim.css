@@ -43,3 +43,19 @@
 @media (prefers-contrast: more) {
   .mu-anneau { opacity: 0.6; }
 }
+
+/* vitrines des pièces (zigzag) : le canvas remplit la vitrine (place
+   réservée par musee.css) et s'allume en fondu à son arrivée */
+.mu-vignette-toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+.mu-vignette-toile--pret { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mu-vignette-toile { transition: none; }
+}
